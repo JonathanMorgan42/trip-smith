@@ -144,7 +144,7 @@
                                         <include>at.ac.tuwien.sepr.groupphase.backend.endpoint</include>
                                         <include>at.ac.tuwien.sepr.groupphase.backend.repository</include>
                                         <include>at.ac.tuwien.sepr.groupphase.backend.service.*</include>
-                                        <include>at.ac.tuwien.sepr.groupphase.backend.endpoint.*</include>
+                                        <include>at.ac.tuwien.sepr.groupphase.backend.endpoint.mapper</include>
                                         <include>at.ac.tuwien.sepr.groupphase.backend.repository.*</include>
                                     </includes>
                                     <limits>
