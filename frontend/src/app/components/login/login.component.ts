@@ -1,18 +1,16 @@
-import {Component, OnInit} from '@angular/core';
-import {UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
-import {Router} from '@angular/router';
-import {AuthService} from '../../services/auth.service';
-import {AuthRequest} from '../../dtos/auth-request';
-
+import { Component, OnInit } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { AuthRequest } from '../../dtos/auth-request';
 
 @Component({
-    selector: 'app-login',
-    templateUrl: './login.component.html',
-    styleUrls: ['./login.component.scss'],
-    standalone: false
+  selector: 'app-login',
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
+  standalone: false,
 })
 export class LoginComponent implements OnInit {
-
   loginForm: UntypedFormGroup;
   // After first submission attempt, form validation will start
   submitted = false;
@@ -20,10 +18,14 @@ export class LoginComponent implements OnInit {
   error = false;
   errorMessage = '';
 
-  constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private authService: AuthService,
+    private router: Router,
+  ) {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
-      password: ['', [Validators.required, Validators.minLength(8)]]
+      password: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
 
@@ -33,7 +35,10 @@ export class LoginComponent implements OnInit {
   loginUser() {
     this.submitted = true;
     if (this.loginForm.valid) {
-      const authRequest: AuthRequest = new AuthRequest(this.loginForm.controls.username.value, this.loginForm.controls.password.value);
+      const authRequest: AuthRequest = new AuthRequest(
+        this.loginForm.controls.username.value,
+        this.loginForm.controls.password.value,
+      );
       this.authenticateUser(authRequest);
     } else {
       console.log('Invalid input');
@@ -61,7 +66,7 @@ export class LoginComponent implements OnInit {
         } else {
           this.errorMessage = error.error;
         }
-      }
+      },
     });
   }
 
@@ -72,7 +77,5 @@ export class LoginComponent implements OnInit {
     this.error = false;
   }
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
