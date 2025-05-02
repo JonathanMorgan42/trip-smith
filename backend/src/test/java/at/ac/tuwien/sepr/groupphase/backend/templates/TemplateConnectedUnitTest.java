@@ -7,7 +7,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles({"test", "generateData"})
 public class TemplateConnectedUnitTest {
     /*
     HERE IS A TEMPLATE FOR UNIT-TESTS IN WHICH NOT ALL DEPENDENCIES TO OTHER CLASSES

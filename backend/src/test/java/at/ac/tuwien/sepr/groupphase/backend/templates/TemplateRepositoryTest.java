@@ -4,7 +4,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
 @DataJpaTest
-@ActiveProfiles("test")
+@ActiveProfiles({"test", "generateData"})
 public class TemplateRepositoryTest {
     /*
     IF REPOSITORY-CLASSES SHOULD BE TESTED IN ISOLATION,
