@@ -37,8 +37,6 @@ public class UserServiceTest {
     CustomUserDetailService userService;
 
 
-
-
     @Test
     public void UserService_loadUserByUsername_success() {
         ApplicationUser applicationUser = new ApplicationUser("admin", "abc", true);
@@ -56,7 +54,7 @@ public class UserServiceTest {
     public void UserService_loadUserByUsername_failure() {
         Mockito.when(userRepository.findUserByEmail("admin")).thenReturn(null);
 
-        assertThrows(UsernameNotFoundException.class, ()->userService.loadUserByUsername("admin"));
+        assertThrows(UsernameNotFoundException.class, () -> userService.loadUserByUsername("admin"));
     }
 
     @Test
@@ -81,7 +79,7 @@ public class UserServiceTest {
         userLoginDto.setPassword("abc");
         Mockito.when(passwordEncoder.matches(userLoginDto.getPassword(), applicationUser.getPassword())).thenReturn(false);
 
-        assertThrows(BadCredentialsException.class, ()->userService.login(userLoginDto));
+        assertThrows(BadCredentialsException.class, () -> userService.login(userLoginDto));
     }
 
 }
