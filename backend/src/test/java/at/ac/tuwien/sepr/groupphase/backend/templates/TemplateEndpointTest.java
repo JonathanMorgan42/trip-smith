@@ -6,7 +6,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles("test")
+@ActiveProfiles({"test", "generateData"})
 public class TemplateEndpointTest {
     /*
     THIS TEMPLATE IS USED FOR TESTING ENDPOINTS, EITHER WITH MOCKED
