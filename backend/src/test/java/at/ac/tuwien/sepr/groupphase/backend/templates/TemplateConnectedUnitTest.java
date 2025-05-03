@@ -11,8 +11,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 public class TemplateConnectedUnitTest {
     /*
     HERE IS A TEMPLATE FOR UNIT-TESTS IN WHICH NOT ALL DEPENDENCIES TO OTHER CLASSES
-    ARE MOCKED. FOR SUCH TESTS, THE SPRING CONTEXT IS NOT LOADED, SINCE IT IS NOT NECESSARY
-    AND WITHOUT IT THE TESTS ARE FASTER. INSTEAD, MOCKITO IS USED.
+    ARE MOCKED. FOR SUCH TESTS, THE SPRING CONTEXT IS LOADED.
 
     The class that should be tested is inserted via @Autowired
     @Autowired
@@ -24,7 +23,7 @@ public class TemplateConnectedUnitTest {
     @MockBean
     private UserRepository userRepository;
 
-    In this method all calls to the mocked dependencies must be caught like in the pure Mockito-tests.
+    In test-methods all calls to the mocked dependencies must be caught like in the pure Mockito-tests.
     This is done with Mockito.when(call).thenReturn(answer), and so every time "call" is called,
     answer is returned.
 

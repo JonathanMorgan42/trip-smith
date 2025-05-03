@@ -27,7 +27,7 @@ public class TemplateEndpointTest {
         Used for the mocked service
         Mockito.when(userService.getUserByName("Alice")).thenReturn(user);
 
-        Here a request to the API is performed
+        Here a request to the Endpoint-API is performed
         mockMvc.perform(get("/api/users/Alice").header(securityProperties.getAuthHeader(), jwtTokenizer.getAuthToken(ADMIN_USER, ADMIN_ROLES)))
             .andDo(print())
             .andReturn();

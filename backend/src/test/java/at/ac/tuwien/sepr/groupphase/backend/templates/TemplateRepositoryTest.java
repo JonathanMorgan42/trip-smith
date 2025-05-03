@@ -7,7 +7,7 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles({"test", "generateData"})
 public class TemplateRepositoryTest {
     /*
-    IF REPOSITORY-CLASSES SHOULD BE TESTED IN ISOLATION,
+    IF REPOSITORY-CLASSES SHOULD BE TESTED IN ISOLATION BUT WITH ACCESS TO THE DB,
     THIS IS THE TEMPLATE TO USE.
     Using just the @DataJpaTest-Annotation only loads Repository-Connected parts of the Spring Context
     and is therefore more efficient.
