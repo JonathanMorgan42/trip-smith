@@ -28,6 +28,9 @@ test-backend:
   script:
     - cd backend
     - mvn -B clean install
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master"
   artifacts:
     paths:
       - backend/target/site/jacoco/
@@ -41,6 +44,9 @@ test-frontend:
     - npm ci --legacy-peer-deps
     - npm run lint
     - npm run build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master"
   artifacts:
     paths:
       - frontend/dist
@@ -60,6 +66,9 @@ e2e-test:
     - cd ../e2e
     - npm ci --legacy-peer-deps
     - npx cypress run
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master"
   artifacts:
     when: always
     expire_in: 1 hour
