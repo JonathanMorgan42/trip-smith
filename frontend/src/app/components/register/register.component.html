@@ -1,0 +1,49 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title text-center mb-4">Register</h2>
+          <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" formControlName="username">
+              <div *ngIf="registrationForm.get('username').invalid && registrationForm.get('username').touched"
+                   class="text-danger">
+                <small>{{ getErrorMessage('username')}}</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" formControlName="email">
+              <div *ngIf="registrationForm.get('email').invalid && registrationForm.get('email').touched" class="text-danger">
+                <small>{{ getErrorMessage('email')}}</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" formControlName="password">
+              <div *ngIf="registrationForm.get('password').invalid && registrationForm.get('password').touched"
+                   class="text-danger">
+                <small>{{ getErrorMessage('password')}}</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirm Password</label>
+              <input type="password" class="form-control" id="confirmPassword" formControlName="confirmPassword">
+              <div *ngIf="(registrationForm.get('confirmPassword').invalid || passwordMismatch) && registrationForm.get('password').touched"
+                   class="text-danger">
+                <small>{{ getErrorMessage('password')}}</small>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" [disabled]="!registrationForm.valid">Register</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
