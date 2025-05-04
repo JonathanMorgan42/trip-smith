@@ -1,5 +1,10 @@
 image: maven:3-eclipse-temurin-21
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "master"
+
 variables:
   GIT_STRATEGY: "clone"
   MAVEN_OPTS: "-Dmaven.repo.local=.m2"
@@ -15,7 +20,7 @@ stages:
   - deploy
 
 
-chek-format-frontend:
+check-format-frontend:
   stage: static-analysis
   image: node:22
   script:
@@ -28,6 +33,10 @@ test-backend:
   script:
     - cd backend
     - mvn -B clean install
+  artifacts:
+    paths:
+      - backend/target/site/jacoco/
+    expire_in: 1 hour
 
 test-frontend:
   stage: test
