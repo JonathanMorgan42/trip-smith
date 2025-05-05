@@ -4,12 +4,12 @@ export class RegistrationForm {
   private static requirements = {
     USERNAME_MIN_LENGTH: 3,
     USERNAME_MAX_LENGTH: 20,
+    USERNAME_PATTERN: /^[a-z]([_-]?[a-zA-Z0-9]+)*$/,
+    EMAIL_MAX_LENGTH: 64,
+    EMAIL_PATTERN: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     PASSWORD_MIN_LENGTH: 8,
     PASSWORD_MAX_LENGTH: 128,
-    EMAIL_MAX_LENGTH: 64,
-    USERNAME_PATTERN: /^[a-z]([_-]?[a-zA-Z0-9]+)*$/,
     PASSWORD_PATTERN: /^[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{}|;:,.<>? "']*$/,
-    EMAIL_PATTERN: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     PASSWORD_STRENGTH: {
       noUppercase: /[A-Z]/,
       noLowercase: /[a-z]/,
