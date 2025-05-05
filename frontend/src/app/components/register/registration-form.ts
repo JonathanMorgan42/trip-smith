@@ -7,8 +7,9 @@ export class RegistrationForm {
     PASSWORD_MIN_LENGTH: 8,
     PASSWORD_MAX_LENGTH: 128,
     EMAIL_MAX_LENGTH: 64,
-    USERNAME_PATTERN: /[a-z]([_-]?[a-zA-Z0-9]+)*$/,
-    PASSWORD_PATTERN: /[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{}|;:,.<>? "']*/,
+    USERNAME_PATTERN: /^[a-z]([_-]?[a-zA-Z0-9]+)*$/,
+    PASSWORD_PATTERN: /^[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{}|;:,.<>? "']*$/,
+    EMAIL_PATTERN: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     PASSWORD_STRENGTH: {
       noUppercase: /[A-Z]/,
       noLowercase: /[a-z]/,
@@ -26,8 +27,8 @@ export class RegistrationForm {
     },
     email: {
       required: 'Email is required',
-      email: 'Please enter a valid email address',
-      maxlength: `Email cannot be more than ${this.requirements.EMAIL_MAX_LENGTH} characters long`
+      maxlength: `Email cannot be more than ${this.requirements.EMAIL_MAX_LENGTH} characters long`,
+      pattern: 'Please enter a valid email address'
     },
     password: {
       required: 'Password is required',
@@ -55,7 +56,7 @@ export class RegistrationForm {
       ]],
       email: ['', [
         Validators.required,
-        Validators.email,
+        Validators.pattern(RegistrationForm.requirements.EMAIL_PATTERN),
         Validators.maxLength(RegistrationForm.requirements.EMAIL_MAX_LENGTH),
       ]],
       password: ['', [
