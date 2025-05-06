@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -85,4 +86,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>(ex.getConflicts());
         return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.CONFLICT, request);
     }
+
+    /**
+     * Handles authentication-related exceptions of type BadCredentialsException.
+     * This method is triggered when a BadCredentialsException is thrown and
+     * sends a detailed HTTP 401 (Unauthorized) response.
+     *
+     * @param ex      The BadCredentialsException instance that was thrown, containing
+     *                detailed information about the authentication failure.
+     * @param request The current web request being processed.
+     * @return A ResponseEntity containing an error message in the response body
+     *         and an HTTP 401 (Unauthorized) status.
+     */
+    @ExceptionHandler(value = {BadCredentialsException.class})
+    protected ResponseEntity<Object> handleAuthenticationException(BadCredentialsException ex, WebRequest request) {
+        LOGGER.warn("Authentication failed: {}", ex.getMessage());
+        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.UNAUTHORIZED, request);
+    }
+
+
 }
