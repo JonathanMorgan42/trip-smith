@@ -3,6 +3,8 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AuthRequest } from '../../dtos/auth-request';
+import { AuthFormModel } from '../../shared/models/auth-form.model';
+import { HttpStatusCode } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -12,31 +14,27 @@ import { AuthRequest } from '../../dtos/auth-request';
 })
 export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
-  // After first submission attempt, form validation will start
-  submitted = false;
-  // Error flag
-  error = false;
-  errorMessage = '';
+  loginFailed = false;
+  errorMessage: string | null = null;
 
   constructor(
     private formBuilder: UntypedFormBuilder,
     private authService: AuthService,
     private router: Router,
   ) {
-    this.loginForm = this.formBuilder.group({
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-    });
+    this.loginForm = AuthFormModel.createLogin(this.formBuilder);
   }
+
+  ngOnInit() {}
 
   /**
    * Form validation will start after the method is called, additionally an AuthRequest will be sent
    */
   loginUser() {
-    this.submitted = true;
     if (this.loginForm.valid) {
+      this.errorMessage = null;
       const authRequest: AuthRequest = new AuthRequest(
-        this.loginForm.controls.username.value,
+        this.loginForm.controls.email.value,
         this.loginForm.controls.password.value,
       );
       this.authenticateUser(authRequest);
@@ -55,27 +53,28 @@ export class LoginComponent implements OnInit {
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
-        this.router.navigate(['/message']);
       },
       error: error => {
         console.log('Could not log in due to:');
         console.log(error);
-        this.error = true;
-        if (typeof error.error === 'object') {
-          this.errorMessage = error.error.error;
+
+        if (error.status === HttpStatusCode.Unauthorized) {
+          this.loginFailed = true;
         } else {
-          this.errorMessage = error.error;
+          if (typeof error.error === 'object') {
+            this.errorMessage = error.error.error;
+          } else {
+            this.errorMessage = error.error;
+          }
         }
       },
     });
   }
 
-  /**
-   * Error flag will be deactivated, which clears the error message
-   */
-  vanishError() {
-    this.error = false;
-  }
+  getErrorMessage(field: string) {
+    let error = Object.entries(this.loginForm.get(field).errors ?? {})
+      .find(([k, v]) => v)?.[0];
 
-  ngOnInit() {}
+    return AuthFormModel.getErrorMessage(field, error);
+  }
 }

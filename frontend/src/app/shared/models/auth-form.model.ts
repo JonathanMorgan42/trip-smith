@@ -1,6 +1,6 @@
 import {AbstractControl, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators} from "@angular/forms";
 
-export class RegistrationForm {
+export class AuthFormModel {
   private static requirements = {
     USERNAME_MIN_LENGTH: 3,
     USERNAME_MAX_LENGTH: 20,
@@ -46,28 +46,41 @@ export class RegistrationForm {
     }
   };
 
-  static create(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+  static createRegistration(formBuilder: UntypedFormBuilder): UntypedFormGroup {
     return formBuilder.group({
       username: ['', [
         Validators.required,
-        Validators.minLength(RegistrationForm.requirements.USERNAME_MIN_LENGTH),
-        Validators.maxLength(RegistrationForm.requirements.USERNAME_MAX_LENGTH),
-        Validators.pattern(RegistrationForm.requirements.USERNAME_PATTERN)
+        Validators.minLength(AuthFormModel.requirements.USERNAME_MIN_LENGTH),
+        Validators.maxLength(AuthFormModel.requirements.USERNAME_MAX_LENGTH),
+        Validators.pattern(AuthFormModel.requirements.USERNAME_PATTERN)
       ]],
       email: ['', [
         Validators.required,
-        Validators.pattern(RegistrationForm.requirements.EMAIL_PATTERN),
-        Validators.maxLength(RegistrationForm.requirements.EMAIL_MAX_LENGTH),
+        Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
+        Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
       ]],
       password: ['', [
         Validators.required,
-        Validators.minLength(RegistrationForm.requirements.PASSWORD_MIN_LENGTH),
-        Validators.maxLength(RegistrationForm.requirements.PASSWORD_MAX_LENGTH),
-        Validators.pattern(RegistrationForm.requirements.PASSWORD_PATTERN),
-        RegistrationForm.passwordStrengthValidator
+        Validators.minLength(AuthFormModel.requirements.PASSWORD_MIN_LENGTH),
+        Validators.maxLength(AuthFormModel.requirements.PASSWORD_MAX_LENGTH),
+        Validators.pattern(AuthFormModel.requirements.PASSWORD_PATTERN),
+        AuthFormModel.passwordStrengthValidator
       ]],
       confirmPassword: ['', [Validators.required]]
-    }, {validators: RegistrationForm.passwordMatchValidator});
+    }, {validators: AuthFormModel.passwordMatchValidator});
+  }
+
+  static createLogin(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+    return formBuilder.group({
+      email: ['', [
+        Validators.required,
+        Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
+        Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
+      ]],
+      password: ['', [
+        Validators.required
+      ]]
+    });
   }
 
   private static passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
@@ -79,7 +92,7 @@ export class RegistrationForm {
 
     const errors: ValidationErrors = {};
 
-    for (const [key, pattern] of Object.entries(RegistrationForm.requirements.PASSWORD_STRENGTH)) {
+    for (const [key, pattern] of Object.entries(AuthFormModel.requirements.PASSWORD_STRENGTH)) {
       if (!pattern.test(password)) {
         errors[key] = true;
       }
@@ -101,6 +114,6 @@ export class RegistrationForm {
   }
 
   public static getErrorMessage(field: string, error: string): string {
-    return RegistrationForm.validationMessages[field]?.[error] || 'Invalid value';
+    return AuthFormModel.validationMessages[field]?.[error] || 'Invalid value';
   }
 }

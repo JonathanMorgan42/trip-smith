@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule
 } from "@angular/forms";
 import {Router} from "@angular/router";
-import {RegistrationForm} from "./registration-form";
+import {AuthFormModel} from "../../shared/models/auth-form.model";
 import {CommonModule} from "@angular/common";
 import {RegistrationRequest} from "../../dtos/registration-request";
 import {RegisterService} from "../../services/register.service";
@@ -25,7 +25,7 @@ export class RegisterComponent implements OnInit {
     private registerService: RegisterService,
     private router: Router,
   ) {
-    this.registrationForm = RegistrationForm.create(this.formBuilder);
+    this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
   }
 
   ngOnInit(): void {
@@ -71,7 +71,7 @@ export class RegisterComponent implements OnInit {
       }
     }
 
-    return RegistrationForm.getErrorMessage(field, error);
+    return AuthFormModel.getErrorMessage(field, error);
   }
 
   get passwordMismatch() {
