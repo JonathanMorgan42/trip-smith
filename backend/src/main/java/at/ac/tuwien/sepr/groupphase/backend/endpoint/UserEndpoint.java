@@ -1,0 +1,34 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
+
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.lang.invoke.MethodHandles;
+
+// TODO: this class was solely created for testing access control
+
+/**
+ * REST endpoint for user.
+ */
+@RestController
+@RequestMapping(value = "/api/v1/user")
+public class UserEndpoint {
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    private final UserService userService;
+
+    public UserEndpoint(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping(path = "/me", produces = "text/plain")
+    public String getUsername() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userService.findApplicationUserByEmail(email).getUsername();
+    }
+}

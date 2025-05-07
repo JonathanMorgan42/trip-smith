@@ -20,7 +20,7 @@ export class UserService {
     return localStorage.getItem('authToken');
   }
 
-  public getUsername(): Observable<any> {
+  public getUsername(): Observable<string> {
     const token = this.getToken();
     if (!token) {
       throw new Error('No token found');
@@ -31,17 +31,7 @@ export class UserService {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      })
-      .pipe(
-        tap((response: any) => {
-          try {
-            const decodedToken = jwtDecode(token);
-            return { ...response, ...decodedToken };
-          } catch (error) {
-            console.error('Error decoding token:', error);
-            throw error;
-          }
-        }),
-      );
+        responseType: 'text',
+      });
   }
 }
