@@ -4,8 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-list-trips',
   imports: [],
   templateUrl: './list-trips.component.html',
-  styleUrl: './list-trips.component.scss'
+  styleUrl: './list-trips.component.scss',
 })
-export class ListTripsComponent {
-
-}
+export class ListTripsComponent {}
