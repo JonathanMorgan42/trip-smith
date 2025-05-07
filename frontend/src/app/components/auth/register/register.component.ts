@@ -5,10 +5,10 @@ import {
   ReactiveFormsModule
 } from "@angular/forms";
 import {Router} from "@angular/router";
-import {AuthFormModel} from "../../shared/models/auth-form.model";
+import {AuthFormModel} from "../../../shared/models/auth-form.model";
 import {CommonModule} from "@angular/common";
-import {RegistrationRequest} from "../../dtos/registration-request";
-import {RegisterService} from "../../services/register.service";
+import {RegistrationRequest} from "../../../dtos/registration-request";
+import {RegisterService} from "../../../services/register.service";
 
 @Component({
   selector: 'app-register',
@@ -19,6 +19,7 @@ import {RegisterService} from "../../services/register.service";
 export class RegisterComponent implements OnInit {
   registrationForm: UntypedFormGroup;
   submitted = false;
+  _serverErrors = {}
 
   constructor(
     private formBuilder: UntypedFormBuilder,
@@ -27,6 +28,15 @@ export class RegisterComponent implements OnInit {
   ) {
     this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
   }
+
+  get serverErrors(): any {
+    return this._serverErrors;
+  }
+
+  set serverErrors(value: any) {
+    this._serverErrors = value;
+  }
+
 
   ngOnInit(): void {
 
@@ -54,7 +64,8 @@ export class RegisterComponent implements OnInit {
       },
       error: error => {
         console.log('Could not log in due to:');
-        console.log(error);
+        console.log(error.error);
+        this.serverErrors = JSON.parse(error.error);
       },
     });
   }
@@ -66,6 +77,8 @@ export class RegisterComponent implements OnInit {
     if (error === undefined) {
       if (field == 'confirmPassword' && this.registrationForm.errors?.['passwordMismatch']) {
         error = 'passwordMismatch'
+      } else if (this.serverErrors[field] !== undefined) {
+        return this.serverErrors[field];
       } else {
         return '';
       }
@@ -74,7 +87,31 @@ export class RegisterComponent implements OnInit {
     return AuthFormModel.getErrorMessage(field, error);
   }
 
+  validInput(field: string) {
+    if (field == 'confirmPassword' && this.registrationForm.errors?.['passwordMismatch']) {
+      return false;
+    }
+
+    if (this.registrationForm.get(field).untouched) {
+      return true;
+    }
+
+    let errors = this.registrationForm.get(field).errors;
+    if (errors !== undefined && errors !== null && errors.length !== 0) {
+      return false;
+    }
+
+    let serverErrors = this.serverErrors[field];
+    if (serverErrors !== undefined && serverErrors !== null && serverErrors.length !== 0) {
+      return false;
+    }
+
+    return true;
+  }
+
   get passwordMismatch() {
     return this.registrationForm.errors?.['passwordMismatch'] === true;
   }
+
+  protected readonly AuthFormModel = AuthFormModel;
 }

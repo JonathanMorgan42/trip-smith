@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
-import { AuthRequest } from '../../dtos/auth-request';
-import { AuthFormModel } from '../../shared/models/auth-form.model';
+import { AuthService } from '../../../services/auth.service';
+import { AuthRequest } from '../../../dtos/auth-request';
+import { AuthFormModel } from '../../../shared/models/auth-form.model';
 import { HttpStatusCode } from '@angular/common/http';
 
 @Component({
@@ -16,6 +16,7 @@ export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   loginFailed = false;
   errorMessage: string | null = null;
+  @Output() onRegister = new EventEmitter<void>();
 
   constructor(
     private formBuilder: UntypedFormBuilder,
@@ -71,10 +72,13 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  getErrorMessage(field: string) {
-    let error = Object.entries(this.loginForm.get(field).errors ?? {})
-      .find(([k, v]) => v)?.[0];
-
-    return AuthFormModel.getErrorMessage(field, error);
+  get validEmail() {
+    return !this.loginForm.get('email').touched || this.loginForm.get('email').valid
   }
+
+  get validPassword() {
+    return !this.loginForm.get('password').touched || this.loginForm.get('password').valid
+  }
+
+  protected readonly AuthFormModel = AuthFormModel;
 }

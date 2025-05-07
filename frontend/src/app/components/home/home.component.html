@@ -1,19 +1,11 @@
 <div class="jumbotron mt-5">
-  <h1 class="display-4">Welcome to the SE PR group phase!</h1>
+  <h1>tripsmith</h1>
   <hr class="my-4" />
-  <a
-    *ngIf="!authService.isLoggedIn()"
-    class="btn btn-primary btn-lg"
-    routerLink="/login"
-    role="button"
-    >Login</a
-  >
-  <div *ngIf="authService.isLoggedIn()">
-    <p>Check out the latest message from the SE PR group phase.</p>
-    <p class="lead">
-      <a class="btn btn-primary btn-lg" routerLink="/message" role="button">Message</a>
-    </p>
+  <div *ngIf="!authService.isLoggedIn()">
+    <app-auth></app-auth>
   </div>
 
-  <app-register></app-register>
+  <div *ngIf="authService.isLoggedIn()">
+    You are logged in! <br> {{ text }}
+  </div>
 </div>

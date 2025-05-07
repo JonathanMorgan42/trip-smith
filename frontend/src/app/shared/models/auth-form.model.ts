@@ -21,7 +21,7 @@ export class AuthFormModel {
   private static validationMessages = {
     username: {
       required: 'Username is required',
-      minlength: `'Username must be at least ${this.requirements.USERNAME_MIN_LENGTH} characters long'`,
+      minlength: `Username must be at least ${this.requirements.USERNAME_MIN_LENGTH} characters long`,
       maxlength: `Username cannot be more than ${this.requirements.USERNAME_MAX_LENGTH} characters long`,
       pattern: 'Please enter a valid username'
     },
@@ -115,5 +115,17 @@ export class AuthFormModel {
 
   public static getErrorMessage(field: string, error: string): string {
     return AuthFormModel.validationMessages[field]?.[error] || 'Invalid value';
+  }
+
+  public static get emailMaxLength() {
+    return AuthFormModel.requirements.EMAIL_MAX_LENGTH;
+  }
+
+  public static get usernameMaxLength() {
+    return AuthFormModel.requirements.USERNAME_MAX_LENGTH;
+  }
+
+  public static get passwordMaxLength() {
+    return AuthFormModel.requirements.PASSWORD_MAX_LENGTH;
   }
 }
