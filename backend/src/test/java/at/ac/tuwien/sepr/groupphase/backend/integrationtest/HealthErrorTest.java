@@ -27,7 +27,7 @@ public class HealthErrorTest {
 
 
     @Test
-    public void preShutdownShutdowns() throws Exception {
+    public void getHealthAfterShutdownReturns500() throws Exception {
         MvcResult mvcResult1 = this.mockMvc.perform(get("/health/prepareShutdown"))
             .andReturn();
 
