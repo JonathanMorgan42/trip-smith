@@ -28,6 +28,7 @@ public class UserEndpoint {
 
     @GetMapping(path = "/me", produces = "text/plain")
     public String getUsername() {
+        LOGGER.info("GET /api/v1/user/me");
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userService.findApplicationUserByEmail(email).getUsername();
     }
