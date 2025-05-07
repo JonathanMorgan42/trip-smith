@@ -12,7 +12,7 @@ import { LoginComponent } from './components/auth/login/login.component';
 import { MessageComponent } from './components/message/message.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
-import {RegisterComponent} from "./components/auth/register/register.component";
+import { RegisterComponent } from './components/auth/register/register.component';
 import { AuthComponent } from './components/auth/auth.component';
 
 @NgModule({
@@ -27,13 +27,7 @@ import { AuthComponent } from './components/auth/auth.component';
     AuthComponent,
   ],
   bootstrap: [AppComponent],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    ReactiveFormsModule,
-    NgbModule,
-    FormsModule,
-  ],
+  imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, NgbModule, FormsModule],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
   exports: [LoginComponent, RegisterComponent],
 })

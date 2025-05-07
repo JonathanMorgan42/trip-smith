@@ -1,4 +1,10 @@
-import {AbstractControl, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators} from "@angular/forms";
+import {
+  AbstractControl,
+  UntypedFormBuilder,
+  UntypedFormGroup,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 
 export class AuthFormModel {
   private static requirements = {
@@ -14,21 +20,21 @@ export class AuthFormModel {
       noUppercase: /[A-Z]/,
       noLowercase: /[a-z]/,
       noNumeric: /[0-9]/,
-      noSpecial: /[^a-zA-Z0-9]/
-    }
-  }
+      noSpecial: /[^a-zA-Z0-9]/,
+    },
+  };
 
   private static validationMessages = {
     username: {
       required: 'Username is required',
       minlength: `Username must be at least ${this.requirements.USERNAME_MIN_LENGTH} characters long`,
       maxlength: `Username cannot be more than ${this.requirements.USERNAME_MAX_LENGTH} characters long`,
-      pattern: 'Please enter a valid username'
+      pattern: 'Please enter a valid username',
     },
     email: {
       required: 'Email is required',
       maxlength: `Email cannot be more than ${this.requirements.EMAIL_MAX_LENGTH} characters long`,
-      pattern: 'Please enter a valid email address'
+      pattern: 'Please enter a valid email address',
     },
     password: {
       required: 'Password is required',
@@ -38,48 +44,61 @@ export class AuthFormModel {
       noLowercase: 'Password must contain at least one lowercase letter',
       noNumeric: 'Password must contain at least one number',
       pattern: 'Please type in a valid password',
-      noSpecial: 'Password must contain at least one special character'
+      noSpecial: 'Password must contain at least one special character',
     },
     confirmPassword: {
       required: 'Please confirm your password',
-      passwordMismatch: 'Passwords do not match'
-    }
+      passwordMismatch: 'Passwords do not match',
+    },
   };
 
   static createRegistration(formBuilder: UntypedFormBuilder): UntypedFormGroup {
-    return formBuilder.group({
-      username: ['', [
-        Validators.required,
-        Validators.minLength(AuthFormModel.requirements.USERNAME_MIN_LENGTH),
-        Validators.maxLength(AuthFormModel.requirements.USERNAME_MAX_LENGTH),
-        Validators.pattern(AuthFormModel.requirements.USERNAME_PATTERN)
-      ]],
-      email: ['', [
-        Validators.required,
-        Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
-        Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
-      ]],
-      password: ['', [
-        Validators.required,
-        Validators.minLength(AuthFormModel.requirements.PASSWORD_MIN_LENGTH),
-        Validators.maxLength(AuthFormModel.requirements.PASSWORD_MAX_LENGTH),
-        Validators.pattern(AuthFormModel.requirements.PASSWORD_PATTERN),
-        AuthFormModel.passwordStrengthValidator
-      ]],
-      confirmPassword: ['', [Validators.required]]
-    }, {validators: AuthFormModel.passwordMatchValidator});
+    return formBuilder.group(
+      {
+        username: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(AuthFormModel.requirements.USERNAME_MIN_LENGTH),
+            Validators.maxLength(AuthFormModel.requirements.USERNAME_MAX_LENGTH),
+            Validators.pattern(AuthFormModel.requirements.USERNAME_PATTERN),
+          ],
+        ],
+        email: [
+          '',
+          [
+            Validators.required,
+            Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
+            Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
+          ],
+        ],
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(AuthFormModel.requirements.PASSWORD_MIN_LENGTH),
+            Validators.maxLength(AuthFormModel.requirements.PASSWORD_MAX_LENGTH),
+            Validators.pattern(AuthFormModel.requirements.PASSWORD_PATTERN),
+            AuthFormModel.passwordStrengthValidator,
+          ],
+        ],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: AuthFormModel.passwordMatchValidator },
+    );
   }
 
   static createLogin(formBuilder: UntypedFormBuilder): UntypedFormGroup {
     return formBuilder.group({
-      email: ['', [
-        Validators.required,
-        Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
-        Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
-      ]],
-      password: ['', [
-        Validators.required
-      ]]
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
+          Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
+        ],
+      ],
+      password: ['', [Validators.required]],
     });
   }
 
@@ -109,8 +128,9 @@ export class AuthFormModel {
       return null;
     }
 
-    return password && confirmPassword && password.value !== confirmPassword.value ?
-      { passwordMismatch: true } : null;
+    return password && confirmPassword && password.value !== confirmPassword.value
+      ? { passwordMismatch: true }
+      : null;
   }
 
   public static getErrorMessage(field: string, error: string): string {

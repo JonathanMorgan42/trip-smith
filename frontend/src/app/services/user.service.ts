@@ -26,12 +26,11 @@ export class UserService {
       throw new Error('No token found');
     }
 
-    return this.httpClient
-      .get(`${this.userBaseUri}/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        responseType: 'text',
-      });
+    return this.httpClient.get(`${this.userBaseUri}/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      responseType: 'text',
+    });
   }
 }

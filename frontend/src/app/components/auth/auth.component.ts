@@ -5,12 +5,12 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   selector: 'app-auth',
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class AuthComponent implements OnInit, OnDestroy {
   @ViewChild('registerModal') registerModal: TemplateRef<any>;
 
-  constructor(private modalService: NgbModal) { }
+  constructor(private modalService: NgbModal) {}
 
   ngOnInit() {}
 

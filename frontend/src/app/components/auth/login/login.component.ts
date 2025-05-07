@@ -73,11 +73,11 @@ export class LoginComponent implements OnInit {
   }
 
   get validEmail() {
-    return !this.loginForm.get('email').touched || this.loginForm.get('email').valid
+    return !this.loginForm.get('email').touched || this.loginForm.get('email').valid;
   }
 
   get validPassword() {
-    return !this.loginForm.get('password').touched || this.loginForm.get('password').valid
+    return !this.loginForm.get('password').touched || this.loginForm.get('password').valid;
   }
 
   protected readonly AuthFormModel = AuthFormModel;

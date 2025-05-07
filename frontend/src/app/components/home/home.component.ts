@@ -11,7 +11,10 @@ import { UserService } from '../../services/user.service';
 export class HomeComponent implements OnInit {
   text: string;
 
-  constructor(public authService: AuthService, public userService: UserService) {}
+  constructor(
+    public authService: AuthService,
+    public userService: UserService,
+  ) {}
 
   ngOnInit() {
     this.initUsername();
@@ -20,11 +23,11 @@ export class HomeComponent implements OnInit {
   initUsername() {
     return this.userService.getUsername().subscribe({
       next: (username: string) => {
-        this.text = "hello, " + username + "!";
+        this.text = 'hello, ' + username + '!';
       },
       error: error => {
-        this.text = "Error: Failed to fetch username"
-      }
+        this.text = 'Error: Failed to fetch username';
+      },
     });
   }
 }
