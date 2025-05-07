@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +30,12 @@ public class UserEndpoint {
     @GetMapping(path = "/me", produces = "text/plain")
     public String getUsername() {
         LOGGER.info("GET /api/v1/user/me");
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        return userService.findApplicationUserByEmail(email).getUsername();
+        try {
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            return userService.findApplicationUserByEmail(email).getUsername();
+        } catch (NotFoundException e) {
+            LOGGER.error("User not found: {}", e.getMessage());
+            throw new NotFoundException("User not found");
+        }
     }
 }
