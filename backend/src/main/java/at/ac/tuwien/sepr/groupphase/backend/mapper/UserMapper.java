@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.dto.ApplicationUserRegist
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper
+@Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(target = "password", source = "hashedPassword")
     ApplicationUserRegisterDto toApplicationUserRegisterDto(UserRegisterDto userRegisterDto, String hashedPassword);
