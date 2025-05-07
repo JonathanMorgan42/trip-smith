@@ -35,7 +35,7 @@ public class UserEndpoint {
             return userService.findApplicationUserByEmail(email).getUsername();
         } catch (NotFoundException e) {
             LOGGER.error("User not found: {}", e.getMessage());
-            throw new NotFoundException("User not found");
+            throw new NotFoundException("User logged in but not found");
         }
     }
 }
