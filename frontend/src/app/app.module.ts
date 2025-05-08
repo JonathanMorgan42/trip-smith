@@ -9,26 +9,15 @@ import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/auth/login/login.component';
-import { MessageComponent } from './components/message/message.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { AuthComponent } from './components/auth/auth.component';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    HeaderComponent,
-    FooterComponent,
-    HomeComponent,
-    LoginComponent,
-    MessageComponent,
-    RegisterComponent,
-    AuthComponent,
-  ],
+  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, RegisterComponent, AuthComponent],
   bootstrap: [AppComponent],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, NgbModule, FormsModule],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
-  exports: [LoginComponent, RegisterComponent],
 })
 export class AppModule {}
