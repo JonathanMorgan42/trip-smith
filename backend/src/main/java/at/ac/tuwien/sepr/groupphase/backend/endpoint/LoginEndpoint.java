@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.annotation.security.PermitAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -25,6 +26,7 @@ public class LoginEndpoint {
     }
 
     @PostMapping(produces = "text/plain")
+    @PermitAll
     public String login(@RequestBody UserLoginDto userLoginDto) throws BadCredentialsException {
         LOGGER.info("POST /api/v1/register body: [email={}, password=********]", userLoginDto.email());
 

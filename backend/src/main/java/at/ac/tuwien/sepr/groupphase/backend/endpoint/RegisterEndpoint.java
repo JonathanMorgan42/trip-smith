@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,7 @@ public class RegisterEndpoint {
      * @throws ConflictException if there is a conflict during the registration process
      */
     @PostMapping(produces = "text/plain")
+    @PermitAll
     public String register(@RequestBody @Valid UserRegisterDto userRegisterDto) throws ConflictException {
         LOGGER.info("POST /api/v1/register body: [username={}, email={}, password=********]", userRegisterDto.username(), userRegisterDto.email());
         return userService.register(userRegisterDto);
