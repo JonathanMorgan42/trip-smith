@@ -14,15 +14,16 @@ import { httpInterceptorProviders } from './interceptors';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, TripCreateComponent],
-  bootstrap: [AppComponent],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    ReactiveFormsModule,
-    NgbModule,
-    FormsModule,
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent,
+    HomeComponent,
+    LoginComponent,
+    TripCreateComponent,
   ],
+  bootstrap: [AppComponent],
+  imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, NgbModule, FormsModule],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })
 export class AppModule {}

@@ -1,6 +1,6 @@
 export interface TripDto {
-    id: number;
-    name: string;
-    startDate: Date;
-    endDate: Date;
+  id: number;
+  name: string;
+  startDate: Date;
+  endDate: Date;
 }

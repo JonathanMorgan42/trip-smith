@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import {TripService} from "../../../services/tripService";
-import {TripCreateDto} from "../../../dtos/TripCreateDto";
+import { TripService } from '../../../services/tripService';
+import { TripCreateDto } from '../../../dtos/TripCreateDto';
 
 @Component({
   selector: 'app-create-trips',
@@ -10,7 +10,6 @@ import {TripCreateDto} from "../../../dtos/TripCreateDto";
   styleUrl: './trip-create.component.scss',
   standalone: false,
 })
-
 export class TripCreateComponent implements OnInit {
   tripForm: FormGroup;
   isSubmitting = false;
@@ -18,22 +17,24 @@ export class TripCreateComponent implements OnInit {
   successMessage: string | null = null;
 
   constructor(
-      private fb: FormBuilder,
-      private tripService: TripService,
-      private router: Router
+    private fb: FormBuilder,
+    private tripService: TripService,
+    private router: Router,
   ) {
-    this.tripForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(3)]],
-      startDate: ['', [Validators.required]],
-      endDate: ['', [Validators.required]]
-    }, { validators: this.dateDifferenceValidator });
+    this.tripForm = this.fb.group(
+      {
+        name: ['', [Validators.required, Validators.minLength(3)]],
+        startDate: ['', [Validators.required]],
+        endDate: ['', [Validators.required]],
+      },
+      { validators: this.dateDifferenceValidator },
+    );
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   // Custom validator to ensure end date is after start date
-  private dateDifferenceValidator(group: FormGroup): {[key: string]: any} | null {
+  private dateDifferenceValidator(group: FormGroup): { [key: string]: any } | null {
     const start = group.get('startDate')?.value;
     const end = group.get('endDate')?.value;
 
@@ -52,17 +53,17 @@ export class TripCreateComponent implements OnInit {
       const tripData: TripCreateDto = {
         name: this.tripForm.get('name')?.value,
         startDate: this.tripForm.get('startDate')?.value,
-        endDate: this.tripForm.get('endDate')?.value
+        endDate: this.tripForm.get('endDate')?.value,
       };
 
       this.tripService.createTrip(tripData).subscribe({
-        next: (response) => {
+        next: response => {
           this.router.navigate(['/trips/list']);
         },
-        error: (error) => {
+        error: error => {
           this.errorMessage = error;
           this.isSubmitting = false;
-        }
+        },
       });
     } else {
       this.markFormGroupTouched(this.tripForm);

@@ -8,9 +8,8 @@ describe('TripCreateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TripCreateComponent]
-    })
-    .compileComponents();
+      imports: [TripCreateComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TripCreateComponent);
     component = fixture.componentInstance;

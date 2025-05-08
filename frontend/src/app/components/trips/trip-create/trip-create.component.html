@@ -1,75 +1,90 @@
 <div class="container mt-4">
-    <h2>Create New Trip</h2>
+  <h2>Create New Trip</h2>
 
-    <form [formGroup]="tripForm" (ngSubmit)="onSubmit()" class="mt-3">
-        <!-- Name Field -->
-        <div class="mb-3">
-            <label for="name" class="form-label">Trip Name</label>
-            <input
-                    type="text"
-                    class="form-control"
-                    id="name"
-                    formControlName="name"
-                    [class.is-invalid]="tripForm.get('name')?.invalid && tripForm.get('name')?.touched"
-            >
-            <div class="invalid-feedback" *ngIf="tripForm.get('name')?.errors?.['required'] && tripForm.get('name')?.touched">
-                Trip name is required
-            </div>
-            <div class="invalid-feedback" *ngIf="tripForm.get('name')?.errors?.['minlength'] && tripForm.get('name')?.touched">
-                Trip name must be at least 3 characters long
-            </div>
-        </div>
+  <form [formGroup]="tripForm" (ngSubmit)="onSubmit()" class="mt-3">
+    <!-- Name Field -->
+    <div class="mb-3">
+      <label for="name" class="form-label">Trip Name</label>
+      <input
+        type="text"
+        class="form-control"
+        id="name"
+        formControlName="name"
+        [class.is-invalid]="tripForm.get('name')?.invalid && tripForm.get('name')?.touched"
+      />
+      <div
+        class="invalid-feedback"
+        *ngIf="tripForm.get('name')?.errors?.['required'] && tripForm.get('name')?.touched"
+      >
+        Trip name is required
+      </div>
+      <div
+        class="invalid-feedback"
+        *ngIf="tripForm.get('name')?.errors?.['minlength'] && tripForm.get('name')?.touched"
+      >
+        Trip name must be at least 3 characters long
+      </div>
+    </div>
 
-        <!-- Start Date Field -->
-        <div class="mb-3">
-            <label for="startDate" class="form-label">Start Date</label>
-            <input
-                    type="date"
-                    class="form-control"
-                    id="startDate"
-                    formControlName="startDate"
-                    [class.is-invalid]="tripForm.get('startDate')?.invalid && tripForm.get('startDate')?.touched"
-            >
-            <div class="invalid-feedback" *ngIf="tripForm.get('startDate')?.errors?.['required'] && tripForm.get('startDate')?.touched">
-                Start date is required
-            </div>
-        </div>
+    <!-- Start Date Field -->
+    <div class="mb-3">
+      <label for="startDate" class="form-label">Start Date</label>
+      <input
+        type="date"
+        class="form-control"
+        id="startDate"
+        formControlName="startDate"
+        [class.is-invalid]="
+          tripForm.get('startDate')?.invalid && tripForm.get('startDate')?.touched
+        "
+      />
+      <div
+        class="invalid-feedback"
+        *ngIf="
+          tripForm.get('startDate')?.errors?.['required'] && tripForm.get('startDate')?.touched
+        "
+      >
+        Start date is required
+      </div>
+    </div>
 
-        <!-- End Date Field -->
-        <div class="mb-3">
-            <label for="endDate" class="form-label">End Date</label>
-            <input
-                    type="date"
-                    class="form-control"
-                    id="endDate"
-                    formControlName="endDate"
-                    [class.is-invalid]="(tripForm.get('endDate')?.invalid || tripForm.errors?.['dateInvalid']) && tripForm.get('endDate')?.touched"
-            >
-            <div class="invalid-feedback" *ngIf="tripForm.get('endDate')?.errors?.['required'] && tripForm.get('endDate')?.touched">
-                End date is required
-            </div>
-            <div class="invalid-feedback" *ngIf="tripForm.errors?.['dateInvalid']">
-                End date must be after start date
-            </div>
-        </div>
+    <!-- End Date Field -->
+    <div class="mb-3">
+      <label for="endDate" class="form-label">End Date</label>
+      <input
+        type="date"
+        class="form-control"
+        id="endDate"
+        formControlName="endDate"
+        [class.is-invalid]="
+          (tripForm.get('endDate')?.invalid || tripForm.errors?.['dateInvalid']) &&
+          tripForm.get('endDate')?.touched
+        "
+      />
+      <div
+        class="invalid-feedback"
+        *ngIf="tripForm.get('endDate')?.errors?.['required'] && tripForm.get('endDate')?.touched"
+      >
+        End date is required
+      </div>
+      <div class="invalid-feedback" *ngIf="tripForm.errors?.['dateInvalid']">
+        End date must be after start date
+      </div>
+    </div>
 
-        <!-- Error Message -->
-        <div *ngIf="errorMessage" class="alert alert-danger mt-3">
-            {{ errorMessage }}
-        </div>
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="alert alert-danger mt-3">
+      {{ errorMessage }}
+    </div>
 
-        <!-- Success Message -->
-        <div *ngIf="successMessage" class="alert alert-success mt-3">
-            {{ successMessage }}
-        </div>
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="alert alert-success mt-3">
+      {{ successMessage }}
+    </div>
 
-        <!-- Submit Button -->
-        <button
-                type="submit"
-                class="btn btn-primary"
-                [disabled]="tripForm.invalid || isSubmitting"
-        >
-            {{ isSubmitting ? 'Creating...' : 'Create Trip' }}
-        </button>
-    </form>
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-primary" [disabled]="tripForm.invalid || isSubmitting">
+      {{ isSubmitting ? 'Creating...' : 'Create Trip' }}
+    </button>
+  </form>
 </div>
