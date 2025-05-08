@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
-import java.util.Optional;
 
 @Service
 public class TripServiceImpl implements TripService {
@@ -31,6 +30,23 @@ public class TripServiceImpl implements TripService {
         if (trip == null) {
             throw new IllegalArgumentException("Trip must not be null");
         }
+
+        if (trip.getStartDate() == null || trip.getEndDate() == null) {
+            throw new IllegalArgumentException("Start date and end date must not be null");
+        }
+
+        if (trip.getEndDate().isBefore(trip.getStartDate())) {
+            throw new IllegalArgumentException("End date must be after start date");
+        }
+
+        if (trip.getName() == null || trip.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Trip name must not be empty");
+        }
+
+        if (trip.getName().length() > 100) {
+            throw new IllegalArgumentException("Trip name must not exceed 100 characters");
+        }
+
         return tripRepository.save(trip);
     }
 
