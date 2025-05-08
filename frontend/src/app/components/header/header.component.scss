@@ -1,0 +1,42 @@
+.navbar {
+  background-color: var(--bg-header);
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  &_logo img {
+    height: 4rem;
+  }
+
+  &_menu {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &_button {
+    background-color: var(--bg-main);
+    color: var(--text-color);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: var(--accent1);
+    }
+  }
+
+  &_icon {
+    width: 2rem;
+    height: 2rem;
+    background-color: var(--bg-main);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
