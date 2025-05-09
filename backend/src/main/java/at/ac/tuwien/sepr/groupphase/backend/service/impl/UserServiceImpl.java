@@ -9,14 +9,13 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import jakarta.validation.Validator;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.FatalBeanException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -41,18 +40,15 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
-    private final Validator validator;
 
     @Autowired
-    public UserServiceImpl(UserRepository userRepository, UserDetailsService userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
-                           Validator validator) {
+    public UserServiceImpl(UserRepository userRepository, UserDetailsService userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.userDetailsService = userDetailsService;
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
-        this.validator = validator;
     }
 
     @Override
@@ -68,14 +64,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public String login(UserLoginDto userLoginDto) throws AuthenticationException {
-        var validations = validator.validate(userLoginDto);
-
-        if (!validations.isEmpty()) {
-            LOGGER.debug("Invalid login request with email {}", userLoginDto.email());
-            throw new BadCredentialsException("Invalid login credentials: Validation failed");
-        }
-
+    public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
                 userLoginDto.email(),
@@ -96,7 +85,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public String register(UserRegisterDto userRegisterDto) throws ConflictException {
+    public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
         String email;
         try {
             email = userRepository.save(userMapper.toEntity(

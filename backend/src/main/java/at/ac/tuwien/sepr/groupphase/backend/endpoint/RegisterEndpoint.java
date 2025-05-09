@@ -45,7 +45,7 @@ public class RegisterEndpoint {
      */
     @PostMapping(produces = "text/plain")
     @PermitAll
-    public String register(@RequestBody @Valid UserRegisterDto userRegisterDto) throws ConflictException {
+    public String register(@RequestBody UserRegisterDto userRegisterDto) throws ConflictException {
         LOGGER.info("POST /api/v1/register body: [username={}, email={}, password=********]", userRegisterDto.username(), userRegisterDto.email());
         return userService.register(userRegisterDto);
     }
