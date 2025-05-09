@@ -38,11 +38,11 @@ export class RegisterComponent implements OnInit {
   onSubmit() {
     this.submitted = true;
     if (this.registrationForm.valid) {
-      const authRequest: RegistrationRequest = new RegistrationRequest(
-        this.registrationForm.controls.username.value,
-        this.registrationForm.controls.email.value,
-        this.registrationForm.controls.password.value,
-      );
+      const authRequest: RegistrationRequest = {
+        username: this.registrationForm.controls.username.value,
+        email: this.registrationForm.controls.email.value,
+        password: this.registrationForm.controls.password.value,
+      };
       this.registerUser(authRequest);
     } else {
       console.log('Invalid input');
