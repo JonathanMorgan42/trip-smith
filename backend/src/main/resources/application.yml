@@ -53,6 +53,11 @@ security:
     # 12 hours in milliseconds
     expiration-time: 43200000
 
+app:
+  oauth2:
+    frontend-redirect-url: "http://localhost:4200/#/login/oauth2/success"
+
+
 management:
   server:
     port: 8081

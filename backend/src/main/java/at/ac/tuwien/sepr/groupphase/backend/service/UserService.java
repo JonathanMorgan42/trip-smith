@@ -29,4 +29,12 @@ public interface UserService {
      * @return the JWT, if successful
      */
     String register(UserRegisterDto userRegisterDto);
+
+    /**
+     * Creates a new user who has authenticated via an OAuth2 provider.
+     *
+     * @param userToCreate The ApplicationUser entity pre-filled with details from OAuth provider.
+     */
+    void createOauthUser(ApplicationUser userToCreate);
+
 }

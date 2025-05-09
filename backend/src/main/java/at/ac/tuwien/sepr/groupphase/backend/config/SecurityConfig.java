@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtAuthorizationFilter;
+import at.ac.tuwien.sepr.groupphase.backend.security.oauth.Oauth2LoginSuccessHandler;
+import at.ac.tuwien.sepr.groupphase.backend.security.oauth.OidcUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,10 +26,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class SecurityConfig {
     private final JwtAuthorizationFilter jwtAuthorizationFilter;
+    private final OidcUserService oidcUserService;
+    private final Oauth2LoginSuccessHandler oauth2LoginSuccessHandler;
+
+
 
     @Autowired
-    public SecurityConfig(JwtAuthorizationFilter jwtAuthorizationFilter) {
+    public SecurityConfig(JwtAuthorizationFilter jwtAuthorizationFilter, OidcUserService oidcUserService, Oauth2LoginSuccessHandler oauth2LoginSuccessHandler) {
         this.jwtAuthorizationFilter = jwtAuthorizationFilter;
+        this.oidcUserService = oidcUserService;
+        this.oauth2LoginSuccessHandler = oauth2LoginSuccessHandler;
     }
 
     @Bean
@@ -39,7 +47,15 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/authentication").permitAll()
                 .requestMatchers("/api/v1/register").permitAll()
                 .requestMatchers("/api/v1/error").permitAll()
+                .requestMatchers("/oauth2/**").permitAll()
+                .requestMatchers("/login/**").permitAll()
                 .anyRequest().authenticated()
+            )
+            .oauth2Login(oauth -> oauth
+                .userInfoEndpoint(userInfo -> userInfo
+                    .oidcUserService(oidcUserService)
+                )
+                .successHandler(oauth2LoginSuccessHandler)
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(ex -> ex

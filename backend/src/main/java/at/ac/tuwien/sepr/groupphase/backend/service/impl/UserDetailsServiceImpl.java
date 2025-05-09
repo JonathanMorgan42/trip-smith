@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
 import org.slf4j.Logger;
@@ -43,7 +44,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         LOGGER.debug("loadUserByUsername({})", email);
         try {
             ApplicationUser applicationUser = userRepositoryDao.getByEmail(email);
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
+            if (applicationUser.getAuthProvider() == AuthProvider.LOCAL) {
+                return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
+            } else if (applicationUser.getAuthProvider() == AuthProvider.GOOGLE) {
+                return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), "OAUTH2_USER", grantedAuthorities);
+            } else {
+                throw new NotFoundException(applicationUser.getEmail());
+            }
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }

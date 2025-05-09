@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
@@ -13,6 +14,7 @@ import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -42,7 +44,7 @@ public class UserServiceImpl implements UserService {
     private final Validator validator;
 
     @Autowired
-    public UserServiceImpl(UserRepositoryDao userRepositoryDao, UserDetailsServiceImpl userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
+    public UserServiceImpl(UserRepositoryDao userRepositoryDao, UserDetailsServiceImpl userDetailsService, @Lazy AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
                            Validator validator) {
         this.userRepositoryDao = userRepositoryDao;
         this.userDetailsService = userDetailsService;
@@ -72,6 +74,16 @@ public class UserServiceImpl implements UserService {
         if (!validations.isEmpty()) {
             LOGGER.debug("Invalid login request with email {}", userLoginDto.email());
             throw new BadCredentialsException("Invalid login credentials: Validation failed");
+        }
+
+        ApplicationUser applicationUser = userRepositoryDao.getByEmail(userLoginDto.email());
+        if (applicationUser == null) {
+            LOGGER.debug("Login attempt failed: email not found {}", userLoginDto.email());
+            throw new BadCredentialsException("Invalid login credentials");
+        }
+        if (applicationUser.getAuthProvider() != AuthProvider.LOCAL) {
+            LOGGER.debug("Login attempt failed: wrong provider for {}", userLoginDto.email());
+            throw new BadCredentialsException("Invalid login provider");
         }
 
         Authentication authentication = authenticationManager.authenticate(
@@ -127,5 +139,19 @@ public class UserServiceImpl implements UserService {
             .toList();
 
         return jwtTokenizer.getAuthToken(email, roles);
+    }
+
+
+    @Override
+    public void createOauthUser(ApplicationUser applicationUser) {
+        try {
+            userRepositoryDao.createOauth2User(applicationUser);
+        } catch (ConflictException | DataIntegrityViolationException e) {
+            LOGGER.error("UserServiceImpl: Conflict or Data Integrity issue for {}: {}", applicationUser.getEmail(), e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            LOGGER.error("UserServiceImpl: Unexpected exception during createOAuthUser for {}: {}", applicationUser.getEmail(), e.getMessage(), e);
+            throw e;
+        }
     }
 }

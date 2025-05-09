@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.dto.ApplicationUserRegisterDto;
@@ -33,7 +34,7 @@ public class UserRepositoryJdbcDao implements UserRepositoryDao {
      * Constructor for UserRepositoryJdbcDao.
      *
      * @param userRepository the UserRepository instance used for accessing user data
-     * @param userMapper the UserMapper instance used for mapping between entities and DTOs
+     * @param userMapper     the UserMapper instance used for mapping between entities and DTOs
      */
     @Autowired
     public UserRepositoryJdbcDao(UserRepository userRepository, UserMapper userMapper) {
@@ -61,7 +62,9 @@ public class UserRepositoryJdbcDao implements UserRepositoryDao {
         LOGGER.trace("createUser([username={}, email={}, password=*********])", applicationUserRegisterDto.username(), applicationUserRegisterDto.email());
         ApplicationUser applicationUser;
         try {
-            applicationUser = userRepository.save(userMapper.toEntity(applicationUserRegisterDto));
+            applicationUser = userMapper.toEntity(applicationUserRegisterDto);
+            applicationUser.setAuthProvider(AuthProvider.LOCAL);
+            userRepository.save(applicationUser);
         } catch (DataIntegrityViolationException e) {
             LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
             throw new DataIntegrityViolationException("User with this email or username already exists");
@@ -73,5 +76,31 @@ public class UserRepositoryJdbcDao implements UserRepositoryDao {
         }
 
         return applicationUser;
+    }
+
+    @Override
+    public ApplicationUser createOauth2User(ApplicationUser applicationUser) {
+        LOGGER.trace("createUser([username={}, email={}, auth Provider={})", applicationUser.getUsername(), applicationUser.getEmail(), applicationUser.getAuthProvider());
+        ApplicationUser savedUser;
+        try {
+            savedUser = userRepository.save(applicationUser);
+            if (savedUser.getId() != null) {
+                LOGGER.info("UserRepositoryJdbcDao: Successfully saved ApplicationUser. ID: {}, Email: {}", savedUser.getId(), savedUser.getEmail());
+            } else {
+                LOGGER.error("UserRepositoryJdbcDao: userRepository.save() returned null for email: {}", applicationUser.getEmail());
+            }
+        } catch (DataIntegrityViolationException e) {
+            LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
+            throw new DataIntegrityViolationException("User with this email or username already exists");
+        } catch (Exception e) {
+            LOGGER.error("Generic exception during save for email {}: {}", applicationUser.getEmail(), e.getMessage());
+            throw e;
+        }
+
+        if (savedUser.getId() == null) {
+            LOGGER.error("User created but no key returned");
+            throw new FatalBeanException("User created but no key returned");
+        }
+        return savedUser;
     }
 }

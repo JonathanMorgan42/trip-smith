@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+
 
 /**
  * Represents a user entity with fields for user identification.
@@ -14,13 +17,16 @@ public class ApplicationUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @jakarta.persistence.Column(unique = true)
+    @jakarta.persistence.Column()
     private String username;
 
     @jakarta.persistence.Column(unique = true)
     private String email;
 
     private String password;
+
+    @Enumerated(EnumType.STRING)
+    private AuthProvider authProvider;
 
     public Long getId() {
         return id;
@@ -52,5 +58,13 @@ public class ApplicationUser {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public AuthProvider getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(AuthProvider authProvider) {
+        this.authProvider = authProvider;
     }
 }

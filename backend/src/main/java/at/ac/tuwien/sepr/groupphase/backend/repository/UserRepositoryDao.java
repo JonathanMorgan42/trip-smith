@@ -41,4 +41,13 @@ public interface UserRepositoryDao {
      * @return the newly created ApplicationUser entity
      */
     ApplicationUser createUser(ApplicationUserRegisterDto applicationUserRegisterDto);
+
+    /**
+     * Creates a new application user authenticated via an external OAuth2 provider.
+     * This method should be used exclusively for users signing in through services like Google or GitHub.
+     *
+     * @param applicationUser the user entity containing OAuth2-authenticated user information (e.g., email, username)
+     * @return the newly created ApplicationUser entity
+     */
+    ApplicationUser createOauth2User(ApplicationUser applicationUser);
 }
