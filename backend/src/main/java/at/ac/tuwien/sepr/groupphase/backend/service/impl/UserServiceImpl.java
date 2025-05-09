@@ -93,7 +93,7 @@ public class UserServiceImpl implements UserService {
                 passwordEncoder.encode(userRegisterDto.password())
             )).getEmail();
         } catch (DataIntegrityViolationException e) {
-            // if conflict occurred during insertion to the database: check if it was due to email first
+            // if a conflict occurred during insertion to the database: check if it was due to email first
             if (userRepository.existsByEmail(userRegisterDto.email())) {
                 LOGGER.debug("User creation failed: Email already exists");
                 throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
