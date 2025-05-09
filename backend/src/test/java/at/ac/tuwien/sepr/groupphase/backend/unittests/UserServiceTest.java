@@ -3,16 +3,20 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -22,15 +26,31 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
-    /*@Mock
-    private UserRepositoryDao userRepository;
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private UserDetailsService userDetailsService;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
+
     @Mock
     private PasswordEncoder passwordEncoder;
+
     @Mock
     private JwtTokenizer jwtTokenizer;
 
+    @Mock
+    private UserMapper userMapper;
+
     @InjectMocks
-    UserServiceImpl userService;
+    private UserServiceImpl userService;
+
+    @BeforeEach
+    public void setUp() {
+        Mockito.when(passwordEncoder.encode("password")).thenReturn("hashedPassword");
+    }
 
     @Test
     public void UserService_loadUserByEmail_success() {
@@ -74,5 +94,5 @@ public class UserServiceTest {
         Mockito.when(jwtTokenizer.getAuthToken("traveler", List.of("ROLE_USER"))).thenReturn("authtoken");
 
         assertThrows(BadCredentialsException.class, () -> userService.login(userLoginDto));
-    }*/
+    }
 }
