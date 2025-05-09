@@ -1,10 +1,10 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { AuthRequest } from '../../../dtos/auth-request';
 import { AuthFormModel } from '../../../shared/models/auth-form.model';
 import { HttpStatusCode } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -21,7 +21,6 @@ export class LoginComponent implements OnInit {
   constructor(
     private formBuilder: UntypedFormBuilder,
     private authService: AuthService,
-    private router: Router,
   ) {
     this.loginForm = AuthFormModel.createLogin(this.formBuilder);
   }
@@ -78,6 +77,10 @@ export class LoginComponent implements OnInit {
 
   get validPassword() {
     return !this.loginForm.get('password').touched || this.loginForm.get('password').valid;
+  }
+
+  loginWithGoogle(): void {
+    window.location.href = environment.googleAuthUrl;
   }
 
   protected readonly AuthFormModel = AuthFormModel;
