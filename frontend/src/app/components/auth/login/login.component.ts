@@ -7,7 +7,6 @@ import { HttpStatusCode } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
 
-
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',

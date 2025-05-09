@@ -15,7 +15,15 @@ import { RegisterComponent } from './components/auth/register/register.component
 import { AuthComponent } from './components/auth/auth.component';
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, RegisterComponent, AuthComponent],
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent,
+    HomeComponent,
+    LoginComponent,
+    RegisterComponent,
+    AuthComponent,
+  ],
   bootstrap: [AppComponent],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, NgbModule, FormsModule],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],

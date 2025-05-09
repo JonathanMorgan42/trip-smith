@@ -10,9 +10,7 @@ import { UserService } from '../../services/user.service';
 export class HomeComponent implements OnInit {
   text: string;
 
-  constructor(
-    public userService: UserService,
-  ) {}
+  constructor(public userService: UserService) {}
 
   ngOnInit() {
     this.initUsername();
