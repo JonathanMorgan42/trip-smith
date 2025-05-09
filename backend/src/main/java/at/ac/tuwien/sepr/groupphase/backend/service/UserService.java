@@ -31,4 +31,11 @@ public interface UserService {
      * @return the JWT, if successful
      */
     String register(UserRegisterDto userRegisterDto);
+
+    /**
+     * Gets the currently logged-in user.
+     *
+     * @return The current user that is logged in.
+     */
+    ApplicationUser getCurrentUser();
 }
