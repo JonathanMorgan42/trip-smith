@@ -1,10 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { AuthFormModel } from '../../../shared/models/auth-form.model';
-import { CommonModule } from '@angular/common';
 import { RegistrationRequest } from '../../../dtos/registration-request';
-import { RegisterService } from '../../../services/register.service';
+import { UserService } from '../../../services/user.service';
 
 @Component({
   selector: 'app-register',
@@ -19,8 +17,7 @@ export class RegisterComponent implements OnInit {
 
   constructor(
     private formBuilder: UntypedFormBuilder,
-    private registerService: RegisterService,
-    private router: Router,
+    private userService: UserService,
   ) {
     this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
   }
@@ -51,7 +48,7 @@ export class RegisterComponent implements OnInit {
 
   private registerUser(registerRequest: RegistrationRequest) {
     console.log('Try to register user: ' + registerRequest.email);
-    this.registerService.registerUser(registerRequest).subscribe({
+    this.userService.registerUser(registerRequest).subscribe({
       next: () => {
         console.log('Successfully registered user: ' + registerRequest.email);
       },

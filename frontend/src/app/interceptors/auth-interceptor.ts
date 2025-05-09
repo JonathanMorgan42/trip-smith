@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { AuthService } from '../services/auth.service';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
+import { UserService } from '../services/user.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   constructor(
-    private authService: AuthService,
+    private userService: UserService,
     private globals: Globals,
   ) {}
 
@@ -20,7 +20,7 @@ export class AuthInterceptor implements HttpInterceptor {
     }
 
     const authReq = req.clone({
-      headers: req.headers.set('Authorization', 'Bearer ' + this.authService.getToken()),
+      headers: req.headers.set('Authorization', 'Bearer ' + this.userService.getToken()),
     });
 
     return next.handle(authReq);
