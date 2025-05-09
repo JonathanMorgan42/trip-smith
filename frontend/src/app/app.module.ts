@@ -13,6 +13,7 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { AuthComponent } from './components/auth/auth.component';
+import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 
 @NgModule({
   declarations: [
@@ -23,6 +24,7 @@ import { AuthComponent } from './components/auth/auth.component';
     LoginComponent,
     RegisterComponent,
     AuthComponent,
+    TripCreateComponent,
   ],
   bootstrap: [AppComponent],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, NgbModule, FormsModule],
