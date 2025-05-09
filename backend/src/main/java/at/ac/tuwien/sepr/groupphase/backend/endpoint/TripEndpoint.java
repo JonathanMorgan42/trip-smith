@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/trips")
@@ -31,6 +32,7 @@ public class TripEndpoint {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("isAuthenticated()")
     public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
         Trips trip = tripMapper.tripCreateDtoToEntity(tripCreateDto);
         Trips createdTrip = tripService.createTrip(trip);
@@ -38,6 +40,7 @@ public class TripEndpoint {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public TripDetailDto getTrip(@PathVariable("id") Long id) {
         Trips trip = tripService.getTripById(id);
         return tripMapper.entityToTripDetailDto(trip);
