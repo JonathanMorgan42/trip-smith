@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.annotation.security.PermitAll;
+import jakarta.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -29,12 +30,10 @@ public class LoginEndpoint {
     @PermitAll
     public String login(@RequestBody UserLoginDto userLoginDto) throws BadCredentialsException {
         LOGGER.info("POST /api/v1/register body: [email={}, password=********]", userLoginDto.email());
-
         try {
             return userService.login(userLoginDto);
-        } catch (AuthenticationException e) {
-            LOGGER.debug("Authentication failed for user with email {}: {}", userLoginDto.email(), e.getMessage());
-            throw new BadCredentialsException("Invalid credentials");
+        } catch (ValidationException e) {
+            throw new BadCredentialsException("Invalid credentials: " + e.getMessage());
         }
     }
 }
