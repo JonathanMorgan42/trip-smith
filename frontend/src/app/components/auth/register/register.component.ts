@@ -99,9 +99,5 @@ export class RegisterComponent implements OnInit {
     return !(!serverErrors && serverErrors.length !== 0);
   }
 
-  get passwordMismatch() {
-    return this.registrationForm.errors?.['passwordMismatch'] === true;
-  }
-
   protected readonly AuthFormModel = AuthFormModel;
 }
