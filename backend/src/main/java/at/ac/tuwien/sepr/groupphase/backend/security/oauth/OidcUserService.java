@@ -3,11 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.security.oauth;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -23,8 +24,17 @@ import java.util.Map;
 public class OidcUserService extends org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    @Autowired private UserService userService;
-    @Autowired private UserRepositoryDao userRepositoryDao;
+    private UserService userService;
+    private final UserRepository userRepository;
+
+    public OidcUserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @Autowired
+    public void setUserService(@Lazy UserService userService) {
+        this.userService = userService;
+    }
 
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest) throws OAuth2AuthenticationException {
@@ -51,7 +61,7 @@ public class OidcUserService extends org.springframework.security.oauth2.client.
             toCreate.setPassword(null);
             userService.createOauthUser(toCreate);
 
-            appUser = userRepositoryDao.getByEmail(email);
+            appUser = userRepository.getByEmail(email);
             if (appUser == null) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("user_creation_failed"),
                     "Could not fetch newly created OAuth user " + email);

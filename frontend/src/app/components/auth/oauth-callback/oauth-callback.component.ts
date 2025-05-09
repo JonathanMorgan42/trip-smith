@@ -1,7 +1,7 @@
 // src/app/components/oauth-callback/oauth-callback.component.ts
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../services/auth.service';
+import { UserService } from '../../../services/user.service';
 
 
 @Component({
@@ -13,7 +13,7 @@ export class OAuthCallbackComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private authService: AuthService
+    private userService: UserService
   ) { }
 
   ngOnInit(): void {
@@ -29,7 +29,7 @@ export class OAuthCallbackComponent implements OnInit {
 
       if (token) {
         console.log('Token successfully received from query parameter.');
-        this.authService.setToken(token);
+        this.userService.setToken(token);
 
         this.router.navigate(['/'], { replaceUrl: true });
       } else {

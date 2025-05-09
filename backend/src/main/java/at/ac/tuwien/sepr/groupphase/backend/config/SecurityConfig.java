@@ -46,8 +46,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/v1/authentication").permitAll()
-                .requestMatchers("/api/v1/register").permitAll()
+                .requestMatchers("/api/v1/user/login").permitAll()
+                .requestMatchers("/api/v1/user/register").permitAll()
                 .requestMatchers("/api/v1/error").permitAll()
+                .requestMatchers("/health").permitAll()
+                .requestMatchers("/health/prepareShutdown").permitAll()
                 .requestMatchers("/oauth2/**").permitAll()
                 .requestMatchers("/login/**").permitAll()
                 .anyRequest().authenticated()

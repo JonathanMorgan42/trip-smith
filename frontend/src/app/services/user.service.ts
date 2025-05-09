@@ -22,7 +22,7 @@ export class UserService {
     return localStorage.getItem('authToken');
   }
 
-  private setToken(authResponse: string) {
+  public setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }
 
