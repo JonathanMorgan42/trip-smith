@@ -1,10 +1,12 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { AuthService } from '../../../services/auth.service';
+import { Router } from '@angular/router';
 import { AuthRequest } from '../../../dtos/auth-request';
 import { AuthFormModel } from '../../../shared/models/auth-form.model';
 import { HttpStatusCode } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { UserService } from '../../../services/user.service';
+
 
 @Component({
   selector: 'app-login',
@@ -20,7 +22,8 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private formBuilder: UntypedFormBuilder,
-    private authService: AuthService,
+    private userService: UserService,
+    private router: Router,
   ) {
     this.loginForm = AuthFormModel.createLogin(this.formBuilder);
   }
@@ -50,7 +53,7 @@ export class LoginComponent implements OnInit {
    */
   authenticateUser(authRequest: AuthRequest) {
     console.log('Try to authenticate user: ' + authRequest.email);
-    this.authService.loginUser(authRequest).subscribe({
+    this.userService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
       },

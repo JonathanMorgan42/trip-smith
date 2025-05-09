@@ -1,7 +1,5 @@
-export class RegistrationRequest {
-  constructor(
-    public username: string,
-    public email: string,
-    public password: string,
-  ) {}
+export interface RegistrationRequest {
+  username: string;
+  email: string;
+  password: string;
 }

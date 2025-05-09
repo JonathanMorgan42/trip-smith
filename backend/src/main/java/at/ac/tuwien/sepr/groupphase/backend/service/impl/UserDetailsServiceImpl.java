@@ -3,7 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
@@ -17,23 +17,23 @@ import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 /**
- * This class is used solely for user authentication.
+ * This class is used solely for SpringBoots user authentication.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    // TODO: which authorities should be assigned to a user?
     private static final List<GrantedAuthority> grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
 
-    private final UserRepositoryDao userRepositoryDao;
+    private final UserRepository userRepositoryDao;
 
-    public UserDetailsServiceImpl(UserRepositoryDao userRepositoryDao) {
+    public UserDetailsServiceImpl(UserRepository userRepositoryDao) {
         this.userRepositoryDao = userRepositoryDao;
     }
 
     /**
      * Find a user in the context of Spring Security based on the email address.
+     * Method name predefined by SpringBoot.
      *
      * @param email the email address
      * @return a Spring Security user

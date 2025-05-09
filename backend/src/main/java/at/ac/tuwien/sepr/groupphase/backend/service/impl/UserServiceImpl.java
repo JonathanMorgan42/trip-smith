@@ -7,12 +7,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import jakarta.validation.Validator;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.FatalBeanException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,7 +23,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -35,15 +38,16 @@ import java.util.Map;
 public class UserServiceImpl implements UserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private final UserRepositoryDao userRepositoryDao;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserRepository userRepository;
+    private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
-    private final Validator validator;
 
     @Autowired
+    public UserServiceImpl(UserRepository userRepository, UserDetailsService userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper) {
+        this.userRepository = userRepository;
     public UserServiceImpl(UserRepositoryDao userRepositoryDao, UserDetailsServiceImpl userDetailsService, @Lazy AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
                            Validator validator) {
         this.userRepositoryDao = userRepositoryDao;
@@ -56,9 +60,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ApplicationUser findApplicationUserByEmail(String email) {
+    public ApplicationUser findApplicationUserByEmail(String email) throws NotFoundException {
         LOGGER.debug("findApplicationUserByEmail({})", email);
-        ApplicationUser applicationUser = userRepositoryDao.getByEmail(email);
+        ApplicationUser applicationUser = userRepository.getByEmail(email);
         if (applicationUser != null) {
             return applicationUser;
         }
@@ -68,6 +72,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
     public String login(UserLoginDto userLoginDto) throws AuthenticationException {
         var validations = validator.validate(userLoginDto);
 
@@ -93,44 +98,33 @@ public class UserServiceImpl implements UserService {
             )
         );
 
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         List<String> roles = authentication.getAuthorities()
             .stream()
             .map(GrantedAuthority::getAuthority)
             .toList();
 
         return jwtTokenizer.getAuthToken(
-            userDetails.getUsername(),
+            ((UserDetails) authentication.getPrincipal()).getUsername(),
             roles
         );
     }
 
     @Override
-    public String register(UserRegisterDto userRegisterDto) throws ConflictException {
+    public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
         String email;
         try {
-            email = userRepositoryDao.createUser(userMapper.toApplicationUserRegisterDto(
+            email = userRepository.save(userMapper.toEntity(
                 userRegisterDto,
                 passwordEncoder.encode(userRegisterDto.password())
             )).getEmail();
         } catch (DataIntegrityViolationException e) {
-            Map<String, String> conflicts = new HashMap<>();
-            if (userRepositoryDao.existsByUsername(userRegisterDto.username())) {
-                LOGGER.debug("User creation failed: Username already exists");
-                conflicts.put("username", "Username already exists");
-            }
-
-            if (userRepositoryDao.existsByEmail(userRegisterDto.email())) {
+            // if a conflict occurred during insertion to the database: check if it was due to email first
+            if (userRepository.existsByEmail(userRegisterDto.email())) {
                 LOGGER.debug("User creation failed: Email already exists");
-                conflicts.put("email", "Email already exists");
+                throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
             }
 
-            if (conflicts.isEmpty()) {
-                LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
-                throw new RuntimeException("Unexpected error while registering user", e);
-            }
-
-            throw new ConflictException("Registration failed due to constraint violation", conflicts);
+            throw new FatalBeanException("Unexpected conflict during user registration", e);
         }
 
         List<String> roles = userDetailsService.loadUserByUsername(email)
@@ -139,6 +133,12 @@ public class UserServiceImpl implements UserService {
             .toList();
 
         return jwtTokenizer.getAuthToken(email, roles);
+    }
+
+    @Override
+    public ApplicationUser getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.getByEmail(email);
     }
 
 

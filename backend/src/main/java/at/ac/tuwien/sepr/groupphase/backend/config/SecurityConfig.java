@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtAuthorizationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.Oauth2LoginSuccessHandler;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.OidcUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +64,13 @@ public class SecurityConfig {
                     response.sendError(HttpStatus.UNAUTHORIZED.value(), "Unauthorized")))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(httpSecurityHeadersConfigurer -> httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+            .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.getWriter().write("Authentication required");
+                })
+            )
             .build();
     }
 

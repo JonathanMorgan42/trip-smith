@@ -17,7 +17,6 @@ public class ApplicationUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @jakarta.persistence.Column()
     private String username;
 
     @jakarta.persistence.Column(unique = true)
@@ -27,6 +26,16 @@ public class ApplicationUser {
 
     @Enumerated(EnumType.STRING)
     private AuthProvider authProvider;
+
+    public ApplicationUser() {
+
+    }
+
+    public ApplicationUser(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
 
     public Long getId() {
         return id;

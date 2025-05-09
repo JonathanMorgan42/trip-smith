@@ -1,4 +1,11 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg-header: #0e1c36;
+  --accent1: #afcbff;
+  --accent2: #d4e3f9;
+  --bg-main: #f9fbf2;
+  --text-color: #0e1c36;
+}
+
 body {
-  background-color: whitesmoke;
+  background: linear-gradient(to right, var(--bg-main), var(--bg-main));
 }
