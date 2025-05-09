@@ -87,4 +87,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         return new UsernamePasswordAuthenticationToken(username, null, authorities);
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.equals("/api/v1/user/register") || path.equals("/api/v1/user/login");
+    }
 }

@@ -1,19 +1,56 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-//TODO: replace this class with a correct ApplicationUser Entity implementation
-public class ApplicationUser {
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
+
+/**
+ * Represents a user entity with fields for user identification.
+ */
+@Entity
+public class ApplicationUser {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String username;
+
+    @jakarta.persistence.Column(unique = true)
     private String email;
+
     private String password;
-    private Boolean admin;
+
+    @Enumerated(EnumType.STRING)
+    private AuthProvider authProvider;
 
     public ApplicationUser() {
+
     }
 
-    public ApplicationUser(String email, String password, Boolean admin) {
+    public ApplicationUser(String username, String email, String password) {
+        this.username = username;
         this.email = email;
         this.password = password;
-        this.admin = admin;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getEmail() {
@@ -32,11 +69,11 @@ public class ApplicationUser {
         this.password = password;
     }
 
-    public Boolean getAdmin() {
-        return admin;
+    public AuthProvider getAuthProvider() {
+        return authProvider;
     }
 
-    public void setAdmin(Boolean admin) {
-        this.admin = admin;
+    public void setAuthProvider(AuthProvider authProvider) {
+        this.authProvider = authProvider;
     }
 }

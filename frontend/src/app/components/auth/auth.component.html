@@ -1,0 +1,10 @@
+<app-login (onRegister)="openRegister()"></app-login>
+<ng-template #registerModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="modal-basic-title">Register</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body pt-0 mt-3">
+    <app-register></app-register>
+  </div>
+</ng-template>

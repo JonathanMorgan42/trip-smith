@@ -2,11 +2,15 @@ logging:
   file.name: ./log/backend.log
   level:
     root: INFO
+    at: DEBUG
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
   pattern:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
 
 spring:
+  h2:
+    console:
+      enabled: true
   datasource:
     url: jdbc:h2:file:./database/db;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -21,12 +25,26 @@ spring:
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
     # follow this link: https://bit.ly/2LaX9ku
     open-in-view: false
+  security:
+    oauth2:
+          client:
+            registration:
+              google:
+                client-id: "our client ID"
+                client-secret: "our client Secret"
+                scope: openid, profile, email
+            provider:
+              google:
+                authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+                token-uri: https://oauth2.googleapis.com/token
+                user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+                user-name-attribute: sub
 
 security:
   auth:
     header: Authorization
     prefix: "Bearer "
-    login-uri: /api/v1/authentication
+    login-uri: /api/v1/user/login
   jwt:
     secret: ?E(H+MbQeThWmZq4t7w!z%C*F-J@NcRfUjXn2r5u8x/A?D(G+KbPdSgVkYp3s6v9
     type: JWT
@@ -34,6 +52,11 @@ security:
     audience: secure-app
     # 12 hours in milliseconds
     expiration-time: 43200000
+
+app:
+  oauth2:
+    frontend-redirect-url: "http://localhost:4200/#/login/oauth2/success"
+
 
 management:
   server:
