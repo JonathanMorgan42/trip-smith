@@ -91,16 +91,12 @@ export class RegisterComponent implements OnInit {
     }
 
     let errors = this.registrationForm.get(field).errors;
-    if (errors !== undefined && errors !== null && errors.length !== 0) {
+    if (!errors && errors.length !== 0) {
       return false;
     }
 
     let serverErrors = this.serverErrors[field];
-    if (serverErrors !== undefined && serverErrors !== null && serverErrors.length !== 0) {
-      return false;
-    }
-
-    return true;
+    return !(!serverErrors && serverErrors.length !== 0);
   }
 
   get passwordMismatch() {
