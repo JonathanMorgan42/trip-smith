@@ -18,7 +18,7 @@ export class UserService {
     private globals: Globals,
   ) {}
 
-  private getToken() {
+  public getToken() {
     return localStorage.getItem('authToken');
   }
 
