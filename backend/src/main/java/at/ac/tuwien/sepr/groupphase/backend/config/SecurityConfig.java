@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/error").permitAll()
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/health/prepareShutdown").permitAll()
+                .requestMatchers("/api/v1/user/public").permitAll()
                 .requestMatchers("/oauth2/**").permitAll()
                 .requestMatchers("/login/**").permitAll()
                 .anyRequest().authenticated()
