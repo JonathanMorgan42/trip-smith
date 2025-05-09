@@ -72,14 +72,13 @@ public class UserServiceImpl implements UserService {
             )
         );
 
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         List<String> roles = authentication.getAuthorities()
             .stream()
             .map(GrantedAuthority::getAuthority)
             .toList();
 
         return jwtTokenizer.getAuthToken(
-            userDetails.getUsername(),
+            ((UserDetails) authentication.getPrincipal()).getUsername(),
             roles
         );
     }
