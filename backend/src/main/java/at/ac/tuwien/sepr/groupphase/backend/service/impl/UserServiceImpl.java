@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepositoryDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Validator;
@@ -22,6 +22,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -34,8 +35,8 @@ import java.util.Map;
 public class UserServiceImpl implements UserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private final UserRepositoryDao userRepositoryDao;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserRepository userRepository;
+    private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
@@ -43,9 +44,9 @@ public class UserServiceImpl implements UserService {
     private final Validator validator;
 
     @Autowired
-    public UserServiceImpl(UserRepositoryDao userRepositoryDao, UserDetailsServiceImpl userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
+    public UserServiceImpl(UserRepository userRepository, UserDetailsService userDetailsService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
                            Validator validator) {
-        this.userRepositoryDao = userRepositoryDao;
+        this.userRepository = userRepository;
         this.userDetailsService = userDetailsService;
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
@@ -57,7 +58,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApplicationUser findApplicationUserByEmail(String email) throws NotFoundException {
         LOGGER.debug("findApplicationUserByEmail({})", email);
-        ApplicationUser applicationUser = userRepositoryDao.getByEmail(email);
+        ApplicationUser applicationUser = userRepository.getByEmail(email);
         if (applicationUser != null) {
             return applicationUser;
         }
@@ -98,13 +99,13 @@ public class UserServiceImpl implements UserService {
     public String register(UserRegisterDto userRegisterDto) throws ConflictException {
         String email;
         try {
-            email = userRepositoryDao.createUser(userMapper.toApplicationUserRegisterDto(
+            email = userRepository.save(userMapper.toEntity(
                 userRegisterDto,
                 passwordEncoder.encode(userRegisterDto.password())
             )).getEmail();
         } catch (DataIntegrityViolationException e) {
             Map<String, String> conflicts = new HashMap<>();
-            if (userRepositoryDao.existsByEmail(userRegisterDto.email())) {
+            if (userRepository.existsByEmail(userRegisterDto.email())) {
                 LOGGER.debug("User creation failed: Email already exists");
                 conflicts.put("email", "Email already exists");
             }
