@@ -22,7 +22,6 @@ import java.util.List;
 public class UserDetailsServiceImpl implements UserDetailsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    // TODO: which authorities should be assigned to a user?
     private static final List<GrantedAuthority> grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
 
     private final UserRepository userRepositoryDao;
