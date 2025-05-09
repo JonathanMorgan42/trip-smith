@@ -93,18 +93,13 @@ public class UserServiceImpl implements UserService {
                 passwordEncoder.encode(userRegisterDto.password())
             )).getEmail();
         } catch (DataIntegrityViolationException e) {
-            Map<String, String> conflicts = new HashMap<>();
+            // if conflict occurred during insertion to the database: check if it was due to email first
             if (userRepository.existsByEmail(userRegisterDto.email())) {
                 LOGGER.debug("User creation failed: Email already exists");
-                conflicts.put("email", "Email already exists");
+                throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
             }
 
-            if (conflicts.isEmpty()) {
-                LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
-                throw new FatalBeanException("Unexpected error while registering user", e);
-            }
-
-            throw new ConflictException("Registration failed due to constraint violation", conflicts);
+            throw new FatalBeanException("Unexpected conflict during user registration", e);
         }
 
         List<String> roles = userDetailsService.loadUserByUsername(email)
