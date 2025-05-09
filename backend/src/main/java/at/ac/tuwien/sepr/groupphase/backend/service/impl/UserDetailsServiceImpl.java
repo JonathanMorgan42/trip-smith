@@ -16,7 +16,7 @@ import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 /**
- * This class is used solely for user authentication.
+ * This class is used solely for SpringBoots user authentication.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
