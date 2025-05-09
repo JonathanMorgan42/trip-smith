@@ -11,7 +11,7 @@
       <ul class="navbar-nav mr-5">
         <a
           class="nav-link"
-          *ngIf="!authService.isLoggedIn()"
+          *ngIf="!userService.isLoggedIn()"
           routerLink="/login"
           routerLinkActive="active"
         >
@@ -32,9 +32,9 @@
         </a>
         <a
           class="nav-link"
-          *ngIf="authService.isLoggedIn()"
+          *ngIf="userService.isLoggedIn()"
           routerLink="/"
-          (click)="authService.logoutUser()"
+          (click)="userService.logoutUser()"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

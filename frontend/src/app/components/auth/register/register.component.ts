@@ -88,12 +88,12 @@ export class RegisterComponent implements OnInit {
     }
 
     let errors = this.registrationForm.get(field).errors;
-    if (!errors && errors.length !== 0) {
+    if (errors && errors.length !== 0) {
       return false;
     }
 
     let serverErrors = this.serverErrors[field];
-    return !(!serverErrors && serverErrors.length !== 0);
+    return !(serverErrors && serverErrors.length !== 0);
   }
 
   protected readonly AuthFormModel = AuthFormModel;

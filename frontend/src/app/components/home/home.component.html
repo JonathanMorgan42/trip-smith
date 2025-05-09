@@ -1,9 +1,9 @@
 <div class="jumbotron mt-5">
-  <div *ngIf="!authService.isLoggedIn()">
+  <div *ngIf="!userService.isLoggedIn()">
     <app-auth></app-auth>
   </div>
 
-  <div *ngIf="authService.isLoggedIn()">
+  <div *ngIf="userService.isLoggedIn()">
     You are logged in! <br />
     {{ text }}
   </div>
