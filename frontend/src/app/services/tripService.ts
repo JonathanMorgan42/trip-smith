@@ -10,7 +10,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class TripService {
-  private readonly apiUrl = `${environment.apiUrl}/trips`;
+  private readonly apiUrl = `/trips`;
 
   constructor(private http: HttpClient) {}
 
@@ -18,7 +18,6 @@ export class TripService {
     return this.http.post<TripDto>(this.apiUrl, tripData).pipe(catchError(this.handleError));
   }
 
-  // TODO: correct?
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'An error occurred';
     if (error.error instanceof ErrorEvent) {

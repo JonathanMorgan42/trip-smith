@@ -33,7 +33,6 @@ export class TripCreateComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  // Custom validator to ensure end date is after start date
   private dateDifferenceValidator(group: FormGroup): { [key: string]: any } | null {
     const start = group.get('startDate')?.value;
     const end = group.get('endDate')?.value;
