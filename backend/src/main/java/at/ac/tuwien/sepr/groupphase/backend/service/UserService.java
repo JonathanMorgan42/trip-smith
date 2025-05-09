@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 public interface UserService {
     /**
@@ -10,8 +11,9 @@ public interface UserService {
      *
      * @param username the email address
      * @return an application user
+     * @throws NotFoundException if the user does not exist
      */
-    ApplicationUser findApplicationUserByEmail(String username);
+    ApplicationUser findApplicationUserByEmail(String username) throws NotFoundException;
 
     /**
      * Log in a user.

@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.FatalBeanException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -54,7 +55,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ApplicationUser findApplicationUserByEmail(String email) {
+    public ApplicationUser findApplicationUserByEmail(String email) throws NotFoundException {
         LOGGER.debug("findApplicationUserByEmail({})", email);
         ApplicationUser applicationUser = userRepositoryDao.getByEmail(email);
         if (applicationUser != null) {
@@ -103,11 +104,6 @@ public class UserServiceImpl implements UserService {
             )).getEmail();
         } catch (DataIntegrityViolationException e) {
             Map<String, String> conflicts = new HashMap<>();
-            if (userRepositoryDao.existsByUsername(userRegisterDto.username())) {
-                LOGGER.debug("User creation failed: Username already exists");
-                conflicts.put("username", "Username already exists");
-            }
-
             if (userRepositoryDao.existsByEmail(userRegisterDto.email())) {
                 LOGGER.debug("User creation failed: Email already exists");
                 conflicts.put("email", "Email already exists");
@@ -115,7 +111,7 @@ public class UserServiceImpl implements UserService {
 
             if (conflicts.isEmpty()) {
                 LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
-                throw new RuntimeException("Unexpected error while registering user", e);
+                throw new FatalBeanException("Unexpected error while registering user", e);
             }
 
             throw new ConflictException("Registration failed due to constraint violation", conflicts);

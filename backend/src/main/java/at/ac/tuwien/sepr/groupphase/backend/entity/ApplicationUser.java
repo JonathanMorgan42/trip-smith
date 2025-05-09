@@ -14,13 +14,22 @@ public class ApplicationUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @jakarta.persistence.Column(unique = true)
     private String username;
 
     @jakarta.persistence.Column(unique = true)
     private String email;
 
     private String password;
+
+    public ApplicationUser() {
+
+    }
+
+    public ApplicationUser(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
 
     public Long getId() {
         return id;

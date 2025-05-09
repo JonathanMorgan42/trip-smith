@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.repository.dto.ApplicationUserRegisterDto;
+import org.springframework.dao.DataIntegrityViolationException;
 
 /**
  * The UserRepositoryDao interface defines the contract for accessing and managing
@@ -39,6 +40,7 @@ public interface UserRepositoryDao {
      *
      * @param applicationUserRegisterDto the data transfer object containing registration details
      * @return the newly created ApplicationUser entity
+     * @throws DataIntegrityViolationException If a conflict occurs during insertion
      */
-    ApplicationUser createUser(ApplicationUserRegisterDto applicationUserRegisterDto);
+    ApplicationUser createUser(ApplicationUserRegisterDto applicationUserRegisterDto) throws DataIntegrityViolationException;
 }

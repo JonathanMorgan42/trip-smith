@@ -57,15 +57,10 @@ public class UserRepositoryJdbcDao implements UserRepositoryDao {
     }
 
     @Override
-    public ApplicationUser createUser(ApplicationUserRegisterDto applicationUserRegisterDto) {
+    public ApplicationUser createUser(ApplicationUserRegisterDto applicationUserRegisterDto) throws DataIntegrityViolationException {
         LOGGER.trace("createUser([username={}, email={}, password=*********])", applicationUserRegisterDto.username(), applicationUserRegisterDto.email());
         ApplicationUser applicationUser;
-        try {
-            applicationUser = userRepository.save(userMapper.toEntity(applicationUserRegisterDto));
-        } catch (DataIntegrityViolationException e) {
-            LOGGER.error("User creation failed due to constraint violation: {}", e.getMessage());
-            throw new DataIntegrityViolationException("User with this email or username already exists");
-        }
+        applicationUser = userRepository.save(userMapper.toEntity(applicationUserRegisterDto));
 
         if (applicationUser.getId() == null) {
             LOGGER.error("User created but no key returned");
