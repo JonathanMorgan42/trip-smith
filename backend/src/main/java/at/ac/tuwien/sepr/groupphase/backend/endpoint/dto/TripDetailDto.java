@@ -1,10 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+
 import java.time.LocalDate;
 
 /**
- * DTO for returning trip details
+ * DTO for returning trip details.
  */
 public class TripDetailDto {
 

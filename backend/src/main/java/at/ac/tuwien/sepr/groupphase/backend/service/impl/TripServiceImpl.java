@@ -57,7 +57,6 @@ public class TripServiceImpl implements TripService {
         if (id == null) {
             throw new IllegalArgumentException("ID must not be null");
         }
-        return tripRepository.findById(id)
-            .orElseThrow(() -> new EntityNotFoundException("Could not find trip with id " + id));
+        return tripRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Could not find trip with id " + id));
     }
 }

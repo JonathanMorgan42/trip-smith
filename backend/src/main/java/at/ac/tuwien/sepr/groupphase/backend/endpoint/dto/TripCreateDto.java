@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * DTO for creating a new trip
+ * DTO for creating a new trip.
  */
 public class TripCreateDto {
 
