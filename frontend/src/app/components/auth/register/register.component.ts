@@ -15,7 +15,7 @@ import { RegisterService } from '../../../services/register.service';
 export class RegisterComponent implements OnInit {
   registrationForm: UntypedFormGroup;
   submitted = false;
-  _serverErrors = {};
+  private _serverErrors = {};
 
   constructor(
     private formBuilder: UntypedFormBuilder,
