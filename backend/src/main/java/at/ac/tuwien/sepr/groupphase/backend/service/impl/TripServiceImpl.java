@@ -1,26 +1,34 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
+import java.nio.file.AccessDeniedException;
 
 @Service
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripRepository tripRepository;
+    private final UserService userService;
 
     @Autowired
-    public TripServiceImpl(TripRepository tripRepository) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService) {
         this.tripRepository = tripRepository;
+        this.userService = userService;
     }
 
     @Override
@@ -59,4 +67,27 @@ public class TripServiceImpl implements TripService {
         }
         return tripRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Could not find trip with id " + id));
     }
+
+
+    @Override
+    @Transactional
+    public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException {
+        LOGGER.debug("Updating trip {}", updateDto);
+        Trips tripToUpdate = getTripById(updateDto.id());
+        if (tripToUpdate != null) {
+            String email = SecurityContextHolder.getContext().getAuthentication().getName();
+            User currentUser = userService.findUserByEmail(email);
+            if(!tripToUpdate.getOwner().equals(currentUser)) {
+                throw new AccessDeniedException("You do not have permission to update this trip");
+            }
+            tripToUpdate.setName(updateDto.name());
+            tripToUpdate.setStartDate(updateDto.startDate());
+            tripToUpdate.setEndDate(updateDto.endDate());
+
+            //TODO: finish
+        }
+        return null;
+    }
+
+
 }

@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.nio.file.AccessDeniedException;
 import java.util.Optional;
 
 public interface TripService {
@@ -24,4 +27,13 @@ public interface TripService {
      * @throws IllegalArgumentException if id is null
      */
     Trips getTripById(Long id);
+
+    /**
+     * Updates the trip specified by the given DTO
+     * with the data contained in the DTO
+     *
+     * @param updateDto Update-data about the trip
+     * @return the details of the trip with updated data
+     */
+    TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException;
 }
