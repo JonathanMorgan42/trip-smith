@@ -9,11 +9,11 @@ public interface UserService {
     /**
      * Find an user based on the email address.
      *
-     * @param username the email address
+     * @param email the email address
      * @return an application user
      * @throws NotFoundException if the user does not exist
      */
-    User findUserByEmail(String username) throws NotFoundException;
+    User findUserByEmail(String email) throws NotFoundException;
 
     /**
      * Log in a user.

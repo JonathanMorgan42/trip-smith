@@ -119,9 +119,9 @@ public class UserEndpointTest {
 
     @Test
     @WithMockUser(username = "testuser@example.com", roles = {"USER"})
-    public void getUsername_whenUserAuthenticated_returnsUsernameAndOk() throws Exception {
+    public void getName_whenUserAuthenticated_returnsNameAndOk() throws Exception {
         User mockAppUser = new User();
-        mockAppUser.setUsername("testuserFromService");
+        mockAppUser.setName("testuserFromService");
         given(userService.getCurrentUser()).willReturn(mockAppUser);
 
         mockMvc.perform(get("/api/v1/user/me")
@@ -131,7 +131,7 @@ public class UserEndpointTest {
     }
 
     @Test
-    public void getUsername_whenUserNotAuthenticated_returnsUnauthorized() throws Exception {
+    public void getName_whenUserNotAuthenticated_returnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/v1/user/me")
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isUnauthorized());

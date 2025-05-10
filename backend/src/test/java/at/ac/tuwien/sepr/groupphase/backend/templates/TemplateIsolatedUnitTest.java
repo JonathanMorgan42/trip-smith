@@ -37,7 +37,7 @@ public class TemplateIsolatedUnitTest {
 
 
         UserDetails result = userService.loadUserByUsername("admin");
-        assertEquals("admin", result.getUsername());
+        assertEquals("admin", result.getName());
         assertEquals("abc", result.getPassword());
         assertTrue(AuthorityUtils.authorityListToSet(result.getAuthorities()).contains("ROLE_ADMIN"));
         assertTrue(AuthorityUtils.authorityListToSet(result.getAuthorities()).contains("ROLE_USER"));

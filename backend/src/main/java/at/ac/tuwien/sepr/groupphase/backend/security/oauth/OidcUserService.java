@@ -56,7 +56,7 @@ public class OidcUserService extends org.springframework.security.oauth2.client.
             User toCreate = new User();
             toCreate.setEmail(email);
             String name = (String) attributes.get("name");
-            toCreate.setUsername(name != null ? name : email);
+            toCreate.setName(name != null ? name : email);
             toCreate.setAuthProvider(AuthProvider.valueOf(userRequest.getClientRegistration().getRegistrationId().toUpperCase()));
             toCreate.setPassword(null);
             userService.createOauthUser(toCreate);

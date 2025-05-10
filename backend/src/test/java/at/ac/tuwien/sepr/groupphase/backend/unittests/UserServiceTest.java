@@ -86,7 +86,7 @@ public class UserServiceTest {
             .thenAnswer(invocation -> {
                 UserRegisterDto dto = invocation.getArgument(0);
                 String hashedPassword = invocation.getArgument(1);
-                User user = new User(dto.username(), dto.email(), hashedPassword);
+                User user = new User(dto.name(), dto.email(), hashedPassword);
                 user.setAuthProvider(AuthProvider.LOCAL);
                 return user;
             });
@@ -147,11 +147,10 @@ public class UserServiceTest {
     }
 
     @Test
-    public void register_whenEmailAndUsernameAreUnique_returnsAuthToken() {
+    public void register_whenEmailIsUnique_returnsAuthToken() {
         Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(false);
-        Mockito.when(userRepository.existsByUsername(sampleUserRegisterDto.username())).thenReturn(false);
 
-        User savedUser = new User(sampleUserRegisterDto.username(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
+        User savedUser = new User(sampleUserRegisterDto.name(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
         savedUser.setId(2L);
         savedUser.setAuthProvider(AuthProvider.LOCAL);
         Mockito.when(userRepository.save(any(User.class))).thenReturn(savedUser);
@@ -167,7 +166,7 @@ public class UserServiceTest {
         assertEquals("mockRegisterToken", token);
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
-        assertEquals("newuser", userCaptor.getValue().getUsername());
+        assertEquals("newuser", userCaptor.getValue().getName());
         assertEquals("aVeryStrongHashedPassword", userCaptor.getValue().getPassword());
         assertEquals(AuthProvider.LOCAL, userCaptor.getValue().getAuthProvider());
     }
@@ -215,7 +214,7 @@ public class UserServiceTest {
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
-        assertEquals("oauthUser", userCaptor.getValue().getUsername());
+        assertEquals("oauthUser", userCaptor.getValue().getName());
         assertEquals(AuthProvider.GOOGLE, userCaptor.getValue().getAuthProvider());
     }
 
