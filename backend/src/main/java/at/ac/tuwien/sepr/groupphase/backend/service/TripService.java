@@ -14,7 +14,7 @@ public interface TripService {
      *
      * @param trip the trip to create
      * @return the created trip with generated ID
-     * @throws IllegalArgumentException if trip is null or has invalid data
+     * @throws ValidationException if trip is null or has invalid data
      */
     Trips createTrip(Trips trip);
 
