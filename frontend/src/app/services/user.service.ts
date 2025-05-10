@@ -75,7 +75,7 @@ export class UserService {
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
 
-  getUsername(): Observable<string> {
+  getName(): Observable<string> {
     const token = this.getToken();
     if (!token) {
       throw new Error('No token found');
