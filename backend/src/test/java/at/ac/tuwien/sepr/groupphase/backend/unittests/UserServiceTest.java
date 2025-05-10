@@ -2,7 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -30,7 +30,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -70,14 +69,14 @@ public class UserServiceTest {
     @InjectMocks
     private UserServiceImpl userService;
 
-    private ApplicationUser sampleApplicationUser;
+    private User sampleUser;
     private UserRegisterDto sampleUserRegisterDto;
 
     @BeforeEach
     public void setUp() {
-        sampleApplicationUser = new ApplicationUser("traveler", "traveler@tripsmith.com", "hashedPassword");
-        sampleApplicationUser.setId(1L);
-        sampleApplicationUser.setAuthProvider(AuthProvider.LOCAL);
+        sampleUser = new User("traveler", "traveler@tripsmith.com", "hashedPassword");
+        sampleUser.setId(1L);
+        sampleUser.setAuthProvider(AuthProvider.LOCAL);
 
         sampleUserRegisterDto = new UserRegisterDto("newuser", "newuser@example.com", "rawPassword123!");
 
@@ -87,24 +86,24 @@ public class UserServiceTest {
             .thenAnswer(invocation -> {
                 UserRegisterDto dto = invocation.getArgument(0);
                 String hashedPassword = invocation.getArgument(1);
-                ApplicationUser user = new ApplicationUser(dto.username(), dto.email(), hashedPassword);
+                User user = new User(dto.name(), dto.email(), hashedPassword);
                 user.setAuthProvider(AuthProvider.LOCAL);
                 return user;
             });
     }
 
     @Test
-    public void findApplicationUserByEmail_whenUserExists_returnsUser() {
-        Mockito.when(userRepository.getByEmail("traveler@tripsmith.com")).thenReturn(sampleApplicationUser);
-        ApplicationUser result = userService.findApplicationUserByEmail("traveler@tripsmith.com");
+    public void findUserByEmail_whenUserExists_returnsUser() {
+        Mockito.when(userRepository.getByEmail("traveler@tripsmith.com")).thenReturn(sampleUser);
+        User result = userService.findUserByEmail("traveler@tripsmith.com");
         assertNotNull(result);
         assertEquals("traveler@tripsmith.com", result.getEmail());
     }
 
     @Test
-    public void findApplicationUserByEmail_whenUserDoesNotExist_throwsNotFoundException() {
+    public void findUserByEmail_whenUserDoesNotExist_throwsNotFoundException() {
         Mockito.when(userRepository.getByEmail("nonexistent@email.com")).thenReturn(null);
-        assertThrows(NotFoundException.class, () -> userService.findApplicationUserByEmail("nonexistent@email.com"));
+        assertThrows(NotFoundException.class, () -> userService.findUserByEmail("nonexistent@email.com"));
     }
 
     @Test
@@ -113,7 +112,7 @@ public class UserServiceTest {
 
         Authentication successfulAuthentication = Mockito.mock(Authentication.class);
         List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
-        UserDetails userDetails = new User(userLoginDto.email(), "doesn'tMatterHere", authorities);
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(userLoginDto.email(), "doesn'tMatterHere", authorities);
 
         Mockito.when(successfulAuthentication.getPrincipal()).thenReturn(userDetails);
         Mockito.when(successfulAuthentication.getAuthorities()).thenAnswer(invocation -> authorities); // thenAnswer ensures it's evaluated at call time
@@ -148,17 +147,16 @@ public class UserServiceTest {
     }
 
     @Test
-    public void register_whenEmailAndUsernameAreUnique_returnsAuthToken() {
+    public void register_whenEmailIsUnique_returnsAuthToken() {
         Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(false);
-        Mockito.when(userRepository.existsByUsername(sampleUserRegisterDto.username())).thenReturn(false);
 
-        ApplicationUser savedUser = new ApplicationUser(sampleUserRegisterDto.username(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
+        User savedUser = new User(sampleUserRegisterDto.name(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
         savedUser.setId(2L);
         savedUser.setAuthProvider(AuthProvider.LOCAL);
-        Mockito.when(userRepository.save(any(ApplicationUser.class))).thenReturn(savedUser);
+        Mockito.when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         List<GrantedAuthority> authorities = AuthorityUtils.createAuthorityList("ROLE_USER");
-        UserDetails userDetails = new User(savedUser.getEmail(), savedUser.getPassword(), authorities);
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(savedUser.getEmail(), savedUser.getPassword(), authorities);
         Mockito.when(userDetailsService.loadUserByUsername(savedUser.getEmail())).thenReturn(userDetails);
 
         Mockito.when(jwtTokenizer.getAuthToken(savedUser.getEmail(), List.of("ROLE_USER"))).thenReturn("mockRegisterToken");
@@ -166,9 +164,9 @@ public class UserServiceTest {
         String token = userService.register(sampleUserRegisterDto);
 
         assertEquals("mockRegisterToken", token);
-        ArgumentCaptor<ApplicationUser> userCaptor = ArgumentCaptor.forClass(ApplicationUser.class);
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
-        assertEquals("newuser", userCaptor.getValue().getUsername());
+        assertEquals("newuser", userCaptor.getValue().getName());
         assertEquals("aVeryStrongHashedPassword", userCaptor.getValue().getPassword());
         assertEquals(AuthProvider.LOCAL, userCaptor.getValue().getAuthProvider());
     }
@@ -178,7 +176,7 @@ public class UserServiceTest {
         Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
 
 
-        Mockito.when(userRepository.save(any(ApplicationUser.class)))
+        Mockito.when(userRepository.save(any(User.class)))
             .thenThrow(new org.springframework.dao.DataIntegrityViolationException("Simulated DB constraint violation"));
         Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
 
@@ -191,41 +189,41 @@ public class UserServiceTest {
     @Test
     public void getCurrentUser_whenUserIsAuthenticated_returnsUser() {
         Authentication authentication = Mockito.mock(Authentication.class);
-        Mockito.when(authentication.getName()).thenReturn(sampleApplicationUser.getEmail());
+        Mockito.when(authentication.getName()).thenReturn(sampleUser.getEmail());
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        Mockito.when(userRepository.getByEmail(sampleApplicationUser.getEmail())).thenReturn(sampleApplicationUser);
+        Mockito.when(userRepository.getByEmail(sampleUser.getEmail())).thenReturn(sampleUser);
 
-        ApplicationUser currentUser = userService.getCurrentUser();
+        User currentUser = userService.getCurrentUser();
 
         assertNotNull(currentUser);
-        assertEquals(sampleApplicationUser.getEmail(), currentUser.getEmail());
+        assertEquals(sampleUser.getEmail(), currentUser.getEmail());
 
         SecurityContextHolder.clearContext();
     }
 
     @Test
     public void createOauthUser_savesUser() {
-        ApplicationUser oauthUser = new ApplicationUser("oauthUser", "oauth@example.com", null);
+        User oauthUser = new User("oauthUser", "oauth@example.com", null);
         oauthUser.setAuthProvider(AuthProvider.GOOGLE);
 
         Mockito.when(userRepository.existsByEmail(oauthUser.getEmail())).thenReturn(false);
-        Mockito.when(userRepository.save(any(ApplicationUser.class))).thenReturn(oauthUser);
+        Mockito.when(userRepository.save(any(User.class))).thenReturn(oauthUser);
 
         userService.createOauthUser(oauthUser);
 
-        ArgumentCaptor<ApplicationUser> userCaptor = ArgumentCaptor.forClass(ApplicationUser.class);
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
-        assertEquals("oauthUser", userCaptor.getValue().getUsername());
+        assertEquals("oauthUser", userCaptor.getValue().getName());
         assertEquals(AuthProvider.GOOGLE, userCaptor.getValue().getAuthProvider());
     }
 
     @Test
     public void createOauthUser_whenEmailExists_throwsConflictException() {
-        ApplicationUser oauthUser = new ApplicationUser("oauthUser", "oauth@example.com", null);
+        User oauthUser = new User("oauthUser", "oauth@example.com", null);
         oauthUser.setAuthProvider(AuthProvider.GOOGLE);
 
-        Mockito.when(userRepository.save(any(ApplicationUser.class)))
+        Mockito.when(userRepository.save(any(User.class)))
             .thenThrow(new org.springframework.dao.DataIntegrityViolationException("Simulated DB constraint violation for OAuth user"));
         Mockito.when(userRepository.existsByEmail(oauthUser.getEmail())).thenReturn(true);
 

@@ -32,12 +32,12 @@ public class TemplateIsolatedUnitTest {
 
     @Test
     public void UserService_loadUserByUsername_success() {
-        ApplicationUser applicationUser = new ApplicationUser("admin", "abc", true);
+        User applicationUser = new User("admin", "abc", true);
         Mockito.when(userRepository.findUserByEmail("admin")).thenReturn(applicationUser);
 
 
         UserDetails result = userService.loadUserByUsername("admin");
-        assertEquals("admin", result.getUsername());
+        assertEquals("admin", result.getName());
         assertEquals("abc", result.getPassword());
         assertTrue(AuthorityUtils.authorityListToSet(result.getAuthorities()).contains("ROLE_ADMIN"));
         assertTrue(AuthorityUtils.authorityListToSet(result.getAuthorities()).contains("ROLE_USER"));

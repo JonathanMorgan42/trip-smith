@@ -8,9 +8,9 @@ import {
 
 export class AuthFormModel {
   private static requirements = {
-    USERNAME_MIN_LENGTH: 3,
-    USERNAME_MAX_LENGTH: 20,
-    USERNAME_PATTERN: /^[a-z]([_-]?[a-zA-Z0-9]+)*$/,
+    NAME_MIN_LENGTH: 3,
+    NAME_MAX_LENGTH: 32,
+    NAME_PATTERN: /^[A-Za-zÀ-ÖØ-öø-ÿ]+((\. |[ '.-])[A-Za-zÀ-ÖØ-öø-ÿ]+)*$/,
     EMAIL_MAX_LENGTH: 64,
     EMAIL_PATTERN: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     PASSWORD_MIN_LENGTH: 8,
@@ -25,11 +25,11 @@ export class AuthFormModel {
   };
 
   private static validationMessages = {
-    username: {
-      required: 'Username is required',
-      minlength: `Username must be at least ${this.requirements.USERNAME_MIN_LENGTH} characters long`,
-      maxlength: `Username cannot be more than ${this.requirements.USERNAME_MAX_LENGTH} characters long`,
-      pattern: 'Please enter a valid username',
+    name: {
+      required: 'Name is required',
+      minlength: `Name must be at least ${this.requirements.NAME_MIN_LENGTH} characters long`,
+      maxlength: `Name cannot be more than ${this.requirements.NAME_MAX_LENGTH} characters long`,
+      pattern: 'Please enter a valid Name',
     },
     email: {
       required: 'Email is required',
@@ -55,13 +55,13 @@ export class AuthFormModel {
   static createRegistration(formBuilder: UntypedFormBuilder): UntypedFormGroup {
     return formBuilder.group(
       {
-        username: [
+        name: [
           '',
           [
             Validators.required,
-            Validators.minLength(AuthFormModel.requirements.USERNAME_MIN_LENGTH),
-            Validators.maxLength(AuthFormModel.requirements.USERNAME_MAX_LENGTH),
-            Validators.pattern(AuthFormModel.requirements.USERNAME_PATTERN),
+            Validators.minLength(AuthFormModel.requirements.NAME_MIN_LENGTH),
+            Validators.maxLength(AuthFormModel.requirements.NAME_MAX_LENGTH),
+            Validators.pattern(AuthFormModel.requirements.NAME_PATTERN),
           ],
         ],
         email: [
@@ -141,8 +141,8 @@ export class AuthFormModel {
     return AuthFormModel.requirements.EMAIL_MAX_LENGTH;
   }
 
-  public static get usernameMaxLength() {
-    return AuthFormModel.requirements.USERNAME_MAX_LENGTH;
+  public static get nameMaxLength() {
+    return AuthFormModel.requirements.NAME_MAX_LENGTH;
   }
 
   public static get passwordMaxLength() {

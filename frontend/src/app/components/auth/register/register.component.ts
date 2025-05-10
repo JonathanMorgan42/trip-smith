@@ -36,7 +36,7 @@ export class RegisterComponent implements OnInit {
     this.submitted = true;
     if (this.registrationForm.valid) {
       const authRequest: RegistrationRequest = {
-        username: this.registrationForm.controls.username.value,
+        name: this.registrationForm.controls.name.value,
         email: this.registrationForm.controls.email.value,
         password: this.registrationForm.controls.password.value,
       };

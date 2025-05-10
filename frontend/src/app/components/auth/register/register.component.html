@@ -2,16 +2,16 @@
   <div class="mb-3">
     <input
       type="text"
-      placeholder="Username"
+      placeholder="Name"
       class="form-control"
-      id="username"
-      formControlName="username"
-      [maxlength]="AuthFormModel.usernameMaxLength"
-      (input)="this.serverErrors.username = undefined"
-      [disableTooltip]="validInput('username')"
-      [ngbTooltip]="getErrorMessage('username')"
+      id="name"
+      formControlName="name"
+      [maxlength]="AuthFormModel.nameMaxLength"
+      (input)="this.serverErrors.name = undefined"
+      [disableTooltip]="validInput('name')"
+      [ngbTooltip]="getErrorMessage('name')"
       placement="right"
-      [class.is-invalid]="!validInput('username')"
+      [class.is-invalid]="!validInput('name')"
     />
   </div>
 

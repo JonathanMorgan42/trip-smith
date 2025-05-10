@@ -2,7 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -53,11 +53,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ApplicationUser findApplicationUserByEmail(String email) throws NotFoundException {
-        LOGGER.debug("findApplicationUserByEmail({})", email);
-        ApplicationUser applicationUser = userRepository.getByEmail(email);
-        if (applicationUser != null) {
-            return applicationUser;
+    public User findUserByEmail(String email) throws NotFoundException {
+        LOGGER.trace("findUserByEmail({})", email);
+        User user = userRepository.getByEmail(email);
+        if (user != null) {
+            return user;
         }
 
         LOGGER.debug("User with email address {} not found", email);
@@ -66,6 +66,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
+        LOGGER.trace("login([email={}, password=********])", userLoginDto.email());
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
                 userLoginDto.email(),
@@ -86,14 +87,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
+        LOGGER.trace("register([email={}, name={}, password=********])", userRegisterDto.email(), userRegisterDto.name());
         String email;
         try {
-            ApplicationUser applicationUser = userMapper.toEntity(
+            User user = userMapper.toEntity(
                 userRegisterDto,
                 passwordEncoder.encode(userRegisterDto.password())
             );
-            applicationUser.setAuthProvider(AuthProvider.LOCAL);
-            email = userRepository.save(applicationUser).getEmail();
+            user.setAuthProvider(AuthProvider.LOCAL);
+            email = userRepository.save(user).getEmail();
         } catch (DataIntegrityViolationException e) {
             // if a conflict occurred during insertion to the database: check if it was due to email first
             if (userRepository.existsByEmail(userRegisterDto.email())) {
@@ -113,18 +115,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ApplicationUser getCurrentUser() {
+    public User getCurrentUser() {
+        LOGGER.trace("getCurrentUser()");
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.getByEmail(email);
     }
 
     @Override
-    public void createOauthUser(ApplicationUser applicationUser) {
+    public void createOauthUser(User user) {
+        LOGGER.trace("createOauthUser(email={})", user.getEmail());
         try {
-            userRepository.save(applicationUser);
+            userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
             // if a conflict occurred during insertion to the database: check if it was due to email first
-            if (userRepository.existsByEmail(applicationUser.getEmail())) {
+            if (userRepository.existsByEmail(user.getEmail())) {
                 LOGGER.debug("User creation failed: Email already exists");
                 throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
             }
