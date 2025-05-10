@@ -54,7 +54,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findUserByEmail(String email) throws NotFoundException {
-        LOGGER.debug("findApplicationUserByEmail({})", email);
+        LOGGER.trace("findUserByEmail({})", email);
         User user = userRepository.getByEmail(email);
         if (user != null) {
             return user;
@@ -66,6 +66,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
+        LOGGER.trace("login([email={}, password=********])", userLoginDto.email());
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
                 userLoginDto.email(),
@@ -86,6 +87,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
+        LOGGER.trace("register([email={}, name={}, password=********])", userRegisterDto.email(), userRegisterDto.name());
         String email;
         try {
             User user = userMapper.toEntity(
@@ -114,12 +116,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User getCurrentUser() {
+        LOGGER.trace("getCurrentUser()");
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.getByEmail(email);
     }
 
     @Override
     public void createOauthUser(User user) {
+        LOGGER.trace("createOauthUser(email={})", user.getEmail());
         try {
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
