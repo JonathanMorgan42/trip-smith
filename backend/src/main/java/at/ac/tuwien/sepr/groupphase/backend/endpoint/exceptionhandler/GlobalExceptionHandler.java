@@ -1,12 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -48,14 +53,56 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpStatusCode status, WebRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
         //Get all errors
-        List<String> errors = ex.getBindingResult()
+        Map<String, List<String>> errors = ex.getBindingResult()
             .getFieldErrors()
             .stream()
-            .map(err -> err.getField() + " " + err.getDefaultMessage())
-            .collect(Collectors.toList());
+            .collect(Collectors.groupingBy(FieldError::getField, Collectors.mapping(
+                FieldError::getDefaultMessage,
+                Collectors.toList()
+            )));
         body.put("Validation errors", errors);
 
-        return new ResponseEntity<>(body.toString(), headers, status);
+        ObjectMapper mapper = new ObjectMapper();
+        String jsonBody = null;
+        try {
+            jsonBody = mapper.writeValueAsString(body);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
 
+        return new ResponseEntity<>(jsonBody, headers, status);
     }
+
+    /**
+     * Handles ConflictException by creating a response entity with a detailed conflict map
+     * and returning an HTTP 409 (Conflict) status.
+     *
+     * @param ex The ConflictException that was thrown, containing details about the conflicts.
+     * @param request The current web request being processed.
+     * @return A ResponseEntity containing the conflict details in the response body and an HTTP 409 status.
+     */
+    @ExceptionHandler(value = {ConflictException.class})
+    protected ResponseEntity<Object> handleConflict(ConflictException ex, WebRequest request) {
+        Map<String, Object> body = new LinkedHashMap<>(ex.getConflicts());
+        return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.CONFLICT, request);
+    }
+
+    /**
+     * Handles authentication-related exceptions of type BadCredentialsException.
+     * This method is triggered when a BadCredentialsException is thrown and
+     * sends a detailed HTTP 401 (Unauthorized) response.
+     *
+     * @param ex      The BadCredentialsException instance that was thrown, containing
+     *                detailed information about the authentication failure.
+     * @param request The current web request being processed.
+     * @return A ResponseEntity containing an error message in the response body
+     *         and an HTTP 401 (Unauthorized) status.
+     */
+    @ExceptionHandler(value = {BadCredentialsException.class})
+    protected ResponseEntity<Object> handleAuthenticationException(BadCredentialsException ex, WebRequest request) {
+        LOGGER.warn("Authentication failed: {}", ex.getMessage());
+        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.UNAUTHORIZED, request);
+    }
+
+
 }

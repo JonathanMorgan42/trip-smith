@@ -1,0 +1,68 @@
+<form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
+    <input
+      type="text"
+      placeholder="Name"
+      class="form-control"
+      id="name"
+      formControlName="name"
+      [maxlength]="AuthFormModel.nameMaxLength"
+      (input)="this.serverErrors.name = undefined"
+      [disableTooltip]="validInput('name')"
+      [ngbTooltip]="getErrorMessage('name')"
+      placement="right"
+      [class.is-invalid]="!validInput('name')"
+    />
+  </div>
+
+  <div class="mb-3">
+    <input
+      type="email"
+      placeholder="Email"
+      class="form-control"
+      id="email"
+      formControlName="email"
+      [maxlength]="AuthFormModel.emailMaxLength"
+      (input)="this.serverErrors.email = undefined"
+      [disableTooltip]="validInput('email')"
+      [ngbTooltip]="getErrorMessage('email')"
+      placement="right"
+      [class.is-invalid]="!validInput('email')"
+    />
+  </div>
+
+  <div class="mb-3">
+    <input
+      type="password"
+      placeholder="Password"
+      class="form-control"
+      id="password"
+      formControlName="password"
+      [maxlength]="AuthFormModel.passwordMaxLength"
+      (input)="this.serverErrors.password = undefined"
+      [disableTooltip]="validInput('password')"
+      [ngbTooltip]="getErrorMessage('password')"
+      placement="right"
+      [class.is-invalid]="!validInput('password')"
+    />
+  </div>
+
+  <div class="mb-3">
+    <input
+      type="password"
+      placeholder="Confirm password"
+      class="form-control"
+      id="confirmPassword"
+      formControlName="confirmPassword"
+      [maxlength]="AuthFormModel.passwordMaxLength"
+      [disableTooltip]="validInput('confirmPassword')"
+      [ngbTooltip]="getErrorMessage('confirmPassword')"
+      placement="right"
+      [class.is-invalid]="!validInput('confirmPassword')"
+    />
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100" [disabled]="!registrationForm.valid">
+    Register
+  </button>
+</form>

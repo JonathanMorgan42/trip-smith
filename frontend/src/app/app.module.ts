@@ -8,9 +8,11 @@ import { AppComponent } from './app.component';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HomeComponent } from './components/home/home.component';
-import { LoginComponent } from './components/login/login.component';
+import { LoginComponent } from './components/auth/login/login.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
+import { RegisterComponent } from './components/auth/register/register.component';
+import { AuthComponent } from './components/auth/auth.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 
 @NgModule({
@@ -20,6 +22,8 @@ import { TripCreateComponent } from './components/trips/trip-create/trip-create.
     FooterComponent,
     HomeComponent,
     LoginComponent,
+    RegisterComponent,
+    AuthComponent,
     TripCreateComponent,
   ],
   bootstrap: [AppComponent],

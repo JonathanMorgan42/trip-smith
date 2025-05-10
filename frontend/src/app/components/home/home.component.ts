@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-home',
@@ -8,7 +8,18 @@ import { AuthService } from '../../services/auth.service';
   standalone: false,
 })
 export class HomeComponent implements OnInit {
-  constructor(public authService: AuthService) {}
+  text: string;
 
-  ngOnInit() {}
+  constructor(public userService: UserService) {}
+
+  ngOnInit() {
+    this.userService.getName().subscribe({
+      next: (name: string) => {
+        this.text = `hello, ${name}`;
+      },
+      error: error => {
+        this.text = 'Error: ' + error;
+      },
+    });
+  }
 }
