@@ -18,7 +18,7 @@ export class HomeComponent implements OnInit {
         this.text = `hello, ${name}`;
       },
       error: error => {
-        this.text = "Error: " + error;
+        this.text = 'Error: ' + error;
       },
     });
   }

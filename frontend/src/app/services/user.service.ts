@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, filter, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, filter, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { switchMap, tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
