@@ -19,8 +19,8 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @NotNull(message = "Name must not be null")
 @NotBlank(message = "Name must not be blank")
-@Size(min = 3, max = 20, message = "Name must be between {min} and {max} characters")
-@Pattern(regexp = "^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$", message = "Invalid name")
+@Size(min = 3, max = 32, message = "Name must be between {min} and {max} characters")
+@Pattern(regexp = "[A-Za-zÀ-ÖØ-öø-ÿ]+((\\. |[ '.-])[A-Za-zÀ-ÖØ-öø-ÿ]+)", message = "Invalid name")
 public @interface Name {
     String message() default "Invalid name";
 
