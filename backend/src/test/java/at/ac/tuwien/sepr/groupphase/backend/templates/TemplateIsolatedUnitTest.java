@@ -32,7 +32,7 @@ public class TemplateIsolatedUnitTest {
 
     @Test
     public void UserService_loadUserByUsername_success() {
-        ApplicationUser applicationUser = new ApplicationUser("admin", "abc", true);
+        User applicationUser = new User("admin", "abc", true);
         Mockito.when(userRepository.findUserByEmail("admin")).thenReturn(applicationUser);
 
 

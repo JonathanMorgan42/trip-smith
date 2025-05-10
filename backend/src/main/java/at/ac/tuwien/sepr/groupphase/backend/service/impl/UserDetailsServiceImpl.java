@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -43,13 +43,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         LOGGER.debug("loadUserByUsername({})", email);
         try {
-            ApplicationUser applicationUser = userRepositoryDao.getByEmail(email);
-            if (applicationUser.getAuthProvider() == AuthProvider.LOCAL) {
-                return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
-            } else if (applicationUser.getAuthProvider() == AuthProvider.GOOGLE) {
-                return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), "OAUTH2_USER", grantedAuthorities);
+            User user = userRepositoryDao.getByEmail(email);
+            if (user.getAuthProvider() == AuthProvider.LOCAL) {
+                return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPassword(), grantedAuthorities);
+            } else if (user.getAuthProvider() == AuthProvider.GOOGLE) {
+                return new org.springframework.security.core.userdetails.User(user.getEmail(), "OAUTH2_USER", grantedAuthorities);
             } else {
-                throw new NotFoundException(applicationUser.getEmail());
+                throw new NotFoundException(user.getEmail());
             }
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);

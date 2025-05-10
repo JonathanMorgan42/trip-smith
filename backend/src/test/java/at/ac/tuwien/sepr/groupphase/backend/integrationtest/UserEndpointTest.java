@@ -2,7 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -120,7 +120,7 @@ public class UserEndpointTest {
     @Test
     @WithMockUser(username = "testuser@example.com", roles = {"USER"})
     public void getUsername_whenUserAuthenticated_returnsUsernameAndOk() throws Exception {
-        ApplicationUser mockAppUser = new ApplicationUser();
+        User mockAppUser = new User();
         mockAppUser.setUsername("testuserFromService");
         given(userService.getCurrentUser()).willReturn(mockAppUser);
 

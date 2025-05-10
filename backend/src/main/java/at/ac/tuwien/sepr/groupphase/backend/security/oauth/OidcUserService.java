@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.security.oauth;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -47,13 +47,13 @@ public class OidcUserService extends org.springframework.security.oauth2.client.
             throw new OAuth2AuthenticationException(new OAuth2Error("invalid_user_info"), "Email not provided by OIDC provider");
         }
 
-        ApplicationUser appUser;
+        User appUser;
         try {
-            appUser = userService.findApplicationUserByEmail(email);
+            appUser = userService.findUserByEmail(email);
             LOGGER.info("CustomOidcUserService: Found existing user {}", email);
         } catch (NotFoundException e) {
             LOGGER.info("CustomOidcUserService: No local user for {}, creating new one", email);
-            ApplicationUser toCreate = new ApplicationUser();
+            User toCreate = new User();
             toCreate.setEmail(email);
             String name = (String) attributes.get("name");
             toCreate.setUsername(name != null ? name : email);

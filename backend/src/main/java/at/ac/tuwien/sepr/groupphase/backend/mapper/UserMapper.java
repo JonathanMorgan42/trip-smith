@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -9,5 +9,5 @@ import org.mapstruct.Mapping;
 public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "password", source = "hashedPassword")
-    ApplicationUser toEntity(UserRegisterDto applicationUserRegisterDto, String hashedPassword);
+    User toEntity(UserRegisterDto userRegisterDto, String hashedPassword);
 }

@@ -6,13 +6,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.Table;
 
 
 /**
  * Represents a user entity with fields for user identification.
  */
 @Entity
-public class ApplicationUser {
+@Table(name = "users")
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,11 +29,11 @@ public class ApplicationUser {
     @Enumerated(EnumType.STRING)
     private AuthProvider authProvider;
 
-    public ApplicationUser() {
+    public User() {
 
     }
 
-    public ApplicationUser(String username, String email, String password) {
+    public User(String username, String email, String password) {
         this.username = username;
         this.email = email;
         this.password = password;
