@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, filter, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
+import { switchMap, tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
 import { AuthRequest } from '../dtos/auth-request';
@@ -12,6 +12,7 @@ import { RegistrationRequest } from '../dtos/registration-request';
 })
 export class UserService {
   private userBaseUri: string = this.globals.backendUri + '/user';
+  private authStateSubject = new BehaviorSubject<string | null>(this.getToken());
 
   constructor(
     private httpClient: HttpClient,
@@ -24,6 +25,7 @@ export class UserService {
 
   public setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
+    this.authStateSubject.next(authResponse);
   }
 
   /**
@@ -51,6 +53,7 @@ export class UserService {
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    this.authStateSubject.next(null);
   }
 
   private getTokenExpirationDate(token: string): Date {
@@ -76,16 +79,16 @@ export class UserService {
   }
 
   getName(): Observable<string> {
-    const token = this.getToken();
-    if (!token) {
-      throw new Error('No token found');
-    }
-
-    return this.httpClient.get(this.userBaseUri + '/me', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      responseType: 'text',
-    });
+    return this.authStateSubject.pipe(
+      filter(token => token != null),
+      switchMap(token =>
+        this.httpClient.get(this.userBaseUri + '/me', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          responseType: 'text',
+        }),
+      ),
+    );
   }
 }
