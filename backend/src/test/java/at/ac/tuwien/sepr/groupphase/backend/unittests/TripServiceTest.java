@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,6 +13,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,6 +24,9 @@ public class TripServiceTest {
 
     @Mock
     private TripRepository tripRepository;
+
+    @Mock
+    private Validator validator;
 
     @InjectMocks
     private TripServiceImpl tripService;
@@ -42,6 +48,7 @@ public class TripServiceTest {
         savedTrip.setEndDate(endDate);
 
         Mockito.when(tripRepository.save(any(Trips.class))).thenReturn(savedTrip);
+        Mockito.when(validator.validate(any(Trips.class))).thenReturn(new HashSet<>());
 
         Trips result = tripService.createTrip(trip);
 
@@ -54,8 +61,7 @@ public class TripServiceTest {
 
     @Test
     public void createTrip_nullTrip_throwsException() {
-
-        assertThrows(IllegalArgumentException.class, () -> tripService.createTrip(null));
+        assertThrows(ValidationException.class, () -> tripService.createTrip(null));
     }
 
     @Test
@@ -67,8 +73,9 @@ public class TripServiceTest {
         trip.setName("Test Trip");
         trip.setStartDate(startDate);
         trip.setEndDate(endDate);
+        Mockito.when(validator.validate(any(Trips.class))).thenReturn(new HashSet<>());
 
-        assertThrows(IllegalArgumentException.class, () -> tripService.createTrip(trip));
+        assertThrows(ValidationException.class, () -> tripService.createTrip(trip));
     }
 
     @Test
@@ -101,8 +108,9 @@ public class TripServiceTest {
         trip.setName("");
         trip.setStartDate(LocalDate.now());
         trip.setEndDate(LocalDate.now().plusDays(5));
+        Mockito.when(validator.validate(any(Trips.class))).thenReturn(new HashSet<>());
 
-        assertThrows(IllegalArgumentException.class, () -> tripService.createTrip(trip));
+        assertThrows(ValidationException.class, () -> tripService.createTrip(trip));
     }
 
 }

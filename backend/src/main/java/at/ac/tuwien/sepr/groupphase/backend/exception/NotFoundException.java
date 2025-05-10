@@ -7,6 +7,7 @@ public class NotFoundException extends RuntimeException {
 
     /**
      * Constructor for the exception.
+     *
      * @param message Message, detailing what was not found.
      */
     public NotFoundException(String message) {

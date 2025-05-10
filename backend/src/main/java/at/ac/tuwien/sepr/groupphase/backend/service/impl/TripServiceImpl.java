@@ -23,9 +23,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class TripServiceImpl implements TripService {
@@ -50,7 +48,7 @@ public class TripServiceImpl implements TripService {
         LOGGER.debug("Creating trip {}", trip);
         List<String> validationFailures = new ArrayList<>(validator.validate(trip).stream().map(ConstraintViolation::getMessage).toList());
         validationFailures.addAll(validateTripProperties(trip));
-        if(!validationFailures.isEmpty()) {
+        if (!validationFailures.isEmpty()) {
             throw new ValidationException("Validation of trip failed", validationFailures);
         }
 
@@ -89,7 +87,7 @@ public class TripServiceImpl implements TripService {
         try {
             Trips result = tripRepository.save(tripToUpdate);
             return tripMapper.entityToTripDetailDto(result);
-        } catch (DataIntegrityViolationException e){
+        } catch (DataIntegrityViolationException e) {
             validationFailures.add(e.getMessage());
             throw new ValidationException("An unexpected data integrity exception occurred", validationFailures);
         }
@@ -101,10 +99,10 @@ public class TripServiceImpl implements TripService {
         List<String> validationFailures = new ArrayList<>();
         if (trip == null) {
             validationFailures.add("Trip must not be null");
-        }else {
+        } else {
             if (trip.getStartDate() == null || trip.getEndDate() == null) {
                 validationFailures.add("Start date and end date must not be null");
-            }else {
+            } else {
                 if (trip.getEndDate().isBefore(trip.getStartDate())) {
                     validationFailures.add("End date must be after start date");
                 }
