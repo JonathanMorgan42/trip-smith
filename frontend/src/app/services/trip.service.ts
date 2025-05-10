@@ -4,14 +4,19 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
+import { environment } from '../../environments/environment';
+import { Globals } from '../global/globals';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TripService {
-  private readonly apiUrl = `/trips`;
+  private readonly apiUrl = this.globals.backendUri + `/trips`;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private globals: Globals,
+  ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
     return this.http.post<TripDto>(this.apiUrl, tripData).pipe(catchError(this.handleError));

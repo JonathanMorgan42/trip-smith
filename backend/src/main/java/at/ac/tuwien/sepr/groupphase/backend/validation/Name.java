@@ -17,12 +17,12 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = {})
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-@NotNull(message = "Username must not be null")
-@NotBlank(message = "Username must not be blank")
-@Size(min = 3, max = 20, message = "Username must be between {min} and {max} characters")
-@Pattern(regexp = "^[a-z]([_-]?[a-zA-Z0-9]+)*$", message = "Invalid username")
-public @interface Username {
-    String message() default "Invalid username";
+@NotNull(message = "Name must not be null")
+@NotBlank(message = "Name must not be blank")
+@Size(min = 3, max = 32, message = "Name must be between {min} and {max} characters")
+@Pattern(regexp = "[A-Za-zÀ-ÖØ-öø-ÿ]+((\\. |[ '.-])[A-Za-zÀ-ÖØ-öø-ÿ]+)", message = "Invalid name")
+public @interface Name {
+    String message() default "Invalid name";
 
     Class<?>[] groups() default {};
 

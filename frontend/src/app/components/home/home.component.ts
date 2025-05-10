@@ -13,16 +13,12 @@ export class HomeComponent implements OnInit {
   constructor(public userService: UserService) {}
 
   ngOnInit() {
-    this.initUsername();
-  }
-
-  initUsername() {
-    return this.userService.getUsername().subscribe({
-      next: (username: string) => {
-        this.text = 'hello, ' + username + '!';
+    this.userService.getName().subscribe({
+      next: (name: string) => {
+        this.text = `hello, ${name}`;
       },
       error: error => {
-        this.text = 'Error: Failed to fetch username';
+        this.text = 'Error: ' + error;
       },
     });
   }
