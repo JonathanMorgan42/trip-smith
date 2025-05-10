@@ -27,4 +27,14 @@ export class TripService {
     }
     return throwError(() => errorMessage);
   }
+
+  getTripById(id: number) {
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+  }
+
+  updateTrip(trip: TripDto) {
+    return this.http
+      .put<TripDto>(`${this.apiUrl}/${trip.id}`, trip)
+      .pipe(catchError(this.handleError));
+  }
 }
