@@ -1,12 +1,8 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
   production: false,
   backendBaseUrl: 'http://localhost:8080',
   googleAuthUrl: 'http://localhost:8080/oauth2/authorization/google',
-  googleMapsApiKey: 'AIzaSyABEa4S4QeXa88EC2MrihHbCutRXaL5DD4', //replace with your local development key
+  googleMapsApiKey: 'PLACEHOLDER', //replace with your local development key
 };
 
 /*

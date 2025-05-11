@@ -1,11 +1,10 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild } from '@angular/core';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
-import { NgForOf } from '@angular/common';
 import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgForOf],
+  imports: [GoogleMapsModule],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',

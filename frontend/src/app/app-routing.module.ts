@@ -28,10 +28,11 @@ const routes: Routes = [
       },
       {
         path: '**',
-        redirectTo: '/trips/list',
+        redirectTo: 'list',
       },
     ],
   },
+  { path: '**', redirectTo: '/trips/list' },
 ];
 
 @NgModule({
