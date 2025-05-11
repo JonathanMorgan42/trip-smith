@@ -46,9 +46,17 @@ public class TripServiceImpl implements TripService {
     @Transactional
     public Trips createTrip(Trips trip) {
         LOGGER.debug("Creating trip {}", trip);
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User currentUser = userService.findUserByEmail(email);
+        trip.setOwner(currentUser);
         List<String> validationFailures = new ArrayList<>(validator.validate(trip).stream().map(ConstraintViolation::getMessage).toList());
+        if (currentUser == null) {
+            validationFailures.add("User " + email + " not found");
+        }
+
         validationFailures.addAll(validateTripProperties(trip));
         if (!validationFailures.isEmpty()) {
+            LOGGER.debug("Creating trip {}", validationFailures);
             throw new ValidationException("Validation of trip failed", validationFailures);
         }
 

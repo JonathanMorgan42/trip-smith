@@ -14,6 +14,7 @@ public interface TripMapper {
     @Mapping(target = "id", ignore = true)
     Trips tripCreateDtoToEntity(TripCreateDto tripCreateDto);
 
+    @Mapping(target = "ownerName", expression = "java(trip.getOwner() != null ? trip.getOwner().getName() : \"\")")
     TripDetailDto entityToTripDetailDto(Trips trip);
 
     @Mapping(target = "id", source = "id")

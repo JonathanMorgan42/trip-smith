@@ -13,6 +13,7 @@ public class TripDetailDto {
     private String name;
     private LocalDate startDate;
     private LocalDate endDate;
+    private String ownerName;
 
     public TripDetailDto() {
     }
@@ -22,6 +23,7 @@ public class TripDetailDto {
         this.name = trip.getName();
         this.startDate = trip.getStartDate();
         this.endDate = trip.getEndDate();
+        this.ownerName = trip.getOwner().getName();
     }
 
     public Long getId() {
@@ -54,5 +56,13 @@ public class TripDetailDto {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 }

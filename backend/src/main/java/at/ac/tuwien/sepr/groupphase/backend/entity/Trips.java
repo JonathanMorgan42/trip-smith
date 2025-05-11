@@ -19,7 +19,6 @@ import java.util.Set;
 public class Trips {
 
     @Id
-    @NotNull
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
