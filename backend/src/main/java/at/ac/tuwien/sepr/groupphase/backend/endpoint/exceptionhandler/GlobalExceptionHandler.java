@@ -72,7 +72,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             throw new RuntimeException(e);
         }
 
-        return new ResponseEntity<>(jsonBody, headers, status);
+        return new ResponseEntity<>(jsonBody, headers, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
     /**
