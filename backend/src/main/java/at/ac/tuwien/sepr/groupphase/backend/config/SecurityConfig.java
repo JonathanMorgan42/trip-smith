@@ -43,23 +43,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
             .csrf(AbstractHttpConfigurer::disable)
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/v1/authentication").permitAll()
-                .requestMatchers("/api/v1/user/login").permitAll()
-                .requestMatchers("/api/v1/user/register").permitAll()
-                .requestMatchers("/api/v1/error").permitAll()
-                .requestMatchers("/health").permitAll()
-                .requestMatchers("/health/prepareShutdown").permitAll()
-                .requestMatchers("/api/v1/user/public").permitAll()
-                .requestMatchers("/oauth2/**").permitAll()
-                .requestMatchers("/login/**").permitAll()
-                .anyRequest().authenticated()
-            )
             .oauth2Login(oauth -> oauth
-                .userInfoEndpoint(userInfo -> userInfo
-                    .oidcUserService(oidcUserService)
-                )
+                .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
                 .successHandler(oauth2LoginSuccessHandler)
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
