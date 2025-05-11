@@ -112,7 +112,7 @@ public class UserServiceTest {
 
         Authentication successfulAuthentication = Mockito.mock(Authentication.class);
         List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
-        UserDetails userDetails = new org.springframework.security.core.userdetails.User(userLoginDto.email(), "doesn'tMatterHere", authorities);
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(userLoginDto.getEmail(), "doesn'tMatterHere", authorities);
 
         Mockito.when(successfulAuthentication.getPrincipal()).thenReturn(userDetails);
         Mockito.when(successfulAuthentication.getAuthorities()).thenAnswer(invocation -> authorities); // thenAnswer ensures it's evaluated at call time
@@ -121,12 +121,12 @@ public class UserServiceTest {
         Mockito.when(authenticationManager.authenticate(
             Mockito.argThat(token ->
                 token instanceof UsernamePasswordAuthenticationToken &&
-                    token.getName().equals(userLoginDto.email()) &&
-                    token.getCredentials().toString().equals(userLoginDto.password())
+                    token.getName().equals(userLoginDto.getEmail()) &&
+                    token.getCredentials().toString().equals(userLoginDto.getPassword())
             )
         )).thenReturn(successfulAuthentication);
 
-        Mockito.when(jwtTokenizer.getAuthToken(userLoginDto.email(), List.of("ROLE_USER"))).thenReturn("mockAuthToken");
+        Mockito.when(jwtTokenizer.getAuthToken(userLoginDto.getEmail(), List.of("ROLE_USER"))).thenReturn("mockAuthToken");
 
         String token = userService.login(userLoginDto);
         assertEquals("mockAuthToken", token);
@@ -138,8 +138,8 @@ public class UserServiceTest {
 
         Mockito.when(authenticationManager.authenticate(
             Mockito.argThat(token ->
-                token.getName().equals(userLoginDto.email()) &&
-                    token.getCredentials().toString().equals(userLoginDto.password())
+                token.getName().equals(userLoginDto.getEmail()) &&
+                    token.getCredentials().toString().equals(userLoginDto.getPassword())
             )
         )).thenThrow(new BadCredentialsException("Mocked: Invalid credentials for test"));
 

@@ -2,8 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 
 import at.ac.tuwien.sepr.groupphase.backend.validation.Email;
-import at.ac.tuwien.sepr.groupphase.backend.validation.Password;
 import at.ac.tuwien.sepr.groupphase.backend.validation.Name;
+import at.ac.tuwien.sepr.groupphase.backend.validation.Password;
 
 public class UserRegisterDto {
     @Name
@@ -29,6 +29,11 @@ public class UserRegisterDto {
         return email;
     }
 
+    /**
+     * Get the password of the registration request.
+     *
+     * @return Unhashed password
+     */
     public String getPassword() {
         return password;
     }

@@ -66,11 +66,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
-        LOGGER.trace("login([email={}, password=********])", userLoginDto.email());
+        LOGGER.trace("login({})", userLoginDto);
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
-                userLoginDto.email(),
-                userLoginDto.password()
+                userLoginDto.getEmail(),
+                userLoginDto.getPassword()
             )
         );
 
