@@ -3,6 +3,7 @@ logging:
   level:
     root: INFO
     at: DEBUG
+    org.springframework.security.web.FilterChainProxy: DEBUG
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
   pattern:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
