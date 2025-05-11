@@ -19,39 +19,26 @@ export class TripDetailsComponent {
 
   constructor() {
     //this loads the google maps api and allows for dynamic library import at runtime
+    //has been copied 1 to 1 from maps api docs
+    // prettier-ignore
     (g => {
-      var h,
-        a,
-        k,
-        p = 'The Google Maps JavaScript API',
-        c = 'google',
-        l = 'importLibrary',
-        q = '__ib__',
-        m = document,
+      var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document,
         b = window;
       b = b[c] || (b[c] = {});
       // @ts-ignore
-      var d = b.maps || (b.maps = {}),
-        r = new Set(),
-        e = new URLSearchParams(),
-        u = () =>
-          h ||
-          (h = new Promise(async (f, n) => {
-            await (a = m.createElement('script'));
-            e.set('libraries', [...r] + 'places');
-            for (k in g)
-              e.set(
-                k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()),
-                g[k],
-              );
-            e.set('callback', c + '.maps.' + q);
-            a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
-            d[q] = f;
-            a.onerror = () => (h = n(Error(p + ' could not load.')));
-            // @ts-ignore
-            a.nonce = m.querySelector('script[nonce]')?.nonce || '';
-            m.head.append(a);
-          }));
+      var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
+        u = () => h || (h = new Promise(async (f, n) => {
+          await (a = m.createElement('script'));
+          e.set('libraries', [...r] + 'places');
+          for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
+          e.set('callback', c + '.maps.' + q);
+          a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+          d[q] = f;
+          a.onerror = () => (h = n(Error(p + ' could not load.')));
+          // @ts-ignore
+          a.nonce = m.querySelector('script[nonce]')?.nonce || '';
+          m.head.append(a);
+        }));
       d[l]
         ? console.warn(p + ' only loads once. Ignoring:', g)
         : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
@@ -62,15 +49,12 @@ export class TripDetailsComponent {
   }
 
   mapOptions: google.maps.MapOptions = {
-    center: { lat: 48.2082, lng: 16.3738 }, // Default centre (Vienna)
+    center: { lat: 48.2082, lng: 16.3738 },
     zoom: 12,
-    // === Disable the controls you don't want ===========
     fullscreenControl: false,
     streetViewControl: false,
     mapTypeControl: false,
     cameraControl: false,
-
-    // leave other UI alone (zoom, map‐type, etc.).
   };
 
   async onMapReady(map: google.maps.Map) {

@@ -13,7 +13,7 @@ Copy `environment.ts` and name it `environment.local.ts`. This file will be igno
 
 ### Development server
 
-Use `ng run start:local` to start the app locally on port 4200. Needs the `environment.local.ts` file to exist.
+Use `npm run start:local` to start the app locally on port 4200. Needs the `environment.local.ts` file to exist.
 
 ### Code scaffolding
 
