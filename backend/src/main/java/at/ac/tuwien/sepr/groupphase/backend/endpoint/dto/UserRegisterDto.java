@@ -15,6 +15,8 @@ public class UserRegisterDto {
     @Password
     private String password;
 
+    public UserRegisterDto() {}
+
     public UserRegisterDto(String name, String email, String password) {
         this.name = name;
         this.email = email;

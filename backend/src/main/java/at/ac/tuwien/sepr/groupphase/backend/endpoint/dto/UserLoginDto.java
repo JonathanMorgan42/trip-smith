@@ -14,6 +14,8 @@ public class UserLoginDto {
     @Size(min = 1, max = 255, message = "Password length must be between 1 and 255 characters")
     private String password;
 
+    public UserLoginDto() {}
+
     public UserLoginDto(String email, String password) {
         this.email = email;
         this.password = password;
