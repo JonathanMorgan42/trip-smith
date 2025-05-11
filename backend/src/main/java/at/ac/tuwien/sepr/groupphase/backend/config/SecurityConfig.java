@@ -1,15 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtAuthorizationFilter;
-import jakarta.servlet.http.HttpServletResponse;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.Oauth2LoginSuccessHandler;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.OidcUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,6 +19,7 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -30,8 +31,6 @@ public class SecurityConfig {
     private final OidcUserService oidcUserService;
     private final Oauth2LoginSuccessHandler oauth2LoginSuccessHandler;
 
-
-
     @Autowired
     public SecurityConfig(JwtAuthorizationFilter jwtAuthorizationFilter, OidcUserService oidcUserService, Oauth2LoginSuccessHandler oauth2LoginSuccessHandler) {
         this.jwtAuthorizationFilter = jwtAuthorizationFilter;
@@ -40,19 +39,48 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    @Order(0)
+    public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
         return http
+            .securityMatcher("/api/**")
             .csrf(AbstractHttpConfigurer::disable)
-            .oauth2Login(oauth -> oauth
-                .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
-                .successHandler(oauth2LoginSuccessHandler)
-            )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) ->
                     response.sendError(HttpStatus.UNAUTHORIZED.value(), "Unauthorized")))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(httpSecurityHeadersConfigurer -> httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+            .build();
+    }
+
+    @Bean
+    @Order(1)
+    public SecurityFilterChain healthFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .securityMatcher("/health/**")
+            .authorizeHttpRequests(requestMatcherRegistry -> {
+                requestMatcherRegistry.requestMatchers("/**").access(((authentication, object) ->
+                    new AuthorizationDecision(new IpAddressMatcher("127.0.0.1").matches(object.getRequest()))
+                ));
+                requestMatcherRegistry.anyRequest().denyAll();
+            })
+            .build();
+    }
+
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .securityMatcher("/**")
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .headers(httpSecurityHeadersConfigurer -> httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+            .oauth2Login(oauth -> oauth
+                .userInfoEndpoint(userInfo -> userInfo
+                    .oidcUserService(oidcUserService)
+                )
+                .successHandler(oauth2LoginSuccessHandler)
+            )
             .build();
     }
 
