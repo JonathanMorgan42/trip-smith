@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtAuthorizationFilter;
-import jakarta.servlet.http.HttpServletResponse;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.Oauth2LoginSuccessHandler;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.OidcUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +30,6 @@ public class SecurityConfig {
     private final Oauth2LoginSuccessHandler oauth2LoginSuccessHandler;
 
 
-
     @Autowired
     public SecurityConfig(JwtAuthorizationFilter jwtAuthorizationFilter, OidcUserService oidcUserService, Oauth2LoginSuccessHandler oauth2LoginSuccessHandler) {
         this.jwtAuthorizationFilter = jwtAuthorizationFilter;
@@ -42,6 +40,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
+            .securityMatcher("/api/v1/**")
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -49,7 +48,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/user/login").permitAll()
                 .requestMatchers("/api/v1/user/register").permitAll()
                 .requestMatchers("/api/v1/error").permitAll()
-                .requestMatchers("/health").permitAll()
                 .requestMatchers("/health/prepareShutdown").permitAll()
                 .requestMatchers("/api/v1/user/public").permitAll()
                 .requestMatchers("/oauth2/**").permitAll()
