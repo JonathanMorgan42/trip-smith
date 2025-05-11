@@ -35,6 +35,7 @@ export class TripUpdateComponent implements OnInit {
         name: ['', [Validators.required, Validators.minLength(3)]],
         startDate: ['', [Validators.required]],
         endDate: ['', [Validators.required]],
+        owner: [''],
       },
       { validators: this.dateDifferenceValidator },
     );
@@ -53,7 +54,9 @@ export class TripUpdateComponent implements OnInit {
           name: trip.name,
           startDate: trip.startDate,
           endDate: trip.endDate,
+          owner: trip.ownerName,
         });
+        this.tripForm.get('owner')?.disable();
         this.trip = trip;
       },
       error: err => {

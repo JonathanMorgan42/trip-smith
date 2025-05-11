@@ -5,15 +5,22 @@ import { AuthGuard } from './guards/auth.guard';
 import { ListTripsComponent } from './components/trips/list-trips/list-trips.component';
 import { OAuthCallbackComponent } from './components/auth/oauth-callback/oauth-callback.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
+import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'trips/list', canActivate: mapToCanActivate([AuthGuard]), component: ListTripsComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {
-    path: 'trips/create',
-    canActivate: mapToCanActivate([AuthGuard]),
-    component: TripCreateComponent,
+    path: 'trips',
+    children: [
+      { path: 'list', canActivate: mapToCanActivate([AuthGuard]), component: ListTripsComponent },
+      {
+        path: 'create',
+        canActivate: mapToCanActivate([AuthGuard]),
+        component: TripCreateComponent,
+      },
+      { path: ':id', component: TripUpdateComponent },
+    ],
   },
 ];
 
