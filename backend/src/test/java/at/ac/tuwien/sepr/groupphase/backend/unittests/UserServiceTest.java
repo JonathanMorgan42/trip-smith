@@ -86,7 +86,7 @@ public class UserServiceTest {
             .thenAnswer(invocation -> {
                 UserRegisterDto dto = invocation.getArgument(0);
                 String hashedPassword = invocation.getArgument(1);
-                User user = new User(dto.name(), dto.email(), hashedPassword);
+                User user = new User(dto.getName(), dto.getEmail(), hashedPassword);
                 user.setAuthProvider(AuthProvider.LOCAL);
                 return user;
             });
@@ -148,9 +148,9 @@ public class UserServiceTest {
 
     @Test
     public void register_whenEmailIsUnique_returnsAuthToken() {
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(false);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(false);
 
-        User savedUser = new User(sampleUserRegisterDto.name(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
+        User savedUser = new User(sampleUserRegisterDto.getName(), sampleUserRegisterDto.getEmail(), "aVeryStrongHashedPassword");
         savedUser.setId(2L);
         savedUser.setAuthProvider(AuthProvider.LOCAL);
         Mockito.when(userRepository.save(any(User.class))).thenReturn(savedUser);
@@ -173,12 +173,12 @@ public class UserServiceTest {
 
     @Test
     public void register_whenEmailExists_throwsConflictException() {
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(true);
 
 
         Mockito.when(userRepository.save(any(User.class)))
             .thenThrow(new org.springframework.dao.DataIntegrityViolationException("Simulated DB constraint violation"));
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(true);
 
 
         ConflictException exception = assertThrows(ConflictException.class, () -> userService.register(sampleUserRegisterDto));
