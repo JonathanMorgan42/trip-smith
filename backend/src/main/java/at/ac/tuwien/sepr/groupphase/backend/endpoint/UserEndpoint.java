@@ -33,7 +33,6 @@ public class UserEndpoint {
     }
 
     @PostMapping(path = "/login", produces = "text/plain")
-    @PermitAll
     public String login(@RequestBody UserLoginDto userLoginDto) throws BadCredentialsException {
         LOGGER.info("POST /api/v1/user/login body: {}", userLoginDto);
         try {
@@ -44,21 +43,12 @@ public class UserEndpoint {
     }
 
     @PostMapping(path = "/register", produces = "text/plain")
-    @PermitAll
     public String register(@RequestBody UserRegisterDto userRegisterDto) throws ConflictException {
         LOGGER.info("POST /api/v1/user/register body: {}", userRegisterDto);
         return userService.register(userRegisterDto);
     }
 
-    // TODO: used for testing, non logged in users should be able to access
-    @GetMapping(path = "/public", produces = "text/plain")
-    @PermitAll
-    public String publicData() {
-        return "Public data";
-    }
 
-
-    @Secured("ROLE_USER")
     @GetMapping(path = "/me", produces = "text/plain")
     public String getName() {
         LOGGER.info("GET /api/v1/user/me");
