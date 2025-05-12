@@ -91,11 +91,12 @@ public class TripServiceImpl implements TripService {
     @Override
     public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
         LOGGER.debug("Updating trip {}", updateDto);
-        Trip tripToUpdate = tripMapper.tripDetailDtoToEntity(getTripById(updateDto.id()));
+        Trip tripToUpdate = tripRepository.findById(updateDto.id()).orElseThrow(() -> new NotFoundException("Could not find trip with id " + updateDto.id()));
+        // Trip tripToUpdate = tripMapper.tripDetailDtoToEntity(getTripById(updateDto.id()));
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userService.findUserByEmail(email);
+        User currentUser = userService.getCurrentUser();
 
-        if (!tripToUpdate.getOwner().equals(currentUser)) {
+        if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
 
