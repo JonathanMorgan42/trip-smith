@@ -1,9 +1,66 @@
-import { Component } from '@angular/core';
+// list-trips.component.ts
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { TripDto } from "../../../dtos/TripDto";
+import { TripService } from '../../../services/trip.service';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-list-trips',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, NgbModule],
   templateUrl: './list-trips.component.html',
   styleUrl: './list-trips.component.scss',
 })
-export class ListTripsComponent {}
+export class ListTripsComponent implements OnInit {
+  trips: TripDto[] = [];
+  loading = false;
+  error: string | null = null;
+
+  constructor(
+      private tripService: TripService,
+      private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.loadTrips();
+  }
+
+  public loadTrips(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.tripService.getAllTrips().subscribe({
+      next: (trips) => {
+        this.trips = trips;
+        this.loading = false;
+      },
+      error: (error) => {
+        this.error = 'Failed to load trips: ' + error;
+        this.loading = false;
+      }
+    });
+  }
+
+  viewTrip(tripId: number): void {
+    this.router.navigate(['/trips', tripId, 'details']);
+  }
+
+  editTrip(tripId: number): void {
+    this.router.navigate(['/trips', tripId]);
+  }
+
+  deleteTrip(tripId: number): void {
+    if (confirm('Are you sure you want to delete this trip?')) {
+      this.tripService.deleteTrip(tripId).subscribe({
+        next: () => {
+          this.trips = this.trips.filter(trip => trip.id !== tripId);
+        },
+        error: (error) => {
+          console.error('Error deleting trip:', error);
+        }
+      });
+    }
+  }
+}
