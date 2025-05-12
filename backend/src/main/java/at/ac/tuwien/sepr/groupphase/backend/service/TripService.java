@@ -1,8 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.access.AccessDeniedException;
@@ -16,7 +17,7 @@ public interface TripService {
      * @return the created trip with generated ID
      * @throws ValidationException if trip is null or has invalid data
      */
-    Trips createTrip(Trips trip);
+    TripDetailDto createTrip(TripCreateDto trip) throws ValidationException, AccessDeniedException;
 
     /**
      * Retrieves a trip by its ID.
@@ -26,7 +27,7 @@ public interface TripService {
      * @throws IllegalArgumentException if id is null
      * @throws NotFoundException if trip with given id is not found
      */
-    Trips getTripById(Long id) throws IllegalArgumentException, NotFoundException;
+    TripDetailDto getTripById(Long id) throws IllegalArgumentException, NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO

@@ -13,10 +13,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.util.Set;
 
 @Entity
-public class Trips {
+public class Trip {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,10 +51,10 @@ public class Trips {
     private Set<User> participants;*/
 
 
-    public Trips() {
+    public Trip() {
     }
 
-    public Trips(String name, LocalDate startDate, LocalDate endDate) {
+    public Trip(String name, LocalDate startDate, LocalDate endDate) {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;

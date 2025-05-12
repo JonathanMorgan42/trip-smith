@@ -1,8 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
@@ -43,8 +44,7 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    @Transactional
-    public Trips createTrip(Trips trip) {
+    public TripDetailDto createTrip(TripCreateDto trip) {
         LOGGER.debug("Creating trip {}", trip);
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userService.findUserByEmail(email);
@@ -53,33 +53,43 @@ public class TripServiceImpl implements TripService {
             validationFailures.add("User " + email + " not found");
         }
 
+        Trip tripToCreate = new Trip();
+        tripToCreate.setName(trip.name());
+        tripToCreate.setStartDate(trip.startDate());
+        tripToCreate.setEndDate(trip.endDate());
 
-        validationFailures.addAll(validateTripProperties(trip));
+        validationFailures.addAll(validateTripProperties(tripToCreate));
         if (!validationFailures.isEmpty()) {
             LOGGER.debug("Creating trip {}", validationFailures);
             throw new ValidationException("Validation of trip failed", validationFailures);
         }
-        trip.setOwner(currentUser);
 
-        return tripRepository.save(trip);
+        tripToCreate.setOwner(currentUser);
+
+        try {
+            Trip result = tripRepository.save(tripToCreate);
+            return tripMapper.entityToTripDetailDto(result);
+        } catch (DataIntegrityViolationException e) {
+            validationFailures.add(e.getMessage());
+            throw new ValidationException("An unexpected data integrity exception occurred", validationFailures);
+        }
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Trips getTripById(Long id) throws NotFoundException {
+    public TripDetailDto getTripById(Long id) throws NotFoundException {
         LOGGER.debug("Getting trip with id {}", id);
         if (id == null) {
             throw new IllegalArgumentException("ID must not be null");
         }
-        return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
+
+        return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
     }
 
 
     @Override
-    @Transactional
     public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
         LOGGER.debug("Updating trip {}", updateDto);
-        Trips tripToUpdate = getTripById(updateDto.id());
+        Trip tripToUpdate = tripMapper.tripDetailDtoToEntity(getTripById(updateDto.id()));
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userService.findUserByEmail(email);
         if (!tripToUpdate.getOwner().equals(currentUser)) {
@@ -94,7 +104,7 @@ public class TripServiceImpl implements TripService {
             throw new ValidationException("The validation of the trip failed", validationFailures);
         }
         try {
-            Trips result = tripRepository.save(tripToUpdate);
+            Trip result = tripRepository.save(tripToUpdate);
             return tripMapper.entityToTripDetailDto(result);
         } catch (DataIntegrityViolationException e) {
             validationFailures.add(e.getMessage());
@@ -104,7 +114,7 @@ public class TripServiceImpl implements TripService {
     }
 
 
-    private List<String> validateTripProperties(Trips trip) {
+    private List<String> validateTripProperties(Trip trip) {
         List<String> validationFailures = new ArrayList<>();
         if (trip == null) {
             validationFailures.add("Trip must not be null");

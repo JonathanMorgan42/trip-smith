@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.Valid;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
-import java.util.logging.Logger;
 
 @RestController
 @RequestMapping("/api/v1/trips")
@@ -39,22 +38,22 @@ public class TripEndpoint {
         this.tripMapper = tripMapper;
     }
 
-    @PostMapping
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
     public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
-        //TODO: Removing entites (in this layer DTOs should be used, Entities can be created in service)
-        Trips trip = tripMapper.tripCreateDtoToEntity(tripCreateDto);
-        Trips createdTrip = tripService.createTrip(trip);
-        return tripMapper.entityToTripDetailDto(createdTrip);
+        LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
+        LOGGER.info("New trip {}", tripCreateDto);
+
+        return tripService.createTrip(tripCreateDto);
     }
 
     @GetMapping("/{id}")
     @Secured("ROLE_USER")
     public TripDetailDto getTrip(@PathVariable("id") Long id) {
-        Trips trip = tripService.getTripById(id);
-        //TODO: Removing entites (in this layer DTOs should be used, Entities can be created in service)
-        return tripMapper.entityToTripDetailDto(trip);
+        LOGGER.info("GET /api/v1/trips/{} Getting trip with {}", id, id);
+        LOGGER.info("Getting trip with id {}", id);
+        return tripService.getTripById(id);
     }
 
     @PutMapping("/{id}")
