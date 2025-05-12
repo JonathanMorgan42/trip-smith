@@ -9,6 +9,7 @@ import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(componentModel = "spring")
@@ -17,7 +18,7 @@ public interface TripMapper {
     @Mapping(target = "id", ignore = true)
     Trips tripCreateDtoToEntity(TripCreateDto tripCreateDto);
 
-    @Mapping(target = "ownerName", expression = "java(trip.getOwner() != null ? trip.getOwner().getName() : \"\")")
+    @Mapping(target = "ownerName", source = "owner.name", defaultValue = "")
     TripDetailDto entityToTripDetailDto(Trips trip);
 
     @Mapping(target = "id", source = "id")
