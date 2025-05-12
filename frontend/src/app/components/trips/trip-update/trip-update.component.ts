@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 import { NgIf } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TripService } from '../../../services/tripService';
+import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 
 @Component({
