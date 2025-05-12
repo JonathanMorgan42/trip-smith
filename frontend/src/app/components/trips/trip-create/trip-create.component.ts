@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TripService } from '../../../services/tripService';
+import { TripService } from '../../../services/trip.service';
 import { TripCreateDto } from '../../../dtos/TripCreateDto';
 
 @Component({

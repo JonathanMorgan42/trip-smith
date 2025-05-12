@@ -4,6 +4,10 @@
 ### Log-Files ###
 log/
 
+### local config files ###
+
+application.local.yml
+
 ### Database-Files ###
 /database/
 *.mv.db
@@ -51,3 +55,4 @@ buildNumber.properties
 
 ### VS Code ###
 .vscode/
+

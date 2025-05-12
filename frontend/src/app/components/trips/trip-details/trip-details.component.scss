@@ -1,0 +1,15 @@
+.search-input {
+  box-sizing: border-box;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  width: 240px;
+  height: 40px;
+  padding: 0 12px;
+  margin: 10px;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  /* Display on top of the map */
+  position: absolute;
+  z-index: 5;
+}

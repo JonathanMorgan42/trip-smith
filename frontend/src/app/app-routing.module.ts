@@ -6,26 +6,42 @@ import { ListTripsComponent } from './components/trips/list-trips/list-trips.com
 import { OAuthCallbackComponent } from './components/auth/oauth-callback/oauth-callback.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
+import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {
     path: 'trips',
+    canActivate: mapToCanActivate([AuthGuard]),
     children: [
-      { path: 'list', canActivate: mapToCanActivate([AuthGuard]), component: ListTripsComponent },
       {
         path: 'create',
-        canActivate: mapToCanActivate([AuthGuard]),
         component: TripCreateComponent,
       },
-      { path: ':id', component: TripUpdateComponent },
+      {
+        path: ':id/details',
+        component: TripDetailsComponent,
+      },
+      {
+        path: ':id',
+        component: TripUpdateComponent,
+      },
+      {
+        path: 'list',
+        component: ListTripsComponent,
+      },
+      {
+        path: '**',
+        redirectTo: 'list',
+      },
     ],
   },
+  { path: '**', redirectTo: '/trips/list' },
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { useHash: true })],
+  imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

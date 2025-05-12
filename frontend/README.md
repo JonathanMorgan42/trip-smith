@@ -7,9 +7,13 @@ Afterwards, execute `npm install -g @angular/cli` to install the Angular CLI glo
 
 ## Development
 
+### Development environment variables
+
+Copy `environment.ts` and name it `environment.local.ts`. This file will be ignored by git so you can add api keys and secrets without risk of exposing them to git.
+
 ### Development server
 
-Run `ng serve` to start the web application. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Use `npm run start:local` to start the app locally on port 4200. Needs the `environment.local.ts` file to exist.
 
 ### Code scaffolding
 

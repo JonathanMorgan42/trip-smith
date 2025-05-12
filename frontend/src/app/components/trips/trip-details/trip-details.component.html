@@ -1,0 +1,13 @@
+<div class="map-container">
+  <!-- Search input -->
+  <gmp-place-autocomplete #search style="width: 250px; height: 40px" placeholder="Search places…">
+  </gmp-place-autocomplete>
+
+  <google-map
+    height="500px"
+    width="100%"
+    [options]="mapOptions"
+    (mapInitialized)="onMapReady($event)"
+  >
+  </google-map>
+</div>
