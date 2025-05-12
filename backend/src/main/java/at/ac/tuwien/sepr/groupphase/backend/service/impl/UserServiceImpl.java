@@ -66,11 +66,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String login(@Valid UserLoginDto userLoginDto) throws AuthenticationException {
-        LOGGER.trace("login([email={}, password=********])", userLoginDto.email());
+        LOGGER.trace("login({})", userLoginDto);
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
-                userLoginDto.email(),
-                userLoginDto.password()
+                userLoginDto.getEmail(),
+                userLoginDto.getPassword()
             )
         );
 
@@ -87,18 +87,18 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
-        LOGGER.trace("register([email={}, name={}, password=********])", userRegisterDto.email(), userRegisterDto.name());
+        LOGGER.trace("register({})", userRegisterDto);
         String email;
         try {
             User user = userMapper.toEntity(
                 userRegisterDto,
-                passwordEncoder.encode(userRegisterDto.password())
+                passwordEncoder.encode(userRegisterDto.getPassword())
             );
             user.setAuthProvider(AuthProvider.LOCAL);
             email = userRepository.save(user).getEmail();
         } catch (DataIntegrityViolationException e) {
             // if a conflict occurred during insertion to the database: check if it was due to email first
-            if (userRepository.existsByEmail(userRegisterDto.email())) {
+            if (userRepository.existsByEmail(userRegisterDto.getEmail())) {
                 LOGGER.debug("User creation failed: Email already exists");
                 throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
             }

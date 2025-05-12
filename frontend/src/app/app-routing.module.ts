@@ -7,9 +7,11 @@ import { OAuthCallbackComponent } from './components/auth/oauth-callback/oauth-c
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
 import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
+import { ErrorComponent } from './components/error/error.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
+  { path: 'error/:code', component: ErrorComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {
     path: 'trips',
@@ -24,12 +26,12 @@ const routes: Routes = [
         component: TripDetailsComponent,
       },
       {
-        path: ':id',
-        component: TripUpdateComponent,
-      },
-      {
         path: 'list',
         component: ListTripsComponent,
+      },
+      {
+        path: ':id',
+        component: TripUpdateComponent,
       },
       {
         path: '**',
@@ -37,7 +39,7 @@ const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: '/trips/list' },
+  { path: '**', redirectTo: '/error/404' },
 ];
 
 @NgModule({

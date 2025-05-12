@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, filter, Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, filter, map, Observable } from 'rxjs';
+import { HttpClient, HttpEvent, HttpRequest, HttpResponse } from '@angular/common/http';
 import { switchMap, tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
@@ -90,9 +90,5 @@ export class UserService {
         }),
       ),
     );
-  }
-
-  public getAuthStateSubject() {
-    return this.authStateSubject;
   }
 }

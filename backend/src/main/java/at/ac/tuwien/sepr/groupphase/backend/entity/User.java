@@ -63,6 +63,11 @@ public class User {
         this.email = email;
     }
 
+    /**
+     * Get the password hash of the user.
+     *
+     * @return The hash value of the password
+     */
     public String getPassword() {
         return password;
     }
@@ -77,5 +82,10 @@ public class User {
 
     public void setAuthProvider(AuthProvider authProvider) {
         this.authProvider = authProvider;
+    }
+
+    @Override
+    public String toString() {
+        return "[id=%d, name=%s, email=%s, password=********, authProvider=%s]".formatted(id, name, email, authProvider);
     }
 }

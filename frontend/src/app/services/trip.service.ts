@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpRequest } from '@angular/common/http';
 import { filter, Observable, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
@@ -35,18 +35,7 @@ export class TripService {
   }
 
   getTripById(id: number) {
-    return this.user.getAuthStateSubject().pipe(
-      filter(token => token != null),
-      switchMap(token =>
-        this.http
-          .get<TripDto>(`${this.apiUrl}/${id}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          })
-          .pipe(catchError(this.handleError)),
-      ),
-    );
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {}).pipe(catchError(this.handleError));
   }
 
   /**
@@ -54,17 +43,12 @@ export class TripService {
    * @param trip Trip-Data for the trip to be updated with
    */
   updateTrip(trip: TripDto) {
-    return this.user.getAuthStateSubject().pipe(
-      filter(token => token != null),
-      switchMap(token =>
-        this.http
-          .put<TripDto>(
-            `${this.apiUrl}/${trip.id}`,
-            { name: trip.name, startDate: trip.startDate, endDate: trip.endDate },
-            { headers: { Authorization: `Bearer ${token}` } },
-          )
-          .pipe(catchError(err => throwError(() => err.error))),
-      ),
-    );
+    return this.http
+      .put<TripDto>(`${this.apiUrl}/${trip.id}`, {
+        name: trip.name,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+      })
+      .pipe(catchError(err => throwError(() => err.error)));
   }
 }
