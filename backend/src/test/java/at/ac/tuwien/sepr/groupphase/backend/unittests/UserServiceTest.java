@@ -86,7 +86,7 @@ public class UserServiceTest {
             .thenAnswer(invocation -> {
                 UserRegisterDto dto = invocation.getArgument(0);
                 String hashedPassword = invocation.getArgument(1);
-                User user = new User(dto.name(), dto.email(), hashedPassword);
+                User user = new User(dto.getName(), dto.getEmail(), hashedPassword);
                 user.setAuthProvider(AuthProvider.LOCAL);
                 return user;
             });
@@ -112,7 +112,7 @@ public class UserServiceTest {
 
         Authentication successfulAuthentication = Mockito.mock(Authentication.class);
         List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
-        UserDetails userDetails = new org.springframework.security.core.userdetails.User(userLoginDto.email(), "doesn'tMatterHere", authorities);
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(userLoginDto.getEmail(), "doesn'tMatterHere", authorities);
 
         Mockito.when(successfulAuthentication.getPrincipal()).thenReturn(userDetails);
         Mockito.when(successfulAuthentication.getAuthorities()).thenAnswer(invocation -> authorities); // thenAnswer ensures it's evaluated at call time
@@ -121,12 +121,12 @@ public class UserServiceTest {
         Mockito.when(authenticationManager.authenticate(
             Mockito.argThat(token ->
                 token instanceof UsernamePasswordAuthenticationToken &&
-                    token.getName().equals(userLoginDto.email()) &&
-                    token.getCredentials().toString().equals(userLoginDto.password())
+                    token.getName().equals(userLoginDto.getEmail()) &&
+                    token.getCredentials().toString().equals(userLoginDto.getPassword())
             )
         )).thenReturn(successfulAuthentication);
 
-        Mockito.when(jwtTokenizer.getAuthToken(userLoginDto.email(), List.of("ROLE_USER"))).thenReturn("mockAuthToken");
+        Mockito.when(jwtTokenizer.getAuthToken(userLoginDto.getEmail(), List.of("ROLE_USER"))).thenReturn("mockAuthToken");
 
         String token = userService.login(userLoginDto);
         assertEquals("mockAuthToken", token);
@@ -138,8 +138,8 @@ public class UserServiceTest {
 
         Mockito.when(authenticationManager.authenticate(
             Mockito.argThat(token ->
-                token.getName().equals(userLoginDto.email()) &&
-                    token.getCredentials().toString().equals(userLoginDto.password())
+                token.getName().equals(userLoginDto.getEmail()) &&
+                    token.getCredentials().toString().equals(userLoginDto.getPassword())
             )
         )).thenThrow(new BadCredentialsException("Mocked: Invalid credentials for test"));
 
@@ -148,9 +148,9 @@ public class UserServiceTest {
 
     @Test
     public void register_whenEmailIsUnique_returnsAuthToken() {
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(false);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(false);
 
-        User savedUser = new User(sampleUserRegisterDto.name(), sampleUserRegisterDto.email(), "aVeryStrongHashedPassword");
+        User savedUser = new User(sampleUserRegisterDto.getName(), sampleUserRegisterDto.getEmail(), "aVeryStrongHashedPassword");
         savedUser.setId(2L);
         savedUser.setAuthProvider(AuthProvider.LOCAL);
         Mockito.when(userRepository.save(any(User.class))).thenReturn(savedUser);
@@ -173,12 +173,12 @@ public class UserServiceTest {
 
     @Test
     public void register_whenEmailExists_throwsConflictException() {
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(true);
 
 
         Mockito.when(userRepository.save(any(User.class)))
             .thenThrow(new org.springframework.dao.DataIntegrityViolationException("Simulated DB constraint violation"));
-        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.email())).thenReturn(true);
+        Mockito.when(userRepository.existsByEmail(sampleUserRegisterDto.getEmail())).thenReturn(true);
 
 
         ConflictException exception = assertThrows(ConflictException.class, () -> userService.register(sampleUserRegisterDto));
