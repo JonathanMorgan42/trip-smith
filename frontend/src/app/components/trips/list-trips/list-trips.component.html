@@ -20,7 +20,9 @@
 
     <div *ngIf="!loading && !error && trips.length === 0" class="text-center p-5">
         <p class="lead">No trips found.</p>
-        <button class="btn btn-primary" routerLink="/trips/new">Create Your First Trip</button>
+        <button class="btn btn-outline-secondary btn-sm me-2" (click)="newTrip()">
+            <i class="bi bi-pencil"></i> Create your first trip
+        </button>
     </div>
 
     <div *ngIf="!loading && !error && trips.length > 0" class="row g-4">

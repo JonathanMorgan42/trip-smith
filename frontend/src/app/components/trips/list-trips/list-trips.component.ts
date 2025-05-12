@@ -1,4 +1,3 @@
-// list-trips.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -49,6 +48,10 @@ export class ListTripsComponent implements OnInit {
 
   editTrip(tripId: number): void {
     this.router.navigate(['/trips', tripId]);
+  }
+
+  newTrip(): void {
+    this.router.navigate(['/trips', 'create']);
   }
 
   deleteTrip(tripId: number): void {
