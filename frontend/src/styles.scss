@@ -9,3 +9,7 @@
 body {
   background: linear-gradient(to right, var(--bg-main), var(--bg-main));
 }
+
+.toast-top-right {
+  top: 5rem !important;
+}

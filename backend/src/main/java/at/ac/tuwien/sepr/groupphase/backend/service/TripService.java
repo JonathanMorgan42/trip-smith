@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import org.springframework.security.access.AccessDeniedException;
 
-import java.util.Optional;
 
 public interface TripService {
     /**
@@ -12,7 +14,7 @@ public interface TripService {
      *
      * @param trip the trip to create
      * @return the created trip with generated ID
-     * @throws IllegalArgumentException if trip is null or has invalid data
+     * @throws ValidationException if trip is null or has invalid data
      */
     Trips createTrip(Trips trip);
 
@@ -22,6 +24,19 @@ public interface TripService {
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
      * @throws IllegalArgumentException if id is null
+     * @throws NotFoundException if trip with given id is not found
      */
-    Trips getTripById(Long id);
+    Trips getTripById(Long id) throws IllegalArgumentException, NotFoundException;
+
+    /**
+     * Updates the trip specified by the given DTO
+     * with the data contained in the DTO.
+     *
+     * @param updateDto Update-data about the trip
+     * @return the details of the trip with updated data
+     * @throws AccessDeniedException If the user updating the trip is not the owner
+     * @throws NotFoundException If the trip is not found
+     * @throws ValidationException If the updated data is invalid
+     */
+    TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException, ValidationException;
 }

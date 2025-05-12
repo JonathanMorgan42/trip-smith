@@ -5,6 +5,7 @@ import { AuthGuard } from './guards/auth.guard';
 import { ListTripsComponent } from './components/trips/list-trips/list-trips.component';
 import { OAuthCallbackComponent } from './components/auth/oauth-callback/oauth-callback.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
+import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
 import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
 import { ErrorComponent } from './components/error/error.component';
 
@@ -27,6 +28,10 @@ const routes: Routes = [
       {
         path: 'list',
         component: ListTripsComponent,
+      },
+      {
+        path: ':id',
+        component: TripUpdateComponent,
       },
       {
         path: '**',

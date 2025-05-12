@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpClient, HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { filter, Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { environment } from '../../environments/environment';
 import { Globals } from '../global/globals';
+import { UserService } from './user.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,7 @@ export class TripService {
   constructor(
     private http: HttpClient,
     private globals: Globals,
+    private user: UserService,
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
@@ -30,5 +32,23 @@ export class TripService {
       errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
     }
     return throwError(() => errorMessage);
+  }
+
+  getTripById(id: number) {
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {}).pipe(catchError(this.handleError));
+  }
+
+  /**
+   * Updates a trip with the given data
+   * @param trip Trip-Data for the trip to be updated with
+   */
+  updateTrip(trip: TripDto) {
+    return this.http
+      .put<TripDto>(`${this.apiUrl}/${trip.id}`, {
+        name: trip.name,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+      })
+      .pipe(catchError(err => throwError(() => err.error)));
   }
 }

@@ -1,62 +1,123 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
-import jakarta.persistence.EntityNotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripRepository tripRepository;
+    private final UserService userService;
+    private final Validator validator;
+    private final TripMapper tripMapper;
 
     @Autowired
-    public TripServiceImpl(TripRepository tripRepository) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService, Validator validator, TripMapper tripMapper) {
         this.tripRepository = tripRepository;
+        this.userService = userService;
+        this.validator = validator;
+        this.tripMapper = tripMapper;
     }
 
     @Override
     @Transactional
     public Trips createTrip(Trips trip) {
         LOGGER.debug("Creating trip {}", trip);
-        if (trip == null) {
-            throw new IllegalArgumentException("Trip must not be null");
+        User currentUser = userService.getCurrentUser();
+        List<String> validationFailures = new ArrayList<>(validator.validate(trip).stream().map(ConstraintViolation::getMessage).toList());
+        validationFailures.addAll(validateTripProperties(trip));
+        if (!validationFailures.isEmpty()) {
+            LOGGER.debug("Creating trip {}", validationFailures);
+            throw new ValidationException("Validation of trip failed", validationFailures);
         }
-
-        if (trip.getStartDate() == null || trip.getEndDate() == null) {
-            throw new IllegalArgumentException("Start date and end date must not be null");
-        }
-
-        if (trip.getEndDate().isBefore(trip.getStartDate())) {
-            throw new IllegalArgumentException("End date must be after start date");
-        }
-
-        if (trip.getName() == null || trip.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Trip name must not be empty");
-        }
-
-        if (trip.getName().length() > 100) {
-            throw new IllegalArgumentException("Trip name must not exceed 100 characters");
-        }
+        trip.setOwner(currentUser);
 
         return tripRepository.save(trip);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Trips getTripById(Long id) {
+    public Trips getTripById(Long id) throws NotFoundException {
         LOGGER.debug("Getting trip with id {}", id);
         if (id == null) {
             throw new IllegalArgumentException("ID must not be null");
         }
-        return tripRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Could not find trip with id " + id));
+        return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
     }
+
+
+    @Override
+    @Transactional
+    public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
+        LOGGER.debug("Updating trip {}", updateDto);
+        Trips tripToUpdate = getTripById(updateDto.id());
+        User currentUser = userService.getCurrentUser();
+        if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
+            throw new AccessDeniedException("You do not have permission to update this trip");
+        }
+        tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
+        List<String> validationFailures = new ArrayList<>(validator.validate(tripToUpdate).stream().map(ConstraintViolation::getMessage).toList());
+        validationFailures.addAll(validateTripProperties(tripToUpdate));
+        if (!validationFailures.isEmpty()) {
+            throw new ValidationException("The validation of the trip failed", validationFailures);
+        }
+        try {
+            Trips result = tripRepository.save(tripToUpdate);
+            return tripMapper.entityToTripDetailDto(result);
+        } catch (DataIntegrityViolationException e) {
+            validationFailures.add(e.getMessage());
+            throw new ValidationException("An unexpected data integrity exception occurred", validationFailures);
+        }
+
+    }
+
+
+    private List<String> validateTripProperties(Trips trip) {
+        List<String> validationFailures = new ArrayList<>();
+        if (trip == null) {
+            validationFailures.add("Trip must not be null");
+        } else {
+            if (trip.getStartDate() == null || trip.getEndDate() == null) {
+                validationFailures.add("Start date and end date must not be null");
+            } else {
+                if (trip.getEndDate().isBefore(trip.getStartDate())) {
+                    validationFailures.add("End date must be after start date");
+                }
+            }
+
+            if (trip.getName() == null || trip.getName().trim().isEmpty()) {
+                validationFailures.add("Trip name must not be empty");
+            }
+
+            if (trip.getName().length() > 100) {
+                throw new IllegalArgumentException("Trip name must not exceed 100 characters");
+            }
+        }
+        return validationFailures;
+    }
+
+
 }
