@@ -24,12 +24,12 @@ const routes: Routes = [
         component: TripDetailsComponent,
       },
       {
-        path: ':id',
-        component: TripUpdateComponent,
-      },
-      {
         path: 'list',
         component: ListTripsComponent,
+      },
+      {
+        path: ':id',
+        component: TripUpdateComponent,
       },
       {
         path: '**',
