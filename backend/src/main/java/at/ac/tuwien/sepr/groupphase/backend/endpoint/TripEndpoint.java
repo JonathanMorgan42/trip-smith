@@ -43,7 +43,7 @@ public class TripEndpoint {
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
     public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
-        //TODO: Removing entites (in this layer DTOs should be used, Entities can be created in service)
+
         Trips trip = tripMapper.tripCreateDtoToEntity(tripCreateDto);
         Trips createdTrip = tripService.createTrip(trip);
         return tripMapper.entityToTripDetailDto(createdTrip);
@@ -53,7 +53,7 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public TripDetailDto getTrip(@PathVariable("id") Long id) {
         Trips trip = tripService.getTripById(id);
-        //TODO: Removing entites (in this layer DTOs should be used, Entities can be created in service)
+
         return tripMapper.entityToTripDetailDto(trip);
     }
 
