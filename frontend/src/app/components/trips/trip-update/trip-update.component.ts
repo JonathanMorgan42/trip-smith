@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import {
   FormBuilder,
@@ -24,7 +24,10 @@ export class TripUpdateComponent implements OnInit {
   isSubmitting = false;
   errorMessage: string | null = null;
   successMessage: string | null = null;
-  @Input() returnPath: string = '/trips/list';
+  returnPath: string = '/trips/list';
+
+  @Input() loadedFromDetails: boolean = false;
+  @Output() updateTrip = new EventEmitter();
 
   constructor(
     private fb: FormBuilder,
@@ -48,7 +51,7 @@ export class TripUpdateComponent implements OnInit {
     const input = Number(this.route.snapshot.paramMap.get('id'));
     if (!input || isNaN(input)) {
       this.toastr.error('The id of the trip is malformed');
-      this.router.navigate([this.returnPath]);
+      this.redirectTo();
       return;
     }
 
@@ -65,7 +68,7 @@ export class TripUpdateComponent implements OnInit {
       },
       error: err => {
         this.toastr.error('The trip could not be found');
-        this.router.navigate([this.returnPath]);
+        this.redirectTo();
       },
     });
   }
@@ -93,9 +96,7 @@ export class TripUpdateComponent implements OnInit {
       this.tripService.updateTrip(this.trip).subscribe({
         next: response => {
           this.toastr.info('Trip was updated successfully');
-          this.router.navigateByUrl('/trips/list', { skipLocationChange: true }).then(() => {
-            this.router.navigate([this.returnPath]);
-          });
+          this.redirectTo();
         },
         error: error => {
           console.log(error);
@@ -132,6 +133,14 @@ export class TripUpdateComponent implements OnInit {
       this.toastr.error(values.join('\n'), 'The Validation failed');
     } else {
       this.errorMessage = error;
+    }
+  }
+
+  private redirectTo() {
+    if (!this.loadedFromDetails) {
+      this.router.navigate([this.returnPath]);
+    } else {
+      this.updateTrip.emit();
     }
   }
 }

@@ -13,10 +13,11 @@ import { ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -35,7 +36,7 @@ export class TripDetailsComponent implements OnInit {
 
   trip: TripDto = {
     id: 0,
-    name: 'placeholder',
+    name: '',
     startDate: new Date(),
     endDate: new Date(),
     ownerName: null,
@@ -106,20 +107,25 @@ export class TripDetailsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.fetchTrips();
+  }
+
+  fetchTrips() {
     const id = this.route.snapshot.params['id'];
     this.trips.getTripById(id).subscribe(trip => {
       this.trip = trip;
     });
   }
 
-  formatDate(dateInput: string | Date): string {
+  formatDate(dateInput: Date): string {
     const date = new Date(dateInput);
-
-    const day = String(date.getDate()).padStart(2, '0'); // DD
-    const month = String(date.getMonth() + 1).padStart(2, '0'); // MM
-    const year = date.getFullYear(); // YYYY
-
-    return `${day}/${month}/${year}`;
+    const locale: string = 'de-at';
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    };
+    return new Intl.DateTimeFormat(locale, options).format(date);
   }
 
   toggleModal() {
@@ -128,7 +134,13 @@ export class TripDetailsComponent implements OnInit {
       this.modalRef = null;
     } else {
       this.modalRef = this.container.createComponent(TripUpdateComponent);
-      this.modalRef.instance.returnPath = `/trips/${this.trip.id}/details`;
+      this.modalRef.instance.loadedFromDetails = true;
+      this.modalRef.instance.updateTrip?.subscribe(() => {
+        this.fetchTrips();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
     }
     this.isModalOpen = !this.isModalOpen;
   }
