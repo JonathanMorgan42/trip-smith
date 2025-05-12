@@ -49,6 +49,10 @@ export class TripService {
     );
   }
 
+  /**
+   * Updates a trip with the given data
+   * @param trip Trip-Data for the trip to be updated with
+   */
   updateTrip(trip: TripDto) {
     return this.user.getAuthStateSubject().pipe(
       filter(token => token != null),
@@ -59,7 +63,7 @@ export class TripService {
             { name: trip.name, startDate: trip.startDate, endDate: trip.endDate },
             { headers: { Authorization: `Bearer ${token}` } },
           )
-          .pipe(catchError(this.handleError)),
+          .pipe(catchError(err => throwError(() => err.error))),
       ),
     );
   }

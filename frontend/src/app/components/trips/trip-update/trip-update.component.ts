@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 import {
   FormBuilder,
   FormGroup,
@@ -29,6 +30,7 @@ export class TripUpdateComponent implements OnInit {
     private tripService: TripService,
     private router: Router,
     private route: ActivatedRoute,
+    private toastr: ToastrService,
   ) {
     this.tripForm = this.fb.group(
       {
@@ -43,9 +45,10 @@ export class TripUpdateComponent implements OnInit {
 
   ngOnInit(): void {
     const input = Number(this.route.snapshot.paramMap.get('id'));
-    if (!input) {
-      //TODO: Reroute to list trip page, with banner
+    if (!input || isNaN(input)) {
+      this.toastr.error('The id of the trip is malformed');
       this.router.navigate(['/trips/list']);
+      return;
     }
 
     this.tripService.getTripById(input).subscribe({
@@ -60,9 +63,9 @@ export class TripUpdateComponent implements OnInit {
         this.trip = trip;
       },
       error: err => {
-        console.log(`error: ${err}`);
+        this.toastr.error('The trip could not be found');
         this.router.navigate(['/trips/list']);
-      }, //TODO: Reroute to list trip page, with banner
+      },
     });
   }
 
@@ -88,10 +91,12 @@ export class TripUpdateComponent implements OnInit {
 
       this.tripService.updateTrip(this.trip).subscribe({
         next: response => {
+          this.toastr.info('Trip was updated successfully');
           this.router.navigate(['/trips/list']);
         },
         error: error => {
-          this.errorMessage = error;
+          console.log(error);
+          this.parseError(error);
           this.isSubmitting = false;
         },
       });
@@ -107,5 +112,23 @@ export class TripUpdateComponent implements OnInit {
         this.markFormGroupTouched(control);
       }
     });
+  }
+
+  private parseError(error) {
+    if (error.message) {
+      this.errorMessage = error.message;
+      if (error.details) {
+        let details = error.details;
+        this.toastr.error(details.join('\n'), error.message);
+      } else {
+        this.toastr.error(error.message);
+      }
+    } else if (error['Validation errors']) {
+      console.log(error['Validation errors']);
+      const values: string[] = Object.values(error['Validation errors']);
+      this.toastr.error(values.join('\n'), 'The Validation failed');
+    } else {
+      this.errorMessage = error;
+    }
   }
 }
