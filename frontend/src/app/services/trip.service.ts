@@ -34,17 +34,20 @@ export class TripService {
   }
 
   getTripById(id: number) {
-    return this.user.getAuthStateSubject().pipe(
-      filter(token => token != null),
-      switchMap(token =>
-        this.http
-          .get<TripDto>(`${this.apiUrl}/${id}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          })
-          .pipe(catchError(this.handleError)),
-      ),
-    );
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {}).pipe(catchError(this.handleError));
+  }
+
+  /**
+   * Updates a trip with the given data
+   * @param trip Trip-Data for the trip to be updated with
+   */
+  updateTrip(trip: TripDto) {
+    return this.http
+      .put<TripDto>(`${this.apiUrl}/${trip.id}`, {
+        name: trip.name,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+      })
+      .pipe(catchError(err => throwError(() => err.error)));
   }
 }

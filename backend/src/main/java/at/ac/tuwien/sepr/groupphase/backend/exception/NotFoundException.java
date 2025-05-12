@@ -1,20 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.exception;
 
-
+/**
+ * A runtime exception that represents that an element could not be found.
+ */
 public class NotFoundException extends RuntimeException {
 
-    public NotFoundException() {
-    }
-
+    /**
+     * Constructor for the exception.
+     *
+     * @param message Message, detailing what was not found.
+     */
     public NotFoundException(String message) {
         super(message);
-    }
-
-    public NotFoundException(String message, Throwable cause) {
-        super(message, cause);
-    }
-
-    public NotFoundException(Exception e) {
-        super(e);
     }
 }
