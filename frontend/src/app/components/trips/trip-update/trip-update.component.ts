@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import {
   FormBuilder,
@@ -24,6 +24,7 @@ export class TripUpdateComponent implements OnInit {
   isSubmitting = false;
   errorMessage: string | null = null;
   successMessage: string | null = null;
+  @Input() returnPath: string = '/trips/list';
 
   constructor(
     private fb: FormBuilder,
@@ -47,7 +48,7 @@ export class TripUpdateComponent implements OnInit {
     const input = Number(this.route.snapshot.paramMap.get('id'));
     if (!input || isNaN(input)) {
       this.toastr.error('The id of the trip is malformed');
-      this.router.navigate(['/trips/list']);
+      this.router.navigate([this.returnPath]);
       return;
     }
 
@@ -64,7 +65,7 @@ export class TripUpdateComponent implements OnInit {
       },
       error: err => {
         this.toastr.error('The trip could not be found');
-        this.router.navigate(['/trips/list']);
+        this.router.navigate([this.returnPath]);
       },
     });
   }
@@ -92,7 +93,9 @@ export class TripUpdateComponent implements OnInit {
       this.tripService.updateTrip(this.trip).subscribe({
         next: response => {
           this.toastr.info('Trip was updated successfully');
-          this.router.navigate(['/trips/list']);
+          this.router.navigateByUrl('/trips/list', { skipLocationChange: true }).then(() => {
+            this.router.navigate([this.returnPath]);
+          });
         },
         error: error => {
           console.log(error);

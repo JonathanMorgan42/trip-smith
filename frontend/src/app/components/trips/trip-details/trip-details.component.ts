@@ -1,9 +1,18 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ComponentRef,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { environment } from '../../../../environments/environment';
 import { ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
+import { TripUpdateComponent } from '../trip-update/trip-update.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -13,9 +22,13 @@ import { TripDto } from '../../../dtos/TripDto';
   styleUrl: './trip-details.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TripDetailsComponent {
+export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+
+  @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<TripUpdateComponent> | null = null;
+  isModalOpen = false;
 
   @ViewChild(GoogleMap, { static: true })
   map!: GoogleMap;
@@ -25,6 +38,7 @@ export class TripDetailsComponent {
     name: 'placeholder',
     startDate: new Date(),
     endDate: new Date(),
+    ownerName: null,
   };
 
   constructor(
@@ -106,5 +120,16 @@ export class TripDetailsComponent {
     const year = date.getFullYear(); // YYYY
 
     return `${day}/${month}/${year}`;
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(TripUpdateComponent);
+      this.modalRef.instance.returnPath = `/trips/${this.trip.id}/details`;
+    }
+    this.isModalOpen = !this.isModalOpen;
   }
 }

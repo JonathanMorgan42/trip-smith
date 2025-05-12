@@ -30,7 +30,7 @@ const routes: Routes = [
         component: ListTripsComponent,
       },
       {
-        path: ':id',
+        path: ':id/update',
         component: TripUpdateComponent,
       },
       {

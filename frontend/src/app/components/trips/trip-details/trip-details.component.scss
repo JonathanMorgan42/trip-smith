@@ -34,6 +34,19 @@ h2 {
   margin: 1rem;
 }
 
+.trip-infos {
+  display: flex;
+  flex-direction: row;
+
+  .icon {
+    margin: 1rem 1rem 0 auto;
+  }
+
+  .icon:hover {
+    cursor: pointer;
+  }
+}
+
 .trip-dates {
   font-size: 0.95rem;
   margin: 0 0 1rem 1rem;
