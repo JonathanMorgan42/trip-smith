@@ -45,4 +45,6 @@ public interface TripService {
     TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException, ValidationException;
 
     List<TripDetailDto> getTripsForUser(User owner);
+
+    void deleteTrip(Long id) throws NotFoundException, AccessDeniedException;
 }

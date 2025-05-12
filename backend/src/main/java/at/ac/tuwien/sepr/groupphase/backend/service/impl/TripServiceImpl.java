@@ -151,4 +151,10 @@ public class TripServiceImpl implements TripService {
             .map(tripMapper::entityToTripDetailDto)
             .collect(Collectors.toList());
     }
+
+    @Override
+    public void deleteTrip(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Delete trip with id {}", id);
+        tripRepository.deleteById(id);
+    }
 }
