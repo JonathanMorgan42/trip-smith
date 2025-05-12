@@ -50,16 +50,9 @@ public class UserEndpoint {
         return userService.register(userRegisterDto);
     }
 
-    // TODO: used for testing, non logged in users should be able to access
-    @GetMapping(path = "/public", produces = "text/plain")
-    @PermitAll
-    public String publicData() {
-        return "Public data";
-    }
 
-
-    @Secured("ROLE_USER")
     @GetMapping(path = "/me", produces = "text/plain")
+    @Secured("ROLE_USER")
     public String getName() {
         LOGGER.info("GET /api/v1/user/me");
         return userService.getCurrentUser().getName();
