@@ -18,7 +18,7 @@ public interface TripMapper {
     @Mapping(target = "id", ignore = true)
     Trips tripCreateDtoToEntity(TripCreateDto tripCreateDto);
 
-    @Mapping(target = "ownerName", source = "owner.name", defaultValue = "")
+    @Mapping(target = "ownerName", source = "owner.name")
     TripDetailDto entityToTripDetailDto(Trips trip);
 
     @Mapping(target = "id", source = "id")
