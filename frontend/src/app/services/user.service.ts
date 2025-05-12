@@ -91,7 +91,7 @@ export class UserService {
       ),
     );
   }
-  
+
   public getAuthStateSubject() {
     return this.authStateSubject;
   }
