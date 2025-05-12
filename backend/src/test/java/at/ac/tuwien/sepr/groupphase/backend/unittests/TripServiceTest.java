@@ -1,14 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -34,9 +38,6 @@ public class TripServiceTest {
     @Mock
     private UserService userService;
 
-    @Mock
-    private Authentication authentication;
-
     @InjectMocks
     private TripServiceImpl tripService;
 
@@ -49,9 +50,7 @@ public class TripServiceTest {
         trip.setName("Test Trip");
         trip.setStartDate(startDate);
         trip.setEndDate(endDate);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(new User("test", "test@test.test", "secret"));
+        Mockito.when(userService.getCurrentUser()).thenReturn(new User("test", "test@test.test", "secret"));
 
         Trips savedTrip = new Trips();
         savedTrip.setId(1L);
@@ -73,9 +72,7 @@ public class TripServiceTest {
 
     @Test
     public void createTrip_nullTrip_throwsException() {
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(new User("test", "test@test.test", "secret"));
+        Mockito.when(userService.getCurrentUser()).thenReturn(new User("test", "test@test.test", "secret"));
         assertThrows(ValidationException.class, () -> tripService.createTrip(null));
     }
 
@@ -89,9 +86,7 @@ public class TripServiceTest {
         trip.setStartDate(startDate);
         trip.setEndDate(endDate);
         Mockito.when(validator.validate(any(Trips.class))).thenReturn(new HashSet<>());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(new User("test", "test@test.test", "secret"));
+        Mockito.when(userService.getCurrentUser()).thenReturn(new User("test", "test@test.test", "secret"));
 
         assertThrows(ValidationException.class, () -> tripService.createTrip(trip));
     }

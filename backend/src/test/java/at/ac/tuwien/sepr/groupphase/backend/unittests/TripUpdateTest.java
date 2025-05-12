@@ -10,8 +10,10 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import jakarta.validation.Validator;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -22,6 +24,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -37,16 +40,16 @@ public class TripUpdateTest {
     private TripRepository tripRepository;
 
     @Mock
-    private Authentication authentication;
-
-    @Mock
-    private TripMapper tripMapper;
-
-    @Mock
     private Validator validator;
 
     @InjectMocks
     private TripServiceImpl tripService;
+
+    @BeforeEach
+    public void setUp() {
+        TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
+        ReflectionTestUtils.setField(tripService, "tripMapper", tripMapper);
+    }
 
     @Test
     public void tripService_updateTrip_success() {
@@ -55,20 +58,17 @@ public class TripUpdateTest {
         User user = new User("test", "test", "test");
         TripUpdateDto updateDto = new TripUpdateDto(id, "newTest", LocalDate.of(2027, 2, 8), LocalDate.of(2027, 4, 1));
         Trips expectedTrip = new Trips("newTest", LocalDate.of(2027, 2, 8), LocalDate.of(2027, 4, 1));
+        user.setId(-1L);
         trip.setId(id);
         trip.setOwner(user);
         expectedTrip.setId(id);
         expectedTrip.setOwner(user);
         TripDetailDto expectedDetailDto = new TripDetailDto(expectedTrip);
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(user);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(validator.validate(trip)).thenReturn(new HashSet<>());
         Mockito.when(tripRepository.save(argThat(saveTrip -> Objects.equals(saveTrip.getId(), id)))).thenReturn(expectedTrip);
-        Mockito.when(tripMapper.entityToTripDetailDto(expectedTrip)).thenReturn(expectedDetailDto);
         TripDetailDto result = tripService.updateTrip(updateDto);
 
         assertEquals(id, result.getId());
@@ -83,15 +83,15 @@ public class TripUpdateTest {
         Long id = 1L;
         Trips trip = new Trips("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
         User user = new User("test", "test", "test");
+        User secondUser = new User("test2", "test@test.test", "secret");
+        user.setId(-1L);
+        secondUser.setId(-2L);
         TripUpdateDto updateDto = new TripUpdateDto(id, "newTest", LocalDate.of(2027, 2, 8), LocalDate.of(2027, 4, 1));
         trip.setId(id);
         trip.setOwner(user);
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(new User("test2", "test@test.test", "secret"));
+        Mockito.when(userService.getCurrentUser()).thenReturn(secondUser);
 
         assertThrows(AccessDeniedException.class, () -> tripService.updateTrip(updateDto));
     }
@@ -101,15 +101,13 @@ public class TripUpdateTest {
         Long id = 1L;
         Trips trip = new Trips("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
         User user = new User("test", "test", "test");
+        user.setId(-1L);
         TripUpdateDto updateDto = new TripUpdateDto(id, "", LocalDate.of(2012, 2, 8), LocalDate.of(2011, 4, 1));
         trip.setId(id);
         trip.setOwner(user);
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        Mockito.when(authentication.getName()).thenReturn("test@test.test");
-        Mockito.when(userService.findUserByEmail("test@test.test")).thenReturn(user);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(validator.validate(trip)).thenReturn(new HashSet<>());
         assertThrows(ValidationException.class, () ->tripService.updateTrip(updateDto));
     }
