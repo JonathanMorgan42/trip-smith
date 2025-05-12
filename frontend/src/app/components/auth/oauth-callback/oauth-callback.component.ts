@@ -21,7 +21,7 @@ export class OAuthCallbackComponent implements OnInit {
 
       if (error) {
         console.error('OAuth Error from redirect:', params['message'] || error);
-        this.router.navigate(['/login'], {
+        this.router.navigate(['/'], {
           queryParams: { error: 'oauth_login_failed' },
           replaceUrl: true,
         });
@@ -35,7 +35,7 @@ export class OAuthCallbackComponent implements OnInit {
         this.router.navigate(['/'], { replaceUrl: true });
       } else {
         console.error('Authentication successful, but no token found in query parameters.');
-        this.router.navigate(['/login'], {
+        this.router.navigate(['/'], {
           queryParams: { error: 'token_missing_after_oauth' },
           replaceUrl: true,
         });
