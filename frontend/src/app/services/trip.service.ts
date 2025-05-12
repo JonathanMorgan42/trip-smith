@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { filter, Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
-import { environment } from '../../environments/environment';
 import { Globals } from '../global/globals';
+import { UserService } from './user.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +16,7 @@ export class TripService {
   constructor(
     private http: HttpClient,
     private globals: Globals,
+    private user: UserService,
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
@@ -30,5 +31,20 @@ export class TripService {
       errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
     }
     return throwError(() => errorMessage);
+  }
+
+  getTripById(id: number) {
+    return this.user.getAuthStateSubject().pipe(
+      filter(token => token != null),
+      switchMap(token =>
+        this.http
+          .get<TripDto>(`${this.apiUrl}/${id}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+          .pipe(catchError(this.handleError)),
+      ),
+    );
   }
 }

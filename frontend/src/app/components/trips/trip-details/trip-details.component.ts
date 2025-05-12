@@ -1,6 +1,9 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild } from '@angular/core';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { environment } from '../../../../environments/environment';
+import { ActivatedRoute } from '@angular/router';
+import { TripService } from '../../../services/trip.service';
+import { TripDto } from '../../../dtos/TripDto';
 
 @Component({
   selector: 'app-trip-details',
@@ -17,7 +20,17 @@ export class TripDetailsComponent {
   @ViewChild(GoogleMap, { static: true })
   map!: GoogleMap;
 
-  constructor() {
+  trip: TripDto = {
+    id: 0,
+    name: 'placeholder',
+    startDate: new Date(),
+    endDate: new Date(),
+  };
+
+  constructor(
+    private route: ActivatedRoute,
+    private trips: TripService,
+  ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
     // prettier-ignore
@@ -58,7 +71,6 @@ export class TripDetailsComponent {
   };
 
   async onMapReady(map: google.maps.Map) {
-    console.log('called');
     await google.maps.importLibrary('places');
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -77,5 +89,22 @@ export class TripDetailsComponent {
         map.setZoom(15);
       }
     });
+  }
+
+  ngOnInit() {
+    const id = this.route.snapshot.params['id'];
+    this.trips.getTripById(id).subscribe(trip => {
+      this.trip = trip;
+    });
+  }
+
+  formatDate(dateInput: string | Date): string {
+    const date = new Date(dateInput);
+
+    const day = String(date.getDate()).padStart(2, '0'); // DD
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // MM
+    const year = date.getFullYear(); // YYYY
+
+    return `${day}/${month}/${year}`;
   }
 }

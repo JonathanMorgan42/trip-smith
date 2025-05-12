@@ -4,12 +4,54 @@
   border-radius: 4px;
   width: 240px;
   height: 40px;
-  padding: 0 12px;
-  margin: 10px;
   font-size: 14px;
   outline: none;
   background: #fff;
-  /* Display on top of the map */
-  position: absolute;
   z-index: 5;
+}
+
+.map-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 25%;
+  background-color: #f9fafb;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-section {
+  width: 75%;
+  height: 100%;
+}
+
+h2 {
+  margin: 1rem;
+}
+
+.trip-dates {
+  font-size: 0.95rem;
+  margin: 0 0 1rem 1rem;
+  display: flex;
+  flex-direction: row;
+
+  .date-separator {
+    margin: 0 0.3rem;
+  }
+
+  .icon {
+    margin: -2px 0.3rem;
+  }
+}
+
+/* This disables the responsive width of the div.container */
+::ng-deep .container {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 !important;
 }
