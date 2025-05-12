@@ -17,5 +17,6 @@ public interface TripMapper {
     @Mapping(target = "id", source = "id")
     TripUpdateDto tripUpdateRestDtoToTripUpdateDto(TripUpdateRestDto tripUpdateRestDto, Long id);
 
+    @Mapping(target = "id", source = "id")
     Trip tripDetailDtoToEntity(TripDetailDto tripDetailDto);
 }

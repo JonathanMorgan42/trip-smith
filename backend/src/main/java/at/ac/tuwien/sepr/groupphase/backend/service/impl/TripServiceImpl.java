@@ -25,6 +25,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class TripServiceImpl implements TripService {
@@ -78,6 +79,7 @@ public class TripServiceImpl implements TripService {
     @Override
     public TripDetailDto getTripById(Long id) throws NotFoundException {
         LOGGER.debug("Getting trip with id {}", id);
+
         if (id == null) {
             throw new IllegalArgumentException("ID must not be null");
         }
@@ -92,17 +94,21 @@ public class TripServiceImpl implements TripService {
         Trip tripToUpdate = tripMapper.tripDetailDtoToEntity(getTripById(updateDto.id()));
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userService.findUserByEmail(email);
+
         if (!tripToUpdate.getOwner().equals(currentUser)) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
+
         tripToUpdate.setName(updateDto.name());
         tripToUpdate.setStartDate(updateDto.startDate());
         tripToUpdate.setEndDate(updateDto.endDate());
         List<String> validationFailures = new ArrayList<>(validator.validate(tripToUpdate).stream().map(ConstraintViolation::getMessage).toList());
         validationFailures.addAll(validateTripProperties(tripToUpdate));
+
         if (!validationFailures.isEmpty()) {
             throw new ValidationException("The validation of the trip failed", validationFailures);
         }
+
         try {
             Trip result = tripRepository.save(tripToUpdate);
             return tripMapper.entityToTripDetailDto(result);
@@ -138,5 +144,11 @@ public class TripServiceImpl implements TripService {
         return validationFailures;
     }
 
-
+    @Override
+    public List<TripDetailDto> getTripsForUser(User owner) {
+        List<Trip> trips = tripRepository.findByOwner(owner);
+        return trips.stream()
+            .map(tripMapper::entityToTripDetailDto)
+            .collect(Collectors.toList());
+    }
 }
