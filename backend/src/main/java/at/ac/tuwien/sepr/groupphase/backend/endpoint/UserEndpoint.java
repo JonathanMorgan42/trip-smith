@@ -35,7 +35,7 @@ public class UserEndpoint {
     @PostMapping(path = "/login", produces = "text/plain")
     @PermitAll
     public String login(@RequestBody UserLoginDto userLoginDto) throws BadCredentialsException {
-        LOGGER.info("POST /api/v1/user/login body: [email={}, password=********]", userLoginDto.email());
+        LOGGER.info("POST /api/v1/user/login body: {}", userLoginDto);
         try {
             return userService.login(userLoginDto);
         } catch (ValidationException e) {
@@ -46,7 +46,7 @@ public class UserEndpoint {
     @PostMapping(path = "/register", produces = "text/plain")
     @PermitAll
     public String register(@RequestBody UserRegisterDto userRegisterDto) throws ConflictException {
-        LOGGER.info("POST /api/v1/user/register body: [name={}, email={}, password=********]", userRegisterDto.name(), userRegisterDto.email());
+        LOGGER.info("POST /api/v1/user/register body: {}", userRegisterDto);
         return userService.register(userRegisterDto);
     }
 
