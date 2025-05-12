@@ -46,14 +46,8 @@ public class TripServiceImpl implements TripService {
     @Transactional
     public Trips createTrip(Trips trip) {
         LOGGER.debug("Creating trip {}", trip);
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userService.findUserByEmail(email);
+        User currentUser = userService.getCurrentUser();
         List<String> validationFailures = new ArrayList<>(validator.validate(trip).stream().map(ConstraintViolation::getMessage).toList());
-        if (currentUser == null) {
-            validationFailures.add("User " + email + " not found");
-        }
-
-
         validationFailures.addAll(validateTripProperties(trip));
         if (!validationFailures.isEmpty()) {
             LOGGER.debug("Creating trip {}", validationFailures);
@@ -80,8 +74,7 @@ public class TripServiceImpl implements TripService {
     public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
         LOGGER.debug("Updating trip {}", updateDto);
         Trips tripToUpdate = getTripById(updateDto.id());
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userService.findUserByEmail(email);
+        User currentUser = userService.getCurrentUser();
         if (!tripToUpdate.getOwner().equals(currentUser)) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
