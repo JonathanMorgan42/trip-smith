@@ -78,9 +78,7 @@ public class TripServiceImpl implements TripService {
         if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
-        tripToUpdate.setName(updateDto.name());
-        tripToUpdate.setStartDate(updateDto.startDate());
-        tripToUpdate.setEndDate(updateDto.endDate());
+        tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
         List<String> validationFailures = new ArrayList<>(validator.validate(tripToUpdate).stream().map(ConstraintViolation::getMessage).toList());
         validationFailures.addAll(validateTripProperties(tripToUpdate));
         if (!validationFailures.isEmpty()) {
