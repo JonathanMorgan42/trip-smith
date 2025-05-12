@@ -13,11 +13,11 @@ import { ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
-import { NgIf } from '@angular/common';
+import { NgIf, NgStyle } from '@angular/common';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -143,5 +143,35 @@ export class TripDetailsComponent implements OnInit {
       });
     }
     this.isModalOpen = !this.isModalOpen;
+  }
+
+  /** Dragging Logic Section **/
+  isDragging = false;
+  offsetX = 0;
+  offsetY = 0;
+  position = { x: 100, y: 100 };
+
+  onMouseDown(event: MouseEvent): void {
+    this.isDragging = true;
+    this.offsetX = event.clientX - this.position.x;
+    this.offsetY = event.clientY - this.position.y;
+  }
+
+  onMouseMove(event: MouseEvent): void {
+    if (this.isDragging) {
+      this.position.x = event.clientX - this.offsetX;
+      this.position.y = event.clientY - this.offsetY;
+    }
+  }
+
+  onMouseUp(): void {
+    this.isDragging = false;
+  }
+
+  get styles() {
+    return {
+      left: `${this.position.x}px`,
+      top: `${this.position.y}px`,
+    };
   }
 }

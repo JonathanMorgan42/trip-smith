@@ -44,11 +44,7 @@
         <div class="date-separator">-</div>
         <div class="date-value">{{ formatDate(trip.endDate) }}</div>
       </div>
-      <ng-template #modalContainer>
-        <app-trip-update (updateTrip)="fetchTrips()"></app-trip-update>
-      </ng-template>
     </div>
-
     <!-- Search input -->
     <gmp-place-autocomplete #search placeholder="Search places…"></gmp-place-autocomplete>
   </div>
@@ -62,4 +58,17 @@
     >
     </google-map>
   </div>
+</div>
+
+<div
+  class="overlay"
+  [hidden]="!isModalOpen"
+  [ngStyle]="styles"
+  (mousedown)="onMouseDown($event)"
+  (mouseup)="onMouseUp()"
+  (mousemove)="onMouseMove($event)"
+>
+  <ng-template #modalContainer>
+    <app-trip-update (updateTrip)="fetchTrips()"></app-trip-update>
+  </ng-template>
 </div>
