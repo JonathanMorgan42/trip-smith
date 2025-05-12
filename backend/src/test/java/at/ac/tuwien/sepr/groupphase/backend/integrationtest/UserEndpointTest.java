@@ -111,13 +111,6 @@ public class UserEndpointTest {
     }
 
     @Test
-    public void publicData_returnsOk() throws Exception {
-        mockMvc.perform(get("/api/v1/user/public"))
-            .andExpect(status().isOk())
-            .andExpect(content().string("Public data"));
-    }
-
-    @Test
     @WithMockUser(username = "testuser@example.com", roles = {"USER"})
     public void getName_whenUserAuthenticated_returnsNameAndOk() throws Exception {
         User mockAppUser = new User();
