@@ -75,7 +75,7 @@ public class TripServiceImpl implements TripService {
         LOGGER.debug("Updating trip {}", updateDto);
         Trips tripToUpdate = getTripById(updateDto.id());
         User currentUser = userService.getCurrentUser();
-        if (!tripToUpdate.getOwner().equals(currentUser)) {
+        if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
         tripToUpdate.setName(updateDto.name());
