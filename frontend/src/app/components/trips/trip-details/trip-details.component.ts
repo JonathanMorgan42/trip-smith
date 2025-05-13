@@ -1,23 +1,51 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ComponentRef,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { environment } from '../../../../environments/environment';
+import { ActivatedRoute } from '@angular/router';
+import { TripService } from '../../../services/trip.service';
+import { TripDto } from '../../../dtos/TripDto';
+import { TripUpdateComponent } from '../trip-update/trip-update.component';
+import { NgIf, NgStyle } from '@angular/common';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TripDetailsComponent {
+export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+
+  @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<TripUpdateComponent> | null = null;
+  isModalOpen = false;
 
   @ViewChild(GoogleMap, { static: true })
   map!: GoogleMap;
 
-  constructor() {
+  trip: TripDto = {
+    id: 0,
+    name: '',
+    startDate: new Date(),
+    endDate: new Date(),
+    ownerName: null,
+  };
+
+  constructor(
+    private route: ActivatedRoute,
+    private trips: TripService,
+  ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
     // prettier-ignore
@@ -58,7 +86,6 @@ export class TripDetailsComponent {
   };
 
   async onMapReady(map: google.maps.Map) {
-    console.log('called');
     await google.maps.importLibrary('places');
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -77,5 +104,74 @@ export class TripDetailsComponent {
         map.setZoom(15);
       }
     });
+  }
+
+  ngOnInit() {
+    this.fetchTrips();
+  }
+
+  fetchTrips() {
+    const id = this.route.snapshot.params['id'];
+    this.trips.getTripById(id).subscribe(trip => {
+      this.trip = trip;
+    });
+  }
+
+  formatDate(dateInput: Date): string {
+    const date = new Date(dateInput);
+    const locale: string = 'de-at';
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    };
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(TripUpdateComponent);
+      this.modalRef.instance.loadedFromDetails = true;
+      this.modalRef.instance.updateTrip?.subscribe(() => {
+        this.fetchTrips();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
+    }
+    this.isModalOpen = !this.isModalOpen;
+  }
+
+  /** Dragging Logic Section **/
+  isDragging = false;
+  offsetX = 0;
+  offsetY = 0;
+  position = { x: 100, y: 100 };
+
+  onMouseDown(event: MouseEvent): void {
+    this.isDragging = true;
+    this.offsetX = event.clientX - this.position.x;
+    this.offsetY = event.clientY - this.position.y;
+  }
+
+  onMouseMove(event: MouseEvent): void {
+    if (this.isDragging) {
+      this.position.x = event.clientX - this.offsetX;
+      this.position.y = event.clientY - this.offsetY;
+    }
+  }
+
+  onMouseUp(): void {
+    this.isDragging = false;
+  }
+
+  get styles() {
+    return {
+      left: `${this.position.x}px`,
+      top: `${this.position.y}px`,
+    };
   }
 }

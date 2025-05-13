@@ -13,3 +13,13 @@ body {
 .toast-top-right {
   top: 5rem !important;
 }
+
+/* Hide scrollbars globally but allow scrolling */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge, Opera */
+}
