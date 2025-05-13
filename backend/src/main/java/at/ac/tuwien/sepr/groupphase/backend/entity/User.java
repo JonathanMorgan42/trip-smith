@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
@@ -19,9 +20,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 32)
     private String name;
 
-    @jakarta.persistence.Column(unique = true)
+    @Column(unique = true, nullable = false, length = 64)
     private String email;
 
     private String password;
@@ -30,7 +32,6 @@ public class User {
     private AuthProvider authProvider;
 
     public User() {
-
     }
 
     public User(String name, String email, String password) {
@@ -66,7 +67,7 @@ public class User {
     /**
      * Get the password hash of the user.
      *
-     * @return The hash value of the password
+     * @return The hash value of the password as {@code String} or {@code null} if the user uses oauth2 authentication.
      */
     public String getPassword() {
         return password;
@@ -86,6 +87,6 @@ public class User {
 
     @Override
     public String toString() {
-        return "[id=%d, name=%s, email=%s, password=********, authProvider=%s]".formatted(id, name, email, authProvider);
+        return "[id=%d, name=%s, email=%s, password=********, authProvider=********]".formatted(id, name, email);
     }
 }
