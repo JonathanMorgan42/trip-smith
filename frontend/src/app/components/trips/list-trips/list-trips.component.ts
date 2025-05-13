@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TripDto } from "../../../dtos/TripDto";
+import { TripDto } from '../../../dtos/TripDto';
 import { TripService } from '../../../services/trip.service';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
-  selector: 'app-list-trips', // TODO: Sajay Kommentar
+  selector: 'app-list-trips',
   standalone: true,
   imports: [CommonModule, NgbModule],
   templateUrl: './list-trips.component.html',
@@ -18,8 +18,8 @@ export class ListTripsComponent implements OnInit {
   error: string | null = null;
 
   constructor(
-      private tripService: TripService,
-      private router: Router
+    private tripService: TripService,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -31,14 +31,14 @@ export class ListTripsComponent implements OnInit {
     this.error = null;
 
     this.tripService.getAllTrips().subscribe({
-      next: (trips) => {
+      next: trips => {
         this.trips = trips;
         this.loading = false;
       },
-      error: (error) => {
+      error: error => {
         this.error = 'Failed to load trips: ' + error;
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -60,9 +60,9 @@ export class ListTripsComponent implements OnInit {
         next: () => {
           this.trips = this.trips.filter(trip => trip.id !== tripId);
         },
-        error: (error) => {
+        error: error => {
           console.error('Error deleting trip:', error);
-        }
+        },
       });
     }
   }
