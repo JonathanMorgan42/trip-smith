@@ -1,13 +1,74 @@
 <div class="map-container">
-  <!-- Search input -->
-  <gmp-place-autocomplete #search style="width: 250px; height: 40px" placeholder="Search places…">
-  </gmp-place-autocomplete>
+  <div class="sidebar">
+    <div *ngIf="trip.id !== 0">
+      <div class="trip-infos">
+        <h2>{{ trip.name }}</h2>
+        <div (click)="toggleModal()" class="icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#000000"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"></path>
+            <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"></polygon>
+          </svg>
+        </div>
+      </div>
+      <div class="trip-dates">
+        <div class="icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#000000"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div class="date-value">{{ formatDate(trip.startDate) }}</div>
+        <br />
+        <div class="date-separator">-</div>
+        <div class="date-value">{{ formatDate(trip.endDate) }}</div>
+      </div>
+    </div>
+    <!-- Search input -->
+    <gmp-place-autocomplete #search placeholder="Search places…"></gmp-place-autocomplete>
+  </div>
 
-  <google-map
-    height="500px"
-    width="100%"
-    [options]="mapOptions"
-    (mapInitialized)="onMapReady($event)"
-  >
-  </google-map>
+  <div class="map-section">
+    <google-map
+      height="100%"
+      width="100%"
+      [options]="mapOptions"
+      (mapInitialized)="onMapReady($event)"
+    >
+    </google-map>
+  </div>
+</div>
+
+<div
+  class="overlay"
+  [hidden]="!isModalOpen"
+  [ngStyle]="styles"
+  (mousedown)="onMouseDown($event)"
+  (mouseup)="onMouseUp()"
+  (mousemove)="onMouseMove($event)"
+>
+  <ng-template #modalContainer>
+    <app-trip-update (updateTrip)="fetchTrips()"></app-trip-update>
+  </ng-template>
 </div>
