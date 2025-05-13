@@ -3,11 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Valid;
@@ -31,25 +29,23 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/trips")
+@Secured("ROLE_USER")
 public class TripEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripService tripService;
     private final TripMapper tripMapper;
-    private final UserService userService;
 
     @Autowired
     public TripEndpoint(TripService tripService, TripMapper tripMapper, UserService userService) {
         this.tripService = tripService;
         this.tripMapper = tripMapper;
-        this.userService = userService;
     }
 
-    @PostMapping()
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
     public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
-        LOGGER.info("New trip {}", tripCreateDto);
         LOGGER.trace("New trip {}", tripCreateDto);
 
         return tripService.createTrip(tripCreateDto);
@@ -58,27 +54,24 @@ public class TripEndpoint {
     @GetMapping("/my-trips")
     @Secured("ROLE_USER")
     public List<TripDetailDto> getTripsByUser() {
-        User owner = userService.getCurrentUser();
-        LOGGER.info("GET /api/v1/trips/list Getting trips for user {}", owner.getId());
-        LOGGER.trace("Getting trips for current user with id {}", owner.getId());
-        return tripService.getTripsForUser(owner);
+        LOGGER.info("GET /api/v1/trips/list Getting trips for currently logged in user");
+        LOGGER.trace("Getting trips for current user");
+        return tripService.getTripsForUser();
     }
 
     @GetMapping("/{id}")
     @Secured("ROLE_USER")
     public TripDetailDto getTrip(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/trips/{} Getting trip with {}", id, id);
-        LOGGER.info("Getting trip with id {}", id);
         LOGGER.trace("Getting trip with id {}", id);
         return tripService.getTripById(id);
     }
 
     @PutMapping("/{id}")
     @Secured("ROLE_USER")
-    public TripDetailDto updateTrip(@PathVariable("id") Long id, @Valid @RequestBody TripUpdateRestDto tripUpdateRestDto)
+    public TripDetailDto updateTrip(@PathVariable("id") Long id, @Valid @RequestBody TripUpdateRestDto tripUpdateRestDto) // TODO: move @Valid to service
         throws AccessDeniedException, NotFoundException, ValidationException {
         LOGGER.info("PUT /api/v1/trips/{} Updating trip with {}", id, id);
-        LOGGER.info("New data of the trip {}", tripUpdateRestDto);
         LOGGER.trace("New data of the trip {}", tripUpdateRestDto);
 
         return tripService.updateTrip(tripMapper.tripUpdateRestDtoToTripUpdateDto(tripUpdateRestDto, id));
@@ -89,7 +82,6 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public void deleteTrip(@PathVariable("id") Long id) throws NotFoundException {
         LOGGER.info("DELETE /api/v1/trips/{} Deleting trip with id {}", id, id);
-        LOGGER.trace("Deleting trip with id {}", id);
         tripService.deleteTrip(id);
     }
 }

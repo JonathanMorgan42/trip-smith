@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -44,7 +45,7 @@ public interface TripService {
      */
     TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException, ValidationException;
 
-    List<TripDetailDto> getTripsForUser(User owner);
+    List<TripDetailDto> getTripsForUser();
 
     void deleteTrip(Long id) throws NotFoundException, AccessDeniedException;
 }
