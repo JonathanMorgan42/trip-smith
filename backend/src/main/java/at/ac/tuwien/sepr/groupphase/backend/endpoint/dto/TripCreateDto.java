@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-public record TripCreateDto(// TODO: add validation that end date must be after start date, in Dto with annotations
+public record TripCreateDto(
 
     @NotBlank(message = "Trip name must not be empty")
     @Size(max = 100, message = "Trip name must not exceed 100 characters")

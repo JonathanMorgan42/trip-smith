@@ -20,7 +20,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
@@ -36,7 +35,6 @@ public class TripServiceImpl implements TripService {
     private final UserService userService;
     private final Validator validator;
     private final TripMapper tripMapper;
-    private final TomcatWebServerFactoryCustomizer tomcatWebServerFactoryCustomizer;
 
     @Autowired
     public TripServiceImpl(TripRepository tripRepository, UserService userService, Validator validator, TripMapper tripMapper, TomcatWebServerFactoryCustomizer tomcatWebServerFactoryCustomizer) {
@@ -44,7 +42,6 @@ public class TripServiceImpl implements TripService {
         this.userService = userService;
         this.validator = validator;
         this.tripMapper = tripMapper;
-        this.tomcatWebServerFactoryCustomizer = tomcatWebServerFactoryCustomizer;
     }
 
     @Override
