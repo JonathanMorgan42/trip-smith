@@ -37,7 +37,7 @@ public class TripServiceImpl implements TripService {
     private final TripMapper tripMapper;
 
     @Autowired
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, Validator validator, TripMapper tripMapper, TomcatWebServerFactoryCustomizer tomcatWebServerFactoryCustomizer) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService, Validator validator, TripMapper tripMapper) {
         this.tripRepository = tripRepository;
         this.userService = userService;
         this.validator = validator;
