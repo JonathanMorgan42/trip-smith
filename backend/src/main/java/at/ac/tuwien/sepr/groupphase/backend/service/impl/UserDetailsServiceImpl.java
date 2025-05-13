@@ -1,9 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
@@ -20,6 +21,7 @@ import java.util.List;
  * This class is used solely for SpringBoots user authentication.
  */
 @Service
+@RequiredArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -27,9 +29,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepositoryDao;
 
-    public UserDetailsServiceImpl(UserRepository userRepositoryDao) {
-        this.userRepositoryDao = userRepositoryDao;
-    }
 
     /**
      * Find a user in the context of Spring Security based on the email address.
