@@ -6,7 +6,7 @@ import { TripService } from '../../../services/trip.service';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
-  selector: 'app-list-trips',
+  selector: 'app-list-trips', // TODO: Sajay Kommentar
   standalone: true,
   imports: [CommonModule, NgbModule],
   templateUrl: './list-trips.component.html',
@@ -47,7 +47,7 @@ export class ListTripsComponent implements OnInit {
   }
 
   editTrip(tripId: number): void {
-    this.router.navigate(['/trips', tripId]);
+    this.router.navigate(['/trips', tripId, 'update']);
   }
 
   newTrip(): void {
