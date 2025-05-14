@@ -19,19 +19,17 @@ public interface TripService {
      *
      * @param trip the trip to create
      * @return the created trip with generated ID
-     * @throws ValidationException if trip is null or has invalid data
      */
-    TripDetailDto createTrip(TripCreateDto trip) throws ValidationException, AccessDeniedException;
+    TripDetailDto createTrip(TripCreateDto trip);
 
     /**
      * Retrieves a trip by its ID.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws IllegalArgumentException if id is null
      * @throws NotFoundException if trip with given id is not found
      */
-    TripDetailDto getTripById(Long id) throws IllegalArgumentException, NotFoundException;
+    TripDetailDto getTripById(Long id) throws NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO

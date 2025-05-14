@@ -7,8 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
-import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import jakarta.validation.Valid;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,7 +34,7 @@ public class TripEndpoint {
     private final TripMapper tripMapper;
 
     @Autowired
-    public TripEndpoint(TripService tripService, TripMapper tripMapper, UserService userService) {
+    public TripEndpoint(TripService tripService, TripMapper tripMapper) {
         this.tripService = tripService;
         this.tripMapper = tripMapper;
     }
@@ -44,7 +42,7 @@ public class TripEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
-    public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
+    public TripDetailDto createTrip(@RequestBody TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
         return tripService.createTrip(tripCreateDto);
     }
@@ -65,7 +63,7 @@ public class TripEndpoint {
 
     @PutMapping("/{id}")
     @Secured("ROLE_USER")
-    public TripDetailDto updateTrip(@PathVariable("id") Long id, @Valid @RequestBody TripUpdateRestDto tripUpdateRestDto) // TODO: move @Valid to service
+    public TripDetailDto updateTrip(@PathVariable("id") Long id, @RequestBody TripUpdateRestDto tripUpdateRestDto)
         throws AccessDeniedException, NotFoundException, ValidationException {
         LOGGER.info("PUT /api/v1/trips/{} Updating trip with {}", id, id);
         return tripService.updateTrip(tripMapper.tripUpdateRestDtoToTripUpdateDto(tripUpdateRestDto, id));

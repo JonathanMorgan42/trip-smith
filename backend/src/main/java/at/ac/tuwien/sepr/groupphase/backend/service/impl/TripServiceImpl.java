@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,21 +46,12 @@ public class TripServiceImpl implements TripService {
         Trip tripToCreate = tripMapper.tripCreateDtoToEntity(createDto);
         tripToCreate.setOwner(currentUser);
 
-        try {
-            Trip result = tripRepository.save(tripToCreate);
-            return tripMapper.entityToTripDetailDto(result);
-        } catch (DataIntegrityViolationException e) {
-            throw new ValidationException("An unexpected data integrity exception occurred", List.of(e.getMessage()));
-        }
+        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate));
     }
 
     @Override
-    public TripDetailDto getTripById(Long id) throws NotFoundException {
+    public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException {
         LOGGER.trace("Getting trip with id {}", id);
-
-        if (id == null) {
-            throw new IllegalArgumentException("ID must not be null");
-        }
 
         return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
     }
@@ -68,22 +60,16 @@ public class TripServiceImpl implements TripService {
         return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
     }
 
-
     @Override
     public TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
         LOGGER.trace("Updating trip {}", updateDto);
         Trip tripToUpdate = getTripEntityById(updateDto.id());
-        User currentUser = userService.getCurrentUser();
-        if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
+        if (!tripToUpdate.getOwner().getId().equals(userService.getCurrentUser().getId())) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
+
         tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
-        try {
-            Trip result = tripRepository.save(tripToUpdate);
-            return tripMapper.entityToTripDetailDto(result);
-        } catch (DataIntegrityViolationException e) {
-            throw new ValidationException("An unexpected data integrity exception occurred", List.of(e.getMessage()));
-        }
+        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToUpdate));
     }
 
     @Override
