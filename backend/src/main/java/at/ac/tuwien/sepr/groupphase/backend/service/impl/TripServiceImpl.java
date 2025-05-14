@@ -23,7 +23,6 @@ import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.stream.Collectors;
 
-// TODO: no transactional, @Valid, validator sollte nicht existieren, @NotNull
 @Service
 public class TripServiceImpl implements TripService {
 
@@ -85,7 +84,6 @@ public class TripServiceImpl implements TripService {
         } catch (DataIntegrityViolationException e) {
             throw new ValidationException("An unexpected data integrity exception occurred", List.of(e.getMessage()));
         }
-
     }
 
     @Override

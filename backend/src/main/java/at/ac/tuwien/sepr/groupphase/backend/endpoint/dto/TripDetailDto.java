@@ -9,6 +9,7 @@ import java.time.LocalDate;
 
 public record TripDetailDto(
 
+    @NotNull(message = "Id must not be null")
     Long id,
 
     @NotBlank(message = "Trip name must not be empty")
@@ -23,6 +24,7 @@ public record TripDetailDto(
     @FutureOrPresent(message = "Start date must be today or in the future")
     LocalDate endDate,
 
+    @NotNull(message = "Owner must not be null")
     String ownerName
 ) {
 }
