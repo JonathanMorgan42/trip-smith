@@ -37,14 +37,17 @@
           tripForm.get('startDate')?.touched
         "
       />
-        <div class="invalid-feedback"
-             *ngIf="tripForm.get('startDate')?.errors?.['required'] && tripForm.get('startDate')?.touched"
-        >
-            Start date is required
-        </div>
-        <div class="invalid-feedback" *ngIf="tripForm.errors?.['startInPast']">
-            Start date must be today or in the future
-        </div>
+      <div
+        class="invalid-feedback"
+        *ngIf="
+          tripForm.get('startDate')?.errors?.['required'] && tripForm.get('startDate')?.touched
+        "
+      >
+        Start date is required
+      </div>
+      <div class="invalid-feedback" *ngIf="tripForm.errors?.['startInPast']">
+        Start date must be today or in the future
+      </div>
     </div>
 
     <div class="mb-3">

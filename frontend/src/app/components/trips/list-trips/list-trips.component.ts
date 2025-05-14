@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripService } from '../../../services/trip.service';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-list-trips',
@@ -20,6 +21,7 @@ export class ListTripsComponent implements OnInit {
   constructor(
     private tripService: TripService,
     private router: Router,
+    private toastr: ToastrService,
   ) {}
 
   ngOnInit(): void {
@@ -61,7 +63,7 @@ export class ListTripsComponent implements OnInit {
           this.trips = this.trips.filter(trip => trip.id !== tripId);
         },
         error: error => {
-          console.error('Error deleting trip:', error);
+          this.toastr.error('The id of the trip is malformed');
         },
       });
     }
