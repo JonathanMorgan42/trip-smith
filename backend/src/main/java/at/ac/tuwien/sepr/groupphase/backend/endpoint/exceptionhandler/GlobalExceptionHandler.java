@@ -139,4 +139,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("details", ex.getValidationFailures());
         return handleExceptionInternal(ex, body, new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
+
+    @ExceptionHandler(value = {jakarta.validation.ValidationException.class})
+    protected ResponseEntity<Object> handleValidationException(jakarta.validation.ValidationException ex, WebRequest request) {
+        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.UNPROCESSABLE_ENTITY, request);
+    }
 }

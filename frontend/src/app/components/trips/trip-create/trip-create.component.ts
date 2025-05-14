@@ -37,8 +37,12 @@ export class TripCreateComponent implements OnInit {
     const start = group.get('startDate')?.value;
     const end = group.get('endDate')?.value;
 
-    if (start && end && new Date(end) <= new Date(start)) {
+    if (start && end && new Date(end) < new Date(start)) {
       return { dateInvalid: true };
+    }
+
+    if (new Date(start) < new Date(Date.now())) {
+      return { startInPast: true };
     }
     return null;
   }
