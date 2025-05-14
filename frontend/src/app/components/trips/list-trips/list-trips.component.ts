@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripService } from '../../../services/trip.service';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
+import { DeleteConfirmationModalComponent } from './delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-list-trips',
@@ -22,6 +23,7 @@ export class ListTripsComponent implements OnInit {
     private tripService: TripService,
     private router: Router,
     private toastr: ToastrService,
+    private modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {
@@ -57,15 +59,23 @@ export class ListTripsComponent implements OnInit {
   }
 
   deleteTrip(tripId: number): void {
-    if (confirm('Are you sure you want to delete this trip?')) {
-      this.tripService.deleteTrip(tripId).subscribe({
-        next: () => {
-          this.trips = this.trips.filter(trip => trip.id !== tripId);
-        },
-        error: error => {
-          this.toastr.error('The id of the trip is malformed');
-        },
-      });
-    }
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.tripService.deleteTrip(tripId).subscribe({
+            next: () => {
+              this.trips = this.trips.filter(trip => trip.id !== tripId);
+              this.toastr.success('Trip deleted successfully');
+            },
+            error: error => {
+              this.toastr.error('The id of the trip is malformed');
+            },
+          });
+        }
+      },
+      reason => {},
+    );
   }
 }
