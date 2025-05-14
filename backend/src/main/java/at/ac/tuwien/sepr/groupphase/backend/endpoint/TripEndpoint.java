@@ -74,7 +74,7 @@ public class TripEndpoint {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Secured("ROLE_USER")
-    public void deleteTrip(@PathVariable("id") Long id) throws NotFoundException {
+    public void deleteTrip(@PathVariable("id") Long id) {
         LOGGER.info("DELETE /api/v1/trips/{} Deleting trip with id {}", id, id);
         try {
             tripService.deleteTrip(id);
