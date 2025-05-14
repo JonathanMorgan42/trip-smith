@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import jakarta.validation.Valid;
 
 public interface UserService {
     /**
@@ -22,7 +23,7 @@ public interface UserService {
      * @return the JWT, if successful
      * @throws org.springframework.security.authentication.BadCredentialsException if credentials are bad
      */
-    String login(UserLoginDto userLoginDto);
+    String login(@Valid UserLoginDto userLoginDto);
 
     /**
      * Register a user.
@@ -30,7 +31,7 @@ public interface UserService {
      * @param userRegisterDto registration credentials
      * @return the JWT, if successful
      */
-    String register(UserRegisterDto userRegisterDto);
+    String register(@Valid UserRegisterDto userRegisterDto);
 
     /**
      * Gets the currently logged-in user.

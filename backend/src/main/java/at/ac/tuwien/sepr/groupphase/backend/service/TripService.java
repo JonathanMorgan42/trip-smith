@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
@@ -16,7 +18,7 @@ public interface TripService {
      * @param trip the trip to create
      * @return the created trip with generated ID
      */
-    TripDetailDto createTrip(TripCreateDto trip);
+    TripDetailDto createTrip(@Valid TripCreateDto trip);
 
     /**
      * Retrieves a trip by its ID.
@@ -25,7 +27,7 @@ public interface TripService {
      * @return the trip with the given ID
      * @throws NotFoundException if trip with given id is not found
      */
-    TripDetailDto getTripById(Long id) throws NotFoundException;
+    TripDetailDto getTripById(@NotNull Long id) throws NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO
@@ -36,7 +38,7 @@ public interface TripService {
      * @throws AccessDeniedException If the user updating the trip is not the owner
      * @throws NotFoundException If the trip is not found
      */
-    TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException;
+    TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException;
 
     List<TripDetailDto> getTripsForUser();
 
