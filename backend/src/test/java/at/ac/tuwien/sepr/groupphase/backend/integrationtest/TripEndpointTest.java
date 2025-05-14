@@ -12,10 +12,12 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -23,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Transactional
 @ActiveProfiles({"test", "generateData"})
 public class TripEndpointTest {
     @Autowired
@@ -75,11 +78,11 @@ public class TripEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("id"));
-        assertTrue(responseBody.contains("name"));
-        assertTrue(responseBody.contains("startDate"));
-        assertTrue(responseBody.contains("endDate"));
-        assertTrue(responseBody.contains("ownerName"));
+        assertTrue(responseBody.contains("\"id\":-1"));
+        assertTrue(responseBody.contains("\"name\":\"trip1\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
     @Test
@@ -90,11 +93,11 @@ public class TripEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("id"));
-        assertTrue(responseBody.contains("name"));
-        assertTrue(responseBody.contains("startDate"));
-        assertTrue(responseBody.contains("endDate"));
-        assertTrue(responseBody.contains("ownerName"));
+        assertTrue(responseBody.contains("\"id\":-1"));
+        assertTrue(responseBody.contains("\"name\":\"trip1\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
     @Test
@@ -105,13 +108,13 @@ public class TripEndpointTest {
             .andReturn();
     }
 
-    /*@Test
+    @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void deleteTrip_success() throws Exception {
         mockMvc.perform(delete("/api/v1/trips/-1"))
             .andExpect(status().isNoContent())
             .andReturn();
-    }*/
+    }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
