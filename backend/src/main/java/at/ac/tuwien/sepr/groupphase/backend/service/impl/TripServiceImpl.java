@@ -6,17 +6,16 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -53,6 +52,10 @@ public class TripServiceImpl implements TripService {
     public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException {
         LOGGER.trace("Getting trip with id {}", id);
 
+        if (id == null) {
+            throw new IllegalArgumentException("Id must not be null");
+        }
+
         return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
     }
 
@@ -61,7 +64,7 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
+    public TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Updating trip {}", updateDto);
         Trip tripToUpdate = getTripEntityById(updateDto.id());
         if (!tripToUpdate.getOwner().getId().equals(userService.getCurrentUser().getId())) {
@@ -69,6 +72,12 @@ public class TripServiceImpl implements TripService {
         }
 
         tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
+
+        // if only one - start date or end date is changed
+        if (tripToUpdate.getEndDate().isBefore(tripToUpdate.getStartDate())) {
+            throw new ConstraintViolationException("End date must be after start date", null);
+        }
+
         return tripMapper.entityToTripDetailDto(tripRepository.save(tripToUpdate));
     }
 
