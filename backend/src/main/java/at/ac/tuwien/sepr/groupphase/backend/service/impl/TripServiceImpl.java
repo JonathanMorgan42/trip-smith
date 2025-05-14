@@ -132,8 +132,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public List<TripDetailDto> getTripsForUser() {
-        User owner = userService.getCurrentUser();
-        List<Trip> trips = tripRepository.findByOwner(owner);
+        List<Trip> trips = tripRepository.findByOwner(userService.getCurrentUser());
         return trips.stream()
             .map(tripMapper::entityToTripDetailDto)
             .collect(Collectors.toList());

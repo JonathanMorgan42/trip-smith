@@ -28,7 +28,7 @@ public class Trip {
 
     @NotNull(message = "Start date must not be null")
     @FutureOrPresent(message = "Start date must be today or in the future")
-    @Column(name = "start_date") // TODO not null
+    @Column(name = "start_date")
     private LocalDate startDate;
 
     @NotNull(message = "End date must not be null")

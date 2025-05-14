@@ -46,8 +46,6 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public TripDetailDto createTrip(@Valid @RequestBody TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
-        LOGGER.trace("New trip {}", tripCreateDto);
-
         return tripService.createTrip(tripCreateDto);
     }
 
@@ -55,7 +53,6 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public List<TripDetailDto> getTripsByUser() {
         LOGGER.info("GET /api/v1/trips/list Getting trips for currently logged in user");
-        LOGGER.trace("Getting trips for current user");
         return tripService.getTripsForUser();
     }
 
@@ -63,7 +60,6 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public TripDetailDto getTrip(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/trips/{} Getting trip with {}", id, id);
-        LOGGER.trace("Getting trip with id {}", id);
         return tripService.getTripById(id);
     }
 
@@ -72,8 +68,6 @@ public class TripEndpoint {
     public TripDetailDto updateTrip(@PathVariable("id") Long id, @Valid @RequestBody TripUpdateRestDto tripUpdateRestDto) // TODO: move @Valid to service
         throws AccessDeniedException, NotFoundException, ValidationException {
         LOGGER.info("PUT /api/v1/trips/{} Updating trip with {}", id, id);
-        LOGGER.trace("New data of the trip {}", tripUpdateRestDto);
-
         return tripService.updateTrip(tripMapper.tripUpdateRestDtoToTripUpdateDto(tripUpdateRestDto, id));
     }
 
@@ -82,6 +76,10 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public void deleteTrip(@PathVariable("id") Long id) throws NotFoundException {
         LOGGER.info("DELETE /api/v1/trips/{} Deleting trip with id {}", id, id);
-        tripService.deleteTrip(id);
+        try {
+            tripService.deleteTrip(id);
+        } catch (NotFoundException e) {
+            LOGGER.info("Trip with id {} not found", id);
+        }
     }
 }
