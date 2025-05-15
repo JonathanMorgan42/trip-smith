@@ -4,7 +4,15 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import at.ac.tuwien.sepr.groupphase.backend.validation.user.Email;
 import at.ac.tuwien.sepr.groupphase.backend.validation.user.Name;
 import at.ac.tuwien.sepr.groupphase.backend.validation.user.Password;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserRegisterDto {
     @Name
     private String name;
@@ -14,31 +22,6 @@ public class UserRegisterDto {
 
     @Password
     private String password;
-
-    public UserRegisterDto() {}
-
-    public UserRegisterDto(String name, String email, String password) {
-        this.name = name;
-        this.email = email;
-        this.password = password;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    /**
-     * Get the password of the registration request.
-     *
-     * @return Unhashed password
-     */
-    public String getPassword() {
-        return password;
-    }
 
     @Override
     public String toString() {

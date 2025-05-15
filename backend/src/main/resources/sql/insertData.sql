@@ -1,12 +1,14 @@
 -- insert initial test data
 SELECT 1;
 
-DELETE FROM Trip
+DELETE
+FROM Trip
 WHERE id < 0;
-DELETE FROM users
+DELETE
+FROM users
 WHERE id < 0;
 
-INSERT INTO users(id, name, email, password)
+INSERT INTO users(id, name, email, PASSWORD_HASH)
 VALUES (-1, 'test1', 'test1@test.test', 'secret');
 
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
