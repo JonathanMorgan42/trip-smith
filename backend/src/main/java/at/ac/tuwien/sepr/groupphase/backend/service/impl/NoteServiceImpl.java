@@ -34,7 +34,7 @@ public class NoteServiceImpl implements NoteService {
     public NoteDetailDto createNoteForTrip(Long id, @Valid NoteCreateDto noteCreateDto) throws AccessDeniedException, NotFoundException, ValidationException {
         LOGGER.trace("Creating note for trip with id {}", id);
         if (id == null) {
-            throw new IllegalArgumentException("Id must not be null");
+            throw new ValidationException("Id must not be null");
         }
         Trip trip = tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {

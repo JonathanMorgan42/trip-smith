@@ -29,7 +29,6 @@ public class NoteEndpoint {
     @ResponseStatus(HttpStatus.CREATED)
     public NoteDetailDto createNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteCreateDto noteCreateDto) {
         LOGGER.info("POST /api/v1/note/trip/{id} Creating note for trip {} with following content: {}", id, noteCreateDto);
-
         return noteService.createNoteForTrip(id, noteCreateDto);
     }
 }
