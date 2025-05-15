@@ -7,6 +7,9 @@ WHERE id < 0;
 DELETE
 FROM users
 WHERE id < 0;
+DELETE
+FROM Location
+WHERE id < 0;
 
 INSERT INTO users(id, name, email, PASSWORD_HASH)
 VALUES (-1, 'test1', 'test1@test.test', 'secret');

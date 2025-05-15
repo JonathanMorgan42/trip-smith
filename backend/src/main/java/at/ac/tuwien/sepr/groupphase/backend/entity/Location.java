@@ -1,0 +1,67 @@
+package at.ac.tuwien.sepr.groupphase.backend.entity;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+public class Location {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "trip_id", nullable = false)
+    @NotNull(message = "The trip id must not be null")
+    private Trip trip;
+
+    @NotNull(message = "Latitude must not be null")
+    private double latitude;
+
+    @NotNull(message = "Longitude must not be null")
+    private double longitude;
+
+    @NotNull(message = "Country must not be null")
+    private String country;
+
+    private String city;
+
+    @Column(name = "postal_code")
+    private String postalCode;
+
+    @Column(name = "address")
+    private String formattedAddress;
+
+    @Enumerated(EnumType.STRING)
+    private LocationType type;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private Location parent;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    private List<Location> children;
+
+    public Location() {
+    }
+}
