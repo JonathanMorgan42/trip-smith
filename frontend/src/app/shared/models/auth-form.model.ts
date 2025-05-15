@@ -8,7 +8,7 @@ import {
 
 export class AuthFormModel {
   private static requirements = {
-    NAME_MIN_LENGTH: 3,
+    NAME_MIN_LENGTH: 2,
     NAME_MAX_LENGTH: 32,
     NAME_PATTERN: /^[A-Za-zÀ-ÖØ-öø-ÿ]+((\. |[ '.-])[A-Za-zÀ-ÖØ-öø-ÿ]+)*$/,
     EMAIL_MAX_LENGTH: 64,

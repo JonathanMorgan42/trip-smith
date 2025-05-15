@@ -1,11 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.access.AccessDeniedException;
+
+import java.util.List;
 
 
 public interface TripService {
@@ -14,19 +15,17 @@ public interface TripService {
      *
      * @param trip the trip to create
      * @return the created trip with generated ID
-     * @throws ValidationException if trip is null or has invalid data
      */
-    Trips createTrip(Trips trip);
+    TripDetailDto createTrip(TripCreateDto trip);
 
     /**
      * Retrieves a trip by its ID.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws IllegalArgumentException if id is null
      * @throws NotFoundException if trip with given id is not found
      */
-    Trips getTripById(Long id) throws IllegalArgumentException, NotFoundException;
+    TripDetailDto getTripById(Long id) throws NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO
@@ -36,7 +35,10 @@ public interface TripService {
      * @return the details of the trip with updated data
      * @throws AccessDeniedException If the user updating the trip is not the owner
      * @throws NotFoundException If the trip is not found
-     * @throws ValidationException If the updated data is invalid
      */
-    TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException, ValidationException;
+    TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException;
+
+    List<TripDetailDto> getTripsForUser();
+
+    void deleteTrip(Long id) throws NotFoundException, AccessDeniedException;
 }

@@ -1,0 +1,40 @@
+.container {
+  max-width: 1200px;
+}
+
+.card {
+  transition:
+    transform 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+  }
+}
+
+.card-title {
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.button-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn {
+  i {
+    margin-right: 0.25rem;
+  }
+}
+
+.card-footer {
+  padding: 1rem;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}

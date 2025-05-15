@@ -50,4 +50,12 @@ export class TripService {
       })
       .pipe(catchError(err => throwError(() => err.error)));
   }
+
+  getAllTrips(): Observable<TripDto[]> {
+    return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`).pipe(catchError(this.handleError));
+  }
+
+  deleteTrip(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+  }
 }

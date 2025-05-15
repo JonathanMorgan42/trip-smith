@@ -9,11 +9,12 @@ import {
 } from '@angular/core';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { environment } from '../../../../environments/environment';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-trip-details',
@@ -44,7 +45,9 @@ export class TripDetailsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private trips: TripService,
+    private toastr: ToastrService,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -112,8 +115,14 @@ export class TripDetailsComponent implements OnInit {
 
   fetchTrips() {
     const id = this.route.snapshot.params['id'];
-    this.trips.getTripById(id).subscribe(trip => {
-      this.trip = trip;
+    this.trips.getTripById(id).subscribe({
+      next: trip => {
+        this.trip = trip;
+      },
+      error: err => {
+        this.toastr.error('The trip could not be found');
+        this.router.navigate(['/trips/list']);
+      },
     });
   }
 
