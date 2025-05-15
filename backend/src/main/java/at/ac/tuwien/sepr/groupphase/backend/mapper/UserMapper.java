@@ -8,6 +8,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "password", source = "hashedPassword")
+    @Mapping(target = "passwordHash", source = "hashedPassword")
     User toEntity(UserRegisterDto userRegisterDto, String hashedPassword);
 }

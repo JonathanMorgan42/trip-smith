@@ -8,7 +8,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -31,7 +30,7 @@ public class User {
     @Column(unique = true, nullable = false, length = 64)
     private String email;
 
-    private String password;
+    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     private AuthProvider authProvider;
@@ -39,10 +38,10 @@ public class User {
     public User() {
     }
 
-    public User(String name, String email, String password) {
+    public User(String name, String email, String passwordHash) {
         this.name = name;
         this.email = email;
-        this.password = password;
+        this.passwordHash = passwordHash;
     }
 
     @Override
