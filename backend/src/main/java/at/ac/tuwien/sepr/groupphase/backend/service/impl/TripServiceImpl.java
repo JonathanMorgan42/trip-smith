@@ -68,6 +68,7 @@ public class TripServiceImpl implements TripService {
 
         Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
         newTrip.setOwner(tripToUpdate.getOwner());
+        newTrip.setNote(tripToUpdate.getNote());
         return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
     }
 
