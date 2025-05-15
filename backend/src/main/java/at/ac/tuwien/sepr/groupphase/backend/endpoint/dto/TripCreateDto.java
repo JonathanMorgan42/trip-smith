@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.validation.trip.ValidDateRange;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -7,6 +8,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
+@ValidDateRange(startDate = "startDate", endDate = "endDate", message = "Start date must be before end date")
 public record TripCreateDto(
 
     @NotBlank(message = "Trip name must not be empty")
@@ -18,7 +20,6 @@ public record TripCreateDto(
     LocalDate startDate,
 
     @NotNull(message = "End date must not be null")
-    @FutureOrPresent(message = "End date must be today or in the future")
     LocalDate endDate
 ) {
 }

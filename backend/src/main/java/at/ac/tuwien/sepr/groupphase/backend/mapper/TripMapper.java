@@ -24,6 +24,5 @@ public interface TripMapper {
     @Mapping(target = "id", source = "id")
     TripUpdateDto tripUpdateRestDtoToTripUpdateDto(TripUpdateRestDto tripUpdateRestDto, Long id);
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void tripUpdateDtoToUpdatedTrip(TripUpdateDto updateDto, @MappingTarget Trip trip);
+    Trip tripUpdateDtoToTrip(TripUpdateDto updateDto);
 }
