@@ -26,7 +26,7 @@ public class ValidDateRangeValidator implements ConstraintValidator<ValidDateRan
             return true; // Let @NotNull handle null validation
         }
 
-        return endDate.isAfter(startDate);
+        return !endDate.isBefore(startDate);
     }
 
 }
