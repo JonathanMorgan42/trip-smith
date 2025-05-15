@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-
 /**
  * Represents a user entity with fields for user identification.
  */
@@ -31,7 +30,7 @@ public class User {
     private String email;
 
     /**
-     * The password hash of the user
+     * The password hash of the user.
      */
     private String password;
 
