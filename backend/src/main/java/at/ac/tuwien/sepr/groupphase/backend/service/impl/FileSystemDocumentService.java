@@ -23,7 +23,7 @@ public class FileSystemDocumentService implements DocumentsService {
         Files.createDirectories(rootLocation);
     }
 
-    //used for testing to inject a temporaryDirectory that gets cleaned up by jUnit
+    // used for testing to inject a temporaryDirectory that gets cleaned up by JUnit
     public FileSystemDocumentService(Path rootLocation) {
         this.rootLocation = rootLocation;
     }
