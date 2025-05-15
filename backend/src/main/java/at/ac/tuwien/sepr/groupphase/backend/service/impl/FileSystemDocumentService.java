@@ -30,7 +30,6 @@ public class FileSystemDocumentService implements DocumentsService {
 
     @Override
     public void saveDocument(MultipartFile document, int tripId) throws ValidationException, IOException {
-
         if (document.isEmpty()) {
             throw new ValidationException("File is empty");
         }
