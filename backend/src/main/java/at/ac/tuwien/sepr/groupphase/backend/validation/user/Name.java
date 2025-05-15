@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.validation;
+package at.ac.tuwien.sepr.groupphase.backend.validation.user;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

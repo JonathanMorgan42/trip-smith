@@ -156,7 +156,7 @@ public class UserServiceTest {
         Mockito.when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         List<GrantedAuthority> authorities = AuthorityUtils.createAuthorityList("ROLE_USER");
-        UserDetails userDetails = new org.springframework.security.core.userdetails.User(savedUser.getEmail(), savedUser.getPassword(), authorities);
+        UserDetails userDetails = new org.springframework.security.core.userdetails.User(savedUser.getEmail(), savedUser.getPasswordHash(), authorities);
         Mockito.when(userDetailsService.loadUserByUsername(savedUser.getEmail())).thenReturn(userDetails);
 
         Mockito.when(jwtTokenizer.getAuthToken(savedUser.getEmail(), List.of("ROLE_USER"))).thenReturn("mockRegisterToken");
@@ -167,7 +167,7 @@ public class UserServiceTest {
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         assertEquals("newuser", userCaptor.getValue().getName());
-        assertEquals("aVeryStrongHashedPassword", userCaptor.getValue().getPassword());
+        assertEquals("aVeryStrongHashedPassword", userCaptor.getValue().getPasswordHash());
         assertEquals(AuthProvider.LOCAL, userCaptor.getValue().getAuthProvider());
     }
 

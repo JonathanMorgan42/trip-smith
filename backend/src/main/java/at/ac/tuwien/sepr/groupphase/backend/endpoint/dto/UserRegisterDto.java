@@ -1,9 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.validation.Email;
-import at.ac.tuwien.sepr.groupphase.backend.validation.Name;
-import at.ac.tuwien.sepr.groupphase.backend.validation.Password;
+import at.ac.tuwien.sepr.groupphase.backend.validation.user.Email;
+import at.ac.tuwien.sepr.groupphase.backend.validation.user.Name;
+import at.ac.tuwien.sepr.groupphase.backend.validation.user.Password;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

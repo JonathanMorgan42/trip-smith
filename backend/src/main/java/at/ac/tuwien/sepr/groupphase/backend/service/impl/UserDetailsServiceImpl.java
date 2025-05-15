@@ -44,7 +44,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         try {
             User user = userRepositoryDao.getByEmail(email);
             if (user.getAuthProvider() == AuthProvider.LOCAL) {
-                return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPassword(), grantedAuthorities);
+                return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPasswordHash(), grantedAuthorities);
             } else if (user.getAuthProvider() == AuthProvider.GOOGLE) {
                 return new org.springframework.security.core.userdetails.User(user.getEmail(), "OAUTH2_USER", grantedAuthorities);
             } else {

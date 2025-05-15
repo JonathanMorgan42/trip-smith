@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+
 /**
  * Represents a user entity with fields for user identification.
  */
@@ -29,10 +30,7 @@ public class User {
     @Column(unique = true, nullable = false, length = 64)
     private String email;
 
-    /**
-     * The password hash of the user.
-     */
-    private String password;
+    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     private AuthProvider authProvider;
@@ -40,10 +38,10 @@ public class User {
     public User() {
     }
 
-    public User(String name, String email, String password) {
+    public User(String name, String email, String passwordHash) {
         this.name = name;
         this.email = email;
-        this.password = password;
+        this.passwordHash = passwordHash;
     }
 
     @Override

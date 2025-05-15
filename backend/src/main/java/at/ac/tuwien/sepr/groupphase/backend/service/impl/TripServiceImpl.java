@@ -10,22 +10,21 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Validated
 @RequiredArgsConstructor
 public class TripServiceImpl implements TripService {
 
@@ -67,14 +66,9 @@ public class TripServiceImpl implements TripService {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
 
-        tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
-
-        // if only one - start date or end date is changed
-        if (tripToUpdate.getEndDate().isBefore(tripToUpdate.getStartDate())) {
-            throw new ConstraintViolationException("End date must be after start date", null);
-        }
-
-        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToUpdate));
+        Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
+        newTrip.setOwner(tripToUpdate.getOwner());
+        return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
     }
 
     @Override
