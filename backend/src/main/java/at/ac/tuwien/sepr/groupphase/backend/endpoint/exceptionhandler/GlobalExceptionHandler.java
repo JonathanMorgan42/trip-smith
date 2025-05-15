@@ -138,11 +138,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         headers.setContentType(org.springframework.http.MediaType.TEXT_PLAIN);
         return handleExceptionInternal(ex, ex.getMessage(), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
-
-    @ExceptionHandler(value = {IOException.class})
-    protected ResponseEntity<Object> handleIoException(IOException ex, WebRequest request) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(org.springframework.http.MediaType.TEXT_PLAIN);
-        return handleExceptionInternal(ex, ex.getMessage(), headers, HttpStatus.BAD_REQUEST, request);
-    }
 }
