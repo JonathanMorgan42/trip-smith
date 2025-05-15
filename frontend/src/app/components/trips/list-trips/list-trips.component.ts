@@ -1,9 +1,81 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { TripDto } from '../../../dtos/TripDto';
+import { TripService } from '../../../services/trip.service';
+import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { ToastrService } from 'ngx-toastr';
+import { DeleteConfirmationModalComponent } from './delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-list-trips',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule, NgbModule],
   templateUrl: './list-trips.component.html',
   styleUrl: './list-trips.component.scss',
 })
-export class ListTripsComponent {}
+export class ListTripsComponent implements OnInit {
+  trips: TripDto[] = [];
+  loading = false;
+  error: string | null = null;
+
+  constructor(
+    private tripService: TripService,
+    private router: Router,
+    private toastr: ToastrService,
+    private modalService: NgbModal,
+  ) {}
+
+  ngOnInit(): void {
+    this.loadTrips();
+  }
+
+  public loadTrips(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.tripService.getAllTrips().subscribe({
+      next: trips => {
+        this.trips = trips;
+        this.loading = false;
+      },
+      error: error => {
+        this.error = 'Failed to load trips: ' + error;
+        this.loading = false;
+      },
+    });
+  }
+
+  viewTrip(tripId: number): void {
+    this.router.navigate(['/trips', tripId, 'details']);
+  }
+
+  editTrip(tripId: number): void {
+    this.router.navigate(['/trips', tripId, 'update']);
+  }
+
+  newTrip(): void {
+    this.router.navigate(['/trips', 'create']);
+  }
+
+  deleteTrip(tripId: number): void {
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.tripService.deleteTrip(tripId).subscribe({
+            next: () => {
+              this.trips = this.trips.filter(trip => trip.id !== tripId);
+              this.toastr.success('Trip deleted successfully');
+            },
+            error: error => {
+              this.toastr.error('The id of the trip is malformed');
+            },
+          });
+        }
+      },
+      reason => {},
+    );
+  }
+}

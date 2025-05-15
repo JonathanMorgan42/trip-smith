@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 @Entity
-public class Trips {
+public class Trip {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,12 +28,12 @@ public class Trips {
 
     @NotNull(message = "Start date must not be null")
     @FutureOrPresent(message = "Start date must be today or in the future")
-    @Column(name = "start_date")
+    @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
     @NotNull(message = "End date must not be null")
     @FutureOrPresent(message = "End date must be today or in the future")
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
     @ManyToOne
@@ -51,10 +51,10 @@ public class Trips {
     private Set<User> participants;*/
 
 
-    public Trips() {
+    public Trip() {
     }
 
-    public Trips(String name, LocalDate startDate, LocalDate endDate) {
+    public Trip(String name, LocalDate startDate, LocalDate endDate) {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;

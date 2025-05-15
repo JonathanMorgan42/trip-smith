@@ -1,123 +1,94 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Trips;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validator;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
+@Validated
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripRepository tripRepository;
     private final UserService userService;
-    private final Validator validator;
     private final TripMapper tripMapper;
 
     @Autowired
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, Validator validator, TripMapper tripMapper) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper) {
         this.tripRepository = tripRepository;
         this.userService = userService;
-        this.validator = validator;
         this.tripMapper = tripMapper;
     }
 
     @Override
-    @Transactional
-    public Trips createTrip(Trips trip) {
-        LOGGER.debug("Creating trip {}", trip);
+    public TripDetailDto createTrip(@Valid TripCreateDto createDto) {
+        LOGGER.trace("Creating trip {}", createDto);
         User currentUser = userService.getCurrentUser();
-        List<String> validationFailures = new ArrayList<>(validator.validate(trip).stream().map(ConstraintViolation::getMessage).toList());
-        validationFailures.addAll(validateTripProperties(trip));
-        if (!validationFailures.isEmpty()) {
-            LOGGER.debug("Creating trip {}", validationFailures);
-            throw new ValidationException("Validation of trip failed", validationFailures);
-        }
-        trip.setOwner(currentUser);
+        Trip tripToCreate = tripMapper.tripCreateDtoToEntity(createDto);
+        tripToCreate.setOwner(currentUser);
 
-        return tripRepository.save(trip);
+        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate));
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Trips getTripById(Long id) throws NotFoundException {
-        LOGGER.debug("Getting trip with id {}", id);
+    public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException {
+        LOGGER.trace("Getting trip with id {}", id);
+
         if (id == null) {
-            throw new IllegalArgumentException("ID must not be null");
+            throw new IllegalArgumentException("Id must not be null");
         }
+
+        return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
+    }
+
+    private Trip getTripEntityById(Long id) throws NotFoundException {
         return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
     }
 
-
     @Override
-    @Transactional
-    public TripDetailDto updateTrip(TripUpdateDto updateDto) throws AccessDeniedException, ValidationException, NotFoundException {
-        LOGGER.debug("Updating trip {}", updateDto);
-        Trips tripToUpdate = getTripById(updateDto.id());
-        User currentUser = userService.getCurrentUser();
-        if (!tripToUpdate.getOwner().getId().equals(currentUser.getId())) {
+    public TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException {
+        LOGGER.trace("Updating trip {}", updateDto);
+        Trip tripToUpdate = getTripEntityById(updateDto.id());
+        if (!tripToUpdate.getOwner().getId().equals(userService.getCurrentUser().getId())) {
             throw new AccessDeniedException("You do not have permission to update this trip");
         }
-        tripMapper.tripUpdateDtoToUpdatedTrip(updateDto, tripToUpdate);
-        List<String> validationFailures = new ArrayList<>(validator.validate(tripToUpdate).stream().map(ConstraintViolation::getMessage).toList());
-        validationFailures.addAll(validateTripProperties(tripToUpdate));
-        if (!validationFailures.isEmpty()) {
-            throw new ValidationException("The validation of the trip failed", validationFailures);
-        }
-        try {
-            Trips result = tripRepository.save(tripToUpdate);
-            return tripMapper.entityToTripDetailDto(result);
-        } catch (DataIntegrityViolationException e) {
-            validationFailures.add(e.getMessage());
-            throw new ValidationException("An unexpected data integrity exception occurred", validationFailures);
-        }
 
+        Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
+        newTrip.setOwner(tripToUpdate.getOwner());
+        return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
     }
 
-
-    private List<String> validateTripProperties(Trips trip) {
-        List<String> validationFailures = new ArrayList<>();
-        if (trip == null) {
-            validationFailures.add("Trip must not be null");
-        } else {
-            if (trip.getStartDate() == null || trip.getEndDate() == null) {
-                validationFailures.add("Start date and end date must not be null");
-            } else {
-                if (trip.getEndDate().isBefore(trip.getStartDate())) {
-                    validationFailures.add("End date must be after start date");
-                }
-            }
-
-            if (trip.getName() == null || trip.getName().trim().isEmpty()) {
-                validationFailures.add("Trip name must not be empty");
-            }
-
-            if (trip.getName().length() > 100) {
-                throw new IllegalArgumentException("Trip name must not exceed 100 characters");
-            }
-        }
-        return validationFailures;
+    @Override
+    public List<TripDetailDto> getTripsForUser() {
+        LOGGER.trace("Getting trips for user {}", userService.getCurrentUser().getId());
+        List<Trip> trips = tripRepository.findByOwner(userService.getCurrentUser());
+        return trips.stream()
+            .map(tripMapper::entityToTripDetailDto)
+            .collect(Collectors.toList());
     }
 
-
+    @Override
+    public void deleteTrip(Long id) throws NotFoundException, AccessDeniedException { // TODO: return value?
+        LOGGER.trace("Delete trip with id {}", id);
+        tripRepository.deleteById(id);
+    }
 }
