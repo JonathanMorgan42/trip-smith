@@ -6,9 +6,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import lombok.RequiredArgsConstructor;
 import jakarta.validation.ValidationException;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
@@ -28,16 +28,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/trips")
 @Secured("ROLE_USER")
+@RequiredArgsConstructor
 public class TripEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripService tripService;
     private final TripMapper tripMapper;
-
-    @Autowired
-    public TripEndpoint(TripService tripService, TripMapper tripMapper) {
-        this.tripService = tripService;
-        this.tripMapper = tripMapper;
-    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

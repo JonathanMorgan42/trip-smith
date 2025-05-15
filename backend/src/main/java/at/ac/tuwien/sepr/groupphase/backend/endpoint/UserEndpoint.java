@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.ValidationException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.annotation.Secured;
@@ -23,14 +24,11 @@ import java.lang.invoke.MethodHandles;
  */
 @RestController
 @RequestMapping(value = "/api/v1/user")
+@RequiredArgsConstructor
 public class UserEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private final UserService userService;
-
-    public UserEndpoint(UserService userService) {
-        this.userService = userService;
-    }
 
     @PostMapping(path = "/login", produces = "text/plain")
     @PermitAll

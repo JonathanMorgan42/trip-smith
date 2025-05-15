@@ -12,9 +12,9 @@ import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -25,19 +25,13 @@ import java.util.stream.Collectors;
 
 @Service
 @Validated
+@RequiredArgsConstructor
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripRepository tripRepository;
     private final UserService userService;
     private final TripMapper tripMapper;
-
-    @Autowired
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper) {
-        this.tripRepository = tripRepository;
-        this.userService = userService;
-        this.tripMapper = tripMapper;
-    }
 
     @Override
     public TripDetailDto createTrip(@Valid TripCreateDto createDto) {
