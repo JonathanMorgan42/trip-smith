@@ -13,6 +13,8 @@ import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,19 +26,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripRepository tripRepository;
     private final UserService userService;
     private final TripMapper tripMapper;
-
-    @Autowired
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper) {
-        this.tripRepository = tripRepository;
-        this.userService = userService;
-        this.tripMapper = tripMapper;
-    }
 
     @Override
     public TripDetailDto createTrip(@Valid TripCreateDto createDto) {
