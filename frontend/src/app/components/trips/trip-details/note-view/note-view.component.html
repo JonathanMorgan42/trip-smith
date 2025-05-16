@@ -1,0 +1,32 @@
+<div
+  class="note-window"
+  (mousedown)="onMouseDown($event)"
+  (mouseup)="onMouseUp()"
+  (mousemove)="onMouseMove($event)"
+  [ngStyle]="styles"
+>
+  <div class="create-edit-note" *ngIf="!readOnly">
+    <div class="modal-header">
+      <h5 class="modal-title">Note of {{ name }}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="close.emit()"></button>
+    </div>
+    <div class="modal-body">
+      <textarea class="note-text" [(ngModel)]="note.content"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-success" (click)="onCreateEditSubmit()">Submit</button>
+    </div>
+  </div>
+  <div class="read-note" *ngIf="readOnly">
+    <div class="modal-header">
+      <h5 class="modal-title">Note of {{ name }}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="close.emit()"></button>
+    </div>
+    <div class="modal-body">
+      <p class="note-text">Note does not exist</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="readOnly = false">Edit</button>
+    </div>
+  </div>
+</div>
