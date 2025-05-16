@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
@@ -44,6 +45,9 @@ public class Trip {
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
+    @Lob
+    @Column(name = "note")
+    private String note;
     /*
     For future use with participants
     @ManyToMany
