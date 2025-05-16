@@ -62,6 +62,20 @@ h2 {
   }
 }
 
+.trip-note {
+  font-size: 0.95rem;
+  margin: 0 0 1rem 1rem;
+  display: flex;
+  flex-direction: row;
+
+  .date-separator {
+    margin: 0 0.3rem;
+  }
+  .icon {
+    margin: -2px 0.3rem;
+  }
+}
+
 .overlay {
   position: fixed;
   width: 400px;
