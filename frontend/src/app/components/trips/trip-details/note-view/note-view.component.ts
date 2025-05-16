@@ -24,6 +24,7 @@ export class NoteViewComponent implements OnInit {
   position = { x: 100, y: 100 };
   onMouseMoveBound = this.onMouseMove.bind(this);
   onMouseUpBound = this.onMouseUp.bind(this);
+  maxCharacters = 10000;
   @Input() noteParentEntityIsTrip!: boolean;
   @Input() noteParentId!: number;
   @Output() close = new EventEmitter();

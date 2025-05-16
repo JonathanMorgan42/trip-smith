@@ -31,3 +31,13 @@
   white-space: pre-wrap;
   cursor: auto;
 }
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+
+small {
+  font-size: smaller;
+}
