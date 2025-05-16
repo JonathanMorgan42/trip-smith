@@ -2,7 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 
-public record LocationAddressDto(
+public record LocationPlaceDto(
     Long id,
     Long tripId,
     Double latitude,

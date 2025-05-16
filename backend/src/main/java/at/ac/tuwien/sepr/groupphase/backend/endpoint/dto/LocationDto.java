@@ -25,7 +25,6 @@ public record LocationDto(
     Double latitude,
     @NotNull
     Double longitude,
-    @NotNull
     String country,
     String city,
     String postalCode,

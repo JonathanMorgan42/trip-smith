@@ -42,7 +42,6 @@ public class Location {
     @NotNull(message = "Longitude must not be null")
     private double longitude;
 
-    @NotNull(message = "Country must not be null")
     private String country;
 
     private String city;
@@ -65,5 +64,20 @@ public class Location {
     private List<Location> children;
 
     public Location() {
+    }
+
+    @Override
+    public String toString() {
+        return "Location{"
+            + "id=" + id
+            + ", tripId=" + trip.getId()
+            + ", type=" + type
+            + ", country='" + country + '\''
+            + ", city='" + city + '\''
+            + ", latitude=" + latitude
+            + ", longitude=" + longitude
+            + ", parentId=" + (parent != null ? parent.getId() : null)
+            + ", childrenCount=" + (children != null ? children.size() : 0)
+            + '}';
     }
 }

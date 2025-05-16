@@ -14,6 +14,6 @@ public record LocationCityDto(
     String postalCode,
     LocationType type,
     LocationCountryDto parent,
-    List<LocationAddressDto> children
+    List<LocationPlaceDto> children
 ) {
 }

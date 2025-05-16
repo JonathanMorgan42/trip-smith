@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.DuplicateException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
@@ -19,7 +20,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -33,78 +33,91 @@ public class LocationServiceImpl implements LocationService {
     private final TripService tripService;
 
     @Override
-    public LocationDto createLocation(@Valid LocationCreateDto createDto) {
+    public LocationDto createLocation(@Valid LocationCreateDto createDto) throws DuplicateException {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
         Trip trip = tripMapper.tripDetailDtoToEntity(tripService.getTripById(createDto.tripId()));
         locationToCreate.setTrip(trip);
 
-        // TODO: Add Duplicate Validation
+        // Duplicate protection
+        Optional<Location> existingLocation =
+            locationRepository.findByCountryAndCityAndType(locationToCreate.getCountry(), locationToCreate.getCity(), locationToCreate.getType());
+
+        if (existingLocation.isPresent()) {
+            throw new DuplicateException("Duplicate Location: \n" + locationToCreate);
+        }
 
         // Location hierarchy logic
         if (locationToCreate.getType() == LocationType.CITY) {
-            Optional<Location> possibleCountry = locationRepository.findByTypeAndCountryAndTripId(
-                LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()
-            );
-
-            if (possibleCountry.isPresent()) {
-                Location parentCountry = possibleCountry.get();
-                locationToCreate.setParent(parentCountry);
-
-                if (parentCountry.getChildren() == null) {
-                    parentCountry.setChildren(new ArrayList<>());
-                }
-                parentCountry.getChildren().add(locationToCreate);
-            }
-        } else if (locationToCreate.getType() == LocationType.ADDRESS) {
-            Optional<Location> possibleCity = locationRepository.findByTypeAndCityAndTripId(
-                LocationType.CITY, locationToCreate.getCity(), trip.getId()
-            );
-
-            if (possibleCity.isPresent()) {
-                Location parentCity = possibleCity.get();
-                locationToCreate.setParent(parentCity);
-
-                if (parentCity.getChildren() == null) {
-                    parentCity.setChildren(new ArrayList<>());
-                }
-                parentCity.getChildren().add(locationToCreate);
-            }
+            setCountry(locationToCreate, trip);
+        } else if (locationToCreate.getType() == LocationType.PLACE) {
+            setCity(locationToCreate, trip);
         } else if (locationToCreate.getType() == LocationType.COUNTRY) {
             locationToCreate.setParent(null);
         }
 
-        // Orphan logic
         Location savedLocation = locationRepository.save(locationToCreate);
+        return locationMapper.entityToLocationDto(savedLocation);
+    }
 
-        if (locationToCreate.getType() == LocationType.CITY) {
-            List<Location> orphanedAddresses = locationRepository.findByTripIdAndTypeAndCity(
-                savedLocation.getTrip().getId(), LocationType.ADDRESS, savedLocation.getCity()
-            );
+    private void setCity(Location locationToCreate, Trip trip) {
+        Optional<Location> possibleCity =
+            locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId());
 
-            if (!orphanedAddresses.isEmpty()) {
-                for (Location address : orphanedAddresses) {
-                    address.setParent(savedLocation);
-                }
+        if (possibleCity.isPresent()) {
+            setParentAndChild(possibleCity.get(), locationToCreate);
+        } else if (locationToCreate.getCity() != null) {
+            Location cityToCreate = new Location();
+            cityToCreate.setTrip(trip);
+            cityToCreate.setCountry(locationToCreate.getCountry());
+            cityToCreate.setLatitude(locationToCreate.getLatitude());
+            cityToCreate.setLongitude(locationToCreate.getLongitude());
+            cityToCreate.setCity(locationToCreate.getCity());
+            cityToCreate.setPostalCode(locationToCreate.getPostalCode());
+            cityToCreate.setType(LocationType.CITY);
 
-                savedLocation.setChildren(orphanedAddresses);
-                locationRepository.saveAll(orphanedAddresses);
-            }
-        } else if (locationToCreate.getType() == LocationType.COUNTRY) {
-            List<Location> orphanedCities = locationRepository.findByTripIdAndTypeAndCountry(
-                savedLocation.getTrip().getId(), LocationType.CITY, savedLocation.getCountry()
-            );
+            setParentAndChild(cityToCreate, locationToCreate);
+            setCountry(cityToCreate, trip);
+            createLocationAutomatically(cityToCreate);
+        } else {
+            setCountry(locationToCreate, trip);
+        }
+    }
 
-            if (!orphanedCities.isEmpty()) {
-                for (Location address : orphanedCities) {
-                    address.setParent(savedLocation);
-                }
-
-                savedLocation.setChildren(orphanedCities);
-                locationRepository.saveAll(orphanedCities);
-            }
+    private void setCountry(Location locationToCreate, Trip trip) {
+        if (locationToCreate.getCountry() == null) {
+            return;
         }
 
-        return locationMapper.entityToLocationDto(savedLocation);
+        Optional<Location> possibleCountry =
+            locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId());
+
+        if (possibleCountry.isPresent()) {
+            setParentAndChild(possibleCountry.get(), locationToCreate);
+        } else {
+            Location countryToCreate = new Location();
+            countryToCreate.setTrip(trip);
+            countryToCreate.setCountry(locationToCreate.getCountry());
+            countryToCreate.setLatitude(locationToCreate.getLatitude());
+            countryToCreate.setLongitude(locationToCreate.getLongitude());
+            countryToCreate.setType(LocationType.COUNTRY);
+
+            setParentAndChild(countryToCreate, locationToCreate);
+            createLocationAutomatically(countryToCreate);
+        }
+    }
+
+    private void setParentAndChild(Location parentLocation, Location childLocation) {
+        childLocation.setParent(parentLocation);
+
+        if (parentLocation.getChildren() == null) {
+            parentLocation.setChildren(new ArrayList<>());
+        }
+        parentLocation.getChildren().add(childLocation);
+    }
+
+    private void createLocationAutomatically(@Valid Location toCreate) {
+        LOGGER.trace("Creating location automatically {}", toCreate);
+        locationRepository.save(toCreate);
     }
 }

@@ -14,7 +14,6 @@ public record LocationCreateDto(
     @NotNull(message = "Longitude must not be null")
     double longitude,
 
-    @NotNull(message = "Country must not be null")
     String country,
 
     String city,

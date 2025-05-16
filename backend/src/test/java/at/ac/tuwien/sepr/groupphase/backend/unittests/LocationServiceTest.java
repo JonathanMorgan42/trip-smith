@@ -44,7 +44,7 @@ public class LocationServiceTest {
     private TripServiceImpl tripService;
 
     @Test
-    public void createLocationAddress_success() {
+    public void createLocationPlace_success() {
         long sampleTripId = -1L;
         double sampleLatitude = 1.337;
         double sampleLongitude = 420.69;
@@ -52,7 +52,7 @@ public class LocationServiceTest {
         String sampleCity = "Vienna";
         String samplePostalCode = "1060";
         String sampleAddress = "14th Test Street, 1060, Vienna, Austria";
-        LocationType sampleType = LocationType.ADDRESS;
+        LocationType sampleType = LocationType.PLACE;
 
         Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
         sampleTrip.setId(sampleTripId);
@@ -196,7 +196,7 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void createLocationAddress_noCountry_throwsException() {
+    public void createLocationPlace_noCountry_throwsException() {
         long sampleTripId = -1L;
         double sampleLatitude = 1.337;
         double sampleLongitude = 420.69;
@@ -204,7 +204,7 @@ public class LocationServiceTest {
         String sampleCity = "Vienna";
         String samplePostalCode = "1060";
         String sampleAddress = "14th Test Street, 1060, Vienna, Austria";
-        LocationType sampleType = LocationType.ADDRESS;
+        LocationType sampleType = LocationType.PLACE;
 
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleType);

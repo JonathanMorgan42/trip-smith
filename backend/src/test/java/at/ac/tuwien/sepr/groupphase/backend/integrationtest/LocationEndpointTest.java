@@ -20,8 +20,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Transactional
 @ActiveProfiles({"test", "generateData"})
+@Transactional
 public class LocationEndpointTest {
     @Autowired
     private MockMvc mockMvc;
@@ -31,9 +31,9 @@ public class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void createLocationAddress_success() throws Exception {
+    public void createLocationPlace_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT", LocationType.ADDRESS);
+            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT", LocationType.PLACE);
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
@@ -48,7 +48,7 @@ public class LocationEndpointTest {
         assertTrue(responseBody.contains("\"city\":\"Vienna\""));
         assertTrue(responseBody.contains("\"postalCode\":\"1060\""));
         assertTrue(responseBody.contains("\"formattedAddress\":\"14. test street, 1060, Vienna, AT\""));
-        assertTrue(responseBody.contains("\"type\":\"ADDRESS\""));
+        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
     }
 
     @Test
@@ -92,9 +92,9 @@ public class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void createLocationAddress_noCountry() throws Exception {
+    public void createLocationPlace_invalidLocationType() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT", LocationType.ADDRESS);
+            new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT", null);
 
         mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -102,8 +102,4 @@ public class LocationEndpointTest {
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
     }
-
-    // TODO: when we have a GET endpoint that returns the whole tree please add a orphan test.
-    // So: Create a city location and then create a country location and then get the whole tree of that country location. If the tree is correct,
-    // i.e. the country location has the city location as a child the test should succeed.
 }
