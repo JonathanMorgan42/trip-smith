@@ -5,11 +5,13 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
-import lombok.RequiredArgsConstructor;
 import jakarta.validation.ValidationException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,9 +21,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -33,6 +38,7 @@ public class TripEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripService tripService;
     private final TripMapper tripMapper;
+    private final DocumentsService documentsService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -74,5 +80,13 @@ public class TripEndpoint {
         } catch (NotFoundException e) {
             LOGGER.info("Trip with id {} not found", id);
         }
+    }
+
+    @PostMapping(path = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void uploadDocumentToTrip(@PathVariable("id") Long id, @RequestParam("document") MultipartFile document) throws ValidationException, IOException {
+        LOGGER.info("POST /api/v1/trips/{}/documents Add file with name {} to trip with id {}", id, document.getOriginalFilename(), id);
+        documentsService.saveDocument(document, id);
     }
 }

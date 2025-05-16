@@ -1,0 +1,119 @@
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+
+import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.TripEndpoint;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import jakarta.validation.ValidationException;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MultipartFile;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers = TripEndpoint.class)
+@ActiveProfiles({"test", "generateData"})
+public class DocumentEndpointTest {
+
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private DocumentsService documentsService;
+
+    @MockitoBean
+    private TripService tripService;
+
+    @MockitoBean
+    private TripMapper tripMapper;
+
+    @MockitoBean
+    private SecurityProperties securityProperties;
+
+    @InjectMocks
+    private TripEndpoint tripEndpoint;
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadDocumentToTrip_shouldReturnCreatedAndCallService() throws Exception {
+        // Arrange: create a fake file
+        String expectedName = "test.txt";
+        String expectedContent = """
+            On sweet plum blossoms
+            The sun rises suddenly.
+            Look, a mountain path !""";
+        MockMultipartFile file = new MockMultipartFile(
+            "document",                  // form field name
+            expectedName,                 // original filename
+            MediaType.TEXT_PLAIN_VALUE,  // content type
+            expectedContent.getBytes()  // file content
+        );
+
+        long tripId = 42L;
+
+        // Act: perform multipart POST
+        mockMvc.perform(multipart("/api/v1/trips/{id}/documents", tripId)
+                .file(file)
+                .with(csrf())  // enable CSRF since we're secured
+            )
+            .andExpect(status().isCreated());
+
+        // Assert: service was called with the same file and trip ID
+        ArgumentCaptor<MockMultipartFile> fileCaptor = ArgumentCaptor.forClass(MockMultipartFile.class);
+        ArgumentCaptor<Long> idCaptor = ArgumentCaptor.forClass(Long.class);
+
+        verify(documentsService).saveDocument(fileCaptor.capture(), idCaptor.capture());
+
+        MockMultipartFile capturedFile = fileCaptor.getValue();
+        Long capturedId = idCaptor.getValue();
+
+        // check the file metadata and content
+        assertThat(capturedFile.getOriginalFilename()).isEqualTo(expectedName);
+        assertThat(capturedFile.getContentType()).isEqualTo(MediaType.TEXT_PLAIN_VALUE);
+        assertThat(new String(capturedFile.getBytes())).isEqualTo(expectedContent);
+        // check the path variable
+        assertThat(capturedId).isEqualTo(tripId);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadInvalidDocumentToTrip_shouldReturnBadRequest() throws Exception {
+        // Arrange: create a fake invalid file with no content
+        MockMultipartFile file = new MockMultipartFile(
+            "document",
+            "",
+            MediaType.TEXT_PLAIN_VALUE,
+            new byte[0]
+        );
+
+        long tripId = 42L;
+
+        doThrow(new ValidationException()).when(documentsService).saveDocument(any(MultipartFile.class), eq(tripId));
+        // Act: perform multipart POST
+        mockMvc.perform(multipart("/api/v1/trips/{id}/documents", tripId)
+                .file(file)
+                .with(csrf())  // enable CSRF since we're secured
+            )
+            .andExpect(status().isUnprocessableEntity());
+
+    }
+}
+
