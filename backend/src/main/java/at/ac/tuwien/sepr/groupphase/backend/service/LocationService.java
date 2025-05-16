@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import jakarta.validation.Valid;
 
 public interface LocationService {
@@ -11,5 +11,5 @@ public interface LocationService {
      * @param location the location to create
      * @return the created location with generated id
      */
-    LocationDetailDto createLocation(@Valid LocationCreateDto location);
+    LocationDto createLocation(@Valid LocationCreateDto location);
 }

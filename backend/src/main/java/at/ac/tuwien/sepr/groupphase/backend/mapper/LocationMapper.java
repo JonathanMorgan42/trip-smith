@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -14,5 +14,5 @@ public interface LocationMapper {
     Location locationCreateDtoToEntity(LocationCreateDto dto);
 
     @Mapping(target = "tripId", source = "trip.id")
-    LocationDetailDto entityToLocationDetailDto(Location location);
+    LocationDto entityToLocationDto(Location location);
 }

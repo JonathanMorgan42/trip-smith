@@ -102,4 +102,8 @@ public class LocationEndpointTest {
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
     }
+
+    // TODO: when we have a GET endpoint that returns the whole tree please add a orphan test.
+    // So: Create a city location and then create a country location and then get the whole tree of that country location. If the tree is correct,
+    // i.e. the country location has the city location as a child the test should succeed.
 }

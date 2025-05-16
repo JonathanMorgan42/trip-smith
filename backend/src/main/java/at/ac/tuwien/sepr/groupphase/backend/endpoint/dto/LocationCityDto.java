@@ -1,11 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 
 import java.util.List;
 
-public record LocationDetailDto(
+public record LocationCityDto(
     Long id,
     Long tripId,
     Double latitude,
@@ -13,9 +12,8 @@ public record LocationDetailDto(
     String country,
     String city,
     String postalCode,
-    String formattedAddress,
     LocationType type,
-    Location parent,
-    List<Location> children
+    LocationCountryDto parent,
+    List<LocationAddressDto> children
 ) {
 }

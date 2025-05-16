@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -53,13 +54,14 @@ public class Location {
     private String formattedAddress;
 
     @Enumerated(EnumType.STRING)
+    @NotNull(message = "The type of location must not be null. It needs to be of 'COUNTRY', 'CITY' or 'ADDRESS'")
     private LocationType type;
 
     @ManyToOne
     @JoinColumn(name = "parent_id")
     private Location parent;
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<Location> children;
 
     public Location() {
