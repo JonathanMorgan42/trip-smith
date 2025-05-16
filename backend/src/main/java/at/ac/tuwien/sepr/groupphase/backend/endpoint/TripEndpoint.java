@@ -81,7 +81,7 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
-        LOGGER.info("POST /api/v1/trips/{id}/note Creating note for trip {} with following content: {}", id, setNoteDto);
+        LOGGER.info("PUT /api/v1/trips/{}/note Creating note for trip {} with following content: {}", id, id, setNoteDto);
         return tripService.setNoteForTrip(id, setNoteDto);
     }
 }
