@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
@@ -80,6 +81,14 @@ public class TripEndpoint {
         } catch (NotFoundException e) {
             LOGGER.info("Trip with id {} not found", id);
         }
+    }
+
+    @PutMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto setNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
+        LOGGER.info("POST /api/v1/trips/{id}/note Creating note for trip {} with following content: {}", id, setNoteDto);
+        return tripService.setNoteForTrip(id, setNoteDto);
     }
 
     @PostMapping(path = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
