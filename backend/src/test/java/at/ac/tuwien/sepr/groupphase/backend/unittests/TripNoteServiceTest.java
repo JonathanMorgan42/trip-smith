@@ -1,14 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.mapper.NoteMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.NoteServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import jakarta.validation.Validation;
 import jakarta.validation.ValidationException;
 import jakarta.validation.Validator;
@@ -28,21 +27,21 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
-public class NoteServiceTest {
+public class TripNoteServiceTest {
     @Mock
     TripRepository tripRepository;
     @Mock
     UserService userService;
 
-    private final NoteMapper noteMapper = Mappers.getMapper(NoteMapper.class);
+    private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
 
     @InjectMocks
-    NoteServiceImpl noteService;
+    TripServiceImpl tripService;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        noteService = new NoteServiceImpl(noteMapper, tripRepository, userService);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper);
     }
 
     @Test
@@ -55,48 +54,37 @@ public class NoteServiceTest {
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(tripRepository.save(trip)).thenReturn(trip);
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        NoteCreateDto createDto = new NoteCreateDto("This is a test-message");
-        NoteDetailDto result = noteService.createNoteForTrip(-1L, createDto);
+        NoteDto createDto = new NoteDto("This is a test-message");
+        NoteDto result = tripService.setNoteForTrip(-1L, createDto);
 
         Assertions.assertNotNull(result);
-        Assertions.assertEquals(-1L, result.id());
         Assertions.assertEquals("This is a test-message", result.content());
     }
 
     @Test
     public void createNoteForTrip_validateInput_failure() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        NoteCreateDto createDto = new NoteCreateDto("test".repeat(10000));
+        NoteDto createDto = new NoteDto("test".repeat(10000));
         Assertions.assertFalse(validator.validate(createDto).isEmpty());
     }
 
     @Test
-    public void createNoteForTrip_noteAlreadyExists_failure() {
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-        Trip trip = new Trip("Trip", LocalDate.of(2222, 12, 12), LocalDate.of(2222, 12, 12));
-        trip.setOwner(user);
-        trip.setId(-1L);
-        trip.setNote("Already set message");
-        Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
-        Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        NoteCreateDto createDto = new NoteCreateDto("This is a test-message");
-
-        Assertions.assertThrows(ValidationException.class, () -> noteService.createNoteForTrip(-1L, createDto));
-    }
-
-    @Test
-    public void createNoteForTrip_idIsNull_failure() {
-        NoteCreateDto createDto = new NoteCreateDto("This is a test-message");
-        Assertions.assertThrows(ValidationException.class, () -> noteService.createNoteForTrip(null, createDto));
+    public void createNoteForTrip_idIsNull_failure() throws Exception{
+        NoteDto createDto = new NoteDto("This is a test-message");
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        Assertions.assertFalse(validator.forExecutables().validateParameters(
+            tripService,
+            TripServiceImpl.class.getMethod("setNoteForTrip", Long.class, NoteDto.class),
+            new Object[]{null, createDto}
+        ).isEmpty());
     }
 
     @Test
     public void createNoteForTrip_tripNotFound_failure() {
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.empty());
-        NoteCreateDto createDto = new NoteCreateDto("This is a test-message");
+        NoteDto createDto = new NoteDto("This is a test-message");
 
-        Assertions.assertThrows(NotFoundException.class, () -> noteService.createNoteForTrip(-1L, createDto));
+        Assertions.assertThrows(NotFoundException.class, () -> tripService.setNoteForTrip(-1L, createDto));
     }
 
     @Test
@@ -111,8 +99,8 @@ public class NoteServiceTest {
         trip.setNote("Already set message");
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        NoteCreateDto createDto = new NoteCreateDto("This is a test-message");
+        NoteDto createDto = new NoteDto("This is a test-message");
 
-        Assertions.assertThrows(AccessDeniedException.class, () -> noteService.createNoteForTrip(-1L, createDto));
+        Assertions.assertThrows(AccessDeniedException.class, () -> tripService.setNoteForTrip(-1L, createDto));
     }
 }

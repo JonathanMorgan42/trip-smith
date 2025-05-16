@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Transactional
 @ActiveProfiles({"test", "generateData"})
-public class NoteEndpointTest {
+public class TripNoteEndpointTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -31,31 +31,30 @@ public class NoteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createNoteForTrip_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/notes/trip/-1")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteCreateDto("This is a test-message"))))
+                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message"))))
             .andExpect(status().isCreated())
             .andReturn();
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"id\":-1"));
         assertTrue(responseBody.contains("\"content\":\"This is a test-message\""));
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void createNoteForTrip_wrongUser_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/notes/trip/-1")
+        mockMvc.perform(post("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteCreateDto("This is a test-message"))))
+                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message"))))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createNoteForTrip_invalidMessage_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/notes/trip/-1")
+        mockMvc.perform(post("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteCreateDto("This is a test-message".repeat(1000)))))
+                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message".repeat(1000)))))
             .andExpect(status().isUnprocessableEntity());
     }
 }
