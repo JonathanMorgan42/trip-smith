@@ -12,7 +12,8 @@ FROM Location
 WHERE id < 0;
 
 INSERT INTO users(id, name, email, PASSWORD_HASH)
-VALUES (-1, 'test1', 'test1@test.test', 'secret');
+VALUES (-1, 'test1', 'test1@test.test', 'secret'),
+       (-2, 'test2', 'test2@test.test', 'secret');
 
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1);

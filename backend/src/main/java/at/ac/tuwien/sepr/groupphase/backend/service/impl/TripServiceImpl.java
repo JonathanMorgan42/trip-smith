@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
@@ -11,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -68,6 +70,7 @@ public class TripServiceImpl implements TripService {
 
         Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
         newTrip.setOwner(tripToUpdate.getOwner());
+        newTrip.setNote(tripToUpdate.getNote());
         return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
     }
 
@@ -84,5 +87,25 @@ public class TripServiceImpl implements TripService {
     public void deleteTrip(Long id) throws NotFoundException, AccessDeniedException { // TODO: return value?
         LOGGER.trace("Delete trip with id {}", id);
         tripRepository.deleteById(id);
+    }
+
+    @Override
+    public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException, ValidationException {
+        LOGGER.trace("Setting note for trip with id {}", id);
+        Trip trip = getTripEntityById(id);
+        if (!hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
+        }
+        tripMapper.updateTripWithNote(setNoteDto, trip);
+        return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
+    }
+
+    private boolean hasGeneralAccess(Trip trip) {
+        // This will be extended when participants are introduced
+        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
+    }
+
+    private boolean hasPrivilegedAccess(Trip trip) {
+        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
     }
 }

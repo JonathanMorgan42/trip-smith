@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
@@ -7,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface TripMapper {
@@ -25,4 +27,10 @@ public interface TripMapper {
     TripUpdateDto tripUpdateRestDtoToTripUpdateDto(TripUpdateRestDto tripUpdateRestDto, Long id);
 
     Trip tripUpdateDtoToTrip(TripUpdateDto updateDto);
+
+    @Mapping(target = "note", source = "content")
+    void updateTripWithNote(NoteDto noteCreateDto, @MappingTarget Trip trip);
+
+    @Mapping(target = "content", source = "note")
+    NoteDto toNoteDtoFromTrip(Trip trip);
 }
