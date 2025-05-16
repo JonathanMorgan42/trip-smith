@@ -34,7 +34,7 @@ public class LocationEndpointTest {
     public void createLocationAddress_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT", LocationType.ADDRESS);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/location")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -56,7 +56,7 @@ public class LocationEndpointTest {
     public void createLocationCity_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", null, null, LocationType.CITY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/location")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -76,7 +76,7 @@ public class LocationEndpointTest {
     public void createLocationCountry_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(-1L, 1.337, 420.69, "Austria", null, null, null, LocationType.COUNTRY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/location")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -96,7 +96,7 @@ public class LocationEndpointTest {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT", LocationType.ADDRESS);
 
-        mockMvc.perform(post("/api/v1/location")
+        mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isUnprocessableEntity())

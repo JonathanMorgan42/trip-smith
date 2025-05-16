@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.invoke.MethodHandles;
 
 @RestController
-@RequestMapping("/api/v1/location")
+@RequestMapping("/api/v1/locations")
 @Secured("ROLE_USER")
 @RequiredArgsConstructor
 public class LocationEndpoint {
@@ -27,7 +27,7 @@ public class LocationEndpoint {
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
     public LocationDetailDto createTrip(@RequestBody LocationCreateDto locationCreateDto) {
-        LOGGER.info("POST /api/v1/location/ Creating location with {}", locationCreateDto);
+        LOGGER.info("POST /api/v1/locations/ Creating location with {}", locationCreateDto);
         return locationService.createLocation(locationCreateDto);
     }
 }
