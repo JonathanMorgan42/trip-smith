@@ -8,28 +8,50 @@
   <div class="create-edit-note" *ngIf="!readOnly">
     <div class="modal-header">
       <h5 class="modal-title">Note of {{ name }}</h5>
-      <button type="button" class="btn-close not-draggable" aria-label="Close" (click)="close.emit()"></button>
+      <button
+        type="button"
+        class="btn-close not-draggable"
+        aria-label="Close"
+        (click)="close.emit()"
+      ></button>
     </div>
     <div class="modal-body">
-      <textarea class="note-text not-draggable" [attr.maxlength]="maxCharacters" [(ngModel)]="note.content"></textarea>
+      <textarea
+        class="note-text not-draggable"
+        [attr.maxlength]="maxCharacters"
+        [(ngModel)]="note.content"
+      ></textarea>
     </div>
     <div class="modal-footer">
-      <small>{{note.content?.length || 0}} / {{maxCharacters}}</small>
-      <button type="button" class="btn btn-success not-draggable" (click)="onCreateEditSubmit()">Submit</button>
+      <small>{{ note.content?.length || 0 }} / {{ maxCharacters }}</small>
+      <button type="button" class="btn btn-success not-draggable" (click)="onCreateEditSubmit()">
+        Submit
+      </button>
     </div>
   </div>
   <div class="read-note" *ngIf="readOnly">
     <div class="modal-header">
       <h5 class="modal-title">Note of {{ name }}</h5>
-      <button type="button" class="btn-close not-draggable" aria-label="Close" (click)="close.emit()"></button>
+      <button
+        type="button"
+        class="btn-close not-draggable"
+        aria-label="Close"
+        (click)="close.emit()"
+      ></button>
     </div>
     <div class="modal-body border shadow-sm px-1 m-1 not-draggable">
-      <div class="note-text note-detail not-draggable" *ngIf="note.content === null">Note does not exist</div>
-      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">{{note.content}}</div>
+      <div class="note-text note-detail not-draggable" *ngIf="note.content === null">
+        Note does not exist
+      </div>
+      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">
+        {{ note.content }}
+      </div>
     </div>
     <div class="modal-footer">
       <small></small>
-      <button type="button" class="btn btn-primary not-draggable" (click)="readOnly = false">Edit</button>
+      <button type="button" class="btn btn-primary not-draggable" (click)="readOnly = false">
+        Edit
+      </button>
     </div>
   </div>
 </div>

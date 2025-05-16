@@ -8,9 +8,8 @@ describe('NoteViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NoteViewComponent]
-    })
-    .compileComponents();
+      imports: [NoteViewComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(NoteViewComponent);
     component = fixture.componentInstance;
