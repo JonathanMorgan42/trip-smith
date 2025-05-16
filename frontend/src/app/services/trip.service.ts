@@ -62,7 +62,7 @@ export class TripService {
 
   setNote(id: number, note: NoteDto): Observable<NoteDto> {
     return this.http
-      .post<NoteDto>(`${this.apiUrl}/${id}/note`, note)
+      .put<NoteDto>(`${this.apiUrl}/${id}/note`, note)
       .pipe(catchError(this.handleError));
   }
 

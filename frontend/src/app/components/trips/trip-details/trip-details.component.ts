@@ -212,6 +212,8 @@ export class TripDetailsComponent implements OnInit {
         ref.instance.readOnly = false;
       }
       ref.instance.name = 'Trip';
+      ref.instance.noteParentId = this.route.snapshot.params['id'];
+      ref.instance.noteParentEntityIsTrip = true;
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.noteExists?.subscribe(content => this.passTripNotePreview(true, content));
       const rect = document.getElementById('trip-note').getBoundingClientRect();

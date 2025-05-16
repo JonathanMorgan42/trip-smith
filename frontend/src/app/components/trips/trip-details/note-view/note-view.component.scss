@@ -1,7 +1,7 @@
 :host {
   display: block;
 }
-.note-window{
+.note-window {
   max-width: 1000px;
   z-index: 1050;
   background: white;
@@ -14,11 +14,20 @@
   border-radius: 8px;
   position: fixed;
   cursor: move;
+  overscroll-behavior: contain;
 }
 
-.note-text{
+.note-text {
   resize: both;
   width: var(--textarea-width);
   height: 100px;
   max-width: 950px;
+}
+
+.note-detail {
+  scrollbar-gutter: stable;
+  overflow-y: auto;
+  max-height: 200px;
+  white-space: pre-wrap;
+  cursor: auto;
 }

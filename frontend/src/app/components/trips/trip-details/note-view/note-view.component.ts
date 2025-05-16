@@ -41,12 +41,7 @@ export class NoteViewComponent implements OnInit {
 
   onMouseDown(event: MouseEvent): void {
     const target = event.target as HTMLElement;
-
-    // Prevent dragging if clicked inside an input, textarea, button, or similar
-    const tag = target.tagName.toLowerCase();
-    const isInteractive = ['input', 'textarea', 'button', 'select', 'label'].includes(tag);
-
-    if (isInteractive) {
+    if (target.classList.contains('not-draggable')) {
       return;
     }
     this.isDragging = true;
@@ -59,7 +54,6 @@ export class NoteViewComponent implements OnInit {
 
   onMouseMove(event: MouseEvent): void {
     if (this.isDragging) {
-      console.log(this.position);
       this.position.x = event.clientX - this.offsetX;
       this.position.y = event.clientY - this.offsetY;
     }
