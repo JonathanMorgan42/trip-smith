@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc
@@ -31,10 +32,10 @@ public class TripNoteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createNoteForTrip_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/note")
+        MvcResult mvcResult = mockMvc.perform(put("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message"))))
-            .andExpect(status().isCreated())
+            .andExpect(status().isOk())
             .andReturn();
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"content\":\"This is a test-message\""));
@@ -43,7 +44,7 @@ public class TripNoteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void createNoteForTrip_wrongUser_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/-1/note")
+        mockMvc.perform(put("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message"))))
             .andExpect(status().isForbidden());
@@ -52,7 +53,7 @@ public class TripNoteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createNoteForTrip_invalidMessage_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/-1/note")
+        mockMvc.perform(put("/api/v1/trips/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message".repeat(1000)))))
             .andExpect(status().isUnprocessableEntity());

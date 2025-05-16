@@ -77,9 +77,9 @@ public class TripEndpoint {
         }
     }
 
-    @PostMapping("/{id}/note")
+    @PutMapping("/{id}/note")
     @Secured("ROLE_USER")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
         LOGGER.info("POST /api/v1/trips/{id}/note Creating note for trip {} with following content: {}", id, setNoteDto);
         return tripService.setNoteForTrip(id, setNoteDto);
