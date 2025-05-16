@@ -30,12 +30,10 @@ public class LocationServiceImpl implements LocationService {
     @Override
     public LocationDetailDto createLocation(@Valid LocationCreateDto createDto) {
         LOGGER.trace("Creating location {}", createDto);
-        System.out.println("test");
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
         locationToCreate.setTrip(tripMapper.tripDetailDtoToEntity(tripService.getTripById(createDto.tripId())));
         // TODO more logic. To be more specific logic around the grouping thing.
-        System.out.println(createDto);
-        System.out.println(locationToCreate);
+        
 
         return locationMapper.entityToLocationDetailDto(locationRepository.save(locationToCreate));
     }
