@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -69,8 +68,6 @@ public class LocationServiceTest {
             new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
                 sampleType);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(sampleTripId, "trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7), "");
-
         Location savedLocation = new Location();
         savedLocation.setId(1L);
         savedLocation.setTrip(sampleTrip);
@@ -83,8 +80,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripById(sampleTripId)).thenReturn(tripDetailDto);
-        Mockito.when(tripMapper.tripDetailDtoToEntity(tripDetailDto)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
 
         Location cityLocation = new Location();
         cityLocation.setId(2L);
@@ -145,8 +141,6 @@ public class LocationServiceTest {
             new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
                 sampleType);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(sampleTripId, "trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7), "");
-
         Location savedLocation = new Location();
         savedLocation.setId(1L);
         savedLocation.setTrip(sampleTrip);
@@ -159,8 +153,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripById(sampleTripId)).thenReturn(tripDetailDto);
-        Mockito.when(tripMapper.tripDetailDtoToEntity(tripDetailDto)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
 
         Location countryLocation = new Location();
         countryLocation.setId(3L);
@@ -209,8 +202,6 @@ public class LocationServiceTest {
             new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
                 sampleType);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(sampleTripId, "trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7), "");
-
         Location savedLocation = new Location();
         savedLocation.setId(1L);
         savedLocation.setTrip(sampleTrip);
@@ -223,8 +214,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripById(sampleTripId)).thenReturn(tripDetailDto);
-        Mockito.when(tripMapper.tripDetailDtoToEntity(tripDetailDto)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         Mockito.when(locationRepository.save(any(Location.class))).thenReturn(savedLocation);
@@ -283,8 +273,7 @@ public class LocationServiceTest {
         Trip dummyTrip = new Trip();
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
-        Mockito.when(tripService.getTripById(-1L)).thenReturn(null);
-        Mockito.when(tripMapper.tripDetailDtoToEntity(null)).thenReturn(dummyTrip);
+        Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
         Mockito.when(locationRepository.findByCountryAndCityAndType(sampleCountry, sampleCity, sampleType))
             .thenReturn(Optional.of(locationEntity));
 

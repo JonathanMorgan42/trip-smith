@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
@@ -23,13 +24,22 @@ public interface TripService {
     TripDetailDto createTrip(@Valid TripCreateDto trip);
 
     /**
-     * Retrieves a trip by its ID.
+     * Retrieves a tripDetailDto by its ID.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws NotFoundException if trip with given id is not found
+     * @throws NotFoundException if trip is not found
      */
     TripDetailDto getTripById(@NotNull Long id) throws NotFoundException;
+
+    /**
+     * Retrieves a tripDetailDto by its ID.
+     *
+     * @param id the ID of the trip to retrieve
+     * @return the trip with given ID
+     * @throws NotFoundException if trip is not found
+     */
+    Trip getTripEntityById(@NotNull Long id) throws NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO
@@ -38,7 +48,7 @@ public interface TripService {
      * @param updateDto Update-data about the trip
      * @return the details of the trip with updated data
      * @throws AccessDeniedException If the user updating the trip is not the owner
-     * @throws NotFoundException If the trip is not found
+     * @throws NotFoundException     If the trip is not found
      */
     TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException;
 
@@ -49,12 +59,12 @@ public interface TripService {
     /**
      * Sets a note in the database for a trip from a NoteDto.
      *
-     * @param id            The id of the trip for which the note should be set
+     * @param id         The id of the trip for which the note should be set
      * @param setNoteDto The input-data used to set the note
      * @return NoteDto that contains the information about the newly created note
      * @throws AccessDeniedException if the user is not allowed to create the note
-     * @throws NotFoundException if trip with given id is not found
-     * @throws ValidationException if the message cannot be added to the trip
+     * @throws NotFoundException     if trip with given id is not found
+     * @throws ValidationException   if the message cannot be added to the trip
      */
     NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException, ValidationException;
 }

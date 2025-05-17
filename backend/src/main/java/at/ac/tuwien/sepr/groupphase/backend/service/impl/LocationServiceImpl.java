@@ -35,7 +35,7 @@ public class LocationServiceImpl implements LocationService {
     public LocationDto createLocation(@Valid LocationCreateDto createDto) throws DataIntegrityViolationException {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
-        Trip trip = tripMapper.tripDetailDtoToEntity(tripService.getTripById(createDto.tripId()));
+        Trip trip = tripService.getTripEntityById(createDto.tripId());
         locationToCreate.setTrip(trip);
 
         // Duplicate protection
@@ -63,17 +63,19 @@ public class LocationServiceImpl implements LocationService {
         Optional<Location> possibleCity =
             locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId());
 
-        if (possibleCity.isPresent()) {
-            setParentAndChild(possibleCity.get(), locationToCreate);
-        } else if (locationToCreate.getCity() != null) {
-            Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
-
-            setParentAndChild(cityToCreate, locationToCreate);
-            setCountry(cityToCreate, trip);
-            createLocationAutomatically(cityToCreate);
-        } else {
-            setCountry(locationToCreate, trip);
-        }
+        possibleCity.ifPresentOrElse(
+            city -> setParentAndChild(city, locationToCreate),
+            () -> {
+                if (locationToCreate.getCity() != null) {
+                    Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
+                    setParentAndChild(cityToCreate, locationToCreate);
+                    setCountry(cityToCreate, trip);
+                    createLocationAutomatically(cityToCreate);
+                } else {
+                    setCountry(locationToCreate, trip);
+                }
+            }
+        );
     }
 
     private void setCountry(Location locationToCreate, Trip trip) {
@@ -84,14 +86,14 @@ public class LocationServiceImpl implements LocationService {
         Optional<Location> possibleCountry =
             locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId());
 
-        if (possibleCountry.isPresent()) {
-            setParentAndChild(possibleCountry.get(), locationToCreate);
-        } else {
-            Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
-
-            setParentAndChild(countryToCreate, locationToCreate);
-            createLocationAutomatically(countryToCreate);
-        }
+        possibleCountry.ifPresentOrElse(
+            country -> setParentAndChild(country, locationToCreate),
+            () -> {
+                Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
+                setParentAndChild(countryToCreate, locationToCreate);
+                createLocationAutomatically(countryToCreate);
+            }
+        );
     }
 
     private void setParentAndChild(Location parentLocation, Location childLocation) {
