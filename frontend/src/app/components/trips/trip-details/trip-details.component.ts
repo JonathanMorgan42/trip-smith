@@ -16,6 +16,7 @@ import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { NoteViewComponent } from './note-view/note-view.component';
+import { NoteDto } from '../../../dtos/NoteDto';
 
 @Component({
   selector: 'app-trip-details',
@@ -213,7 +214,9 @@ export class TripDetailsComponent implements OnInit {
       }
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
-      ref.instance.noteParentEntityIsTrip = true;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.trips.setNote(this.trip.id, note);
+      };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
       const rect = document.getElementById('trip-note').getBoundingClientRect();

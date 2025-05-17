@@ -4,6 +4,7 @@ import { NoteDto } from '../../../../dtos/NoteDto';
 import { TripService } from '../../../../services/trip.service';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-note-view',
@@ -25,8 +26,8 @@ export class NoteViewComponent implements OnInit {
   readonly onMouseMoveBound = this.onMouseMove.bind(this);
   readonly onMouseUpBound = this.onMouseUp.bind(this);
   readonly maxCharacters = 10000;
-  @Input() noteParentEntityIsTrip!: boolean;
   @Input() noteParentId!: number;
+  @Input() saveNote!: (note: NoteDto) => Observable<NoteDto>;
   @Output() close = new EventEmitter();
   @Output() updateNoteContent = new EventEmitter();
 
@@ -74,21 +75,17 @@ export class NoteViewComponent implements OnInit {
   }
 
   onCreateEditSubmit() {
-    if (this.noteParentEntityIsTrip) {
-      this.trips.setNote(this.noteParentId, this.note).subscribe({
-        next: response => {
-          this.toastr.success('Note was updated successfully');
-          this.readOnly = true;
-          this.updateNoteContent.emit(this.note.content);
-        },
-        error: error => {
-          this.toastr.error('Note was not updated');
-          console.error(error);
-        },
-      });
-    } else {
-      //TODO: When implementing notes for locations
-    }
+    this.saveNote(this.note).subscribe({
+      next: response => {
+        this.toastr.success('Note was updated successfully');
+        this.readOnly = true;
+        this.updateNoteContent.emit(this.note.content);
+      },
+      error: error => {
+        this.toastr.error('Note was not updated');
+        console.error(error);
+      },
+    });
   }
 
   receiveNote() {
