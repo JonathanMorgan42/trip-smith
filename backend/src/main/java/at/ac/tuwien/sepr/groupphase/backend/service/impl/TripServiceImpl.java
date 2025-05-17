@@ -92,7 +92,16 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException, ValidationException {
+    public NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        Trip trip = getTripEntityById(id);
+        if (!hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
+        return tripMapper.toNoteDtoFromTrip(trip);
+    }
+
+    @Override
+    public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         if (!hasGeneralAccess(trip)) {

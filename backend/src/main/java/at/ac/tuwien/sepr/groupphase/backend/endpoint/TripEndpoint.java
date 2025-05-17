@@ -77,6 +77,14 @@ public class TripEndpoint {
         }
     }
 
+    @GetMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto getNoteOfTrip(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/note Getting note of trip with id {}", id, id);
+        return tripService.getNoteOfTrip(id);
+    }
+
     @PutMapping("/{id}/note")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
