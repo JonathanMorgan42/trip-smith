@@ -3,7 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
@@ -23,6 +25,7 @@ public interface LocationService {
      *
      * @param tripId the given trip id
      * @return A list of LocationsCountryDtos that include all Locations and the grouping structure underneath.
+     * @throws NotFoundException when the trip is not present
      */
-    List<LocationCountryDto> getLocationsByTripId(Long tripId);
+    List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException;
 }

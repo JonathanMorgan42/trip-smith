@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -109,5 +110,31 @@ public class LocationEndpointTest {
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getLocations_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/locations/-1"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains(
+            "[{\"id\":-1,\"tripId\":-1,\"latitude\":1.0,\"longitude\":1.0,\"country\":\"test\",\"startDate\":\"2222-02-02\",\"endDate\":\"2223-03-03\",\"type\":\"COUNTRY\",\"children\":[{\"id\":-2,\"tripId\":-1,\"latitude\":1.0,\"longitude\":1.0,\"country\":\"test\",\"city\":\"test\",\"postalCode\":\"1\",\"formattedAddress\":\"test\",\"startDate\":\"2222-02-02\",\"endDate\":\"2223-03-03\",\"type\":\"CITY\",\"children\":[{\"id\":-3,\"tripId\":null,\"latitude\":1.0,\"longitude\":1.0,\"country\":\"test\",\"city\":\"test\",\"postalCode\":\"1\",\"formattedAddress\":\"test\",\"startDate\":\"2222-02-02\",\"endDate\":\"2223-03-03\",\"type\":\"PLACE\"}]}]}]"
+        ));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getLocations_orphans_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/locations/-2"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains(
+            "[{\"id\":null,\"tripId\":-2,\"latitude\":0.0,\"longitude\":0.0,\"country\":\"orphans\",\"startDate\":\"2025-05-17\",\"endDate\":\"2025-05-22\",\"type\":\"COUNTRY\",\"children\":[{\"id\":-4,\"tripId\":-2,\"latitude\":1.0,\"longitude\":1.0,\"country\":null,\"city\":null,\"postalCode\":\"1\",\"formattedAddress\":\"orphan\",\"startDate\":\"2222-02-02\",\"endDate\":\"2223-03-03\",\"type\":\"PLACE\",\"children\":[]}]}]"
+        ));
     }
 }
