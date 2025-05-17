@@ -7,6 +7,9 @@ WHERE id < 0;
 DELETE
 FROM users
 WHERE id < 0;
+DELETE
+FROM Location
+WHERE id < 0;
 
 INSERT INTO users(id, name, email, PASSWORD_HASH)
 VALUES (-1, 'test1', 'test1@test.test', 'secret'),
@@ -19,3 +22,6 @@ VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1),
 UPDATE Trip
 SET note = 'This is a note for testing purposes'
 WHERE id = -2;
+
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id)
+VALUES (-1, 'test', 'test', 'test', 1, 1, '1', 'PLACE', null, -1);

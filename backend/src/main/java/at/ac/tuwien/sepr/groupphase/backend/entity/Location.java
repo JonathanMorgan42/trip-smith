@@ -1,0 +1,91 @@
+package at.ac.tuwien.sepr.groupphase.backend.entity;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+public class Location {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "trip_id", nullable = false)
+    @NotNull(message = "The trip id must not be null")
+    private Trip trip;
+
+    @NotNull(message = "Latitude must not be null")
+    private double latitude;
+
+    @NotNull(message = "Longitude must not be null")
+    private double longitude;
+
+    private String country;
+
+    private String city;
+
+    @Column(name = "postal_code")
+    private String postalCode;
+
+    @Column(name = "address")
+    private String formattedAddress;
+
+    @Column(name = "start_date")
+    private LocalDate startDate;
+
+    @Column(name = "end_date")
+    private LocalDate endDate;
+
+    @Enumerated(EnumType.STRING)
+    @NotNull(message = "The type of location must not be null. It needs to be of 'COUNTRY', 'CITY' or 'ADDRESS'")
+    private LocationType type;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private Location parent;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    private List<Location> children = new ArrayList<>();
+
+    public Location() {
+    }
+
+    @Override
+    public String toString() {
+        return "Location{"
+            + "id=" + id
+            + ", tripId=" + trip.getId()
+            + ", type=" + type
+            + ", country='" + country + '\''
+            + ", city='" + city + '\''
+            + ", latitude=" + latitude
+            + ", longitude=" + longitude
+            + ", parentId=" + (parent != null ? parent.getId() : null)
+            + ", childrenCount=" + (children != null ? children.size() : 0)
+            + '}';
+    }
+}

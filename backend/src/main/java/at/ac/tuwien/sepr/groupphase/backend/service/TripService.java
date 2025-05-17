@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -22,13 +23,22 @@ public interface TripService {
     TripDetailDto createTrip(@Valid TripCreateDto trip);
 
     /**
-     * Retrieves a trip by its ID.
+     * Retrieves a tripDetailDto by its ID.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws NotFoundException if trip with given id is not found
+     * @throws NotFoundException if trip is not found
      */
     TripDetailDto getTripById(@NotNull Long id) throws NotFoundException;
+
+    /**
+     * Retrieves a tripDetailDto by its ID.
+     *
+     * @param id the ID of the trip to retrieve
+     * @return the trip with given ID
+     * @throws NotFoundException if trip is not found
+     */
+    Trip getTripEntityById(@NotNull Long id) throws NotFoundException;
 
     /**
      * Updates the trip specified by the given DTO
