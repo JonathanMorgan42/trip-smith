@@ -15,4 +15,30 @@ public interface LocationMapper {
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationDto entityToLocationDto(Location location);
+
+    @Mapping(target = "trip", source = "trip")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "city", ignore = true)
+    @Mapping(target = "postalCode", ignore = true)
+    @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "children", ignore = true)
+    @Mapping(target = "country")
+    @Mapping(target = "latitude")
+    @Mapping(target = "longitude")
+    @Mapping(target = "type", constant = "COUNTRY")
+    Location locationToCountryLocation(Location location);
+
+    @Mapping(target = "trip", source = "trip")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "children", ignore = true)
+    @Mapping(target = "city")
+    @Mapping(target = "postalCode")
+    @Mapping(target = "country")
+    @Mapping(target = "latitude")
+    @Mapping(target = "longitude")
+    @Mapping(target = "type", constant = "CITY")
+    Location locationToCityLocation(Location location);
 }

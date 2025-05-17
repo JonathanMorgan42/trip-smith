@@ -19,4 +19,4 @@ INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1);
 
 INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id)
-VALUES (-1, 'place1', 'test', 'test', 1, 1, '1', 'PLACE', null, -1);
+VALUES (-1, 'test', 'test', 'test', 1, 1, '1', 'PLACE', null, -1);
