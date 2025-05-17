@@ -16,7 +16,6 @@ public record LocationCityDto(
     LocalDate startDate,
     LocalDate endDate,
     LocationType type,
-    LocationCountryDto parent,
     List<LocationPlaceDto> children
 ) {
 }

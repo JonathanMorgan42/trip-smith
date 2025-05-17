@@ -1,12 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
-import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,7 +29,6 @@ public class LocationServiceImpl implements LocationService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final LocationRepository locationRepository;
     private final LocationMapper locationMapper;
-    private final TripMapper tripMapper;
     private final TripService tripService;
 
     @Override
@@ -107,5 +107,14 @@ public class LocationServiceImpl implements LocationService {
     private void createLocationAutomatically(@Valid Location toCreate) {
         LOGGER.trace("Creating location automatically {}", toCreate);
         locationRepository.save(toCreate);
+    }
+
+    @Override
+    public List<LocationCountryDto> getLocationsByTripId(Long tripId) {
+        List<Location> countryLocations = locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY);
+
+        return countryLocations.stream()
+            .map(locationMapper::entityToLocationCountryDto)
+            .toList();
     }
 }
