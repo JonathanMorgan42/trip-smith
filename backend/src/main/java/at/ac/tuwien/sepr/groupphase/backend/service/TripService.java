@@ -7,7 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
-import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
 
@@ -57,14 +56,23 @@ public interface TripService {
     void deleteTrip(Long id) throws NotFoundException, AccessDeniedException;
 
     /**
+     * Gets a note from a trip with the given id.
+     *
+     * @param id ID of the trip for which the note should be retrieved
+     * @return NoteDto, containing the content of the note
+     * @throws NotFoundException     If trip with given id is not found
+     * @throws AccessDeniedException If the user is not allowed to access the trip
+     */
+    NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
      * Sets a note in the database for a trip from a NoteDto.
      *
      * @param id         The id of the trip for which the note should be set
      * @param setNoteDto The input-data used to set the note
      * @return NoteDto that contains the information about the newly created note
-     * @throws AccessDeniedException if the user is not allowed to create the note
-     * @throws NotFoundException     if trip with given id is not found
-     * @throws ValidationException   if the message cannot be added to the trip
+     * @throws AccessDeniedException If the user is not allowed to create the note
+     * @throws NotFoundException     If trip with given id is not found
      */
-    NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException, ValidationException;
+    NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 }
