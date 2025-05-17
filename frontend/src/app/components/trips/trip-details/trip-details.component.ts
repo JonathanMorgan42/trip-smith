@@ -13,12 +13,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
-import { NgIf, NgStyle } from '@angular/common';
+import { AsyncPipe, NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, AsyncPipe],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -27,13 +27,12 @@ import { ToastrService } from 'ngx-toastr';
 export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+  @ViewChild(GoogleMap, { static: true })
+  map!: GoogleMap;
 
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
-
-  @ViewChild(GoogleMap, { static: true })
-  map!: GoogleMap;
 
   trip: TripDto = {
     id: 0,
@@ -90,7 +89,6 @@ export class TripDetailsComponent implements OnInit {
 
   async onMapReady(map: google.maps.Map) {
     await google.maps.importLibrary('places');
-
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search

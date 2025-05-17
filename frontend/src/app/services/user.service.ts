@@ -11,12 +11,12 @@ import { RegistrationRequest } from '../dtos/registration-request';
   providedIn: 'root',
 })
 export class UserService {
-  private userBaseUri: string = this.globals.backendUri + '/user';
-  private authStateSubject = new BehaviorSubject<string | null>(this.getToken());
+  private readonly userBaseUri: string = this.globals.backendUri + '/user';
+  private readonly authStateSubject = new BehaviorSubject<string | null>(this.getToken());
 
   constructor(
-    private httpClient: HttpClient,
-    private globals: Globals,
+    private readonly httpClient: HttpClient,
+    private readonly globals: Globals,
   ) {}
 
   public getToken() {
@@ -76,19 +76,5 @@ export class UserService {
     return this.httpClient
       .post(this.userBaseUri + '/register', registrationRequest, { responseType: 'text' })
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
-  }
-
-  getName(): Observable<string> {
-    return this.authStateSubject.pipe(
-      filter(token => token != null),
-      switchMap(token =>
-        this.httpClient.get(this.userBaseUri + '/me', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          responseType: 'text',
-        }),
-      ),
-    );
   }
 }

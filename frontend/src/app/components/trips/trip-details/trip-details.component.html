@@ -46,7 +46,6 @@
       </div>
     </div>
     <!-- Search input -->
-    <gmp-place-autocomplete #search placeholder="Search places…"></gmp-place-autocomplete>
   </div>
 
   <div class="map-section">
@@ -57,6 +56,7 @@
       (mapInitialized)="onMapReady($event)"
     >
     </google-map>
+    <gmp-place-autocomplete #search></gmp-place-autocomplete>
   </div>
 </div>
 
