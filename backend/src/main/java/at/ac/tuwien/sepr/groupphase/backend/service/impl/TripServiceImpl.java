@@ -90,7 +90,7 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public NoteDto getNoteOfTrip(Long id) throws NotFoundException, AccessDeniedException {
+    public NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
         if (!hasGeneralAccess(trip)) {
             throw new AccessDeniedException("You do not have permission to access this trip");

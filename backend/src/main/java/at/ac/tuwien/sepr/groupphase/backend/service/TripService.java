@@ -53,7 +53,7 @@ public interface TripService {
      * @throws NotFoundException     If trip with given id is not found
      * @throws AccessDeniedException If the user is not allowed to access the trip
      */
-    NoteDto getNoteOfTrip(Long id) throws NotFoundException, AccessDeniedException;
+    NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
      * Sets a note in the database for a trip from a NoteDto.

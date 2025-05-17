@@ -13,4 +13,9 @@ VALUES (-1, 'test1', 'test1@test.test', 'secret'),
        (-2, 'test2', 'test2@test.test', 'secret');
 
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
-VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1);
+VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1),
+       (-2, 'trip2', '2026-05-01', '2026-05-05', -1);
+
+UPDATE Trip
+SET note = 'This is a note for testing purposes'
+WHERE id = -2;
