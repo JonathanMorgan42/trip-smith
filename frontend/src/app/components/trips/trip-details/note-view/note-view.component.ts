@@ -22,13 +22,13 @@ export class NoteViewComponent implements OnInit {
   offsetX = 0;
   offsetY = 0;
   position = { x: 100, y: 100 };
-  onMouseMoveBound = this.onMouseMove.bind(this);
-  onMouseUpBound = this.onMouseUp.bind(this);
-  maxCharacters = 10000;
+  readonly onMouseMoveBound = this.onMouseMove.bind(this);
+  readonly onMouseUpBound = this.onMouseUp.bind(this);
+  readonly maxCharacters = 10000;
   @Input() noteParentEntityIsTrip!: boolean;
   @Input() noteParentId!: number;
   @Output() close = new EventEmitter();
-  @Output() noteExists = new EventEmitter();
+  @Output() updateNoteContent = new EventEmitter();
 
   constructor(
     private trips: TripService,
@@ -36,7 +36,6 @@ export class NoteViewComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    document.documentElement.style.setProperty('--textarea-width', `${window.innerWidth * 0.2}px`);
     this.receiveNote();
   }
 
@@ -78,14 +77,13 @@ export class NoteViewComponent implements OnInit {
     if (this.noteParentEntityIsTrip) {
       this.trips.setNote(this.noteParentId, this.note).subscribe({
         next: response => {
-          this.toastr.info('Note was updated successfully');
-          this.receiveNote();
+          this.toastr.success('Note was updated successfully');
           this.readOnly = true;
-          this.noteExists.emit(this.note.content);
+          this.updateNoteContent.emit(this.note.content);
         },
         error: error => {
           this.toastr.error('Note was not updated');
-          console.log(error);
+          console.error(error);
         },
       });
     } else {

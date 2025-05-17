@@ -212,10 +212,10 @@ export class TripDetailsComponent implements OnInit {
         ref.instance.readOnly = false;
       }
       ref.instance.name = 'Trip';
-      ref.instance.noteParentId = this.route.snapshot.params['id'];
+      ref.instance.noteParentId = this.trip.id;
       ref.instance.noteParentEntityIsTrip = true;
       ref.instance.close?.subscribe(() => this.openNoteView());
-      ref.instance.noteExists?.subscribe(content => this.passTripNotePreview(true, content));
+      ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
       const rect = document.getElementById('trip-note').getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
@@ -223,6 +223,6 @@ export class TripDetailsComponent implements OnInit {
 
   passTripNotePreview(exists, content) {
     this.tripNoteExists = exists;
-    this.tripNotePreview = content.length > 20 ? content.slice(0, 20) + '...' : content;
+    this.tripNotePreview = content;
   }
 }

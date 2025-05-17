@@ -98,3 +98,9 @@ h2 {
   width: 100% !important;
   padding: 0 !important;
 }
+
+.preview {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
