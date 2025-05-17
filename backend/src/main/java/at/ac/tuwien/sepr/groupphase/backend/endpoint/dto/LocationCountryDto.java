@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public record LocationCountryDto(
@@ -10,6 +11,8 @@ public record LocationCountryDto(
     Double latitude,
     Double longitude,
     String country,
+    LocalDate startDate,
+    LocalDate endDate,
     LocationType type,
     List<LocationCityDto> children
 ) {

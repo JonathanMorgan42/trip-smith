@@ -99,6 +99,9 @@ public class LocationServiceImpl implements LocationService {
         parentLocation.getChildren().add(childLocation);
     }
 
+    // Everytime a location needs to be created automatically by the system we call this function to log that this occurs.
+    // We need to create locations automatically either when a location is of type city and has a country
+    // or when a location is of type place and has a city and/or country.
     private void createLocationAutomatically(@Valid Location toCreate) {
         LOGGER.trace("Creating location automatically {}", toCreate);
         locationRepository.save(toCreate);

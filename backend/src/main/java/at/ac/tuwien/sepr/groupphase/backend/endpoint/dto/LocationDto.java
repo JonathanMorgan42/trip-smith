@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
+
 /**
  * A dto representing a location, where the relationship infos are omitted.
  *
@@ -14,6 +16,8 @@ import jakarta.validation.constraints.NotNull;
  * @param city             the city or null
  * @param postalCode       the postal code or null
  * @param formattedAddress the address or null
+ * @param startDate        the start date
+ * @param endDate          the end date
  * @param type             the type of location (COUNTRY, CITY, ADDRESS)
  */
 public record LocationDto(
@@ -29,6 +33,8 @@ public record LocationDto(
     String city,
     String postalCode,
     String formattedAddress,
+    LocalDate startDate,
+    LocalDate endDate,
     @NotNull
     LocationType type
 ) {

@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
+
 public record LocationCreateDto(
 
     @NotNull(message = "Trip Id must not be null")
@@ -21,6 +23,10 @@ public record LocationCreateDto(
     String postalCode,
 
     String formattedAddress,
+
+    LocalDate startDate,
+
+    LocalDate endDate,
 
     LocationType type
 ) {
