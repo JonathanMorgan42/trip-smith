@@ -56,7 +56,9 @@ public class TripServiceImpl implements TripService {
         return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
     }
 
-    private Trip getTripEntityById(Long id) throws NotFoundException {
+
+    @Override
+    public Trip getTripEntityById(Long id) throws NotFoundException {
         return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
     }
 
