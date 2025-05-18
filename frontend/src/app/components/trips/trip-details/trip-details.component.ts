@@ -15,6 +15,7 @@ import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { LocationService } from '../../../services/location.service';
 
 @Component({
   selector: 'app-trip-details',
@@ -48,6 +49,7 @@ export class TripDetailsComponent implements OnInit {
     private router: Router,
     private trips: TripService,
     private toastr: ToastrService,
+    private locationService: LocationService,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -107,6 +109,27 @@ export class TripDetailsComponent implements OnInit {
         map.setZoom(15);
       }
     });
+  }
+
+  markers: google.maps.marker.AdvancedMarkerElement[] = [];
+
+  addMarker(event: google.maps.MapMouseEvent) {
+    const locationObservable = this.locationService.createLocation(event);
+    if (locationObservable) {
+      locationObservable.subscribe({
+        next: location => {
+          const marker = new google.maps.marker.AdvancedMarkerElement({
+            position: { lat: location.latitude, lng: location.longitude },
+            map: this.map.googleMap,
+          });
+          this.markers.push(marker);
+        },
+        error: error => {
+          this.toastr.error('Failed to create location');
+          console.error('Error creating location:', error);
+        },
+      });
+    }
   }
 
   ngOnInit() {

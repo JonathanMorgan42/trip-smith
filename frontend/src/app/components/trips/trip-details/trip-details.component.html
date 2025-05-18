@@ -55,6 +55,7 @@
       width="100%"
       [options]="mapOptions"
       (mapInitialized)="onMapReady($event)"
+      (mapClick)="addMarker($event)"
     >
     </google-map>
   </div>
