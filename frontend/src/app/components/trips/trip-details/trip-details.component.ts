@@ -29,13 +29,12 @@ import { NoteDto } from '../../../dtos/NoteDto';
 export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+  @ViewChild(GoogleMap, { static: true })
+  map!: GoogleMap;
 
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
-
-  @ViewChild(GoogleMap, { static: true })
-  map!: GoogleMap;
 
   trip: TripDto = {
     id: 0,
@@ -96,7 +95,6 @@ export class TripDetailsComponent implements OnInit {
 
   async onMapReady(map: google.maps.Map) {
     await google.maps.importLibrary('places');
-
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search
