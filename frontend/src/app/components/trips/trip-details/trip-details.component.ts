@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
+  inject,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -15,10 +16,13 @@ import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, MatIcon],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -34,6 +38,8 @@ export class TripDetailsComponent implements OnInit {
 
   @ViewChild(GoogleMap, { static: true })
   map!: GoogleMap;
+
+  readonly dialog = inject(MatDialog);
 
   trip: TripDto = {
     id: 0,
@@ -182,5 +188,15 @@ export class TripDetailsComponent implements OnInit {
       left: `${this.position.x}px`,
       top: `${this.position.y}px`,
     };
+  }
+
+  openDocumentsPopup() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+      },
+    });
   }
 }

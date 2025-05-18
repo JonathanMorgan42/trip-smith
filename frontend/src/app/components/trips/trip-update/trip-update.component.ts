@@ -17,6 +17,7 @@ import { TripDto } from '../../../dtos/TripDto';
   imports: [FormsModule, NgIf, ReactiveFormsModule],
   templateUrl: './trip-update.component.html',
   styleUrl: './trip-update.component.scss',
+  standalone: true,
 })
 export class TripUpdateComponent implements OnInit {
   tripForm: FormGroup;

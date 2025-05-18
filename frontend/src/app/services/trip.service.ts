@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { filter, Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
+import { map, Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
@@ -57,5 +57,32 @@ export class TripService {
 
   deleteTrip(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+  }
+
+  uploadDocument(id: number, file: File): Observable<{ progress: number; body?: any }> {
+    const url = `${this.apiUrl}/${id}/documents`;
+    const form = new FormData();
+    form.append('file', file, file.name);
+
+    return this.http
+      .post<any>(url, form, {
+        reportProgress: true,
+        observe: 'events',
+      })
+      .pipe(
+        map((event: HttpEvent<any>) => {
+          switch (event.type) {
+            case HttpEventType.Sent:
+              return { progress: 0 };
+            case HttpEventType.UploadProgress:
+              const pct = Math.round(100 * (event.loaded / (event.total ?? 1)));
+              return { progress: pct };
+            case HttpEventType.Response:
+              return { progress: 100, body: event.body };
+            default:
+              return { progress: 0 };
+          }
+        }),
+      );
   }
 }
