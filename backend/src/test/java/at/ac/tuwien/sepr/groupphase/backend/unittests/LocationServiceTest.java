@@ -271,16 +271,23 @@ public class LocationServiceTest {
             new LocationCreateDto(sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
                 sampleType);
 
+        Trip dummyTrip = new Trip();
+        dummyTrip.setId(sampleTripId);
+
         Location locationEntity = new Location();
         locationEntity.setCity(sampleCity);
         locationEntity.setCountry(sampleCountry);
         locationEntity.setType(sampleType);
+        locationEntity.setTrip(dummyTrip);
+        locationEntity.setStartDate(startDate);
+        locationEntity.setEndDate(endDate);
 
-        Trip dummyTrip = new Trip();
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
         Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
-        Mockito.when(locationRepository.findByCountryAndCityAndType(sampleCountry, sampleCity, sampleType))
+        Mockito.when(
+                locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(sampleCountry, sampleCity, sampleType, sampleTripId, startDate,
+                    endDate))
             .thenReturn(Optional.of(locationEntity));
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.createLocation(locationCreateDto));

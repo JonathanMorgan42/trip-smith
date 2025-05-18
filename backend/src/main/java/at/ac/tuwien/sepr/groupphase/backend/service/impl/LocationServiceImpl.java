@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +45,8 @@ public class LocationServiceImpl implements LocationService {
 
         // Duplicate protection
         Optional<Location> existingLocation =
-            locationRepository.findByCountryAndCityAndType(locationToCreate.getCountry(), locationToCreate.getCity(), locationToCreate.getType());
+            locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(locationToCreate.getCountry(), locationToCreate.getCity(),
+                locationToCreate.getType(), trip.getId(), locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         if (existingLocation.isPresent()) {
             throw new DataIntegrityViolationException("Duplicate Location: \n" + locationToCreate);
@@ -137,8 +137,8 @@ public class LocationServiceImpl implements LocationService {
                 0.0,
                 0.0,
                 "orphans",
-                LocalDate.now(),
-                LocalDate.now().plusDays(5),
+                null,
+                null,
                 LocationType.COUNTRY,
                 orphanPlaces.stream()
                     .map(locationMapper::entityToLocationCityDto)
