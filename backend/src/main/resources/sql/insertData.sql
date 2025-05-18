@@ -26,6 +26,7 @@ UPDATE Trip
 SET note = 'This is a note for testing purposes'
 WHERE id = -2;
 
+
 INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
                      end_date)
 VALUES (-1, 'test', 'test', 'test', 1, 1, '1', 'COUNTRY', null, -1, '2222-02-02', '2223-03-03');
@@ -38,3 +39,7 @@ VALUES (-3, 'test', 'test', 'test', 1, 1, '1', 'PLACE', -2, -1, '2222-02-02', '2
 INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
                      end_date)
 VALUES (-4, null, null, 'orphan', 1, 1, '1', 'PLACE', null, -3, '2222-02-02', '2223-03-03');
+
+UPDATE Location
+SET note = 'This is a note for testing purposes'
+WHERE id = -1;
