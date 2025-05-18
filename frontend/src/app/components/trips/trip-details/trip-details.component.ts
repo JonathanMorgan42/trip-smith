@@ -118,8 +118,9 @@ export class TripDetailsComponent implements OnInit {
   ngOnInit() {
     this.fetchTrips();
     this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
-      next: NoteDto => {
+      next: value => {
         this.tripNoteExists = true;
+        this.tripNotePreview = value.content;
       },
       error: err => {
         this.tripNoteExists = false;

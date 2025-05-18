@@ -43,9 +43,7 @@
       <div class="note-text note-detail not-draggable" *ngIf="note.content === null">
         Note does not exist
       </div>
-      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">
-        {{ note.content }}
-      </div>
+      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">{{ note.content }}</div>
     </div>
     <div class="modal-footer justify-content-end">
       <button type="button" class="btn btn-primary not-draggable" (click)="readOnly = false">
