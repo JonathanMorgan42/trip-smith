@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -57,5 +57,29 @@ public class TripNoteEndpointTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message".repeat(1000)))))
             .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getNoteOfTrip_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This is a note for testing purposes\""));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getNoteOfTrip_invalidID_failure() throws Exception {
+        mockMvc.perform(get("/api/v1/trips/0/note"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void getNoteOfTrip_accessDenied_failure() throws Exception {
+        mockMvc.perform(get("/api/v1/trips/-1/note"))
+            .andExpect(status().isForbidden());
     }
 }

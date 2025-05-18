@@ -1,14 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
-import lombok.RequiredArgsConstructor;
 import jakarta.validation.ValidationException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -33,6 +35,7 @@ import java.util.List;
 public class TripEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripService tripService;
+    private final LocationService locationService;
     private final TripMapper tripMapper;
 
     @PostMapping
@@ -77,11 +80,27 @@ public class TripEndpoint {
         }
     }
 
+    @GetMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto getNoteOfTrip(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/note Getting note of trip with id {}", id, id);
+        return tripService.getNoteOfTrip(id);
+    }
+
     @PutMapping("/{id}/note")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
         LOGGER.info("PUT /api/v1/trips/{}/note Creating note for trip {} with following content: {}", id, id, setNoteDto);
         return tripService.setNoteForTrip(id, setNoteDto);
+    }
+
+    @GetMapping("/{id}/locations")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public List<LocationCountryDto> getLocationsByTripId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/locations", id);
+        return locationService.getLocationsByTripId(id);
     }
 }
