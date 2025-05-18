@@ -111,12 +111,16 @@ public class TripServiceImpl implements TripService {
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }
 
-    private boolean hasGeneralAccess(Trip trip) {
+    @Override
+    public boolean hasGeneralAccess(Trip trip) {
+        LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         // This will be extended when participants are introduced
         return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
     }
 
-    private boolean hasPrivilegedAccess(Trip trip) {
+    @Override
+    public boolean hasPrivilegedAccess(Trip trip) {
+        LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
         return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
     }
 }
