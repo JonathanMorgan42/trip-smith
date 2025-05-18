@@ -61,7 +61,6 @@ h2 {
   .date-separator {
     margin: 0 0.3rem;
   }
-
 }
 
 .overlay {
@@ -74,8 +73,9 @@ h2 {
   cursor: move;
   padding: 10px;
   border: 2px solid var(--bg-header);
-  box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2),
-  -4px -4px 8px rgba(255, 255, 255, 0.3);
+  box-shadow:
+    4px 4px 8px rgba(0, 0, 0, 0.2),
+    -4px -4px 8px rgba(255, 255, 255, 0.3);
   border-radius: 16px;
 }
 

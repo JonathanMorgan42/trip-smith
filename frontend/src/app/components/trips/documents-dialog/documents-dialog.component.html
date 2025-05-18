@@ -18,7 +18,6 @@
       </li>
     </ul>
   </div>
-
 </mat-dialog-content>
 <mat-dialog-actions>
   <div
@@ -28,9 +27,16 @@
     (click)="triggerFileInput()"
     (dragover)="onDragOver($event)"
     (dragleave)="onDragLeave()"
-    (drop)="onDrop($event)">
+    (drop)="onDrop($event)"
+  >
     <p *ngIf="!isDragOver && !selectedFile">Drag & drop a file here, or click to select file</p>
-    <input #fileInput type="file" [disabled]="selectedFile" (change)="onFileChange($event)" hidden />
+    <input
+      #fileInput
+      type="file"
+      [disabled]="selectedFile"
+      (change)="onFileChange($event)"
+      hidden
+    />
   </div>
   <div class="uploaded-file" *ngIf="selectedFile">
     <span>Selected File: {{ selectedFile.name }}</span>

@@ -4,7 +4,12 @@
       <div class="trip-infos">
         <h2>{{ trip.name }}</h2>
         <mat-icon fontIcon="edit" class="icon" (click)="toggleModal()"></mat-icon>
-        <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon" (click)="openDocumentsPopup()"></mat-icon>
+        <mat-icon
+          aria-hidden="false"
+          fontIcon="folder_open"
+          class="icon"
+          (click)="openDocumentsPopup()"
+        ></mat-icon>
       </div>
       <div class="trip-dates">
         <div class="icon">

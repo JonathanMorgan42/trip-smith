@@ -8,9 +8,8 @@ describe('DocumentsDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DocumentsDialogComponent]
-    })
-    .compileComponents();
+      imports: [DocumentsDialogComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DocumentsDialogComponent);
     component = fixture.componentInstance;
