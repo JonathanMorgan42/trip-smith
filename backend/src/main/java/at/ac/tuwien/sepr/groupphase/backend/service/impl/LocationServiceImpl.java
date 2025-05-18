@@ -133,7 +133,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     private boolean datesWithinRange(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
-        return (!start1.isBefore(start2)) && (!end1.isAfter(end2));
+        return !start1.isBefore(start2) && !end1.isAfter(end2);
     }
 
     @Override
