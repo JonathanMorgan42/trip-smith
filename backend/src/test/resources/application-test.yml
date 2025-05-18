@@ -7,3 +7,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create
+
+security:
+  jwt:
+    secret: 6KatnR3qWaC4z3ZYCguEfu03HDCEGxW+5PMAHjdwWu0P/5/XweomZj4rEs11UKGXLHw2PWXL8lXIoI8j/oeiVw==
