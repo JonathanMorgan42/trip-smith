@@ -2,9 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -57,6 +60,22 @@ public class LocationServiceImpl implements LocationService {
 
         Location savedLocation = locationRepository.save(locationToCreate);
         return locationMapper.entityToLocationDto(savedLocation);
+    }
+
+    @Override
+    public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
+        /*Location location =
+        Trip trip = tripService.getTripEntityById(id);
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
+        return locationMapper.toNoteDtoFromLocation();*/
+        return null;
+    }
+
+    @Override
+    public NoteDto setNoteForLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
+        return null;
     }
 
     private void setCity(Location locationToCreate, Trip trip) {

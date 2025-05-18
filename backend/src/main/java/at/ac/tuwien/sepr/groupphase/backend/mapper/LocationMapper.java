@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -31,4 +32,7 @@ public interface LocationMapper {
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
     Location locationToCityLocation(Location location);
+
+    @Mapping(target = "content", source = "note")
+    NoteDto toNoteDtoFromLocation(Location location);
 }
