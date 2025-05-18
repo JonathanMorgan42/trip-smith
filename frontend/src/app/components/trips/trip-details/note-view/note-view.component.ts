@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NoteDto } from '../../../../dtos/NoteDto';
-import { TripService } from '../../../../services/trip.service';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
@@ -28,13 +27,11 @@ export class NoteViewComponent implements OnInit {
   readonly maxCharacters = 10000;
   @Input() noteParentId!: number;
   @Input() saveNote!: (note: NoteDto) => Observable<NoteDto>;
+  @Input() fetchNote!: () => Observable<NoteDto>;
   @Output() close = new EventEmitter();
   @Output() updateNoteContent = new EventEmitter();
 
-  constructor(
-    private trips: TripService,
-    private toastr: ToastrService,
-  ) {}
+  constructor(private toastr: ToastrService) {}
 
   ngOnInit() {
     this.receiveNote();
@@ -89,6 +86,14 @@ export class NoteViewComponent implements OnInit {
   }
 
   receiveNote() {
-    //TODO: When implementing fetching of notes
+    this.fetchNote().subscribe({
+      next: response => {
+        this.note = response;
+        this.updateNoteContent.emit(this.note.content);
+      },
+      error: error => {
+        console.error(error);
+      },
+    });
   }
 }

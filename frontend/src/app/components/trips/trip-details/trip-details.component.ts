@@ -207,15 +207,14 @@ export class TripDetailsComponent implements OnInit {
       this.tripNoteContainer.clear();
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
-      if (this.tripNoteExists) {
-        ref.instance.readOnly = true;
-      } else {
-        ref.instance.readOnly = false;
-      }
+      ref.instance.readOnly = this.tripNoteExists;
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.trips.setNote(this.trip.id, note);
+      };
+      ref.instance.fetchNote = () => {
+        return this.trips.receiveNote(this.trip.id);
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
