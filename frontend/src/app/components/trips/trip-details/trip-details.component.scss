@@ -116,37 +116,36 @@ h2 {
   overflow: hidden;
 }
 
-.trip-note-content{
+.trip-note-content {
   display: flex;
   align-items: center;
   min-width: 0;
   overflow: hidden;
 }
 
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 200,
+    'GRAD' 0,
+    'opsz' 24;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
- .material-symbols-outlined {
-   font-variation-settings:
-     'FILL' 0,
-     'wght' 200,
-     'GRAD' 0,
-     'opsz' 24;
-   font-size: 20px;
-   line-height: 1;
-   display: flex;
-   align-items: center;
-   justify-content: center;
- }
+.in-button {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 100,
+    'GRAD' 0,
+    'opsz' 24;
+  font-size: 20px;
+}
 
- .in-button {
-   font-variation-settings:
-     'FILL' 0,
-     'wght' 100,
-     'GRAD' 0,
-     'opsz' 24;
-   font-size: 20px;
- }
-
- .note-button:not(:hover) {
-   border-color: transparent;
-   color: black;
- }
+.note-button:not(:hover) {
+  border-color: transparent;
+  color: black;
+}
