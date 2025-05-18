@@ -38,10 +38,10 @@ public class LocationServiceImpl implements LocationService {
     private final TripService tripService;
 
     @Override
-    public LocationDto createLocation(@Valid LocationCreateDto createDto) throws DataIntegrityViolationException {
+    public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) throws DataIntegrityViolationException {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
-        Trip trip = tripService.getTripEntityById(createDto.tripId());
+        Trip trip = tripService.getTripEntityById(tripId);
         locationToCreate.setTrip(trip);
 
         // Duplicate protection

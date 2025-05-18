@@ -6,10 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public record LocationCreateDto(
-
-    @NotNull(message = "Trip Id must not be null")
-    Long tripId,
-
     @NotNull(message = "Latitude must not be null")
     double latitude,
 

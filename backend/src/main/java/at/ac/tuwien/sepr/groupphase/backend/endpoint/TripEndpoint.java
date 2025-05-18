@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
@@ -102,5 +104,13 @@ public class TripEndpoint {
     public List<LocationCountryDto> getLocationsByTripId(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/trips/{}/locations", id);
         return locationService.getLocationsByTripId(id);
+    }
+
+    @PostMapping("/{id}/locations")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Secured("ROLE_USER")
+    public LocationDto createLocation(@PathVariable("id") Long id, @RequestBody LocationCreateDto locationCreateDto) {
+        LOGGER.info("POST /api/v1/trips/{}/locations Creating location with {}", id, locationCreateDto);
+        return locationService.createLocation(id, locationCreateDto);
     }
 }

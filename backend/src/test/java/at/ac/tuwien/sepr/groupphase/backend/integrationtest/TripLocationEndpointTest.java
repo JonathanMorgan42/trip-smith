@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"test", "generateData"})
 @Transactional
-public class LocationEndpointTest {
+public class TripLocationEndpointTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -35,9 +38,9 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationPlace_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
+            new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.PLACE);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -60,9 +63,9 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationCity_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", null, null,
+            new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.CITY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -81,9 +84,9 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationCountry_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", null, null, null,
+            new LocationCreateDto(1.337, 420.69, "Austria", null, null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.COUNTRY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
@@ -101,13 +104,57 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationPlace_invalidLocationType() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT",
+            new LocationCreateDto(1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT",
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), null);
 
-        mockMvc.perform(post("/api/v1/locations")
+        mockMvc.perform(post("/api/v1/trips/-1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getLocations_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        // Assert correct tree structure
+        assertEquals(LocationType.COUNTRY, response[0].getType());
+        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
+        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
+
+        assertEquals("test", response[0].getCountry());
+        assertEquals("test", response[0].getChildren().getFirst().getCity());
+        assertEquals("test", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress());
+        assertEquals("1", response[0].getChildren().getFirst().getChildren().getFirst().getPostalCode());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getLocations_orphans_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-3/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        // Assert correct tree structure
+        assertEquals(LocationType.COUNTRY, response[0].getType());
+        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getType());
+
+        Location orphan = response[0].getChildren().getFirst();
+        assertEquals("orphan", orphan.getFormattedAddress());
+        assertEquals("1", orphan.getPostalCode());
+        assertEquals(1, orphan.getLongitude());
+        assertEquals(1, orphan.getLatitude());
+        assertEquals(0, orphan.getChildren().size());
+
     }
 }
