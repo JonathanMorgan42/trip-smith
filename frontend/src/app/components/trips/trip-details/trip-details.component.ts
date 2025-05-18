@@ -119,7 +119,7 @@ export class TripDetailsComponent implements OnInit {
     this.fetchTrips();
     this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
       next: value => {
-        this.tripNoteExists = true;
+        this.tripNoteExists = value.content !== null;
         this.tripNotePreview = value.content;
       },
       error: err => {
@@ -202,13 +202,13 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
   tripNoteContainer!: ViewContainerRef;
 
-  openNoteView() {
+  openNoteView(openEdit: boolean = false) {
     this.openTripNote = !this.openTripNote;
     if (!this.openTripNote) {
       this.tripNoteContainer.clear();
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.tripNoteExists;
+      ref.instance.readOnly = this.tripNoteExists && !openEdit;
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
       ref.instance.saveNote = (note: NoteDto) => {
@@ -225,7 +225,8 @@ export class TripDetailsComponent implements OnInit {
   }
 
   passTripNotePreview(exists, content) {
-    this.tripNoteExists = exists;
+    this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
+    console.log(this.tripNotePreview);
   }
 }
