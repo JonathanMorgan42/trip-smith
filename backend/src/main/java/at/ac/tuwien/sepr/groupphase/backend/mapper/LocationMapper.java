@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface LocationMapper {
@@ -35,4 +36,7 @@ public interface LocationMapper {
 
     @Mapping(target = "content", source = "note")
     NoteDto toNoteDtoFromLocation(Location location);
+
+    @Mapping(target = "note", source = "content")
+    void updateLocationWithNote(NoteDto noteDto, @MappingTarget Location trip);
 }

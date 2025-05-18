@@ -64,18 +64,29 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
-        /*Location location =
+        LOGGER.trace("Getting note for location with id {}", id);
+        Location location = getLocationById(id);
         Trip trip = tripService.getTripEntityById(id);
         if (!tripService.hasGeneralAccess(trip)) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
-        return locationMapper.toNoteDtoFromLocation();*/
-        return null;
+        return locationMapper.toNoteDtoFromLocation(location);
     }
 
     @Override
     public NoteDto setNoteForLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
-        return null;
+        LOGGER.trace("Setting note for location with id {}", id);
+        Location location = getLocationById(id);
+        Trip trip = tripService.getTripEntityById(id);
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
+        }
+        locationMapper.updateLocationWithNote(setNoteDto, location);
+        return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+    }
+
+    private Location getLocationById(Long id) throws NotFoundException {
+        return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
     }
 
     private void setCity(Location locationToCreate, Trip trip) {
