@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
@@ -7,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ import java.util.List;
 public class TripEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TripService tripService;
+    private final LocationService locationService;
     private final TripMapper tripMapper;
     private final DocumentsService documentsService;
 
@@ -83,6 +86,14 @@ public class TripEndpoint {
         }
     }
 
+    @GetMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto getNoteOfTrip(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/note Getting note of trip with id {}", id, id);
+        return tripService.getNoteOfTrip(id);
+    }
+
     @PutMapping("/{id}/note")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
@@ -97,5 +108,14 @@ public class TripEndpoint {
     public void uploadDocumentToTrip(@PathVariable("id") Long id, @RequestParam("document") MultipartFile document) throws ValidationException, IOException {
         LOGGER.info("POST /api/v1/trips/{}/documents Add file with name {} to trip with id {}", id, document.getOriginalFilename(), id);
         documentsService.saveDocument(document, id);
+    }
+
+    @GetMapping("/{id}/locations")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public List<LocationCountryDto> getLocationsByTripId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/locations", id);
+        return locationService.getLocationsByTripId(id);
+
     }
 }
