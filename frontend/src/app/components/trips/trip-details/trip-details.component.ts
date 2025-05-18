@@ -95,7 +95,6 @@ export class TripDetailsComponent implements OnInit {
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
-    //add event listener when element is selected in search
     this.searchElement.nativeElement.addEventListener('gmp-select', async (ev: any) => {
       const placePrediction = ev.placePrediction;
 

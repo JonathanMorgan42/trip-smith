@@ -1,3 +1,5 @@
+import { LocationType } from './LocationType';
+
 export interface LocationCreateDto {
   tripId: number;
   latitude: number;
@@ -9,10 +11,4 @@ export interface LocationCreateDto {
   startDate?: string;
   endDate?: string;
   type?: LocationType;
-}
-
-export enum LocationType {
-  COUNTRY,
-  CITY,
-  PLACE,
 }
