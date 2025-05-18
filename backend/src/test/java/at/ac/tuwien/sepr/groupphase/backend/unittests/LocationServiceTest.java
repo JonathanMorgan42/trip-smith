@@ -25,7 +25,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -277,6 +276,7 @@ public class LocationServiceTest {
         Location locationEntity = new Location();
         locationEntity.setCity(sampleCity);
         locationEntity.setCountry(sampleCountry);
+        locationEntity.setFormattedAddress(sampleAddress);
         locationEntity.setType(sampleType);
         locationEntity.setTrip(dummyTrip);
         locationEntity.setStartDate(startDate);
@@ -286,9 +286,8 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
         Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
         Mockito.when(
-                locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(sampleCountry, sampleCity, sampleType, sampleTripId, startDate,
-                    endDate))
-            .thenReturn(Optional.of(locationEntity));
+                locationRepository.findByCountryAndCityAndFormattedAddressAndTypeAndTripId(sampleCountry, sampleCity, sampleAddress, sampleType, sampleTripId))
+            .thenReturn(List.of(locationEntity));
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.createLocation(locationCreateDto));
     }

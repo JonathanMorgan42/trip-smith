@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,13 +45,17 @@ public class LocationServiceImpl implements LocationService {
         locationToCreate.setTrip(trip);
 
         // Duplicate protection
-        Optional<Location> existingLocation =
-            locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(locationToCreate.getCountry(), locationToCreate.getCity(),
-                locationToCreate.getType(), trip.getId(), locationToCreate.getStartDate(), locationToCreate.getEndDate());
+        List<Location> existingLocations =
+            locationRepository.findByCountryAndCityAndFormattedAddressAndTypeAndTripId(locationToCreate.getCountry(), locationToCreate.getCity(),
+                locationToCreate.getFormattedAddress(), locationToCreate.getType(), trip.getId());
 
-        if (existingLocation.isPresent()) {
-            throw new DataIntegrityViolationException("Duplicate Location: \n" + locationToCreate);
-        }
+        existingLocations.forEach(existingLocation -> {
+                if (datesOverlap(existingLocation.getStartDate(), existingLocation.getEndDate(),
+                    locationToCreate.getStartDate(), locationToCreate.getEndDate())) {
+                    throw new DataIntegrityViolationException("Duplicate Location with overlapping dates: \n" + locationToCreate);
+                }
+            }
+        );
 
         // Location hierarchy logic
         if (locationToCreate.getType() == LocationType.CITY) {
@@ -61,13 +66,17 @@ public class LocationServiceImpl implements LocationService {
             locationToCreate.setParent(null);
         }
 
+
         Location savedLocation = locationRepository.save(locationToCreate);
         return locationMapper.entityToLocationDto(savedLocation);
     }
 
     private void setCity(Location locationToCreate, Trip trip) {
         Optional<Location> possibleCity =
-            locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId());
+            locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId()).stream()
+                .filter(
+                    city -> datesWithinRange(locationToCreate.getStartDate(), locationToCreate.getEndDate(), city.getStartDate(), city.getEndDate()))
+                .findFirst();
 
         possibleCity.ifPresentOrElse(
             city -> setParentAndChild(city, locationToCreate),
@@ -90,7 +99,11 @@ public class LocationServiceImpl implements LocationService {
         }
 
         Optional<Location> possibleCountry =
-            locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId());
+            locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()).stream()
+                .filter(
+                    country -> datesWithinRange(locationToCreate.getStartDate(), locationToCreate.getEndDate(), country.getStartDate(), country.getEndDate()))
+                .findFirst();
+
 
         possibleCountry.ifPresentOrElse(
             country -> setParentAndChild(country, locationToCreate),
@@ -113,6 +126,14 @@ public class LocationServiceImpl implements LocationService {
     private void createLocationAutomatically(@Valid Location toCreate) {
         LOGGER.trace("Creating location automatically {}", toCreate);
         locationRepository.save(toCreate);
+    }
+
+    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return !start1.isAfter(end2) && !start2.isAfter(end1);
+    }
+
+    private boolean datesWithinRange(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return (!start1.isBefore(start2)) && (!end1.isAfter(end2));
     }
 
     @Override

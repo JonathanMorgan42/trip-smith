@@ -24,8 +24,10 @@ public record LocationCreateDto(
 
     String formattedAddress,
 
+    @NotNull(message = "Start date must not be null")
     LocalDate startDate,
 
+    @NotNull(message = "End date must not be null")
     LocalDate endDate,
 
     LocationType type
