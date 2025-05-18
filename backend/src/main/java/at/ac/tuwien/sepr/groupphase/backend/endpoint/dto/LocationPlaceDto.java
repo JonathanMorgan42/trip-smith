@@ -15,7 +15,6 @@ public record LocationPlaceDto(
     String formattedAddress,
     LocalDate startDate,
     LocalDate endDate,
-    LocationType type,
-    LocationCityDto parent
+    LocationType type
 ) {
 }

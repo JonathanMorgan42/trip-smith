@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
@@ -8,6 +9,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
+
+import java.util.List;
 
 public interface LocationService {
     /**
@@ -39,4 +42,13 @@ public interface LocationService {
      * @throws NotFoundException     If location with given id is not found
      */
     NoteDto setNoteOfLocation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
+
+    /**
+     * Gets a list of whole location trees corresponding to the given trip id.
+     *
+     * @param tripId the given trip id
+     * @return A list of LocationsCountryDtos that include all Locations and the grouping structure underneath.
+     * @throws NotFoundException when the trip is not present
+     */
+    List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException;
 }

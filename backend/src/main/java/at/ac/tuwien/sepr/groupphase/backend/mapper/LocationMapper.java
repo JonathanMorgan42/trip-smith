@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCityDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
@@ -39,4 +41,10 @@ public interface LocationMapper {
 
     @Mapping(target = "note", source = "content")
     void updateLocationWithNote(NoteDto noteDto, @MappingTarget Location trip);
+
+    @Mapping(target = "tripId", source = "trip.id")
+    LocationCountryDto entityToLocationCountryDto(Location location);
+
+    @Mapping(target = "tripId", source = "trip.id")
+    LocationCityDto entityToLocationCityDto(Location location);
 }

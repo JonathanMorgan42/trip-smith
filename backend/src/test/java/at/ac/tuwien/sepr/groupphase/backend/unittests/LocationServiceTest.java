@@ -1,10 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCityDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationPlaceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
@@ -19,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -265,18 +271,69 @@ public class LocationServiceTest {
             new LocationCreateDto(sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
                 sampleType);
 
+        Trip dummyTrip = new Trip();
+        dummyTrip.setId(sampleTripId);
+
         Location locationEntity = new Location();
         locationEntity.setCity(sampleCity);
         locationEntity.setCountry(sampleCountry);
         locationEntity.setType(sampleType);
+        locationEntity.setTrip(dummyTrip);
+        locationEntity.setStartDate(startDate);
+        locationEntity.setEndDate(endDate);
 
-        Trip dummyTrip = new Trip();
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
         Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
-        Mockito.when(locationRepository.findByCountryAndCityAndType(sampleCountry, sampleCity, sampleType))
+        Mockito.when(
+                locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(sampleCountry, sampleCity, sampleType, sampleTripId, startDate,
+                    endDate))
             .thenReturn(Optional.of(locationEntity));
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.createLocation(locationCreateDto));
+    }
+
+    @Test
+    public void getLocationsByTripId_success() {
+        long tripId = -1L;
+        double latitude = 1;
+        double longitude = 1;
+        String country = "test";
+        String city = "test";
+        String postalCode = "1";
+        String address = "test";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+
+        LocationPlaceDto locationPlaceDto =
+            new LocationPlaceDto(3L, tripId, latitude, longitude, country, city, postalCode, address, startDate, endDate, LocationType.PLACE);
+
+        LocationCityDto locationCityDto =
+            new LocationCityDto(2L, tripId, latitude, longitude, country, city, postalCode, address, startDate, endDate, LocationType.CITY,
+                List.of(locationPlaceDto));
+
+        LocationCountryDto locationCountryDto =
+            new LocationCountryDto(1L, tripId, latitude, longitude, country, startDate, endDate, LocationType.COUNTRY, List.of(locationCityDto));
+
+        Location dummylocation = new Location();
+
+        TripDetailDto trip = new TripDetailDto(tripId, "", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 3, 3), "");
+
+        Mockito.when(tripService.getTripById(tripId)).thenReturn(trip);
+
+        Mockito.when(locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY))
+            .thenReturn(List.of(dummylocation));
+
+        Mockito.when(locationMapper.entityToLocationCountryDto(any(Location.class))).thenReturn(locationCountryDto);
+
+        List<LocationCountryDto> result = locationService.getLocationsByTripId(tripId);
+
+        assertNotNull(result);
+        assertEquals(result, List.of(locationCountryDto));
+    }
+
+    @Test
+    public void getLocationsByTripId_invalidTripId_throwsException() {
+        assertThrows(NotFoundException.class, () -> locationService.getLocationsByTripId(-1L));
     }
 }

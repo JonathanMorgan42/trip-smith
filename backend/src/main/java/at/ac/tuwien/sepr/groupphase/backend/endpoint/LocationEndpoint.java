@@ -29,7 +29,7 @@ public class LocationEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
-    public LocationDto createTrip(@RequestBody LocationCreateDto locationCreateDto) {
+    public LocationDto createLocation(@RequestBody LocationCreateDto locationCreateDto) {
         LOGGER.info("POST /api/v1/locations/ Creating location with {}", locationCreateDto);
         return locationService.createLocation(locationCreateDto);
     }

@@ -39,14 +39,13 @@ public class LocationNoteServiceTest {
     @InjectMocks
     private LocationServiceImpl locationService;
 
-    private final LocationMapper locationMapper = Mappers.getMapper(LocationMapper.class);;
-    private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
+    private final LocationMapper locationMapper = Mappers.getMapper(LocationMapper.class);
 
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripMapper, tripService);
+        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService);
     }
 
     @Test
