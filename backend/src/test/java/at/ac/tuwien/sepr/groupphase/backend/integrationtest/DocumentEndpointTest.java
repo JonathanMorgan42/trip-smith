@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.TripEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,9 @@ public class DocumentEndpointTest {
 
     @MockitoBean
     private TripService tripService;
+
+    @MockitoBean
+    private LocationService locationService;
 
     @MockitoBean
     private TripMapper tripMapper;
