@@ -15,6 +15,8 @@ import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { NoteViewComponent } from './note-view/note-view.component';
+import { NoteDto } from '../../../dtos/NoteDto';
 
 @Component({
   selector: 'app-trip-details',
@@ -41,6 +43,10 @@ export class TripDetailsComponent implements OnInit {
     endDate: new Date(),
     ownerName: null,
   };
+
+  openTripNote = false;
+  tripNoteExists = false;
+  tripNotePreview = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -109,6 +115,14 @@ export class TripDetailsComponent implements OnInit {
 
   ngOnInit() {
     this.fetchTrips();
+    this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
+      next: NoteDto => {
+        this.tripNoteExists = true;
+      },
+      error: err => {
+        this.tripNoteExists = false;
+      },
+    });
   }
 
   fetchTrips() {
@@ -180,5 +194,36 @@ export class TripDetailsComponent implements OnInit {
       left: `${this.position.x}px`,
       top: `${this.position.y}px`,
     };
+  }
+
+  @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
+  tripNoteContainer!: ViewContainerRef;
+
+  openNoteView() {
+    this.openTripNote = !this.openTripNote;
+    if (!this.openTripNote) {
+      this.tripNoteContainer.clear();
+    } else {
+      const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
+      if (this.tripNoteExists) {
+        ref.instance.readOnly = true;
+      } else {
+        ref.instance.readOnly = false;
+      }
+      ref.instance.name = 'Trip';
+      ref.instance.noteParentId = this.trip.id;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.trips.setNote(this.trip.id, note);
+      };
+      ref.instance.close?.subscribe(() => this.openNoteView());
+      ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
+      const rect = document.getElementById('trip-note').getBoundingClientRect();
+      ref.instance.position = { x: rect.right + 10, y: rect.top };
+    }
+  }
+
+  passTripNotePreview(exists, content) {
+    this.tripNoteExists = exists;
+    this.tripNotePreview = content;
   }
 }
