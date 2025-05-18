@@ -38,5 +38,5 @@ public interface LocationService {
      * @throws AccessDeniedException If the user is not allowed to create the note
      * @throws NotFoundException     If location with given id is not found
      */
-    NoteDto setNoteForLocation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
+    NoteDto setNoteOfLocation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 }

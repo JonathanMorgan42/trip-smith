@@ -47,6 +47,6 @@ public class LocationEndpoint {
     @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForLocation(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
         LOGGER.info("POST /api/v1/locations/{id}/note Set note for location {} with following content: {}", id, setNoteDto);
-        return locationService.setNoteForLocation(id, setNoteDto);
+        return locationService.setNoteOfLocation(id, setNoteDto);
     }
 }

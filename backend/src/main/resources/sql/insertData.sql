@@ -25,3 +25,8 @@ WHERE id = -2;
 
 INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id)
 VALUES (-1, 'test', 'test', 'test', 1, 1, '1', 'PLACE', null, -1);
+
+
+UPDATE Location
+SET note = 'This is a note for testing purposes'
+WHERE id = -1;
