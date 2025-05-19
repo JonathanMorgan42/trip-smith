@@ -35,7 +35,7 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationPlace_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
+            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT", "Test Place",
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.PLACE);
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -51,6 +51,7 @@ public class LocationEndpointTest {
         assertTrue(responseBody.contains("\"city\":\"Vienna\""));
         assertTrue(responseBody.contains("\"postalCode\":\"1060\""));
         assertTrue(responseBody.contains("\"formattedAddress\":\"14. test street, 1060, Vienna, AT\""));
+        assertTrue(responseBody.contains("\"locationName\":\"Test Place\""));
         assertTrue(responseBody.contains("\"startDate\":\"2222-02-02\""));
         assertTrue(responseBody.contains("\"endDate\":\"2223-02-02\""));
         assertTrue(responseBody.contains("\"type\":\"PLACE\""));
@@ -60,7 +61,7 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationCity_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", null, null,
+            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", "Vienna", null, null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.CITY);
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -81,7 +82,7 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationCountry_success() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", null, null, null,
+            new LocationCreateDto(-1L, 1.337, 420.69, "Austria", null, null, null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.COUNTRY);
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/locations")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -101,7 +102,7 @@ public class LocationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createLocationPlace_invalidLocationType() throws Exception {
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT",
+            new LocationCreateDto(-1L, 1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT", "Invalid Place",
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), null);
 
         mockMvc.perform(post("/api/v1/locations")

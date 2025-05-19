@@ -24,6 +24,7 @@ public interface LocationMapper {
     @Mapping(target = "city", ignore = true)
     @Mapping(target = "postalCode", ignore = true)
     @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "locationName", ignore = true)
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
@@ -31,6 +32,7 @@ public interface LocationMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "locationName", ignore = true)
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")

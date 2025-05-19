@@ -24,6 +24,8 @@ public record LocationCreateDto(
 
     String formattedAddress,
 
+    String locationName,
+
     LocalDate startDate,
 
     LocalDate endDate,
