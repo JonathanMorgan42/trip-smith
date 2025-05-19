@@ -126,8 +126,11 @@ export class TripDetailsComponent implements OnInit {
             map.setZoom(15);
           }
         }
-      } catch {
-        // Modal was dismissed/canceled
+      } catch (error) {
+        if (error === 'cancel' || error === 'backdrop click') {
+          this.toastr.error('Failed to add location to trip');
+          console.error('Error adding location:', error);
+        }
       }
     });
   }
@@ -154,8 +157,11 @@ export class TripDetailsComponent implements OnInit {
             const endDate = new Date(confirmed.endDate);
             this.addMarker(event, startDate, endDate);
           }
-        } catch {
-          // Modal was dismissed/canceled
+        } catch (error) {
+          if (error === 'cancel' || error === 'backdrop click') {
+            this.toastr.error('Failed to add location to trip');
+            console.error('Error adding location:', error);
+          }
         }
       }
     } catch (error) {

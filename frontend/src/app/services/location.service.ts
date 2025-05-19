@@ -18,7 +18,6 @@ export class LocationService {
     private globals: Globals,
   ) {}
 
-  // TODO: dates
   createLocation(
     event: google.maps.MapMouseEvent,
     tripId: number,
