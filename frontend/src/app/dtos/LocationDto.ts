@@ -1,6 +1,7 @@
 import { LocationType } from './LocationType';
 
 export interface LocationDto {
+  // TODO: add place name
   id?: number;
   tripId: number;
   latitude: number;

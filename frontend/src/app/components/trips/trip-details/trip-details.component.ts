@@ -16,6 +16,8 @@ import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { LocationService } from '../../../services/location.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -50,6 +52,7 @@ export class TripDetailsComponent implements OnInit {
     private trips: TripService,
     private toastr: ToastrService,
     private locationService: LocationService,
+    private modalService: NgbModal,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -101,11 +104,27 @@ export class TripDetailsComponent implements OnInit {
       let place = await placePrediction.toPlace();
       await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] });
 
-      if (place.viewport) {
-        map.fitBounds(place.viewport);
-      } else {
-        map.setCenter(place.location);
-        map.setZoom(15);
+      const modalRef = this.modalService.open(ConfirmDialogComponent);
+      modalRef.componentInstance.placeName = place.displayName;
+
+      try {
+        const confirmed = await modalRef.result;
+        if (confirmed) {
+          const mockEvent = {
+            latLng: place.location,
+          } as google.maps.MapMouseEvent;
+
+          this.addMarker(mockEvent);
+
+          if (place.viewport) {
+            map.fitBounds(place.viewport);
+          } else {
+            map.setCenter(place.location);
+            map.setZoom(15);
+          }
+        }
+      } catch {
+        // Modal was dismissed/canceled
       }
     });
   }
