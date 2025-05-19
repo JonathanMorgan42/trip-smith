@@ -53,7 +53,10 @@
         <div class="date-value">{{ formatDate(trip.endDate) }}</div>
       </div>
       <div *ngIf="tripNoteExists" class="ms-3 mb-3">
-        <app-note-preview [tripNotePreview] = "tripNotePreview" [openNoteView]="openNoteView"></app-note-preview>
+        <app-note-preview
+          [tripNotePreview]="tripNotePreview"
+          [openNoteView]="openNoteView"
+        ></app-note-preview>
       </div>
     </div>
     <ng-container #tripNoteContainer></ng-container>
