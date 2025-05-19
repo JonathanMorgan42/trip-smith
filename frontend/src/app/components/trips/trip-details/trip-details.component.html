@@ -19,6 +19,14 @@
             <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"></polygon>
           </svg>
         </div>
+        <div class="icon mx-0 p-1" id="trip-note-add">
+          <span
+            class="material-symbols-outlined big-trip-icons"
+            *ngIf="!tripNoteExists"
+            (click)="openNoteView()"
+            >note_add</span
+          >
+        </div>
       </div>
       <div class="trip-dates">
         <div class="icon">
@@ -44,41 +52,25 @@
         <div class="date-separator">-</div>
         <div class="date-value">{{ formatDate(trip.endDate) }}</div>
       </div>
-      <div class="trip-note border rounded shadow-sm p-1" id="trip-note">
+      <div class="trip-note border rounded shadow-sm p-1" *ngIf="tripNoteExists" id="trip-note">
         <div class="trip-note-content">
           <div class="icon">
-            <span class="material-symbols-outlined" *ngIf="!tripNoteExists">note_add</span>
-            <span class="material-symbols-outlined" *ngIf="tripNoteExists">description</span>
+            <span class="material-symbols-outlined">description</span>
           </div>
-          <div class="text" *ngIf="!tripNoteExists">Add a note</div>
-          <div class="text preview fst-italic" *ngIf="tripNoteExists">
-            Note: {{ tripNotePreview }}
-          </div>
+          <div class="text preview fst-italic">Note: {{ tripNotePreview }}</div>
         </div>
         <div class="note-interaction-buttons">
           <div class="btn-group">
-            <button
-              class="btn btn-outline-success p-2 note-button"
-              (click)="openNoteView()"
-              *ngIf="!tripNoteExists"
-            >
-              <span class="material-symbols-outlined in-button">add</span>
-            </button>
-            <button
-              class="btn btn-outline-primary p-2 note-button"
-              (click)="openNoteView()"
-              *ngIf="tripNoteExists"
-            >
+            <button class="btn btn-outline-primary p-2 note-button" (click)="openNoteView(true)">
               <span class="material-symbols-outlined in-button">info</span>
             </button>
             <button
               class="btn btn-outline-warning p-2 note-button"
-              (click)="openNoteView(true)"
-              *ngIf="tripNoteExists"
+              (click)="openNoteView(true, true)"
             >
               <span class="material-symbols-outlined in-button">edit</span>
             </button>
-            <button class="btn btn-outline-danger p-2 note-button" *ngIf="tripNoteExists">
+            <button class="btn btn-outline-danger p-2 note-button">
               <span class="material-symbols-outlined in-button">delete</span>
             </button>
           </div>

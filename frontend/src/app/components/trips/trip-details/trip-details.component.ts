@@ -202,8 +202,13 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
   tripNoteContainer!: ViewContainerRef;
 
-  openNoteView(openEdit: boolean = false) {
-    this.openTripNote = !this.openTripNote;
+  openNoteView(openOnly: boolean = false, openEdit: boolean = false) {
+    if (!openOnly) {
+      this.openTripNote = !this.openTripNote;
+    } else {
+      this.openTripNote = true;
+      this.tripNoteContainer.clear();
+    }
     if (!this.openTripNote) {
       this.tripNoteContainer.clear();
     } else {
@@ -219,7 +224,7 @@ export class TripDetailsComponent implements OnInit {
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
-      const rect = document.getElementById('trip-note').getBoundingClientRect();
+      const rect = document.getElementById('trip-note-add').getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
   }
@@ -227,6 +232,5 @@ export class TripDetailsComponent implements OnInit {
   passTripNotePreview(exists, content) {
     this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
-    console.log(this.tripNotePreview);
   }
 }
