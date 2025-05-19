@@ -1,4 +1,3 @@
-// confirm-dialog.component.ts
 import { Component, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 

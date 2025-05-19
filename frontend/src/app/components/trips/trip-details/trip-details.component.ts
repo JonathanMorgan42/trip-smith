@@ -129,10 +129,38 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
+  async onMapClick(event: google.maps.MapMouseEvent) {
+    if (!event.latLng) return;
+
+    const geocoder = new google.maps.Geocoder();
+    try {
+      const response = await geocoder.geocode({
+        location: event.latLng,
+      });
+
+      if (response.results[0]) {
+        const placeName = response.results[0].formatted_address;
+
+        const modalRef = this.modalService.open(ConfirmDialogComponent);
+        modalRef.componentInstance.placeName = placeName;
+
+        try {
+          const confirmed = await modalRef.result;
+          if (confirmed) {
+            this.addMarker(event);
+          }
+        } catch {
+          // Modal was dismissed/canceled
+        }
+      }
+    } catch (error) {
+      console.error('Geocoding failed:', error);
+    }
+  }
+
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
   addMarker(event: google.maps.MapMouseEvent) {
-    // TODO: pop up, allow to add view search bar
     const locationObservable = this.locationService.createLocation(event, this.trip.id);
     if (locationObservable) {
       locationObservable.subscribe({
