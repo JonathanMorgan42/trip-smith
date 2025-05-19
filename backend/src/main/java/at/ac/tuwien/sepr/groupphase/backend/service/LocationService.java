@@ -1,9 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+
+import java.util.List;
 
 public interface LocationService {
     /**
@@ -14,4 +21,34 @@ public interface LocationService {
      * @throws DataIntegrityViolationException when the location already persists in the data store.
      */
     LocationDto createLocation(@Valid LocationCreateDto location) throws DataIntegrityViolationException;
+
+    /**
+     * Gets a note from a location with the given id.
+     *
+     * @param id ID of the location for which the note should be retrieved
+     * @return NoteDto, containing the content of the note
+     * @throws NotFoundException     If location with given id is not found
+     * @throws AccessDeniedException If the user is not allowed to access the location
+     */
+    NoteDto getNoteOfLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Sets a note in the database for a location from a NoteDto.
+     *
+     * @param id         The id of the location for which the note should be set
+     * @param setNoteDto The input-data used to set the note
+     * @return NoteDto that contains the information about the newly created note
+     * @throws AccessDeniedException If the user is not allowed to create the note
+     * @throws NotFoundException     If location with given id is not found
+     */
+    NoteDto setNoteOfLocation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
+
+    /**
+     * Gets a list of whole location trees corresponding to the given trip id.
+     *
+     * @param tripId the given trip id
+     * @return A list of LocationsCountryDtos that include all Locations and the grouping structure underneath.
+     * @throws NotFoundException when the trip is not present
+     */
+    List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException;
 }

@@ -29,7 +29,7 @@ public class FileSystemDocumentService implements DocumentsService {
     }
 
     @Override
-    public void saveDocument(MultipartFile document, int tripId) throws ValidationException, IOException {
+    public void saveDocument(MultipartFile document, Long tripId) throws ValidationException, IOException {
         if (document.isEmpty()) {
             throw new ValidationException("File is empty");
         }
@@ -53,27 +53,27 @@ public class FileSystemDocumentService implements DocumentsService {
     }
 
     @Override
-    public void saveDocument(MultipartFile document, int trip, int locationId) {
+    public void saveDocument(MultipartFile document, Long trip, Long locationId) {
         throw new NotImplementedException();
     }
 
     @Override
-    public MultipartFile getDocumentByName(int tripId, String fileName) {
+    public MultipartFile getDocumentByName(Long tripId, String fileName) {
         throw new NotImplementedException();
     }
 
     @Override
-    public MultipartFile getDocumentByName(int tripId, int locationId, String fileName) {
+    public MultipartFile getDocumentByName(Long tripId, Long locationId, String fileName) {
         throw new NotImplementedException();
     }
 
     @Override
-    public void deleteDocumentByName(int tripId, String filename) {
+    public void deleteDocumentByName(Long tripId, String filename) {
         throw new NotImplementedException();
     }
 
     @Override
-    public void deleteDocumentByName(int tripId, int locationId, String filename) {
+    public void deleteDocumentByName(Long tripId, Long locationId, String filename) {
         throw new NotImplementedException();
     }
 }

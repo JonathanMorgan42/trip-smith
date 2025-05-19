@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { filter, Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
 import { UserService } from './user.service';
+import { NoteDto } from '../dtos/NoteDto';
 
 @Injectable({
   providedIn: 'root',
@@ -14,9 +15,8 @@ export class TripService {
   private readonly apiUrl = this.globals.backendUri + `/trips`;
 
   constructor(
-    private http: HttpClient,
-    private globals: Globals,
-    private user: UserService,
+    private readonly http: HttpClient,
+    private readonly globals: Globals,
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
@@ -57,5 +57,16 @@ export class TripService {
 
   deleteTrip(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+  }
+
+  setNote(id: number, note: NoteDto): Observable<NoteDto> {
+    return this.http
+      .put<NoteDto>(`${this.apiUrl}/${id}/note`, note)
+      .pipe(catchError(this.handleError));
+  }
+
+  receiveNote(id: number): Observable<NoteDto> {
+    //TODO when implementing fetching of notes
+    return null;
   }
 }

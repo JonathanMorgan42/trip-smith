@@ -3,6 +3,7 @@ import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { AuthFormModel } from '../../../shared/models/auth-form.model';
 import { RegistrationRequest } from '../../../dtos/registration-request';
 import { UserService } from '../../../services/user.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -18,6 +19,7 @@ export class RegisterComponent implements OnInit {
   constructor(
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
+    private readonly router: Router,
   ) {
     this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
   }
@@ -51,6 +53,7 @@ export class RegisterComponent implements OnInit {
     this.userService.registerUser(registerRequest).subscribe({
       next: () => {
         console.log('Successfully registered user: ' + registerRequest.email);
+        this.router.navigate(['/'], { replaceUrl: true });
       },
       error: error => {
         console.log('Could not log in due to:');

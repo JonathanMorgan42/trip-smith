@@ -1,25 +1,33 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
-import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Validated
@@ -28,7 +36,6 @@ public class LocationServiceImpl implements LocationService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final LocationRepository locationRepository;
     private final LocationMapper locationMapper;
-    private final TripMapper tripMapper;
     private final TripService tripService;
 
     @Override
@@ -40,7 +47,8 @@ public class LocationServiceImpl implements LocationService {
 
         // Duplicate protection
         Optional<Location> existingLocation =
-            locationRepository.findByCountryAndCityAndType(locationToCreate.getCountry(), locationToCreate.getCity(), locationToCreate.getType());
+            locationRepository.findByCountryAndCityAndTypeAndTripIdAndStartDateAndEndDate(locationToCreate.getCountry(), locationToCreate.getCity(),
+                locationToCreate.getType(), trip.getId(), locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         if (existingLocation.isPresent()) {
             throw new DataIntegrityViolationException("Duplicate Location: \n" + locationToCreate);
@@ -57,6 +65,33 @@ public class LocationServiceImpl implements LocationService {
 
         Location savedLocation = locationRepository.save(locationToCreate);
         return locationMapper.entityToLocationDto(savedLocation);
+    }
+
+    @Override
+    public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Getting note for location with id {}", id);
+        Location location = getLocationById(id);
+        Trip trip = location.getTrip();
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
+        return locationMapper.toNoteDtoFromLocation(location);
+    }
+
+    @Override
+    public NoteDto setNoteOfLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
+        LOGGER.trace("Setting note for location with id {}", id);
+        Location location = getLocationById(id);
+        Trip trip = location.getTrip();
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
+        }
+        locationMapper.updateLocationWithNote(setNoteDto, location);
+        return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+    }
+
+    private Location getLocationById(Long id) throws NotFoundException {
+        return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
     }
 
     private void setCity(Location locationToCreate, Trip trip) {
@@ -107,5 +142,40 @@ public class LocationServiceImpl implements LocationService {
     private void createLocationAutomatically(@Valid Location toCreate) {
         LOGGER.trace("Creating location automatically {}", toCreate);
         locationRepository.save(toCreate);
+    }
+
+    @Override
+    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+        TripDetailDto trip = tripService.getTripById(tripId);
+        if (trip == null) {
+            throw new NotFoundException("Trip not found");
+        }
+
+        List<Location> countryLocations = locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY);
+
+        List<LocationCountryDto> countryDtos = new ArrayList<>(countryLocations.stream()
+            .map(locationMapper::entityToLocationCountryDto)
+            .toList());
+
+        List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
+
+        if (!orphanPlaces.isEmpty()) {
+            LocationCountryDto orphanCountry = new LocationCountryDto(
+                null,
+                tripId,
+                0.0,
+                0.0,
+                "orphans",
+                null,
+                null,
+                LocationType.COUNTRY,
+                orphanPlaces.stream()
+                    .map(locationMapper::entityToLocationCityDto)
+                    .collect(Collectors.toList())
+            );
+            countryDtos.add(orphanCountry);
+        }
+
+        return countryDtos;
     }
 }
