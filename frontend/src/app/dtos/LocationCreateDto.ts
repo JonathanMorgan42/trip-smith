@@ -8,7 +8,7 @@ export interface LocationCreateDto {
   city?: string;
   postalCode?: string;
   formattedAddress?: string;
-  startDate?: string;
-  endDate?: string;
+  startDate?: Date;
+  endDate?: Date;
   type?: LocationType;
 }

@@ -110,11 +110,14 @@ export class TripDetailsComponent implements OnInit {
       try {
         const confirmed = await modalRef.result;
         if (confirmed) {
+          const startDate = new Date(confirmed.startDate);
+          const endDate = new Date(confirmed.endDate);
+
           const mockEvent = {
             latLng: place.location,
           } as google.maps.MapMouseEvent;
 
-          this.addMarker(mockEvent);
+          this.addMarker(mockEvent, startDate, endDate);
 
           if (place.viewport) {
             map.fitBounds(place.viewport);
@@ -147,7 +150,9 @@ export class TripDetailsComponent implements OnInit {
         try {
           const confirmed = await modalRef.result;
           if (confirmed) {
-            this.addMarker(event);
+            const startDate = new Date(confirmed.startDate);
+            const endDate = new Date(confirmed.endDate);
+            this.addMarker(event, startDate, endDate);
           }
         } catch {
           // Modal was dismissed/canceled
@@ -160,8 +165,13 @@ export class TripDetailsComponent implements OnInit {
 
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
-  addMarker(event: google.maps.MapMouseEvent) {
-    const locationObservable = this.locationService.createLocation(event, this.trip.id);
+  addMarker(event: google.maps.MapMouseEvent, startDate: Date, endDate: Date) {
+    const locationObservable = this.locationService.createLocation(
+      event,
+      this.trip.id,
+      startDate,
+      endDate,
+    );
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {

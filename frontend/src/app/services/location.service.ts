@@ -18,7 +18,13 @@ export class LocationService {
     private globals: Globals,
   ) {}
 
-  createLocation(event: google.maps.MapMouseEvent, tripId: number): Observable<LocationDto> | null {
+  // TODO: dates
+  createLocation(
+    event: google.maps.MapMouseEvent,
+    tripId: number,
+    startDate: Date,
+    endDate: Date,
+  ): Observable<LocationDto> | null {
     if (event.latLng) {
       const geocoder = new google.maps.Geocoder();
 
@@ -65,6 +71,8 @@ export class LocationService {
                 city,
                 postalCode,
                 formattedAddress,
+                startDate,
+                endDate,
                 type,
               };
 
