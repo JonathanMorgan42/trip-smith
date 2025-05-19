@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LocationCreateDto } from '../dtos/LocationCreateDto';
 import { LocationDto } from '../dtos/LocationDto';
 import { Globals } from '../global/globals';
@@ -12,7 +12,6 @@ import { catchError } from 'rxjs/operators';
 })
 export class LocationService {
   private readonly apiUrl = this.globals.backendUri + `/locations`;
-  private locations = new BehaviorSubject<LocationDto[]>([]);
 
   constructor(
     private http: HttpClient,
@@ -59,7 +58,7 @@ export class LocationService {
               }
 
               const locationCreate: LocationCreateDto = {
-                tripId, // TODO
+                tripId,
                 latitude: event.latLng.lat(),
                 longitude: event.latLng.lng(),
                 country,
