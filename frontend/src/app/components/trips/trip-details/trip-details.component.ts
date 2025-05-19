@@ -17,10 +17,11 @@ import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
+import { NotePreviewComponent } from './note-preview/note-preview.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, NotePreviewComponent],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -202,7 +203,7 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
   tripNoteContainer!: ViewContainerRef;
 
-  openNoteView(openOnly: boolean = false, openEdit: boolean = false) {
+  openNoteView = (openOnly: boolean = false, openEdit: boolean = false) => {
     if (!openOnly) {
       this.openTripNote = !this.openTripNote;
     } else {
@@ -227,7 +228,7 @@ export class TripDetailsComponent implements OnInit {
       const rect = document.getElementById('trip-note-add').getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
-  }
+  };
 
   passTripNotePreview(exists, content) {
     this.tripNoteExists = exists && content !== null;
