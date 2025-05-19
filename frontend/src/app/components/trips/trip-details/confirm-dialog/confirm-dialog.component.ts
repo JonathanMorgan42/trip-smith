@@ -28,14 +28,7 @@ export class ConfirmDialogComponent implements OnInit {
     );
   }
 
-  ngOnInit() {
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-    this.locationForm.patchValue({
-      startDate: todayStr,
-      endDate: todayStr,
-    });
-  }
+  ngOnInit() {}
 
   private dateDifferenceValidator(group: FormGroup): { [key: string]: any } | null {
     const start = group.get('startDate')?.value;
