@@ -19,7 +19,7 @@ export class LocationService {
     private globals: Globals,
   ) {}
 
-  createLocation(event: google.maps.MapMouseEvent): Observable<LocationDto> | null {
+  createLocation(event: google.maps.MapMouseEvent, tripId: number): Observable<LocationDto> | null {
     if (event.latLng) {
       const geocoder = new google.maps.Geocoder();
 
@@ -59,7 +59,7 @@ export class LocationService {
               }
 
               const locationCreate: LocationCreateDto = {
-                tripId: 1,
+                tripId, // TODO
                 latitude: event.latLng.lat(),
                 longitude: event.latLng.lng(),
                 country,
@@ -94,9 +94,5 @@ export class LocationService {
       });
     }
     return null;
-  }
-
-  getLocations(): Observable<LocationDto[]> {
-    return this.locations.asObservable();
   }
 }

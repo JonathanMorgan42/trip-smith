@@ -113,7 +113,8 @@ export class TripDetailsComponent implements OnInit {
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
   addMarker(event: google.maps.MapMouseEvent) {
-    const locationObservable = this.locationService.createLocation(event);
+    // TODO: pop up, allow to add view search bar
+    const locationObservable = this.locationService.createLocation(event, this.trip.id);
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
