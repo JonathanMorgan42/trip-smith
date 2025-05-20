@@ -7,6 +7,7 @@ import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
 import { UserService } from './user.service';
 import { NoteDto } from '../dtos/NoteDto';
+import { LocationDto } from '../dtos/LocationDto';
 
 @Injectable({
   providedIn: 'root',
@@ -53,6 +54,10 @@ export class TripService {
 
   getAllTrips(): Observable<TripDto[]> {
     return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`).pipe(catchError(this.handleError));
+  }
+
+  getAllLocationsOfTripById(id: number): Observable<LocationDto[]> {
+    return this.http.get<LocationDto[]>(`${this.apiUrl}/${id}/locations`).pipe(catchError(this.handleError))
   }
 
   deleteTrip(id: number): Observable<void> {
