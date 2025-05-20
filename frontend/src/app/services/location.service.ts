@@ -11,7 +11,7 @@ import { catchError } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class LocationService {
-  private readonly apiUrl = this.globals.backendUri + `/locations`;
+  private readonly apiUrl = this.globals.backendUri + `/trips`;
 
   constructor(
     private http: HttpClient,
@@ -64,7 +64,6 @@ export class LocationService {
               }
 
               const locationCreate: LocationCreateDto = {
-                tripId,
                 latitude: event.latLng.lat(),
                 longitude: event.latLng.lng(),
                 country,
@@ -78,7 +77,7 @@ export class LocationService {
               };
 
               this.http
-                .post<LocationDto>(this.apiUrl, locationCreate)
+                .post<LocationDto>(`${this.apiUrl}/${tripId}/locations`, locationCreate)
                 .pipe(
                   catchError(error => {
                     console.error('Location creation error:', error);
