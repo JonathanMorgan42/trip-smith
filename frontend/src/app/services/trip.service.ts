@@ -73,7 +73,6 @@ export class TripService {
   }
 
   receiveNote(id: number): Observable<NoteDto> {
-    //TODO when implementing fetching of notes
-    return null;
+    return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`).pipe(catchError(this.handleError));
   }
 }
