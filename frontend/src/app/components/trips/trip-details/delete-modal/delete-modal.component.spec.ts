@@ -8,9 +8,8 @@ describe('DeleteModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DeleteModalComponent]
-    })
-    .compileComponents();
+      imports: [DeleteModalComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DeleteModalComponent);
     component = fixture.componentInstance;
