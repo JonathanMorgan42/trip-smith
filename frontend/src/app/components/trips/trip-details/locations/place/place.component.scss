@@ -1,0 +1,103 @@
+.place-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  margin: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border: 0.5px solid black;
+
+}
+
+.place-header {
+  display: flex;
+  padding: 8px 16px;
+  position: relative;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.place-info {
+  flex: 1;
+  min-width: 0;
+  margin-right: 8px;
+}
+
+.place-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.place-name {
+  text-align: left;
+  font-weight: 500;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.place-date {
+  font-size: 16px;
+  font-weight: 500;
+  position: absolute;
+  top: 8px;
+  right: 38px;
+  white-space: nowrap;
+}
+
+.place-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  margin-left: 2px;
+}
+
+.action-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.place-content {
+  display: flex;
+  padding: 0 16px 14px;
+  justify-content: flex-end;
+}
+
+.place-address {
+  text-align: right;
+  font-weight: 500;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.street {
+  word-break: break-word;
+}
+
