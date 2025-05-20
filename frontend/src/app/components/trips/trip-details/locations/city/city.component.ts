@@ -68,7 +68,7 @@ export class CityComponent implements OnInit {
     } else {
       const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
       ref.instance.readOnly = this.cityNoteExists && !openEdit;
-      ref.instance.name = this.city.city;
+      ref.instance.name = this.city.city || 'City';
       ref.instance.noteParentId = this.city.id;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.location.setNote(this.city.id, note);
@@ -78,7 +78,7 @@ export class CityComponent implements OnInit {
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
-      const rect = document.getElementById('city').getBoundingClientRect();
+      const rect = document.getElementById(`city-${this.city.id}`).getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
   };

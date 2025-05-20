@@ -95,7 +95,7 @@ export class CountryComponent implements OnInit {
       } else {
         const ref = this.countryNoteContainer.toArray()[i].createComponent(NoteViewComponent);
         ref.instance.readOnly = this.countryNoteExists[i] && !openEdit;
-        ref.instance.name = this.locations[i].country;
+        ref.instance.name = this.locations[i].country || 'Country';
         ref.instance.noteParentId = this.locations[i].id;
         ref.instance.saveNote = (note: NoteDto) => {
           return this.location.setNote(this.locations[i].id, note);

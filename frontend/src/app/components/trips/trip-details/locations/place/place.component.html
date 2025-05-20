@@ -1,4 +1,4 @@
-<div class="place-card">
+<div class="place-card" [id]="'place-' + this.place.id">
   <div class="place-header">
     <div class="place-info">
       <div class="place-title">
@@ -12,6 +12,7 @@
         <button
           class="action-button document-icon"
           (click)="$event.stopPropagation(); handleDocumentClick()"
+          *ngIf="!placeNoteExists"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -73,5 +74,12 @@
         <path d="M6 6 L18 18 M6 18 L18 6" />
       </svg>
     </div>
+  </div>
+  <ng-container #placeNoteContainer></ng-container>
+  <div *ngIf="placeNoteExists" class="ms-3 mb-3">
+    <app-note-preview
+      [notePreview]="placeNotePreview"
+      [openNoteView]="openNoteView"
+    ></app-note-preview>
   </div>
 </div>
