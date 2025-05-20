@@ -58,6 +58,7 @@ public class LocationServiceTest {
         String sampleCity = "Vienna";
         String samplePostalCode = "1060";
         String sampleAddress = "14th Test Street, 1060, Vienna, Austria";
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.PLACE;
@@ -66,12 +67,12 @@ public class LocationServiceTest {
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
                 sampleType);
 
         LocationDto locationDto =
-            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
-                sampleType);
+            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName,
+                startDate, endDate, sampleType);
 
         Location savedLocation = new Location();
         savedLocation.setId(1L);
@@ -131,6 +132,7 @@ public class LocationServiceTest {
         String sampleCity = "Vienna";
         String samplePostalCode = "1000";
         String sampleAddress = null;
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.CITY;
@@ -139,12 +141,12 @@ public class LocationServiceTest {
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
                 sampleType);
 
         LocationDto locationDto =
-            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
-                sampleType);
+            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName,
+                startDate, endDate, sampleType);
 
         Location savedLocation = new Location();
         savedLocation.setId(1L);
@@ -192,6 +194,7 @@ public class LocationServiceTest {
         String sampleCity = null;
         String samplePostalCode = null;
         String sampleAddress = null;
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.COUNTRY;
@@ -200,12 +203,12 @@ public class LocationServiceTest {
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
                 sampleType);
 
         LocationDto locationDto =
-            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
-                sampleType);
+            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName,
+                startDate, endDate, sampleType);
 
         Location savedLocation = new Location();
         savedLocation.setId(1L);
@@ -242,12 +245,13 @@ public class LocationServiceTest {
         String sampleCity = "Vienna";
         String samplePostalCode = "1060";
         String sampleAddress = "14th Test Street, 1060, Vienna, Austria";
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.PLACE;
 
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
                 sampleType);
 
         assertThrows(NullPointerException.class, () -> locationService.createLocation(sampleTripId, locationCreateDto));
@@ -262,12 +266,13 @@ public class LocationServiceTest {
         String sampleCity = "test";
         String samplePostalCode = "1";
         String sampleAddress = "test";
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.PLACE;
 
         LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, startDate, endDate,
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
                 sampleType);
 
         Trip dummyTrip = new Trip();
@@ -286,7 +291,7 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
         Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
         Mockito.when(
-                locationRepository.findByCountryAndCityAndFormattedAddressAndTypeAndTripId(sampleCountry, sampleCity, sampleAddress, sampleType, sampleTripId))
+                locationRepository.findByPossibleDuplicateValues(sampleCountry, sampleCity, sampleAddress, sampleType, sampleTripId))
             .thenReturn(List.of(locationEntity));
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.createLocation(sampleTripId, locationCreateDto));
@@ -301,11 +306,12 @@ public class LocationServiceTest {
         String city = "test";
         String postalCode = "1";
         String address = "test";
+        String sampleName = "test";
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(5);
 
         LocationPlaceDto locationPlaceDto =
-            new LocationPlaceDto(3L, tripId, latitude, longitude, country, city, postalCode, address, startDate, endDate, LocationType.PLACE);
+            new LocationPlaceDto(3L, tripId, latitude, longitude, country, city, postalCode, address, sampleName, startDate, endDate, LocationType.PLACE);
 
         LocationCityDto locationCityDto =
             new LocationCityDto(2L, tripId, latitude, longitude, country, city, postalCode, address, startDate, endDate, LocationType.CITY,

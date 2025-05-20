@@ -48,7 +48,7 @@ public class LocationServiceImpl implements LocationService {
 
         // Duplicate protection
         List<Location> existingLocations =
-            locationRepository.findByCountryAndCityAndFormattedAddressAndTypeAndTripId(locationToCreate.getCountry(), locationToCreate.getCity(),
+            locationRepository.findByPossibleDuplicateValues(locationToCreate.getCountry(), locationToCreate.getCity(),
                 locationToCreate.getFormattedAddress(), locationToCreate.getType(), trip.getId());
 
         existingLocations.forEach(existingLocation -> {
