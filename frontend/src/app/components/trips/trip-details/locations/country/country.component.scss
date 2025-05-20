@@ -1,0 +1,48 @@
+.countries-container {
+  padding: 1rem 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.country-item {
+  border-radius: 4px;
+}
+
+.country-header {
+  padding: 8px 16px;
+}
+
+.country-name {
+  font-size: 1.1rem;
+}
+
+.country-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.action-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+  }
+}
+
+.no-countries {
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  padding: 2rem;
+  margin: 1rem;
+  color: #666;
+}
+
+.no-cities {
+  font-size: 0.85rem;
+  padding: 0.5rem 0;
+}
