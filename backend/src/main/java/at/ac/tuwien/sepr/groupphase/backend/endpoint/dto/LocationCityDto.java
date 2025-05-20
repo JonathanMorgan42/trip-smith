@@ -13,10 +13,11 @@ public record LocationCityDto(
     String country,
     String city,
     String postalCode,
+    // City also has an address so we can pack a place into here too.
+    String formattedAddress,
     LocalDate startDate,
     LocalDate endDate,
     LocationType type,
-    LocationCountryDto parent,
     List<LocationPlaceDto> children
 ) {
 }

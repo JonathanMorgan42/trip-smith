@@ -16,13 +16,16 @@ import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
 import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { NoteViewComponent } from './note-view/note-view.component';
+import { NoteDto } from '../../../dtos/NoteDto';
+import { CountryComponent } from './locations/country/country.component';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, MatIcon],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, CountryComponent, MatIcon],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -31,6 +34,8 @@ import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.c
 export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+  @ViewChild(GoogleMap, { static: true })
+  map!: GoogleMap;
 
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
@@ -48,6 +53,10 @@ export class TripDetailsComponent implements OnInit {
     endDate: new Date(),
     ownerName: null,
   };
+
+  openTripNote = false;
+  tripNoteExists = false;
+  tripNotePreview = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -96,7 +105,6 @@ export class TripDetailsComponent implements OnInit {
 
   async onMapReady(map: google.maps.Map) {
     await google.maps.importLibrary('places');
-
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search
@@ -117,6 +125,14 @@ export class TripDetailsComponent implements OnInit {
 
   ngOnInit() {
     this.fetchTrips();
+    this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
+      next: NoteDto => {
+        this.tripNoteExists = true;
+      },
+      error: err => {
+        this.tripNoteExists = false;
+      },
+    });
   }
 
   fetchTrips() {
@@ -188,6 +204,37 @@ export class TripDetailsComponent implements OnInit {
       left: `${this.position.x}px`,
       top: `${this.position.y}px`,
     };
+  }
+
+  @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
+  tripNoteContainer!: ViewContainerRef;
+
+  openNoteView() {
+    this.openTripNote = !this.openTripNote;
+    if (!this.openTripNote) {
+      this.tripNoteContainer.clear();
+    } else {
+      const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
+      if (this.tripNoteExists) {
+        ref.instance.readOnly = true;
+      } else {
+        ref.instance.readOnly = false;
+      }
+      ref.instance.name = 'Trip';
+      ref.instance.noteParentId = this.trip.id;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.trips.setNote(this.trip.id, note);
+      };
+      ref.instance.close?.subscribe(() => this.openNoteView());
+      ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
+      const rect = document.getElementById('trip-note').getBoundingClientRect();
+      ref.instance.position = { x: rect.right + 10, y: rect.top };
+    }
+  }
+
+  passTripNotePreview(exists, content) {
+    this.tripNoteExists = exists;
+    this.tripNotePreview = content;
   }
 
   openDocumentsPopup() {

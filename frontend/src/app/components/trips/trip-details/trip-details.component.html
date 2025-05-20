@@ -1,6 +1,6 @@
 <div class="map-container">
   <div class="sidebar">
-    <div *ngIf="trip.id !== 0">
+    <div class="sidebar-fixed" *ngIf="trip.id !== 0">
       <div class="trip-infos">
         <h2>{{ trip.name }}</h2>
         <mat-icon fontIcon="edit" class="icon" (click)="toggleModal()"></mat-icon>
@@ -35,9 +35,39 @@
         <div class="date-separator">-</div>
         <div class="date-value">{{ formatDate(trip.endDate) }}</div>
       </div>
+      <div
+        (click)="openNoteView()"
+        class="trip-note btn border rounded shadow-sm w-75"
+        id="trip-note"
+      >
+        <div class="icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#000000"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
+            <path d="M14 3v5h5M12 18v-6M9 15h6" />
+          </svg>
+        </div>
+        <div class="text" *ngIf="!tripNoteExists">Add a note</div>
+        <div class="text preview fst-italic" *ngIf="tripNoteExists">
+          Note: {{ tripNotePreview }}
+        </div>
+      </div>
     </div>
-    <!-- Search input -->
-    <gmp-place-autocomplete #search placeholder="Search places…"></gmp-place-autocomplete>
+    <div class="sidebar-scroll">
+      <div class="location-section mt-4">
+        <app-country></app-country>
+      </div>
+      <ng-container #tripNoteContainer></ng-container>
+    </div>
   </div>
 
   <div class="map-section">
@@ -48,6 +78,7 @@
       (mapInitialized)="onMapReady($event)"
     >
     </google-map>
+    <gmp-place-autocomplete #search></gmp-place-autocomplete>
   </div>
 </div>
 
