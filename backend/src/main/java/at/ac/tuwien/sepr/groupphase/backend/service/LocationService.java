@@ -16,11 +16,12 @@ public interface LocationService {
     /**
      * Creates a new location.
      *
+     * @param tripId   the trip that corresponds to the location
      * @param location the location to create
      * @return the created location with generated id
      * @throws DataIntegrityViolationException when the location already persists in the data store.
      */
-    LocationDto createLocation(@Valid LocationCreateDto location) throws DataIntegrityViolationException;
+    LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto location) throws DataIntegrityViolationException;
 
     /**
      * Gets a note from a location with the given id.
