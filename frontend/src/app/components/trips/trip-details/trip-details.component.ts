@@ -18,10 +18,18 @@ import { ToastrService } from 'ngx-toastr';
 import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
 import { NotePreviewComponent } from './note-preview/note-preview.component';
+import { CountryComponent } from './locations/country/country.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, NotePreviewComponent],
+  imports: [
+    GoogleMapsModule,
+    NgIf,
+    TripUpdateComponent,
+    NgStyle,
+    NotePreviewComponent,
+    CountryComponent,
+  ],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -30,13 +38,12 @@ import { NotePreviewComponent } from './note-preview/note-preview.component';
 export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+  @ViewChild(GoogleMap, { static: true })
+  map!: GoogleMap;
 
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
-
-  @ViewChild(GoogleMap, { static: true })
-  map!: GoogleMap;
 
   trip: TripDto = {
     id: 0,
@@ -97,7 +104,6 @@ export class TripDetailsComponent implements OnInit {
 
   async onMapReady(map: google.maps.Map) {
     await google.maps.importLibrary('places');
-
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search

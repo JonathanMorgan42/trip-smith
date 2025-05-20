@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { mapToCanActivate, RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from './components/home/home.component';
 import { AuthGuard } from './guards/auth.guard';
 import { ListTripsComponent } from './components/trips/list-trips/list-trips.component';
 import { OAuthCallbackComponent } from './components/auth/oauth-callback/oauth-callback.component';
@@ -8,9 +7,12 @@ import { TripCreateComponent } from './components/trips/trip-create/trip-create.
 import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
 import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
 import { ErrorComponent } from './components/error/error.component';
+import { AuthComponent } from './components/auth/auth.component';
+import { NotAuthGuard } from './guards/not-auth.guard';
 
 const routes: Routes = [
-  { path: '', component: HomeComponent },
+  { path: '', redirectTo: 'trips', pathMatch: 'full' },
+  { path: 'login', component: AuthComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
   { path: 'error/:code', component: ErrorComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {

@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotNull;
@@ -54,6 +55,9 @@ public class Location {
     @Column(name = "address")
     private String formattedAddress;
 
+    @Column(name = "location_name")
+    private String locationName;
+
     @Column(name = "start_date")
     private LocalDate startDate;
 
@@ -61,7 +65,7 @@ public class Location {
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
-    @NotNull(message = "The type of location must not be null. It needs to be of 'COUNTRY', 'CITY' or 'ADDRESS'")
+    @NotNull(message = "The type of location must not be null. It needs to be of 'COUNTRY', 'CITY' or 'PLACE'")
     private LocationType type;
 
     @ManyToOne
@@ -70,6 +74,10 @@ public class Location {
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<Location> children = new ArrayList<>();
+
+    @Lob
+    @Column(name = "note")
+    private String note;
 
     public Location() {
     }

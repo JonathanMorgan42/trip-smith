@@ -1,6 +1,6 @@
 <div class="map-container">
   <div class="sidebar">
-    <div *ngIf="trip.id !== 0">
+    <div class="sidebar-fixed" *ngIf="trip.id !== 0">
       <div class="trip-infos">
         <h2>{{ trip.name }}</h2>
         <div (click)="toggleModal()" class="icon">
@@ -59,9 +59,12 @@
         ></app-note-preview>
       </div>
     </div>
-    <ng-container #tripNoteContainer></ng-container>
-    <!-- Search input -->
-    <gmp-place-autocomplete #search placeholder="Search places…"></gmp-place-autocomplete>
+    <div class="sidebar-scroll">
+      <div class="location-section mt-4">
+        <app-country></app-country>
+      </div>
+      <ng-container #tripNoteContainer></ng-container>
+    </div>
   </div>
 
   <div class="map-section">
@@ -72,6 +75,7 @@
       (mapInitialized)="onMapReady($event)"
     >
     </google-map>
+    <gmp-place-autocomplete #search></gmp-place-autocomplete>
   </div>
 </div>
 

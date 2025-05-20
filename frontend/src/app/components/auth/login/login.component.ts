@@ -55,6 +55,7 @@ export class LoginComponent implements OnInit {
     this.userService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
+        this.router.navigate(['/'], { replaceUrl: true });
       },
       error: error => {
         console.log('Could not log in due to:');

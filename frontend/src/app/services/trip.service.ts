@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { filter, Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
 import { UserService } from './user.service';
 import { NoteDto } from '../dtos/NoteDto';
+import { LocationDto } from '../dtos/LocationDto';
 
 @Injectable({
   providedIn: 'root',
@@ -15,9 +16,8 @@ export class TripService {
   private readonly apiUrl = this.globals.backendUri + `/trips`;
 
   constructor(
-    private http: HttpClient,
-    private globals: Globals,
-    private user: UserService,
+    private readonly http: HttpClient,
+    private readonly globals: Globals,
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
@@ -54,6 +54,12 @@ export class TripService {
 
   getAllTrips(): Observable<TripDto[]> {
     return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`).pipe(catchError(this.handleError));
+  }
+
+  getAllLocationsOfTripById(id: number): Observable<LocationDto[]> {
+    return this.http
+      .get<LocationDto[]>(`${this.apiUrl}/${id}/locations`)
+      .pipe(catchError(this.handleError));
   }
 
   deleteTrip(id: number): Observable<void> {
