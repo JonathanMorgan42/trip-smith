@@ -5,6 +5,9 @@ import { NotePreviewComponent } from '../../note-preview/note-preview.component'
 import { NoteViewComponent } from '../../note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
+import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-place',
@@ -20,7 +23,11 @@ export class PlaceComponent implements OnInit {
   placeNoteExists = false;
   placeNotePreview = '';
 
-  constructor(private location: LocationService) {}
+  constructor(
+    private location: LocationService,
+    private modalService: NgbModal,
+    private toastr: ToastrService,
+  ) {}
 
   ngOnInit(): void {
     this.location.receiveNote(this.place.id).subscribe({
@@ -62,6 +69,7 @@ export class PlaceComponent implements OnInit {
       const ref = this.placeNoteContainer.createComponent(NoteViewComponent);
       ref.instance.readOnly = this.placeNoteExists && !openEdit;
       ref.instance.name = this.place.locationName || 'Place';
+      ref.instance.deleteNote = this.deleteNote;
       ref.instance.noteParentId = this.place.id;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.location.setNote(this.place.id, note);
@@ -82,4 +90,27 @@ export class PlaceComponent implements OnInit {
     this.placeNoteExists = exists && content !== null;
     this.placeNotePreview = content;
   }
+
+  deleteNote = () => {
+    console.log('Delete');
+    const ref = this.modalService.open(DeleteModalComponent);
+    ref.componentInstance.elementToDelete = 'the note of ' + (this.place.locationName || 'Place');
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.location.setNote(this.place.id, { content: null }).subscribe({
+          next: value => {
+            this.passPlaceNotePreview(false, null);
+            if (this.openPlaceNote) {
+              this.openNoteView();
+            }
+            this.toastr.success('Note was deleted successfully');
+          },
+          error: err => {
+            this.toastr.error('Note was not deleted');
+          },
+        });
+      }
+    });
+  };
 }

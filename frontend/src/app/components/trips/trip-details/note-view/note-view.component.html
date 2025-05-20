@@ -24,9 +24,14 @@
     </div>
     <div class="modal-footer">
       <small>{{ note.content?.length || 0 }} / {{ maxCharacters }}</small>
-      <button type="button" class="btn btn-success not-draggable" (click)="onCreateEditSubmit()">
-        Submit
-      </button>
+      <div class="buttons">
+        <button type="button" class="btn btn-danger not-draggable ms-3" (click)="deleteNote()">
+          Delete
+        </button>
+        <button type="button" class="btn btn-success not-draggable ms-2" (click)="onCreateEditSubmit()">
+          Submit
+        </button>
+      </div>
     </div>
   </div>
   <div class="read-note" *ngIf="readOnly">
@@ -43,9 +48,7 @@
       <div class="note-text note-detail not-draggable" *ngIf="note.content === null">
         Note does not exist
       </div>
-      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">
-        {{ note.content }}
-      </div>
+      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">{{ note.content }}</div>
     </div>
     <div class="modal-footer justify-content-end">
       <button type="button" class="btn btn-primary not-draggable" (click)="readOnly = false">

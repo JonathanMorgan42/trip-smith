@@ -19,6 +19,8 @@ import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
 import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
+import { DeleteModalComponent } from './delete-modal/delete-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-trip-details',
@@ -62,6 +64,7 @@ export class TripDetailsComponent implements OnInit {
     private router: Router,
     private trips: TripService,
     private toastr: ToastrService,
+    private modalService: NgbModal,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -223,6 +226,7 @@ export class TripDetailsComponent implements OnInit {
       ref.instance.readOnly = this.tripNoteExists && !openEdit;
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
+      ref.instance.deleteNote = this.deleteNote;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.trips.setNote(this.trip.id, note);
       };
@@ -240,4 +244,27 @@ export class TripDetailsComponent implements OnInit {
     this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
   }
+
+  deleteNote = () => {
+    console.log('Delete');
+    const ref = this.modalService.open(DeleteModalComponent);
+    ref.componentInstance.elementToDelete = 'the note of the Trip';
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.trips.setNote(this.trip.id, { content: null }).subscribe({
+          next: value => {
+            this.passTripNotePreview(false, null);
+            if (this.openTripNote) {
+              this.openNoteView();
+            }
+            this.toastr.success('Note was deleted successfully');
+          },
+          error: err => {
+            this.toastr.error('Note was not deleted');
+          },
+        });
+      }
+    });
+  };
 }

@@ -28,6 +28,7 @@ export class NoteViewComponent implements OnInit {
   @Input() noteParentId!: number;
   @Input() saveNote!: (note: NoteDto) => Observable<NoteDto>;
   @Input() fetchNote!: () => Observable<NoteDto>;
+  @Input() deleteNote!: () => void;
   @Output() close = new EventEmitter();
   @Output() updateNoteContent = new EventEmitter();
 

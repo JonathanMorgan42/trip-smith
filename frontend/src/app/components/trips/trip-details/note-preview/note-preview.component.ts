@@ -10,4 +10,5 @@ import { NgIf } from '@angular/common';
 export class NotePreviewComponent {
   @Input() openNoteView!: (openOnly: boolean, openEdit: boolean) => void;
   @Input() notePreview!: string;
+  @Input() deleteNote!: () => void;
 }

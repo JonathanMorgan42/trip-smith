@@ -17,6 +17,8 @@ import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { NotePreviewComponent } from '../../note-preview/note-preview.component';
 import { error } from '@angular/compiler-cli/src/transformers/util';
+import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-country',
@@ -37,6 +39,7 @@ export class CountryComponent implements OnInit {
     private toastr: ToastrService,
     private router: Router,
     private location: LocationService,
+    private modalService: NgbModal,
   ) {}
 
   ngOnInit() {
@@ -97,6 +100,7 @@ export class CountryComponent implements OnInit {
         ref.instance.readOnly = this.countryNoteExists[i] && !openEdit;
         ref.instance.name = this.locations[i].country || 'Country';
         ref.instance.noteParentId = this.locations[i].id;
+        ref.instance.deleteNote = this.createDeleteNote(i);
         ref.instance.saveNote = (note: NoteDto) => {
           return this.location.setNote(this.locations[i].id, note);
         };
@@ -116,5 +120,31 @@ export class CountryComponent implements OnInit {
   passCountryNotePreview(i, exists, content) {
     this.countryNoteExists[i] = exists && content !== null;
     this.countryNotePreview[i] = content;
+  }
+
+  createDeleteNote(i: number) {
+    return () => {
+      console.log('Delete');
+      const ref = this.modalService.open(DeleteModalComponent);
+      ref.componentInstance.elementToDelete =
+        'the note of ' + (this.locations[i].country || 'Country');
+
+      ref.result.then(result => {
+        if (result === 'delete') {
+          this.location.setNote(this.locations[i].id, { content: null }).subscribe({
+            next: value => {
+              this.passCountryNotePreview(i, false, null);
+              if (this.openCountryNote[i]) {
+                this.createOpenNoteView(i)();
+              }
+              this.toastr.success('Note was deleted successfully');
+            },
+            error: err => {
+              this.toastr.error('Note was not deleted');
+            },
+          });
+        }
+      });
+    };
   }
 }
