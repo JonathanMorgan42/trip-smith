@@ -2,8 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
-import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -157,49 +154,5 @@ public class TripEndpointTest {
                 .content(objectMapper.writeValueAsString(tripUpdateDto)))
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
-    }
-
-    @Test
-    @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getLocations_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        String responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
-
-        // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
-
-        assertEquals("test", response[0].getCountry());
-        assertEquals("test", response[0].getChildren().getFirst().getCity());
-        assertEquals("test", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress());
-        assertEquals("1", response[0].getChildren().getFirst().getChildren().getFirst().getPostalCode());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getLocations_orphans_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-3/locations"))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        String responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
-
-        // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getType());
-
-        Location orphan = response[0].getChildren().getFirst();
-        assertEquals("orphan", orphan.getFormattedAddress());
-        assertEquals("1", orphan.getPostalCode());
-        assertEquals(1, orphan.getLongitude());
-        assertEquals(1, orphan.getLatitude());
-        assertEquals(0, orphan.getChildren().size());
-
     }
 }

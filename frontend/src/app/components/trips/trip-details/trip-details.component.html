@@ -10,6 +10,14 @@
           class="icon"
           (click)="openDocumentsPopup()"
         ></mat-icon>
+        <div class="icon mx-0 p-1" id="trip-note-add">
+          <span
+            class="material-symbols-outlined big-trip-icons"
+            *ngIf="!tripNoteExists"
+            (click)="openNoteView()"
+          >note_add</span
+          >
+        </div>
       </div>
       <div class="trip-dates">
         <div class="icon">
@@ -35,31 +43,11 @@
         <div class="date-separator">-</div>
         <div class="date-value">{{ formatDate(trip.endDate) }}</div>
       </div>
-      <div
-        (click)="openNoteView()"
-        class="trip-note btn border rounded shadow-sm w-75"
-        id="trip-note"
-      >
-        <div class="icon">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#000000"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
-            <path d="M14 3v5h5M12 18v-6M9 15h6" />
-          </svg>
-        </div>
-        <div class="text" *ngIf="!tripNoteExists">Add a note</div>
-        <div class="text preview fst-italic" *ngIf="tripNoteExists">
-          Note: {{ tripNotePreview }}
-        </div>
+      <div *ngIf="tripNoteExists" class="ms-3 mb-3">
+        <app-note-preview
+          [tripNotePreview]="tripNotePreview"
+          [openNoteView]="openNoteView"
+        ></app-note-preview>
       </div>
     </div>
     <div class="sidebar-scroll">
