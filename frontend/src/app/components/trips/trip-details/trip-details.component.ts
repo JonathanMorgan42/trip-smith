@@ -41,9 +41,6 @@ export class TripDetailsComponent implements OnInit {
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
 
-  @ViewChild(GoogleMap, { static: true })
-  map!: GoogleMap;
-
   readonly dialog = inject(MatDialog);
 
   trip: TripDto = {

@@ -18,6 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { NgForOf, NgIf } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { Observable } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -50,7 +51,7 @@ export class DocumentsDialogComponent {
   ];
 
   @Input() title = 'Documents of Trip';
-  @Input() uploadFunction: (file: File) => Observable<{ progress: number; body?: any }>;
+  @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
   @Output()
   download = new EventEmitter<string>();
   @Output() delete = new EventEmitter<string>();
@@ -58,9 +59,12 @@ export class DocumentsDialogComponent {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   isDragOver = false;
   selectedFile: File | null = null;
-  uploadProgress = 0;
+  uploadProgress? = undefined;
 
-  constructor(@Inject(MAT_DIALOG_DATA) data: any) {
+  constructor(
+    @Inject(MAT_DIALOG_DATA) data: any,
+    private readonly toast: ToastrService,
+  ) {
     this.uploadFunction = data.uploadFunction;
   }
 
@@ -94,16 +98,19 @@ export class DocumentsDialogComponent {
     if (!this.selectedFile) {
       return;
     }
-    console.log('upload file', this.selectedFile);
-    console.log(this.uploadFunction);
+
     this.uploadFunction(this.selectedFile).subscribe({
       next: event => {
         this.uploadProgress = event.progress;
-        if (event.body) {
+        if (event.complete) {
+          this.uploadProgress = undefined;
           this.selectedFile = undefined;
+          this.toast.success('File Uploaded successfully');
         }
       },
       error: err => {
+        this.uploadProgress = undefined;
+        this.toast.error(`File Uploaded failed with Error: ${err}`);
         console.error('Upload failed', err);
       },
     });

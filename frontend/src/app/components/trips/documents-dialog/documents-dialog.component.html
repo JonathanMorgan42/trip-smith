@@ -44,5 +44,8 @@
       <mat-icon aria-hidden="false" fontIcon="close" (click)="removeSelectedFile()"></mat-icon>
     </button>
   </div>
-  <button mat-raised-button *ngIf="selectedFile" (click)="uploadFile()">Upload File</button>
+  <button mat-raised-button *ngIf="selectedFile"
+          [disabled]="uploadProgress"
+          (click)="uploadFile()">{{ uploadProgress ? "Upload progress: " + uploadProgress + "%" : "Upload File" }}
+  </button>
 </mat-dialog-actions>
