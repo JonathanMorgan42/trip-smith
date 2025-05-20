@@ -99,6 +99,7 @@ export class TripDetailsComponent implements OnInit {
     streetViewControl: false,
     mapTypeControl: false,
     cameraControl: false,
+    mapId: 'b30e75144dadb9a913bb12ef', // TODO: remove
   };
 
   async onMapReady(map: google.maps.Map) {
@@ -179,7 +180,7 @@ export class TripDetailsComponent implements OnInit {
 
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
-  addMarker(
+  async addMarker(
     event: google.maps.MapMouseEvent,
     startDate: Date,
     endDate: Date,
@@ -192,12 +193,18 @@ export class TripDetailsComponent implements OnInit {
       endDate,
       locationName,
     );
+
     if (locationObservable) {
       locationObservable.subscribe({
-        next: location => {
-          const marker = new google.maps.marker.AdvancedMarkerElement({
+        next: async location => {
+          const { AdvancedMarkerElement } = (await google.maps.importLibrary(
+            'marker',
+          )) as google.maps.MarkerLibrary;
+
+          const marker = new AdvancedMarkerElement({
             position: { lat: location.latitude, lng: location.longitude },
             map: this.map.googleMap,
+            title: location.locationName,
           });
           this.markers.push(marker);
         },
@@ -209,8 +216,57 @@ export class TripDetailsComponent implements OnInit {
     }
   }
 
+  private loadTripLocations(tripId: number) {
+    this.trips.getAllLocationsOfTripById(tripId).subscribe({
+      next: async locations => {
+        try {
+          const { AdvancedMarkerElement } = (await google.maps.importLibrary(
+            'marker',
+          )) as google.maps.MarkerLibrary;
+
+          this.markers.forEach(marker => (marker.map = null));
+          this.markers = [];
+
+          const bounds = new google.maps.LatLngBounds();
+
+          locations.forEach(location => {
+            const position = {
+              lat: location.latitude,
+              lng: location.longitude,
+            };
+
+            const marker = new AdvancedMarkerElement({
+              position,
+              map: this.map.googleMap,
+              title: location.locationName,
+            });
+
+            this.markers.push(marker);
+            bounds.extend(position);
+          });
+
+          if (locations.length > 0) {
+            this.map.googleMap?.fitBounds(bounds);
+
+            if (locations.length === 1) {
+              this.map.googleMap?.setZoom(15);
+            }
+          }
+        } catch (error) {
+          console.error('Error creating markers:', error);
+          this.toastr.error('Failed to display locations on map');
+        }
+      },
+      error: error => {
+        console.error('Error loading locations:', error);
+        this.toastr.error('Failed to load trip locations');
+      },
+    });
+  }
+
   ngOnInit() {
     this.fetchTrips();
+    this.loadTripLocations(this.route.snapshot.params['id']);
     this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
       next: NoteDto => {
         this.tripNoteExists = true;
