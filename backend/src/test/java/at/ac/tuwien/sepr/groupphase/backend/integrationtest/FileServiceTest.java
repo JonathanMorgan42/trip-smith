@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ActiveProfiles({"test"})
 public class FileServiceTest {
     @TempDir
     Path tempRoot;
@@ -39,7 +41,7 @@ public class FileServiceTest {
             content
         );
 
-        int tripId = 42;
+        Long tripId = 42L;
 
         // when
         storageService.saveDocument(multipartFile, tripId);
@@ -66,7 +68,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1),
+            () -> storageService.saveDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File is empty", ex.getMessage());
@@ -87,7 +89,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1),
+            () -> storageService.saveDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File name is empty", ex.getMessage());
@@ -108,7 +110,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1),
+            () -> storageService.saveDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File name is empty", ex.getMessage());

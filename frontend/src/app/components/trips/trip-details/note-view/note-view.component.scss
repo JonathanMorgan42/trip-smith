@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+.note-window {
+  max-width: 1000px;
+  z-index: 1050;
+  background: white;
+  color: var(--text-color);
+  border: 1px solid #ccc;
+  padding: 1rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  max-height: 80%;
+  overflow-y: auto;
+  border-radius: 8px;
+  position: fixed;
+  cursor: move;
+  overscroll-behavior: contain;
+}
+
+.note-text {
+  resize: both;
+  width: 20vw;
+  height: 100px;
+  max-width: 950px;
+}
+
+.note-detail {
+  scrollbar-gutter: stable;
+  overflow-y: auto;
+  max-height: 200px;
+  white-space: pre-wrap;
+  cursor: auto;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  padding: 1rem;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+
+small {
+  font-size: smaller;
+}

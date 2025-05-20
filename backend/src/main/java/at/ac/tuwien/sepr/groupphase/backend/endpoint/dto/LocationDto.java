@@ -16,6 +16,7 @@ import java.time.LocalDate;
  * @param city             the city or null
  * @param postalCode       the postal code or null
  * @param formattedAddress the address or null
+ * @param locationName     the name of the location or null
  * @param startDate        the start date
  * @param endDate          the end date
  * @param type             the type of location (COUNTRY, CITY, ADDRESS)
@@ -33,6 +34,7 @@ public record LocationDto(
     String city,
     String postalCode,
     String formattedAddress,
+    String locationName,
     LocalDate startDate,
     LocalDate endDate,
     @NotNull

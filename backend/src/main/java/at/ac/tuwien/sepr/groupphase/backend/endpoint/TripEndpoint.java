@@ -9,12 +9,14 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,9 +26,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -39,6 +44,7 @@ public class TripEndpoint {
     private final TripService tripService;
     private final LocationService locationService;
     private final TripMapper tripMapper;
+    private final DocumentsService documentsService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -94,8 +100,16 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForTrip(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
-        LOGGER.info("POST /api/v1/trips/{id}/note Creating note for trip {} with following content: {}", id, setNoteDto);
+        LOGGER.info("PUT /api/v1/trips/{}/note Creating note for trip {} with following content: {}", id, id, setNoteDto);
         return tripService.setNoteForTrip(id, setNoteDto);
+    }
+
+    @PostMapping(path = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void uploadDocumentToTrip(@PathVariable("id") Long id, @RequestParam("document") MultipartFile document) throws ValidationException, IOException {
+        LOGGER.info("POST /api/v1/trips/{}/documents Add file with name {} to trip with id {}", id, document.getOriginalFilename(), id);
+        documentsService.saveDocument(document, id);
     }
 
     @GetMapping("/{id}/locations")
@@ -104,6 +118,7 @@ public class TripEndpoint {
     public List<LocationCountryDto> getLocationsByTripId(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/trips/{}/locations", id);
         return locationService.getLocationsByTripId(id);
+
     }
 
     @PostMapping("/{id}/locations")

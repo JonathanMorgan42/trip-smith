@@ -20,6 +20,8 @@ public record LocationCreateDto(
 
     String formattedAddress,
 
+    String locationName,
+
     @NotNull(message = "Start date must not be null")
     LocalDate startDate,
 

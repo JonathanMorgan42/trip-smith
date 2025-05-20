@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -69,6 +71,33 @@ public class LocationServiceImpl implements LocationService {
 
         Location savedLocation = locationRepository.save(locationToCreate);
         return locationMapper.entityToLocationDto(savedLocation);
+    }
+
+    @Override
+    public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Getting note for location with id {}", id);
+        Location location = getLocationById(id);
+        Trip trip = location.getTrip();
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
+        return locationMapper.toNoteDtoFromLocation(location);
+    }
+
+    @Override
+    public NoteDto setNoteOfLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
+        LOGGER.trace("Setting note for location with id {}", id);
+        Location location = getLocationById(id);
+        Trip trip = location.getTrip();
+        if (!tripService.hasGeneralAccess(trip)) {
+            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
+        }
+        locationMapper.updateLocationWithNote(setNoteDto, location);
+        return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+    }
+
+    private Location getLocationById(Long id) throws NotFoundException {
+        return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
     }
 
     private void setCity(Location locationToCreate, Trip trip) {

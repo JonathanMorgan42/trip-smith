@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  overflow: hidden;
+}
+
+.container {
+  flex: 1; /* This makes it fill the remaining space after the header */
+  overflow: hidden; /* Contain the overflow within this container */
+  width: 100%;
+}
