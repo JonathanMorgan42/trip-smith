@@ -14,7 +14,7 @@
           <button
             class="action-button document-icon"
             (click)="$event.stopPropagation(); handleDocumentClick(i)"
-            *ngIf="!countryNoteExists[i]"
+            *ngIf="!countryNoteExists[i] && country.id !== null"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
