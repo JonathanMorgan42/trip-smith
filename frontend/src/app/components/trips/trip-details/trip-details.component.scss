@@ -37,9 +37,14 @@ h2 {
 .trip-infos {
   display: flex;
   flex-direction: row;
+  align-items: center;
+
+  > h2 {
+    flex: 1;
+  }
 
   .icon {
-    margin: 1rem 1rem 0 auto;
+    margin-right: 1rem;
   }
 
   .icon:hover {
@@ -55,10 +60,6 @@ h2 {
 
   .date-separator {
     margin: 0 0.3rem;
-  }
-
-  .icon {
-    margin: -2px 0.3rem;
   }
 }
 

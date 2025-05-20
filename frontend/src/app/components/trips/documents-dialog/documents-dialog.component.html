@@ -1,0 +1,50 @@
+<div mat-dialog-title class="dialog-header">
+  <h2>{{ title }}</h2>
+  <button mat-dialog-close mat-raised-button>Close</button>
+</div>
+<mat-dialog-content class="mat-typography">
+  <div class="content">
+    <ul class="item-list">
+      <li *ngFor="let doc of docs" class="item">
+        <span class="item-text">{{ doc }}</span>
+        <div class="actions">
+          <button mat-icon-button (click)="download.emit(doc)">
+            <mat-icon aria-hidden="false" fontIcon="download"></mat-icon>
+          </button>
+          <button mat-icon-button (click)="delete.emit(doc)">
+            <mat-icon aria-hidden="false" fontIcon="delete"></mat-icon>
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <div
+    *ngIf="!selectedFile"
+    class="upload-dropzone"
+    [class.drag-over]="isDragOver"
+    (click)="triggerFileInput()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <p *ngIf="!isDragOver && !selectedFile">Drag & drop a file here, or click to select file</p>
+    <input
+      #fileInput
+      type="file"
+      [disabled]="selectedFile"
+      (change)="onFileChange($event)"
+      hidden
+    />
+  </div>
+  <div class="uploaded-file" *ngIf="selectedFile">
+    <span>Selected File: {{ selectedFile.name }}</span>
+    <button mat-icon-button>
+      <mat-icon aria-hidden="false" fontIcon="close" (click)="removeSelectedFile()"></mat-icon>
+    </button>
+  </div>
+  <button mat-raised-button *ngIf="selectedFile" [disabled]="uploadProgress" (click)="uploadFile()">
+    {{ uploadProgress ? 'Upload progress: ' + uploadProgress + '%' : 'Upload File' }}
+  </button>
+</mat-dialog-actions>

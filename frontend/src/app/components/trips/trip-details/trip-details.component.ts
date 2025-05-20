@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
+  inject,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -19,6 +20,9 @@ import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
 import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
+import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -27,8 +31,9 @@ import { CountryComponent } from './locations/country/country.component';
     NgIf,
     TripUpdateComponent,
     NgStyle,
-    NotePreviewComponent,
     CountryComponent,
+    MatIcon,
+    NotePreviewComponent,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
@@ -44,6 +49,8 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
+
+  readonly dialog = inject(MatDialog);
 
   trip: TripDto = {
     id: 0,
@@ -239,5 +246,15 @@ export class TripDetailsComponent implements OnInit {
   passTripNotePreview(exists, content) {
     this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
+  }
+
+  openDocumentsPopup() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+      },
+    });
   }
 }
