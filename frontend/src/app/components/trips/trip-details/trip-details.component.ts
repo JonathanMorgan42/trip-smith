@@ -20,11 +20,19 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
+import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, CountryComponent],
+  imports: [
+    GoogleMapsModule,
+    NgIf,
+    TripUpdateComponent,
+    NgStyle,
+    NotePreviewComponent,
+    CountryComponent,
+  ],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
@@ -268,8 +276,9 @@ export class TripDetailsComponent implements OnInit {
     this.fetchTrips();
     this.loadTripLocations(this.route.snapshot.params['id']);
     this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
-      next: NoteDto => {
-        this.tripNoteExists = true;
+      next: value => {
+        this.tripNoteExists = value.content !== null;
+        this.tripNotePreview = value.content;
       },
       error: err => {
         this.tripNoteExists = false;
@@ -351,31 +360,35 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('tripNoteContainer', { read: ViewContainerRef, static: true })
   tripNoteContainer!: ViewContainerRef;
 
-  openNoteView() {
-    this.openTripNote = !this.openTripNote;
+  openNoteView = (openOnly: boolean = false, openEdit: boolean = false) => {
+    if (!openOnly) {
+      this.openTripNote = !this.openTripNote;
+    } else {
+      this.openTripNote = true;
+      this.tripNoteContainer.clear();
+    }
     if (!this.openTripNote) {
       this.tripNoteContainer.clear();
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
-      if (this.tripNoteExists) {
-        ref.instance.readOnly = true;
-      } else {
-        ref.instance.readOnly = false;
-      }
+      ref.instance.readOnly = this.tripNoteExists && !openEdit;
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.trips.setNote(this.trip.id, note);
       };
+      ref.instance.fetchNote = () => {
+        return this.trips.receiveNote(this.trip.id);
+      };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
-      const rect = document.getElementById('trip-note').getBoundingClientRect();
+      const rect = document.getElementById('trip-note-add').getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
-  }
+  };
 
   passTripNotePreview(exists, content) {
-    this.tripNoteExists = exists;
+    this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
   }
 }
