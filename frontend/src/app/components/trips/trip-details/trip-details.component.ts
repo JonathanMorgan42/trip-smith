@@ -26,7 +26,15 @@ import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.c
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, CountryComponent, MatIcon, NotePreviewComponent],
+  imports: [
+    GoogleMapsModule,
+    NgIf,
+    TripUpdateComponent,
+    NgStyle,
+    CountryComponent,
+    MatIcon,
+    NotePreviewComponent,
+  ],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
