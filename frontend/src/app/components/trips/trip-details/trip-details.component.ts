@@ -65,30 +65,31 @@ export class TripDetailsComponent implements OnInit {
     //has been copied 1 to 1 from maps api docs
     // prettier-ignore
     (g => {
-      var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document,
-        b = window;
-      b = b[c] || (b[c] = {});
-      // @ts-ignore
-      var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
-        u = () => h || (h = new Promise(async (f, n) => {
-          await (a = m.createElement('script'));
-          e.set('libraries', [...r] + 'places');
-          for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
-          e.set('callback', c + '.maps.' + q);
-          a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
-          d[q] = f;
-          a.onerror = () => (h = n(Error(p + ' could not load.')));
-          // @ts-ignore
-          a.nonce = m.querySelector('script[nonce]')?.nonce || '';
-          m.head.append(a);
-        }));
-      d[l]
-        ? console.warn(p + ' only loads once. Ignoring:', g)
-        : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
-    })({
-      v: 'weekly',
-      key: environment.googleMapsApiKey,
-    });
+            var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__',
+                m = document,
+                b = window;
+            b = b[c] || (b[c] = {});
+            // @ts-ignore
+            var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
+                u = () => h || (h = new Promise(async (f, n) => {
+                    await (a = m.createElement('script'));
+                    e.set('libraries', [...r] + 'places');
+                    for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
+                    e.set('callback', c + '.maps.' + q);
+                    a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+                    d[q] = f;
+                    a.onerror = () => (h = n(Error(p + ' could not load.')));
+                    // @ts-ignore
+                    a.nonce = m.querySelector('script[nonce]')?.nonce || '';
+                    m.head.append(a);
+                }));
+            d[l]
+                ? console.warn(p + ' only loads once. Ignoring:', g)
+                : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
+        })({
+            v: 'weekly',
+            key: environment.googleMapsApiKey,
+        });
   }
 
   mapOptions: google.maps.MapOptions = {
@@ -125,7 +126,7 @@ export class TripDetailsComponent implements OnInit {
             latLng: place.location,
           } as google.maps.MapMouseEvent;
 
-          this.addMarker(mockEvent, startDate, endDate);
+          this.addMarker(mockEvent, startDate, endDate, place.displayName);
 
           if (place.viewport) {
             map.fitBounds(place.viewport);
@@ -153,17 +154,16 @@ export class TripDetailsComponent implements OnInit {
       });
 
       if (response.results[0]) {
-        const placeName = response.results[0].formatted_address;
-
+        const place = response.results[0];
         const modalRef = this.modalService.open(ConfirmDialogComponent);
-        modalRef.componentInstance.placeName = placeName;
+        modalRef.componentInstance.placeName = place.formatted_address;
 
         try {
           const confirmed = await modalRef.result;
           if (confirmed) {
             const startDate = new Date(confirmed.startDate);
             const endDate = new Date(confirmed.endDate);
-            this.addMarker(event, startDate, endDate);
+            this.addMarker(event, startDate, endDate, null);
           }
         } catch (error) {
           if (error === 'cancel' || error === 'backdrop click') {
@@ -179,12 +179,18 @@ export class TripDetailsComponent implements OnInit {
 
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
-  addMarker(event: google.maps.MapMouseEvent, startDate: Date, endDate: Date) {
+  addMarker(
+    event: google.maps.MapMouseEvent,
+    startDate: Date,
+    endDate: Date,
+    locationName: string,
+  ) {
     const locationObservable = this.locationService.createLocation(
       event,
       this.trip.id,
       startDate,
       endDate,
+      locationName,
     );
     if (locationObservable) {
       locationObservable.subscribe({

@@ -23,6 +23,7 @@ export class LocationService {
     tripId: number,
     startDate: Date,
     endDate: Date,
+    locationName: string,
   ): Observable<LocationDto> | null {
     if (event.latLng) {
       const geocoder = new google.maps.Geocoder();
@@ -53,7 +54,7 @@ export class LocationService {
 
               const formattedAddress = response.results[0].formatted_address;
 
-              let type = LocationType.COUNTRY;
+              let type = LocationType.PLACE;
               if (addressComponents.some(comp => comp.types.includes('street_number'))) {
                 type = LocationType.PLACE;
               } else if (addressComponents.some(comp => comp.types.includes('locality'))) {
@@ -70,6 +71,7 @@ export class LocationService {
                 city,
                 postalCode,
                 formattedAddress,
+                locationName,
                 startDate,
                 endDate,
                 type,
