@@ -1,0 +1,97 @@
+.city-container {
+  background-color: rgba(148, 183, 243, 0.71);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  position: relative;
+  border: 0.5px solid black;
+}
+
+.city-header {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+  position: relative;
+}
+
+.city-info {
+  cursor: pointer;
+  flex: 1;
+}
+
+.city-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chevron-icon {
+  display: inline-flex;
+  margin-right: 8px;
+  transition: transform 0.2s;
+
+  &.down svg {
+    transform: rotate(90deg);
+  }
+}
+
+.city-name {
+  font-size: 18px;
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+.city-date {
+  font-size: 16px;
+  font-weight: 500;
+  margin-left: auto;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+
+.city-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  margin-left: 32px;
+}
+
+.action-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.places-container {
+  padding: 0 0 4px;
+}
+
+.no-places {
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+}

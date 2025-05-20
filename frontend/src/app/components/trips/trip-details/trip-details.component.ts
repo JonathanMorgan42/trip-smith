@@ -17,10 +17,11 @@ import { NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
+import { CountryComponent } from './locations/country/country.component';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle],
+  imports: [GoogleMapsModule, NgIf, TripUpdateComponent, NgStyle, CountryComponent],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
