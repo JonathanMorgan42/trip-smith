@@ -107,7 +107,7 @@ export class TripDetailsComponent implements OnInit {
     streetViewControl: false,
     mapTypeControl: false,
     cameraControl: false,
-    mapId: 'b30e75144dadb9a913bb12ef', // TODO: remove
+    mapId: environment.googleMapsMapId,
   };
 
   async onMapReady(map: google.maps.Map) {
