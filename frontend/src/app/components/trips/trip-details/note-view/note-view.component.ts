@@ -73,10 +73,16 @@ export class NoteViewComponent implements OnInit {
   }
 
   onCreateEditSubmit() {
+    this.note.content = this.note.content === '' ? null : this.note.content;
     this.saveNote(this.note).subscribe({
       next: response => {
-        this.toastr.success('Note was updated successfully');
-        this.readOnly = true;
+        if (this.note.content === null) {
+          this.toastr.info('Note was set to empty note');
+          this.close.emit();
+        } else {
+          this.toastr.success('Note was updated successfully');
+          this.readOnly = true;
+        }
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {
