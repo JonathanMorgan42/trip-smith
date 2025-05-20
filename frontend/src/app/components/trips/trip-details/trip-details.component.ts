@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
+  inject,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -21,6 +22,9 @@ import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
 import { DeleteModalComponent } from './delete-modal/delete-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -29,8 +33,9 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
     NgIf,
     TripUpdateComponent,
     NgStyle,
-    NotePreviewComponent,
     CountryComponent,
+    MatIcon,
+    NotePreviewComponent,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
@@ -46,6 +51,8 @@ export class TripDetailsComponent implements OnInit {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
+
+  readonly dialog = inject(MatDialog);
 
   trip: TripDto = {
     id: 0,
@@ -267,4 +274,14 @@ export class TripDetailsComponent implements OnInit {
       }
     });
   };
+
+  openDocumentsPopup() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+      },
+    });
+  }
 }

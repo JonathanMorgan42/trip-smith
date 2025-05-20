@@ -1,0 +1,132 @@
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Inject,
+  Input,
+  Output,
+  ViewChild,
+} from '@angular/core';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { NgForOf, NgIf } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { Observable } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+
+@Component({
+  selector: 'app-documents-dialog',
+  imports: [
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
+    MatButtonModule,
+    NgForOf,
+    MatIcon,
+    NgIf,
+  ],
+  templateUrl: './documents-dialog.component.html',
+  styleUrl: './documents-dialog.component.scss',
+  standalone: true,
+})
+export class DocumentsDialogComponent {
+  docs = [
+    'test1.pdf',
+    'test2.txt',
+    'longassfilename.png',
+    'longassfilename2.png',
+    'longassfilename.png',
+    'longassfilename2.png',
+    'longassfilename.png',
+    'longassfilename2.png',
+    'longassfilename.png',
+    'longassfilename2.png',
+  ];
+
+  @Input() title = 'Documents of Trip';
+  @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
+  @Output()
+  download = new EventEmitter<string>();
+  @Output() delete = new EventEmitter<string>();
+  @Output() fileSelected = new EventEmitter<File>();
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  isDragOver = false;
+  selectedFile: File | null = null;
+  uploadProgress? = undefined;
+
+  constructor(
+    @Inject(MAT_DIALOG_DATA) data: any,
+    private readonly toast: ToastrService,
+  ) {
+    this.uploadFunction = data.uploadFunction;
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.isDragOver = true;
+  }
+
+  onDragLeave() {
+    this.isDragOver = false;
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.isDragOver = false;
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.handleFile(files[0]);
+    }
+  }
+
+  onFileChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.handleFile(input.files[0]);
+      input.value = '';
+    }
+  }
+
+  uploadFile() {
+    if (!this.selectedFile) {
+      return;
+    }
+
+    this.uploadFunction(this.selectedFile).subscribe({
+      next: event => {
+        this.uploadProgress = event.progress;
+        if (event.complete) {
+          this.uploadProgress = undefined;
+          this.selectedFile = undefined;
+          this.toast.success('File Uploaded successfully');
+        }
+      },
+      error: err => {
+        this.uploadProgress = undefined;
+        this.toast.error(`File Uploaded failed with Error: ${err}`);
+        console.error('Upload failed', err);
+      },
+    });
+  }
+
+  private handleFile(file: File) {
+    this.selectedFile = file;
+  }
+
+  triggerFileInput() {
+    if (!this.selectedFile) {
+      this.fileInput.nativeElement.click();
+    }
+  }
+
+  removeSelectedFile() {
+    this.selectedFile = null;
+  }
+}
