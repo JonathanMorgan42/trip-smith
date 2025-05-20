@@ -25,7 +25,13 @@ export class CityComponent implements OnInit {
 
   constructor(private location: LocationService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.location.receiveNote(this.city.id).subscribe({
+      next: value => {
+        this.passCityNotePreview(value.content !== null, value.content);
+      },
+    });
+  }
 
   toggleExpanded(): void {
     this.expanded = !this.expanded;
@@ -62,7 +68,7 @@ export class CityComponent implements OnInit {
     } else {
       const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
       ref.instance.readOnly = this.cityNoteExists && !openEdit;
-      ref.instance.name = this.city.locationName;
+      ref.instance.name = this.city.city;
       ref.instance.noteParentId = this.city.id;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.location.setNote(this.city.id, note);

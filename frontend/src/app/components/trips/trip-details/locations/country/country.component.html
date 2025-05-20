@@ -1,7 +1,7 @@
 <div class="countries-container">
   <div class="country-list" *ngIf="locations?.length > 0">
-    <div class="country-item mb-3" *ngFor="let country of locations">
-      <div class="country-header py-2">
+    <div class="country-item mb-3" *ngFor="let country of locations; let i = index" [id]="'country-' + i">
+      <div class="country-header py-2" id=>
         <div class="d-flex align-items-center">
           <span class="country-name fw-bold">{{ country.country }}</span>
         </div>
@@ -9,7 +9,8 @@
         <div class="country-actions">
           <button
             class="action-button document-icon"
-            (click)="$event.stopPropagation(); handleDocumentClick()"
+            (click)="$event.stopPropagation(); handleDocumentClick(i)"
+            *ngIf="!(countryNoteExists[i])"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -49,6 +50,13 @@
             </svg>
           </button>
         </div>
+      </div>
+      <ng-container #countryNoteContainer></ng-container>
+      <div *ngIf="countryNoteExists[i]" class="ms-3 mb-3">
+        <app-note-preview
+          [notePreview]="countryNotePreview[i]"
+          [openNoteView]="createOpenNoteView(i)"
+        ></app-note-preview>
       </div>
 
       <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
