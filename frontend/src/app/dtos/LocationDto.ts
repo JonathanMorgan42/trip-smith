@@ -14,5 +14,4 @@ export interface LocationDto {
   endDate?: string | null;
   type: LocationType;
   children?: LocationDto[];
-
 }

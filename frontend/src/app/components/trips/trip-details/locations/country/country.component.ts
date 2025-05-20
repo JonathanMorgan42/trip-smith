@@ -11,7 +11,7 @@ import { CityComponent } from '../city/city.component';
   standalone: true,
   imports: [CommonModule, CityComponent],
   templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss']
+  styleUrls: ['./country.component.scss'],
 })
 export class CountryComponent implements OnInit {
   locations: LocationDto[] = [];
@@ -21,7 +21,7 @@ export class CountryComponent implements OnInit {
     private route: ActivatedRoute,
     private toastr: ToastrService,
     private router: Router,
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.fetchLocations();

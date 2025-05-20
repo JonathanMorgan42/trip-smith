@@ -8,7 +8,7 @@ import { PlaceComponent } from '../place/place.component';
   standalone: true,
   imports: [CommonModule, PlaceComponent],
   templateUrl: './city.component.html',
-  styleUrls: ['./city.component.scss']
+  styleUrls: ['./city.component.scss'],
 })
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;

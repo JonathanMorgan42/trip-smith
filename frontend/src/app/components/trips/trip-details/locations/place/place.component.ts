@@ -7,11 +7,10 @@ import { LocationDto } from '../../../../../dtos/LocationDto';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './place.component.html',
-  styleUrls: ['./place.component.scss']
+  styleUrls: ['./place.component.scss'],
 })
 export class PlaceComponent {
   @Input() place!: LocationDto;
-
 
   handleDocumentClick() {
     console.log('Document clicked');
@@ -23,7 +22,7 @@ export class PlaceComponent {
     // folder click logic here
   }
 
-  deletePlace(){
+  deletePlace() {
     console.log('delete clicked');
     // delete click logic here
   }
