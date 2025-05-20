@@ -9,5 +9,5 @@ import { NgIf } from '@angular/common';
 })
 export class NotePreviewComponent {
   @Input() openNoteView!: (openOnly: boolean, openEdit: boolean) => void;
-  @Input() tripNotePreview!: string;
+  @Input() notePreview!: string;
 }

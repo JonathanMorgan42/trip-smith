@@ -1,4 +1,4 @@
-<div class="city-container">
+<div class="city-container" id="city">
   <div class="city-header">
     <div class="city-info" (click)="toggleExpanded()">
       <div class="city-title">
@@ -27,6 +27,7 @@
         <button
           class="action-button document-icon"
           (click)="$event.stopPropagation(); handleDocumentClick()"
+          *ngIf="!cityNoteExists"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -83,6 +84,14 @@
         <path d="M6 6 L18 18 M6 18 L18 6" />
       </svg>
     </div>
+  </div>
+
+  <ng-container #cityNoteContainer></ng-container>
+  <div *ngIf="cityNoteExists" class="ms-3 mb-3">
+    <app-note-preview
+      [notePreview]="cityNotePreview"
+      [openNoteView]="openNoteView"
+    ></app-note-preview>
   </div>
 
   <div class="places-container" *ngIf="expanded">

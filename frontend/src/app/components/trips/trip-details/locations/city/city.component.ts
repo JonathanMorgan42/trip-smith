@@ -1,12 +1,16 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
+import { NoteViewComponent } from '../../note-view/note-view.component';
+import { NotePreviewComponent } from '../../note-preview/note-preview.component';
+import { NoteDto } from '../../../../../dtos/NoteDto';
+import { LocationService } from '../../../../../services/location.service';
 
 @Component({
   selector: 'app-city',
   standalone: true,
-  imports: [CommonModule, PlaceComponent],
+  imports: [CommonModule, PlaceComponent, NotePreviewComponent],
   templateUrl: './city.component.html',
   styleUrls: ['./city.component.scss'],
 })
@@ -15,8 +19,11 @@ export class CityComponent implements OnInit {
   @Input() places: LocationDto[] = [];
 
   expanded: boolean = true;
+  openCityNote = false;
+  cityNoteExists = false;
+  cityNotePreview = '';
 
-  constructor() {}
+  constructor(private location: LocationService) {}
 
   ngOnInit(): void {}
 
@@ -26,6 +33,7 @@ export class CityComponent implements OnInit {
 
   handleDocumentClick() {
     console.log('Document clicked');
+    this.openNoteView();
     // document click logic here
   }
 
@@ -37,5 +45,40 @@ export class CityComponent implements OnInit {
   deleteCity() {
     console.log('Close clicked');
     // delete logic here
+  }
+
+  @ViewChild('cityNoteContainer', { read: ViewContainerRef, static: true })
+  cityNoteContainer!: ViewContainerRef;
+
+  openNoteView = (openOnly: boolean = false, openEdit: boolean = false) => {
+    if (!openOnly) {
+      this.openCityNote = !this.openCityNote;
+    } else {
+      this.openCityNote = true;
+      this.cityNoteContainer.clear();
+    }
+    if (!this.openCityNote) {
+      this.cityNoteContainer.clear();
+    } else {
+      const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
+      ref.instance.readOnly = this.cityNoteExists && !openEdit;
+      ref.instance.name = this.city.locationName;
+      ref.instance.noteParentId = this.city.id;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.location.setNote(this.city.id, note);
+      };
+      ref.instance.fetchNote = () => {
+        return this.location.receiveNote(this.city.id);
+      };
+      ref.instance.close?.subscribe(() => this.openNoteView());
+      ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
+      const rect = document.getElementById('city').getBoundingClientRect();
+      ref.instance.position = { x: rect.right + 10, y: rect.top };
+    }
+  };
+
+  passCityNotePreview(exists, content) {
+    this.cityNoteExists = exists && content !== null;
+    this.cityNotePreview = content;
   }
 }
