@@ -72,7 +72,7 @@ public class Location {
     @JoinColumn(name = "parent_id")
     private Location parent;
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Location> children = new ArrayList<>();
 
     @Lob
