@@ -11,22 +11,22 @@ import { LocationType } from '../dtos/LocationType';
   providedIn: 'root',
 })
 export class LocationService {
-  private readonly apiUrl = this.globals.backendUri + `/trips`;
+  private readonly apiUrl = this.globals.backendUri;
 
   constructor(
     private http: HttpClient,
     private globals: Globals,
   ) {}
 
-    private handleError(error: HttpErrorResponse) {
-        let errorMessage = 'An error occurred';
-        if (error.error instanceof ErrorEvent) {
-            errorMessage = error.error.message;
-        } else {
-            errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
-        }
-        return throwError(() => errorMessage);
+  private handleError(error: HttpErrorResponse) {
+    let errorMessage = 'An error occurred';
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = error.error.message;
+    } else {
+      errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
     }
+    return throwError(() => errorMessage);
+  }
 
   createLocation(
     event: google.maps.MapMouseEvent,
@@ -136,7 +136,7 @@ export class LocationService {
 
   private saveLocation(tripId: number, locationCreate: LocationCreateDto, observer: any): void {
     this.http
-      .post<LocationDto>(`${this.apiUrl}/${tripId}/locations`, locationCreate)
+      .post<LocationDto>(`${this.apiUrl}/trips/${tripId}/locations`, locationCreate)
       .pipe(
         catchError(error => {
           console.error('Location creation error:', error);
@@ -151,7 +151,9 @@ export class LocationService {
       });
   }
 
-    deleteLocation(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
-    }
+  deleteLocation(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/locations/${id}`)
+      .pipe(catchError(this.handleError));
+  }
 }
