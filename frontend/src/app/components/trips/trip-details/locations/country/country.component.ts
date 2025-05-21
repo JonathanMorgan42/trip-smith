@@ -9,9 +9,9 @@ import { NoteViewComponent } from '../../note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { NotePreviewComponent } from '../../note-preview/note-preview.component';
-import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-country',
@@ -118,9 +118,9 @@ export class CountryComponent implements OnInit {
   createDeleteNote(i: number) {
     return () => {
       console.log('Delete');
-      const ref = this.modalService.open(DeleteModalComponent);
-      ref.componentInstance.elementToDelete =
-        'the note of ' + (this.locations[i].country || 'Country');
+      const ref = this.modalService.open(DeleteConfirmationModalComponent);
+      ref.componentInstance.message =
+        'Are you sure you want to delete the note of ' + (this.locations[i].country || 'Country');
 
       ref.result.then(result => {
         if (result === 'delete') {

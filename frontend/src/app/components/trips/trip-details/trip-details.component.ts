@@ -23,12 +23,12 @@ import { NoteViewComponent } from './note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
 import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
-import { DeleteModalComponent } from './delete-modal/delete-modal.component';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { LocationDto } from '../../../dtos/LocationDto';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
+import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -481,8 +481,8 @@ export class TripDetailsComponent implements OnInit {
 
   deleteNote = () => {
     console.log('Delete');
-    const ref = this.modalService.open(DeleteModalComponent);
-    ref.componentInstance.elementToDelete = 'the note of the Trip';
+    const ref = this.modalService.open(DeleteConfirmationModalComponent);
+    ref.componentInstance.message = 'Are you sure you want to delete the note of the Trip';
 
     ref.result.then(result => {
       if (result === 'delete') {
