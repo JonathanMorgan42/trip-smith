@@ -1,23 +1,21 @@
 <div class="map-container">
   <div class="sidebar">
     <div class="sidebar-fixed" *ngIf="trip.id !== 0">
-      <div class="trip-infos">
+      <div class="trip-infos" id="trip-note-add">
         <h2>{{ trip.name }}</h2>
         <mat-icon fontIcon="edit" class="icon" (click)="toggleModal()"></mat-icon>
+        <mat-icon
+          fontSet="material-symbols-outlined"
+          class="icon"
+          *ngIf="!tripNoteExists"
+          (click)="openNoteView()"
+        >note_add</mat-icon>
         <mat-icon
           aria-hidden="false"
           fontIcon="folder_open"
           class="icon"
           (click)="openDocumentsPopup()"
         ></mat-icon>
-        <div class="icon mx-0 p-1" id="trip-note-add">
-          <span
-            class="material-symbols-outlined big-trip-icons"
-            *ngIf="!tripNoteExists"
-            (click)="openNoteView()"
-            >note_add</span
-          >
-        </div>
       </div>
       <div class="trip-dates">
         <div class="icon">
