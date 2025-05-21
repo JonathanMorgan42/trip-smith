@@ -25,6 +25,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -340,5 +341,22 @@ public class LocationServiceTest {
     @Test
     public void getLocationsByTripId_invalidTripId_throwsException() {
         assertThrows(NotFoundException.class, () -> locationService.getLocationsByTripId(-1L));
+    }
+
+    @Test
+    public void deleteLocations_throwsDataIntegrityViolationException() {
+        Location location = new Location();
+        location.setId(-1L);
+        location.setType(LocationType.COUNTRY);
+        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(location));
+
+        assertThrows(DataIntegrityViolationException.class, () -> locationService.deleteLocation(-1L));
+    }
+
+    @Test
+    public void deleteLocations_throwsNotFoundException() {
+        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> locationService.deleteLocation(0L));
     }
 }

@@ -180,4 +180,19 @@ public class TripLocationEndpointTest {
         assertEquals("test", response[0].getCountry());
         assertEquals("test", response[0].getChildren().getFirst().getCity());
     }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteLocationPlace_automaticallyDeletesCountry_success() throws Exception {
+        mockMvc.perform(delete("/api/v1/locations/-6"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertEquals("[]", responseBody);
+    }
 }

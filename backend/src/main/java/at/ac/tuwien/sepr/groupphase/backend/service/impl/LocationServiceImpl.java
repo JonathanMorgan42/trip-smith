@@ -158,6 +158,13 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.save(toCreate);
     }
 
+    // Everytime a country needs to be created automatically by the system we call this function to log that this occurs.
+    // We need to delete countries automatically when it has no children left after a deletion of a location.
+    private void deleteCountryAutomatically(Long id) {
+        LOGGER.trace("Deleting country automatically with id: {}", id);
+        locationRepository.deleteById(id);
+    }
+
     private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
         return !start1.isAfter(end2) && !start2.isAfter(end1);
     }
@@ -204,25 +211,25 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
         LOGGER.trace("Deleting location with id {}", id);
         Optional<Location> location = locationRepository.findById(id);
         location.ifPresentOrElse(
             loc -> {
                 LocationType type = loc.getType();
-                if (type == LocationType.COUNTRY) {
-                    // TODO: decide what to do when we want to delete a country
-
-                } else if (type == LocationType.CITY) {
-                    // TODO: decide what to do when we want to delete a city
-
-                } else if (type == LocationType.PLACE) {
-                    Location parent = loc.getParent();
+                Location parent;
+                if (type == LocationType.CITY || type == LocationType.PLACE) {
+                    parent = loc.getParent();
                     if (parent != null) {
                         parent.getChildren().remove(loc);
                         loc.setParent(null);
                     }
                     locationRepository.deleteById(id);
+                } else {
+                    throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
+                }
+                if (parent != null && parent.getChildren().isEmpty()) {
+                    deleteCountryAutomatically(parent.getId());
                 }
             },
             () -> {
