@@ -64,6 +64,7 @@
       width="100%"
       [options]="mapOptions"
       (mapInitialized)="onMapReady($event)"
+      (mapClick)="onMapClick($event)"
     >
     </google-map>
     <gmp-place-autocomplete #search></gmp-place-autocomplete>

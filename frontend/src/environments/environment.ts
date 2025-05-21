@@ -3,6 +3,7 @@ export const environment = {
   backendBaseUrl: 'http://localhost:8080',
   googleAuthUrl: 'http://localhost:8080/oauth2/authorization/google',
   googleMapsApiKey: 'PLACEHOLDER', //replace with your local development key
+  googleMapsMapId: 'PLACEHOLDER', // replace with your local maps id,
 };
 
 /*

@@ -1,4 +1,4 @@
-import { LocationType } from '../shared/models/location-type.enum';
+import { LocationType } from './LocationType';
 
 export interface LocationDto {
   id: number;
