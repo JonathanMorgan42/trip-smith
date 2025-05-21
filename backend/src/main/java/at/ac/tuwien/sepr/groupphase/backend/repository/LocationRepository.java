@@ -23,4 +23,5 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     List<Location> findByTripIdAndType(Long tripId, LocationType type);
 
     List<Location> findByTripIdAndTypeAndParentIsNull(Long tripId, LocationType type);
+
 }

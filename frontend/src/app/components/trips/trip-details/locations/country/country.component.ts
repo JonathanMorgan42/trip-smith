@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  QueryList,
-  ViewChild,
-  ViewChildren,
-  ViewContainerRef,
-} from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren, ViewContainerRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripService } from '../../../../../services/trip.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +9,6 @@ import { NoteViewComponent } from '../../note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { NotePreviewComponent } from '../../note-preview/note-preview.component';
-import { error } from '@angular/compiler-cli/src/transformers/util';
 import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
@@ -147,5 +139,9 @@ export class CountryComponent implements OnInit {
         }
       });
     };
+  }
+
+  onCityUpdated() {
+    this.fetchLocations();
   }
 }

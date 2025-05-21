@@ -19,6 +19,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -156,6 +157,42 @@ public class TripLocationEndpointTest {
         assertEquals(1, orphan.getLongitude());
         assertEquals(1, orphan.getLatitude());
         assertEquals(0, orphan.getChildren().size());
+    }
 
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteLocationPlace_success() throws Exception {
+        mockMvc.perform(delete("/api/v1/locations/-3"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        assertEquals(LocationType.COUNTRY, response[0].getType());
+        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
+        assertTrue(response[0].getChildren().getFirst().getChildren().isEmpty());
+
+        assertEquals("test", response[0].getCountry());
+        assertEquals("test", response[0].getChildren().getFirst().getCity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteLocationPlace_automaticallyDeletesCountry_success() throws Exception {
+        mockMvc.perform(delete("/api/v1/locations/-6"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertEquals("[]", responseBody);
     }
 }

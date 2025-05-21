@@ -17,7 +17,7 @@
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </i>
-        <span class="city-name">{{ city.city || 'Paris' }}</span>
+        <span class="city-name">{{ city.city }}</span>
         <div class="city-date">
           {{ city.startDate | date: 'dd/MM/yy' }} - {{ city.endDate | date: 'dd/MM/yy' }}
         </div>
@@ -67,7 +67,11 @@
   </div>
 
   <div class="places-container" *ngIf="expanded">
-    <app-place *ngFor="let place of places" [place]="place"> </app-place>
+    <app-place
+      *ngFor="let place of places"
+      [place]="place"
+      (placeUpdated)="onPlaceUpdated()"
+    ></app-place>
 
     <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">
       No places added to this city.

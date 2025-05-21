@@ -1,4 +1,12 @@
-import { Component, Input, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  Input,
+  OnInit,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
@@ -10,6 +18,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-city',
@@ -21,6 +30,9 @@ import { MatIcon } from '@angular/material/icon';
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
+  error: string | null = null;
+
+  @Output() cityUpdated = new EventEmitter<any>();
 
   expanded: boolean = true;
   openCityNote = false;
@@ -28,13 +40,13 @@ export class CityComponent implements OnInit {
   cityNotePreview = '';
 
   constructor(
-    private location: LocationService,
-    private modalService: NgbModal,
+    private locationService: LocationService,
     private toastr: ToastrService,
+    private modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {
-    this.location.receiveNote(this.city.id).subscribe({
+    this.locationService.receiveNote(this.city.id).subscribe({
       next: value => {
         this.passCityNotePreview(value.content !== null, value.content);
       },
@@ -57,8 +69,32 @@ export class CityComponent implements OnInit {
   }
 
   deleteCity() {
-    console.log('Close clicked');
-    // delete logic here
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+    modalRef.componentInstance.message =
+      'Are you sure you want to delete the city: ' +
+      this.city.city +
+      '. The city and ALL its places will be deleted.';
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.locationService.deleteLocation(this.city.id).subscribe({
+            next: () => {
+              this.toastr.success('City and all its places deleted successfully');
+              this.onPlaceUpdated();
+            },
+            error: error => {
+              this.toastr.error('The id of the city is malformed');
+            },
+          });
+        }
+      },
+      reason => {},
+    );
+  }
+
+  onPlaceUpdated() {
+    this.cityUpdated.emit();
   }
 
   @ViewChild('cityNoteContainer', { read: ViewContainerRef, static: true })
@@ -80,10 +116,10 @@ export class CityComponent implements OnInit {
       ref.instance.noteParentId = this.city.id;
       ref.instance.deleteNote = this.deleteNote;
       ref.instance.saveNote = (note: NoteDto) => {
-        return this.location.setNote(this.city.id, note);
+        return this.locationService.setNote(this.city.id, note);
       };
       ref.instance.fetchNote = () => {
-        return this.location.receiveNote(this.city.id);
+        return this.locationService.receiveNote(this.city.id);
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
@@ -104,7 +140,7 @@ export class CityComponent implements OnInit {
 
     ref.result.then(result => {
       if (result === 'delete') {
-        this.location.setNote(this.city.id, { content: null }).subscribe({
+        this.locationService.setNote(this.city.id, { content: null }).subscribe({
           next: value => {
             this.passCityNotePreview(false, null);
             if (this.openCityNote) {
