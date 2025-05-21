@@ -128,4 +128,14 @@ public class TripEndpoint {
         LOGGER.info("POST /api/v1/trips/{}/locations Creating location with {}", id, locationCreateDto);
         return locationService.createLocation(id, locationCreateDto);
     }
+
+    @PostMapping(path = "{trip_id}/locations/{location_id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void uploadDocumentToTrip(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId,
+                                     @RequestParam("document") MultipartFile document) throws ValidationException, IOException {
+        LOGGER.info("POST /api/v1/locations/{}/locations{}/documents Add file with name {} to location with id {}", tripId, locationId,
+            document.getOriginalFilename(), locationId);
+        documentsService.saveDocument(document, tripId, locationId);
+    }
 }

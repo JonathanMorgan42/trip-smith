@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.FileSystemDocumentService;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,75 @@ public class DocumentsIntegrationTest {
             assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
             assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
         }
+    }
+
+    @Test
+    void saveDocumentToLocation_withRealFile_savesFileToCorrectLocation() throws Exception {
+        //given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -2L;
+        Long locationId = -1L;
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("document", sample);
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.setBearerAuth(token);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        //when
+        ResponseEntity<Void> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            HttpMethod.POST,
+            request,
+            Void.class,
+            tripId,
+            locationId
+        );
+
+        //then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        //verify exactly one file, with same name and same content length
+        try (var stream = Files.list(storageRoot.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
+            var files = stream.toList();
+            assertThat(files).hasSize(1);
+            Path saved = files.get(0);
+            assertThat(Files.isRegularFile(saved)).isTrue();
+            assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
+            assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
+        }
+    }
+
+    @Test
+    void saveDocumentToLocation_withTooBigFile_returnsPayloadTooLarge() throws Exception {
+        //given
+        ClassPathResource sample = new ClassPathResource("test-files/big_test_picture.jpeg");
+        Long tripId = -1L;
+        Long locationId = -1L;
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("document", sample);
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.setBearerAuth(token);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        //when
+        ResponseEntity<Void> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            HttpMethod.POST,
+            request,
+            Void.class,
+            tripId,
+            locationId
+        );
+
+        //then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
 
