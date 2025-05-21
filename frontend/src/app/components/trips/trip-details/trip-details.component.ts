@@ -23,6 +23,7 @@ import { NoteDto } from '../../../dtos/NoteDto';
 import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
+import { LocationDto } from '../../../dtos/LocationDto';
 
 @Component({
   selector: 'app-trip-details',
@@ -225,92 +226,14 @@ export class TripDetailsComponent implements OnInit {
     }
   }
 
-  markerClusterer: MarkerClusterer | undefined;
+  makers: MarkerClusterer | undefined;
 
   private async loadTripLocations(tripId: number) {
     this.trips.getAllLocationsOfTripById(tripId).subscribe({
       next: async nestedLocations => {
-        const allPlaceLocations: any[] = [];
-
-        const extractPlaces = (nodes: any[]) => {
-          nodes.forEach(node => {
-            if (node.type === 'PLACE') {
-              allPlaceLocations.push(node);
-            }
-            if (node.children && node.children.length > 0) {
-              extractPlaces(node.children); // Recursively call for children
-            }
-          });
-        };
-
-        extractPlaces(nestedLocations);
-
         try {
-          const { AdvancedMarkerElement } = (await google.maps.importLibrary(
-            'marker',
-          )) as google.maps.MarkerLibrary;
-
-          if (this.markerClusterer) {
-            this.markerClusterer.clearMarkers();
-            this.markerClusterer = undefined;
-          }
-          this.markers = [];
-
-          const bounds = new google.maps.LatLngBounds();
-
-          allPlaceLocations.forEach(location => {
-            if (location.latitude != null && location.longitude != null && location.locationName) {
-              const position = {
-                lat: location.latitude,
-                lng: location.longitude,
-              };
-
-              console.log(
-                `Adding marker for: ${location.locationName} at lat: ${position.lat}, lng: ${position.lng}`,
-              );
-
-              const marker = new AdvancedMarkerElement({
-                position,
-                title: location.locationName,
-              });
-
-              this.markers.push(marker);
-              bounds.extend(position);
-            } else {
-              console.warn('Skipping marker for location due to missing data:', location);
-            }
-          });
-
-          console.log('Total AdvancedMarkerElements prepared:', this.markers.length);
-
-          if (this.map.googleMap) {
-            const algorithmOptions = {
-              maxZoom: 15,
-              radius: 60,
-            };
-
-            if (this.markerClusterer) {
-              this.markerClusterer.clearMarkers();
-              this.markerClusterer.addMarkers(this.markers);
-            } else {
-              this.markerClusterer = new MarkerClusterer({
-                map: this.map.googleMap,
-                markers: this.markers,
-                algorithm: new SuperClusterAlgorithm(algorithmOptions),
-              });
-            }
-
-            if (allPlaceLocations.length > 0) {
-              this.map.googleMap?.fitBounds(bounds);
-
-              if (allPlaceLocations.length === 1) {
-                this.map.googleMap?.setZoom(15);
-              }
-            } else {
-              this.map.googleMap?.setCenter(this.mapOptions.center);
-              this.map.googleMap?.setZoom(this.mapOptions.zoom);
-            }
-          }
+          const allPlaceLocations = this.extractPlaceLocations(nestedLocations);
+          await this.processAndDisplayMarkers(allPlaceLocations);
         } catch (error) {
           console.error('Error creating markers:', error);
           this.toastr.error('Failed to display locations on map');
@@ -321,6 +244,113 @@ export class TripDetailsComponent implements OnInit {
         this.toastr.error('Failed to load trip locations');
       },
     });
+  }
+
+  private extractPlaceLocations(locations: LocationDto[]): LocationDto[] {
+    const allPlaceLocations: LocationDto[] = [];
+
+    const extractPlaces = (locations: LocationDto[]) => {
+      locations.forEach(location => {
+        if (location.type === 'PLACE') {
+          allPlaceLocations.push(location);
+        }
+        if (location.children && location.children.length > 0) {
+          extractPlaces(location.children);
+        }
+      });
+    };
+
+    extractPlaces(locations);
+    return allPlaceLocations;
+  }
+
+  private async processAndDisplayMarkers(allPlaceLocations: any[]) {
+    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
+      'marker',
+    )) as google.maps.MarkerLibrary;
+
+    this.clearPreviousMarkers();
+
+    const { markers, bounds } = this.createMarkers(allPlaceLocations, AdvancedMarkerElement);
+
+    if (this.map.googleMap) {
+      this.configureMarkerClustering(markers);
+      this.adjustMapView(allPlaceLocations, bounds);
+    }
+  }
+
+  private createMarkers(
+    allPlaceLocations: any[],
+    AdvancedMarkerElement: any,
+  ): { markers: google.maps.marker.AdvancedMarkerElement[]; bounds: google.maps.LatLngBounds } {
+    const bounds = new google.maps.LatLngBounds();
+    const markers: google.maps.marker.AdvancedMarkerElement[] = [];
+
+    allPlaceLocations.forEach(location => {
+      if (location.latitude != null && location.longitude != null && location.locationName) {
+        const position = {
+          lat: location.latitude,
+          lng: location.longitude,
+        };
+
+        console.log(
+          `Adding marker for: ${location.locationName} at lat: ${position.lat}, lng: ${position.lng}`,
+        );
+
+        const marker = new AdvancedMarkerElement({
+          position,
+          title: location.locationName,
+        });
+
+        markers.push(marker);
+        bounds.extend(position);
+      } else {
+        console.warn('Skipping marker for location due to missing data:', location);
+      }
+    });
+
+    console.log('Total AdvancedMarkerElements prepared:', markers.length);
+
+    return { markers, bounds };
+  }
+
+  private clearPreviousMarkers() {
+    if (this.makers) {
+      this.makers.clearMarkers();
+      this.makers = undefined;
+    }
+    this.markers = [];
+  }
+
+  private configureMarkerClustering(markers: google.maps.marker.AdvancedMarkerElement[]) {
+    const algorithmOptions = {
+      maxZoom: 15,
+      radius: 60,
+    };
+
+    if (this.makers) {
+      this.makers.clearMarkers();
+      this.makers.addMarkers(markers);
+    } else {
+      this.makers = new MarkerClusterer({
+        map: this.map.googleMap,
+        markers: markers,
+        algorithm: new SuperClusterAlgorithm(algorithmOptions),
+      });
+    }
+  }
+
+  private adjustMapView(allPlaceLocations: any[], bounds: google.maps.LatLngBounds) {
+    if (allPlaceLocations.length > 0) {
+      this.map.googleMap?.fitBounds(bounds);
+
+      if (allPlaceLocations.length === 1) {
+        this.map.googleMap?.setZoom(15);
+      }
+    } else {
+      this.map.googleMap?.setCenter(this.mapOptions.center);
+      this.map.googleMap?.setZoom(this.mapOptions.zoom);
+    }
   }
 
   ngOnInit() {
