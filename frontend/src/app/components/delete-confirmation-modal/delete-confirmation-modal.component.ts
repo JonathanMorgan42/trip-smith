@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
@@ -10,5 +10,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
   imports: [CommonModule],
 })
 export class DeleteConfirmationModalComponent {
+  @Input() message: string = 'Are you sure you want to delete this trip?';
+
   constructor(public modal: NgbActiveModal) {}
 }

@@ -5,7 +5,7 @@ import { TripDto } from '../../../dtos/TripDto';
 import { TripService } from '../../../services/trip.service';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
-import { DeleteConfirmationModalComponent } from './delete-confirmation-modal/delete-confirmation-modal.component';
+import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-list-trips',

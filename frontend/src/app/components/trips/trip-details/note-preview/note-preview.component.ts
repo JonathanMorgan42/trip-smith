@@ -6,6 +6,7 @@ import { NgIf } from '@angular/common';
   imports: [],
   templateUrl: './note-preview.component.html',
   styleUrl: './note-preview.component.scss',
+  standalone: true,
 })
 export class NotePreviewComponent {
   @Input() openNoteView!: (openOnly: boolean, openEdit: boolean) => void;

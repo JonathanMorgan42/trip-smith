@@ -52,4 +52,13 @@ public interface LocationService {
      * @throws NotFoundException when the trip is not present
      */
     List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException;
+
+    /**
+     * Deletes a location given by their id.
+     *
+     * @param id The id of the location to delete.
+     * @throws NotFoundException               if the location with given id is not found
+     * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
+     */
+    void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException;
 }

@@ -50,4 +50,8 @@ export class CountryComponent implements OnInit {
     console.log('Folder clicked');
     // folder click logic here
   }
+
+  onCityUpdated() {
+    this.fetchLocations();
+  }
 }

@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -157,6 +158,13 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.save(toCreate);
     }
 
+    // Everytime a country needs to be created automatically by the system we call this function to log that this occurs.
+    // We need to delete countries automatically when it has no children left after a deletion of a location.
+    private void deleteCountryAutomatically(Long id) {
+        LOGGER.trace("Deleting country automatically with id: {}", id);
+        locationRepository.deleteById(id);
+    }
+
     private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
         return !start1.isAfter(end2) && !start2.isAfter(end1);
     }
@@ -167,6 +175,7 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+        LOGGER.info("Retrieving locations by trip id {}", tripId);
         TripDetailDto trip = tripService.getTripById(tripId);
         if (trip == null) {
             throw new NotFoundException("Trip not found");
@@ -198,5 +207,34 @@ public class LocationServiceImpl implements LocationService {
         }
 
         return countryDtos;
+    }
+
+    @Override
+    @Transactional
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
+        LOGGER.trace("Deleting location with id {}", id);
+        Optional<Location> location = locationRepository.findById(id);
+        location.ifPresentOrElse(
+            loc -> {
+                LocationType type = loc.getType();
+                Location parent;
+                if (type == LocationType.CITY || type == LocationType.PLACE) {
+                    parent = loc.getParent();
+                    if (parent != null) {
+                        parent.getChildren().remove(loc);
+                        loc.setParent(null);
+                    }
+                    locationRepository.deleteById(id);
+                } else {
+                    throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
+                }
+                if (parent != null && parent.getChildren().isEmpty()) {
+                    deleteCountryAutomatically(parent.getId());
+                }
+            },
+            () -> {
+                throw new NotFoundException("Location with given id: " + id + " not found");
+            }
+        );
     }
 }

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -35,8 +36,16 @@ public class LocationEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     public NoteDto setNoteForLocation(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
-        LOGGER.info("POST /api/v1/locations/{id}/note Set note for location {} with following content: {}", id, setNoteDto);
+        LOGGER.info("POST /api/v1/locations/{}/note Set note for location {} with following content: {}", id, id, setNoteDto);
         return locationService.setNoteOfLocation(id, setNoteDto);
+    }
+
+    @DeleteMapping("/{id}")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteLocation(@PathVariable("id") Long id) {
+        LOGGER.info("DELETE /api/v1/locations/{}", id);
+        locationService.deleteLocation(id);
     }
 
 }

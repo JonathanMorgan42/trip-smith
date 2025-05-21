@@ -1,11 +1,11 @@
+import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { LocationCreateDto } from '../dtos/LocationCreateDto';
 import { LocationDto } from '../dtos/LocationDto';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Globals } from '../global/globals';
+import { Observable, throwError } from 'rxjs';
 import { LocationType } from '../dtos/LocationType';
-import { catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +17,16 @@ export class LocationService {
     private http: HttpClient,
     private globals: Globals,
   ) {}
+
+    private handleError(error: HttpErrorResponse) {
+        let errorMessage = 'An error occurred';
+        if (error.error instanceof ErrorEvent) {
+            errorMessage = error.error.message;
+        } else {
+            errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
+        }
+        return throwError(() => errorMessage);
+    }
 
   createLocation(
     event: google.maps.MapMouseEvent,
@@ -140,4 +150,8 @@ export class LocationService {
         complete: () => observer.complete(),
       });
   }
+
+    deleteLocation(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+    }
 }

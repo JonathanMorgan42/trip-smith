@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
+  inject,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -24,6 +25,9 @@ import { NotePreviewComponent } from './note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { LocationDto } from '../../../dtos/LocationDto';
+import { MatIcon } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -32,8 +36,9 @@ import { LocationDto } from '../../../dtos/LocationDto';
     NgIf,
     TripUpdateComponent,
     NgStyle,
-    NotePreviewComponent,
     CountryComponent,
+    MatIcon,
+    NotePreviewComponent,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
@@ -43,13 +48,14 @@ import { LocationDto } from '../../../dtos/LocationDto';
 export class TripDetailsComponent implements OnInit {
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
+  @ViewChild(GoogleMap, { static: true })
+  map!: GoogleMap;
 
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
 
-  @ViewChild(GoogleMap, { static: true })
-  map!: GoogleMap;
+  readonly dialog = inject(MatDialog);
 
   trip: TripDto = {
     id: 0,
@@ -75,31 +81,30 @@ export class TripDetailsComponent implements OnInit {
     //has been copied 1 to 1 from maps api docs
     // prettier-ignore
     (g => {
-            var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__',
-                m = document,
-                b = window;
-            b = b[c] || (b[c] = {});
-            // @ts-ignore
-            var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
-                u = () => h || (h = new Promise(async (f, n) => {
-                    await (a = m.createElement('script'));
-                    e.set('libraries', [...r] + 'places');
-                    for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
-                    e.set('callback', c + '.maps.' + q);
-                    a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
-                    d[q] = f;
-                    a.onerror = () => (h = n(Error(p + ' could not load.')));
-                    // @ts-ignore
-                    a.nonce = m.querySelector('script[nonce]')?.nonce || '';
-                    m.head.append(a);
-                }));
-            d[l]
-                ? console.warn(p + ' only loads once. Ignoring:', g)
-                : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
-        })({
-            v: 'weekly',
-            key: environment.googleMapsApiKey,
-        });
+      var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document,
+        b = window;
+      b = b[c] || (b[c] = {});
+      // @ts-ignore
+      var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
+        u = () => h || (h = new Promise(async (f, n) => {
+          await (a = m.createElement('script'));
+          e.set('libraries', [...r] + 'places');
+          for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
+          e.set('callback', c + '.maps.' + q);
+          a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+          d[q] = f;
+          a.onerror = () => (h = n(Error(p + ' could not load.')));
+          // @ts-ignore
+          a.nonce = m.querySelector('script[nonce]')?.nonce || '';
+          m.head.append(a);
+        }));
+      d[l]
+        ? console.warn(p + ' only loads once. Ignoring:', g)
+        : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
+    })({
+      v: 'weekly',
+      key: environment.googleMapsApiKey,
+    });
   }
 
   mapOptions: google.maps.MapOptions = {
@@ -114,7 +119,6 @@ export class TripDetailsComponent implements OnInit {
 
   async onMapReady(map: google.maps.Map) {
     await google.maps.importLibrary('places');
-
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search
@@ -471,5 +475,15 @@ export class TripDetailsComponent implements OnInit {
   passTripNotePreview(exists, content) {
     this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
+  }
+
+  openDocumentsPopup() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+      },
+    });
   }
 }
