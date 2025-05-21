@@ -17,6 +17,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
+  @Input() tripId: number;
   error: string | null = null;
 
   @Output() cityUpdated = new EventEmitter<any>();

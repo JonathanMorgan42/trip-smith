@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { LocationService } from '../../../../../services/location.service';
@@ -6,6 +6,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { ToastrService } from 'ngx-toastr';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-place',
@@ -16,9 +18,12 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 })
 export class PlaceComponent {
   @Input() place!: LocationDto;
+  @Input() tripId: number;
   error: string | null = null;
 
   @Output() placeUpdated = new EventEmitter<any>();
+
+  readonly dialog = inject(MatDialog);
 
   constructor(
     private locationService: LocationService,
@@ -28,7 +33,14 @@ export class PlaceComponent {
 
   handleDocumentClick() {
     console.log('Document clicked');
-    // document click logic here
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.locationService.uploadDocumentForLocation(this.tripId, this.place.id, file),
+      },
+    });
   }
 
   handleFolderClick() {

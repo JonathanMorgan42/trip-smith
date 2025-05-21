@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripService } from '../../../../../services/trip.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { CityComponent } from '../city/city.component';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-country',
@@ -15,6 +17,8 @@ import { CityComponent } from '../city/city.component';
 })
 export class CountryComponent implements OnInit {
   locations: LocationDto[] = [];
+  tripId: number;
+  readonly dialog = inject(MatDialog);
 
   constructor(
     private trips: TripService,
@@ -28,8 +32,8 @@ export class CountryComponent implements OnInit {
   }
 
   fetchLocations() {
-    const id = this.route.snapshot.params['id'];
-    this.trips.getAllLocationsOfTripById(id).subscribe({
+    this.tripId = this.route.snapshot.params['id'];
+    this.trips.getAllLocationsOfTripById(this.tripId).subscribe({
       next: locations => {
         this.locations = locations;
         console.log(locations);
@@ -43,7 +47,6 @@ export class CountryComponent implements OnInit {
 
   handleDocumentClick() {
     console.log('Document clicked for country:');
-    // document click logic here
   }
 
   handleFolderClick() {

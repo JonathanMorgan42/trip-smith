@@ -55,6 +55,7 @@
         <app-city
           *ngFor="let city of country.children"
           [city]="city"
+          [tripId]="tripId"
           [places]="city.children"
           (cityUpdated)="onCityUpdated()"
         >

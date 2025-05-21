@@ -89,6 +89,7 @@
     <app-place
       *ngFor="let place of places"
       [place]="place"
+      [tripId]="tripId"
       (placeUpdated)="onPlaceUpdated()"
     ></app-place>
 
