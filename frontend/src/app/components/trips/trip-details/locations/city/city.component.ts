@@ -1,7 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { LocationService } from '../../../../../services/location.service';
+import { ToastrService } from 'ngx-toastr';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-city',
@@ -13,10 +17,17 @@ import { PlaceComponent } from '../place/place.component';
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
+  error: string | null = null;
+
+  @Output() cityUpdated = new EventEmitter<any>();
 
   expanded: boolean = true;
 
-  constructor() {}
+  constructor(
+    private locationService: LocationService,
+    private toastr: ToastrService,
+    private modalService: NgbModal,
+  ) {}
 
   ngOnInit(): void {}
 
@@ -35,7 +46,31 @@ export class CityComponent implements OnInit {
   }
 
   deleteCity() {
-    console.log('Close clicked');
-    // delete logic here
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+    modalRef.componentInstance.message =
+      'Are you sure you want to delete the city: ' +
+      this.city.city +
+      '. The city and ALL its places will be deleted.';
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.locationService.deleteLocation(this.city.id).subscribe({
+            next: () => {
+              this.toastr.success('City and all its places deleted successfully');
+              this.onPlaceUpdated();
+            },
+            error: error => {
+              this.toastr.error('The id of the city is malformed');
+            },
+          });
+        }
+      },
+      reason => {},
+    );
+  }
+
+  onPlaceUpdated() {
+    this.cityUpdated.emit();
   }
 }
