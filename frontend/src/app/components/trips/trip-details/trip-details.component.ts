@@ -136,7 +136,7 @@ export class TripDetailsComponent implements OnInit {
             latLng: place.location,
           } as google.maps.MapMouseEvent;
 
-          this.addMarker(mockEvent, startDate, endDate, place.displayName);
+          await this.addMarker(mockEvent, startDate, endDate, place.displayName);
 
           if (place.viewport) {
             map.fitBounds(place.viewport);
@@ -173,7 +173,7 @@ export class TripDetailsComponent implements OnInit {
           if (confirmed) {
             const startDate = new Date(confirmed.startDate);
             const endDate = new Date(confirmed.endDate);
-            this.addMarker(event, startDate, endDate, null);
+            await this.addMarker(event, startDate, endDate, place.formatted_address);
           }
         } catch (error) {
           if (error === 'cancel' || error === 'backdrop click') {
@@ -225,15 +225,11 @@ export class TripDetailsComponent implements OnInit {
     }
   }
 
-  markerClusterer: MarkerClusterer | undefined; // Add this property
+  markerClusterer: MarkerClusterer | undefined;
 
   private async loadTripLocations(tripId: number) {
     this.trips.getAllLocationsOfTripById(tripId).subscribe({
       next: async nestedLocations => {
-        console.log('--- Received Nested Locations ---');
-        console.log(nestedLocations);
-        console.log('Number of top-level locations received (countries):', nestedLocations.length);
-
         const allPlaceLocations: any[] = [];
 
         const extractPlaces = (nodes: any[]) => {
@@ -247,29 +243,22 @@ export class TripDetailsComponent implements OnInit {
           });
         };
 
-        extractPlaces(nestedLocations); // Start extraction from the top level
-
-        console.log('--- All Extracted Place Locations ---');
-        console.log(allPlaceLocations);
-        console.log('Number of PLACE locations to be marked:', allPlaceLocations.length);
+        extractPlaces(nestedLocations);
 
         try {
           const { AdvancedMarkerElement } = (await google.maps.importLibrary(
             'marker',
           )) as google.maps.MarkerLibrary;
 
-          // Clear existing markers and clusterer
           if (this.markerClusterer) {
             this.markerClusterer.clearMarkers();
-            this.markerClusterer = undefined; // Reset to ensure fresh creation if needed
+            this.markerClusterer = undefined;
           }
-          this.markers = []; // Ensure markers array is cleared before re-population
+          this.markers = [];
 
           const bounds = new google.maps.LatLngBounds();
 
-          // Iterate over the flattened array of PLACE locations
           allPlaceLocations.forEach(location => {
-            // Ensure location has lat/lng and locationName before creating marker
             if (location.latitude != null && location.longitude != null && location.locationName) {
               const position = {
                 lat: location.latitude,
@@ -282,7 +271,7 @@ export class TripDetailsComponent implements OnInit {
 
               const marker = new AdvancedMarkerElement({
                 position,
-                title: location.locationName, // Use locationName for the title
+                title: location.locationName,
               });
 
               this.markers.push(marker);
@@ -300,11 +289,9 @@ export class TripDetailsComponent implements OnInit {
               radius: 60,
             };
 
-            // Always create a new MarkerClusterer or re-initialize it
-            // if you expect the markers array to change substantially
             if (this.markerClusterer) {
-              this.markerClusterer.clearMarkers(); // Clear existing markers from clusterer
-              this.markerClusterer.addMarkers(this.markers); // Add new markers
+              this.markerClusterer.clearMarkers();
+              this.markerClusterer.addMarkers(this.markers);
             } else {
               this.markerClusterer = new MarkerClusterer({
                 map: this.map.googleMap,
@@ -316,12 +303,10 @@ export class TripDetailsComponent implements OnInit {
             if (allPlaceLocations.length > 0) {
               this.map.googleMap?.fitBounds(bounds);
 
-              // Adjust zoom if only one marker
               if (allPlaceLocations.length === 1) {
                 this.map.googleMap?.setZoom(15);
               }
             } else {
-              // If no locations, center the map to default or a sensible view
               this.map.googleMap?.setCenter(this.mapOptions.center);
               this.map.googleMap?.setZoom(this.mapOptions.zoom);
             }
