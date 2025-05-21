@@ -19,11 +19,12 @@ import { NotePreviewComponent } from '../../note-preview/note-preview.component'
 import { error } from '@angular/compiler-cli/src/transformers/util';
 import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-country',
   standalone: true,
-  imports: [CommonModule, CityComponent, NotePreviewComponent],
+  imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss'],
 })

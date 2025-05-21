@@ -9,11 +9,12 @@ import { LocationService } from '../../../../../services/location.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-city',
   standalone: true,
-  imports: [CommonModule, PlaceComponent, NotePreviewComponent],
+  imports: [CommonModule, PlaceComponent, NotePreviewComponent, MatIcon],
   templateUrl: './city.component.html',
   styleUrls: ['./city.component.scss'],
 })

@@ -8,11 +8,12 @@ import { LocationService } from '../../../../../services/location.service';
 import { DeleteModalComponent } from '../../delete-modal/delete-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-place',
   standalone: true,
-  imports: [CommonModule, NotePreviewComponent],
+  imports: [CommonModule, NotePreviewComponent, MatIcon],
   templateUrl: './place.component.html',
   styleUrls: ['./place.component.scss'],
 })
