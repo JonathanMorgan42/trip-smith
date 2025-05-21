@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -167,6 +168,7 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+        LOGGER.info("Retrieving locations by trip id {}", tripId);
         TripDetailDto trip = tripService.getTripById(tripId);
         if (trip == null) {
             throw new NotFoundException("Trip not found");
@@ -198,5 +200,34 @@ public class LocationServiceImpl implements LocationService {
         }
 
         return countryDtos;
+    }
+
+    @Override
+    @Transactional
+    public void deleteLocation(@NotNull Long id) throws NotFoundException {
+        LOGGER.trace("Deleting location with id {}", id);
+        Optional<Location> location = locationRepository.findById(id);
+        location.ifPresentOrElse(
+            loc -> {
+                LocationType type = loc.getType();
+                if (type == LocationType.COUNTRY) {
+                    // TODO: decide what to do when we want to delete a country
+
+                } else if (type == LocationType.CITY) {
+                    // TODO: decide what to do when we want to delete a city
+
+                } else if (type == LocationType.PLACE) {
+                    Location parent = loc.getParent();
+                    if (parent != null) {
+                        parent.getChildren().remove(loc);
+                        loc.setParent(null);
+                    }
+                    locationRepository.deleteById(id);
+                }
+            },
+            () -> {
+                throw new NotFoundException("Location with given id: " + id + " not found");
+            }
+        );
     }
 }

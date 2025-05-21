@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface LocationRepository extends JpaRepository<Location, Long> {
     List<Location> findByTypeAndCountryAndTripId(LocationType type, String country, Long tripId);
@@ -23,4 +24,6 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     List<Location> findByTripIdAndType(Long tripId, LocationType type);
 
     List<Location> findByTripIdAndTypeAndParentIsNull(Long tripId, LocationType type);
+
+    Optional<Location> findById(Long id);
 }
