@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  ComponentRef,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { LocationService } from '../../../../../services/location.service';
@@ -6,6 +14,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { ToastrService } from 'ngx-toastr';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { LocationUpdateComponent } from '../location-update/location-update.component';
 
 @Component({
   selector: 'app-place',
@@ -19,6 +28,10 @@ export class PlaceComponent {
   error: string | null = null;
 
   @Output() placeUpdated = new EventEmitter<any>();
+
+  @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
+  isModalOpen = false;
 
   constructor(
     private locationService: LocationService,
@@ -34,6 +47,27 @@ export class PlaceComponent {
   handleFolderClick() {
     console.log('Folder clicked');
     // folder click logic here
+  }
+
+  handleEditClick() {
+    this.toggleModal();
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.location = this.place;
+      this.modalRef.instance.updateLocation?.subscribe(() => {
+        this.placeUpdated.emit();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
+    }
+    this.isModalOpen = !this.isModalOpen;
   }
 
   deletePlace() {

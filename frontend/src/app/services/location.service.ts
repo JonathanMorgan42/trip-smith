@@ -156,4 +156,10 @@ export class LocationService {
       .delete<void>(`${this.apiUrl}/locations/${id}`)
       .pipe(catchError(this.handleError));
   }
+
+  updateLocation(id: number, toUpdate: LocationDto): Observable<LocationDto> {
+    return this.http
+      .put<LocationDto>(`${this.apiUrl}/locations/${id}`, toUpdate)
+      .pipe(catchError(this.handleError));
+  }
 }
