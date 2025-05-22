@@ -72,6 +72,7 @@ h2 {
   .date-separator {
     margin: 0 0.3rem;
   }
+
   .icon {
     margin: -2px 0.3rem;
   }
@@ -81,16 +82,17 @@ h2 {
   position: fixed;
   width: 400px;
   height: 500px;
-  background-color: var(--bg-main);
+  background: white;
   color: var(--text-color);
   z-index: 9999;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  max-height: 80%;
+  overflow-y: auto;
+  border-radius: 8px;
   cursor: move;
-  padding: 10px;
-  border: 2px solid var(--bg-header);
-  box-shadow:
-    4px 4px 8px rgba(0, 0, 0, 0.2),
-    -4px -4px 8px rgba(255, 255, 255, 0.3);
-  border-radius: 16px;
+  overscroll-behavior: contain;
 }
 
 /* This disables the responsive width of the div.container */
