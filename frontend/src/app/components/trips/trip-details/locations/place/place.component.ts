@@ -34,7 +34,6 @@ export class PlaceComponent {
   ) {}
 
   handleDocumentClick() {
-    console.log('Document clicked');
     this.dialog.open(DocumentsDialogComponent, {
       width: '500px',
       height: '600px',
