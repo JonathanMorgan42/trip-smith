@@ -1,7 +1,11 @@
 import { map, Observable } from 'rxjs';
 import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Globals } from '../global/globals';
+import { Injectable } from '@angular/core';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class DocumentsService {
   constructor(
     private readonly http: HttpClient,

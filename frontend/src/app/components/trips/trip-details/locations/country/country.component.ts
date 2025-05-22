@@ -20,6 +20,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MatDialog } from '@angular/material/dialog';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-country',
@@ -41,8 +43,9 @@ export class CountryComponent implements OnInit {
     private readonly route: ActivatedRoute,
     private readonly toastr: ToastrService,
     private readonly router: Router,
-    private location: LocationService,
-    private modalService: NgbModal,
+    private readonly location: LocationService,
+    private readonly modalService: NgbModal,
+    private readonly documentsService: DocumentsService,
   ) {}
 
   ngOnInit() {
@@ -80,9 +83,16 @@ export class CountryComponent implements OnInit {
     this.createOpenNoteView(i)();
   }
 
-  handleFolderClick() {
+  handleFolderClick(countryId: number) {
     console.log('Folder clicked');
-    // folder click logic here
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+      },
+    });
   }
 
   @ViewChildren(`countryNoteContainer`, { read: ViewContainerRef })
