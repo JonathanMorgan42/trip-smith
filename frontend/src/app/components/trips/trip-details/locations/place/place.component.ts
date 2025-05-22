@@ -1,20 +1,31 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  Input,
+  OnInit,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
+import { NotePreviewComponent } from '../../note-preview/note-preview.component';
+import { NoteViewComponent } from '../../note-view/note-view.component';
+import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-place',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NotePreviewComponent, MatIcon],
   templateUrl: './place.component.html',
   styleUrls: ['./place.component.scss'],
 })
-export class PlaceComponent {
+export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
   error: string | null = null;
 
@@ -26,8 +37,21 @@ export class PlaceComponent {
     private modalService: NgbModal,
   ) {}
 
+  openPlaceNote = false;
+  placeNoteExists = false;
+  placeNotePreview = '';
+
+  ngOnInit(): void {
+    this.locationService.receiveNote(this.place.id).subscribe({
+      next: value => {
+        this.passPlaceNotePreview(value.content !== null, value.content);
+      },
+    });
+  }
+
   handleDocumentClick() {
     console.log('Document clicked');
+    this.openNoteView();
     // document click logic here
   }
 
@@ -62,4 +86,66 @@ export class PlaceComponent {
   updatePlace() {
     this.placeUpdated.emit();
   }
+
+  @ViewChild('placeNoteContainer', { read: ViewContainerRef, static: true })
+  placeNoteContainer!: ViewContainerRef;
+
+  openNoteView = (openOnly: boolean = false, openEdit: boolean = false) => {
+    if (!openOnly) {
+      this.openPlaceNote = !this.openPlaceNote;
+    } else {
+      this.openPlaceNote = true;
+      this.placeNoteContainer.clear();
+    }
+    if (!this.openPlaceNote) {
+      this.placeNoteContainer.clear();
+    } else {
+      const ref = this.placeNoteContainer.createComponent(NoteViewComponent);
+      ref.instance.readOnly = this.placeNoteExists && !openEdit;
+      ref.instance.name = this.place.locationName || 'Place';
+      ref.instance.deleteNote = this.deleteNote;
+      ref.instance.noteParentId = this.place.id;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.locationService.setNote(this.place.id, note);
+      };
+      ref.instance.fetchNote = () => {
+        return this.locationService.receiveNote(this.place.id);
+      };
+      ref.instance.close?.subscribe(() => this.openNoteView());
+      ref.instance.updateNoteContent?.subscribe(content =>
+        this.passPlaceNotePreview(true, content),
+      );
+      const rect = document.getElementById(`place-${this.place.id}`).getBoundingClientRect();
+      ref.instance.position = { x: rect.right + 10, y: rect.top };
+    }
+  };
+
+  passPlaceNotePreview(exists, content) {
+    this.placeNoteExists = exists && content !== null;
+    this.placeNotePreview = content;
+  }
+
+  deleteNote = () => {
+    console.log('Delete');
+    const ref = this.modalService.open(DeleteConfirmationModalComponent);
+    ref.componentInstance.message =
+      'Are you sure you want to delete the note of  ' + (this.place.locationName || 'Place');
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.locationService.setNote(this.place.id, { content: null }).subscribe({
+          next: value => {
+            this.passPlaceNotePreview(false, null);
+            if (this.openPlaceNote) {
+              this.openNoteView();
+            }
+            this.toastr.success('Note was deleted successfully');
+          },
+          error: err => {
+            this.toastr.error('Note was not deleted');
+          },
+        });
+      }
+    });
+  };
 }
