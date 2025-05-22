@@ -10,6 +10,12 @@
 
       <div class="place-actions">
         <button
+          class="action-button edit-icon"
+          (click)="$event.stopPropagation(); handleEditClick()"
+        >
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </button>
+        <button
           class="action-button document-icon"
           (click)="$event.stopPropagation(); handleDocumentClick()"
           *ngIf="!placeNoteExists"
@@ -55,3 +61,5 @@
     ></app-note-preview>
   </div>
 </div>
+
+<ng-template #updateContainer></ng-template>

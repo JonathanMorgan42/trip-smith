@@ -1,0 +1,16 @@
+.overlay {
+  position: fixed;
+  width: 400px;
+  height: auto;
+  background: white;
+  color: var(--text-color);
+  z-index: 9999;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  max-height: 80%;
+  overflow-y: auto;
+  border-radius: 8px;
+  cursor: move;
+  overscroll-behavior: contain;
+}

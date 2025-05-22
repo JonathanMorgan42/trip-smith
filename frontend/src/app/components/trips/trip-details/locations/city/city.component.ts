@@ -1,9 +1,10 @@
 import {
   Component,
+  ComponentRef,
   EventEmitter,
-  Output,
   Input,
   OnInit,
+  Output,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -18,6 +19,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { LocationUpdateComponent } from '../location-update/location-update.component';
 
 @Component({
   selector: 'app-city',
@@ -37,6 +39,10 @@ export class CityComponent implements OnInit {
   openCityNote = false;
   cityNoteExists = false;
   cityNotePreview = '';
+
+  @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
+  isModalOpen = false;
 
   constructor(
     private locationService: LocationService,
@@ -65,6 +71,29 @@ export class CityComponent implements OnInit {
   handleFolderClick() {
     console.log('Folder clicked');
     // folder click logic here
+  }
+
+  handleEditClick() {
+    this.toggleModal();
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
+      this.modalRef.instance.title = this.city.city;
+      this.modalRef.instance.location = this.city;
+      this.modalRef.instance.updateLocation?.subscribe(() => {
+        this.cityUpdated.emit();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
+    }
+    this.isModalOpen = !this.isModalOpen;
   }
 
   deleteCity() {

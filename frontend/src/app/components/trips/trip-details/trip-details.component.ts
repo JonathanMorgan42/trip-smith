@@ -403,6 +403,7 @@ export class TripDetailsComponent implements OnInit {
     } else {
       this.modalRef = this.container.createComponent(TripUpdateComponent);
       this.modalRef.instance.loadedFromDetails = true;
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
       this.modalRef.instance.updateTrip?.subscribe(() => {
         this.fetchTrips();
         this.isModalOpen = false;
