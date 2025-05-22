@@ -13,6 +13,7 @@
   justify-content: space-between;
   align-items: center;
   overflow: hidden;
+  background-color: #f8f9fa;
 }
 
 .trip-note-content {
@@ -22,7 +23,7 @@
   overflow: hidden;
 }
 
-.material-symbols-outlined {
+.preview-icons {
   font-variation-settings:
     'FILL' 0,
     'wght' 200,

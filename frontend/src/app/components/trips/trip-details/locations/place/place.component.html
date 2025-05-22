@@ -1,4 +1,4 @@
-<div class="place-card">
+<div class="place-card" [id]="'place-' + this.place.id">
   <div class="place-header">
     <div class="place-info">
       <div class="place-title">
@@ -12,43 +12,15 @@
         <button
           class="action-button document-icon"
           (click)="$event.stopPropagation(); handleDocumentClick()"
+          *ngIf="!placeNoteExists"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="12" y1="18" x2="12" y2="12"></line>
-            <line x1="9" y1="15" x2="15" y2="15"></line>
-          </svg>
+          <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
         </button>
         <button
           class="action-button folder-icon"
           (click)="$event.stopPropagation(); handleFolderClick()"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
-            ></path>
-          </svg>
+          <mat-icon class="icon">folder_open</mat-icon>
         </button>
         <button
           class="action-button edit-icon"
@@ -92,6 +64,14 @@
         <path d="M6 6 L18 18 M6 18 L18 6" />
       </svg>
     </div>
+  </div>
+  <ng-container #placeNoteContainer></ng-container>
+  <div *ngIf="placeNoteExists" class="ms-3 mb-3">
+    <app-note-preview
+      [notePreview]="placeNotePreview"
+      [openNoteView]="openNoteView"
+      [deleteNote]="deleteNote"
+    ></app-note-preview>
   </div>
 </div>
 
