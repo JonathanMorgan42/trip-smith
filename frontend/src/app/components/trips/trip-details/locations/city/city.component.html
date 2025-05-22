@@ -25,6 +25,12 @@
 
       <div class="city-actions">
         <button
+          class="action-button edit-icon"
+          (click)="$event.stopPropagation(); handleEditClick()"
+        >
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </button>
+        <button
           class="action-button document-icon"
           (click)="$event.stopPropagation(); handleNoteClick()"
           *ngIf="!cityNoteExists"
@@ -79,3 +85,5 @@
     </div>
   </div>
 </div>
+
+<ng-template #updateContainer></ng-template>

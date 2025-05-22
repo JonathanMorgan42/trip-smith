@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
@@ -48,6 +50,14 @@ public class LocationEndpoint {
     public void deleteLocation(@PathVariable("id") Long id) {
         LOGGER.info("DELETE /api/v1/locations/{}", id);
         locationService.deleteLocation(id);
+    }
+
+    @PutMapping("/{id}")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public LocationDto updateLocation(@PathVariable("id") Long id, @RequestBody LocationUpdateDto locationUpdateDto) {
+        LOGGER.info("PUT /api/v1/locations/{} - {}", id, locationUpdateDto);
+        return locationService.updateLocation(id, locationUpdateDto);
     }
 
 }

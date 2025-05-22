@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
@@ -61,4 +62,14 @@ public interface LocationService {
      * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
      */
     void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException;
+
+    /**
+     * Updates a location given by their id.
+     *
+     * @param id                The id of the location to update
+     * @param locationUpdateDto The updated data
+     * @return the details of the updated location
+     * @throws NotFoundException if the location with given id is not found
+     */
+    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException;
 }

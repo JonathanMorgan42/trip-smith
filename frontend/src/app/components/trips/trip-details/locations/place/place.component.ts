@@ -1,5 +1,6 @@
 import {
   Component,
+  ComponentRef,
   EventEmitter,
   inject,
   Input,
@@ -21,6 +22,7 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsService } from '../../../../../services/documents.service';
+import { LocationUpdateComponent } from '../location-update/location-update.component';
 
 @Component({
   selector: 'app-place',
@@ -36,7 +38,12 @@ export class PlaceComponent implements OnInit {
 
   @Output() placeUpdated = new EventEmitter<any>();
 
+
   readonly dialog = inject(MatDialog);
+
+  @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
+  isModalOpen = false;
 
   constructor(
     private readonly locationService: LocationService,
@@ -72,6 +79,29 @@ export class PlaceComponent implements OnInit {
           this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
       },
     });
+  }
+
+  handleEditClick() {
+    this.toggleModal();
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
+      this.modalRef.instance.title = this.place.locationName;
+      this.modalRef.instance.location = this.place;
+      this.modalRef.instance.updateLocation?.subscribe(() => {
+        this.placeUpdated.emit();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
+    }
+    this.isModalOpen = !this.isModalOpen;
   }
 
   deletePlace() {
