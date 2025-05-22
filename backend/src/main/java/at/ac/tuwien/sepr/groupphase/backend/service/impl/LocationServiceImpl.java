@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
@@ -213,28 +214,38 @@ public class LocationServiceImpl implements LocationService {
     @Transactional
     public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
         LOGGER.trace("Deleting location with id {}", id);
-        Optional<Location> location = locationRepository.findById(id);
-        location.ifPresentOrElse(
-            loc -> {
-                LocationType type = loc.getType();
-                Location parent;
-                if (type == LocationType.CITY || type == LocationType.PLACE) {
-                    parent = loc.getParent();
-                    if (parent != null) {
-                        parent.getChildren().remove(loc);
-                        loc.setParent(null);
-                    }
-                    locationRepository.deleteById(id);
-                } else {
-                    throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
-                }
-                if (parent != null && parent.getChildren().isEmpty()) {
-                    deleteCountryAutomatically(parent.getId());
-                }
-            },
-            () -> {
-                throw new NotFoundException("Location with given id: " + id + " not found");
+        Location location = getLocationEntityById(id);
+        LocationType type = location.getType();
+        Location parent;
+        if (type == LocationType.CITY || type == LocationType.PLACE) {
+            parent = location.getParent();
+            if (parent != null) {
+                parent.getChildren().remove(location);
+                location.setParent(null);
             }
-        );
+            locationRepository.deleteById(id);
+        } else {
+            throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
+        }
+        if (parent != null && parent.getChildren().isEmpty()) {
+            deleteCountryAutomatically(parent.getId());
+        }
+    }
+
+
+    private Location getLocationEntityById(Long id) throws NotFoundException {
+        return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
+    }
+
+    @Override
+    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException {
+        LOGGER.trace("Updating trip {}", locationUpdateDto);
+        Location toUpdate = getLocationEntityById(id);
+        Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
+        newLocation.setId(id);
+        newLocation.setTrip(toUpdate.getTrip());
+        newLocation.setParent(toUpdate.getParent());
+        newLocation.setChildren(toUpdate.getChildren());
+        return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
     }
 }
