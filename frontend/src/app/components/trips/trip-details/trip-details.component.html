@@ -9,9 +9,8 @@
           class="icon"
           *ngIf="!tripNoteExists"
           (click)="openNoteView()"
-        >note_add
-        </mat-icon
-        >
+          >note_add
+        </mat-icon>
         <mat-icon
           aria-hidden="false"
           fontIcon="folder_open"
@@ -61,7 +60,9 @@
 
   <div class="map-section">
     <app-maps
-      (addLocation)="addMarker($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)"
+      (addLocation)="
+        addMarker($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
+      "
       [placeLocations]="placeLocations"
     ></app-maps>
   </div>
