@@ -24,14 +24,16 @@ export class LocationUpdateComponent implements OnInit {
   isSubmitting = false;
   errorMessage: string | null = null;
   successMessage: string | null = null;
+  @Input() title!: string;
 
   @Output() updateLocation = new EventEmitter();
+  @Output() close = new EventEmitter();
 
   isDragging = false;
   offsetX = 0;
   offsetY = 0;
   position = { x: 200, y: 200 };
-  height = 430;
+  height = 385;
   readonly onMouseMoveBound = this.onMouseMove.bind(this);
   readonly onMouseUpBound = this.onMouseUp.bind(this);
 
@@ -58,7 +60,7 @@ export class LocationUpdateComponent implements OnInit {
     });
 
     if (this.location.type === LocationType.CITY) {
-      this.height = 350;
+      this.height = 297;
     }
   }
 

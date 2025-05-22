@@ -26,11 +26,10 @@ export class TripUpdateComponent implements OnInit {
   errorMessage: string | null = null;
   successMessage: string | null = null;
 
-  // TODO: Decide whether we want to use routing or an event.
-  // This strongly depends on how update trip is implemented in the list/details view.
   returnPath: string = '/trips/list';
   @Input() loadedFromDetails: boolean = false;
   @Output() updateTrip = new EventEmitter();
+  @Output() close = new EventEmitter();
 
   constructor(
     private fb: FormBuilder,

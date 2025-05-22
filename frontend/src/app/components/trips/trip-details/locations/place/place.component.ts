@@ -76,6 +76,8 @@ export class PlaceComponent implements OnInit {
       this.modalRef = null;
     } else {
       this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
+      this.modalRef.instance.title = this.place.locationName;
       this.modalRef.instance.location = this.place;
       this.modalRef.instance.updateLocation?.subscribe(() => {
         this.placeUpdated.emit();

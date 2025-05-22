@@ -83,6 +83,8 @@ export class CityComponent implements OnInit {
       this.modalRef = null;
     } else {
       this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
+      this.modalRef.instance.title = this.city.city;
       this.modalRef.instance.location = this.city;
       this.modalRef.instance.updateLocation?.subscribe(() => {
         this.cityUpdated.emit();
