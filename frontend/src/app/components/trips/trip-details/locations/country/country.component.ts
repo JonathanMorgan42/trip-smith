@@ -7,6 +7,7 @@ import { LocationDto } from '../../../../../dtos/LocationDto';
 import { CityComponent } from '../city/city.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { DocumentsService } from '../../../../../services/documents.service';
 
 @Component({
   selector: 'app-country',
@@ -21,10 +22,10 @@ export class CountryComponent implements OnInit {
   readonly dialog = inject(MatDialog);
 
   constructor(
-    private trips: TripService,
-    private route: ActivatedRoute,
-    private toastr: ToastrService,
-    private router: Router,
+    private readonly trips: TripService,
+    private readonly route: ActivatedRoute,
+    private readonly toastr: ToastrService,
+    private readonly router: Router,
   ) {}
 
   ngOnInit() {

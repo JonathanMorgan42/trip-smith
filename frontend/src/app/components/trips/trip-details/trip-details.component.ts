@@ -28,6 +28,7 @@ import { LocationDto } from '../../../dtos/LocationDto';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
+import { DocumentsService } from '../../../services/documents.service';
 
 @Component({
   selector: 'app-trip-details',
@@ -76,6 +77,7 @@ export class TripDetailsComponent implements OnInit {
     private toastr: ToastrService,
     private locationService: LocationService,
     private modalService: NgbModal,
+    private documentsService: DocumentsService,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -482,7 +484,8 @@ export class TripDetailsComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
-        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentToTrip(this.trip.id, file),
       },
     });
   }

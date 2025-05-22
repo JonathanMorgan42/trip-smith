@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
@@ -6,6 +6,9 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 import { LocationService } from '../../../../../services/location.service';
 import { ToastrService } from 'ngx-toastr';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-city',
@@ -23,11 +26,13 @@ export class CityComponent implements OnInit {
   @Output() cityUpdated = new EventEmitter<any>();
 
   expanded: boolean = true;
+  readonly dialog = inject(MatDialog);
 
   constructor(
-    private locationService: LocationService,
-    private toastr: ToastrService,
-    private modalService: NgbModal,
+    private readonly locationService: LocationService,
+    private readonly documentsService: DocumentsService,
+    private readonly toastr: ToastrService,
+    private readonly modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {}
@@ -37,8 +42,14 @@ export class CityComponent implements OnInit {
   }
 
   handleDocumentClick() {
-    console.log('Document clicked');
-    // document click logic here
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+      },
+    });
   }
 
   handleFolderClick() {

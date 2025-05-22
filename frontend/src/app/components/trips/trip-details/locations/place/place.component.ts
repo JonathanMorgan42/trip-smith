@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { DocumentsService } from '../../../../../services/documents.service';
 
 @Component({
   selector: 'app-place',
@@ -26,9 +27,10 @@ export class PlaceComponent {
   readonly dialog = inject(MatDialog);
 
   constructor(
-    private locationService: LocationService,
-    private toastr: ToastrService,
-    private modalService: NgbModal,
+    private readonly locationService: LocationService,
+    private readonly documentsService: DocumentsService,
+    private readonly toastr: ToastrService,
+    private readonly modalService: NgbModal,
   ) {}
 
   handleDocumentClick() {
@@ -38,7 +40,7 @@ export class PlaceComponent {
       height: '600px',
       data: {
         uploadFunction: (file: File) =>
-          this.locationService.uploadDocumentForLocation(this.tripId, this.place.id, file),
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
       },
     });
   }
