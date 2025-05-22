@@ -246,6 +246,35 @@ public class LocationServiceImpl implements LocationService {
         newLocation.setTrip(toUpdate.getTrip());
         newLocation.setParent(toUpdate.getParent());
         newLocation.setChildren(toUpdate.getChildren());
+
+        Location parent = toUpdate.getParent();
+        if (parent != null && !datesWithinRange(newLocation.getStartDate(), newLocation.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
+            updateParentDatesAutomatically(newLocation);
+        }
         return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+    }
+
+    private void updateParentDatesAutomatically(Location location) {
+        Location parent = location.getParent();
+        if (parent == null) {
+            return;
+        }
+        LOGGER.trace("Automatically updating dates of {}", parent);
+
+        LocalDate newStart = parent.getStartDate();
+        LocalDate newEnd = parent.getEndDate();
+        if (location.getStartDate().isBefore(parent.getStartDate())) {
+            newStart = location.getStartDate();
+        }
+        if (location.getEndDate().isAfter(parent.getEndDate())) {
+            newEnd = location.getEndDate();
+        }
+
+        if (!newStart.equals(parent.getStartDate()) || !newEnd.equals(parent.getEndDate())) {
+            parent.setStartDate(newStart);
+            parent.setEndDate(newEnd);
+            locationRepository.save(parent);
+            updateParentDatesAutomatically(parent);
+        }
     }
 }

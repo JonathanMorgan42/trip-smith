@@ -411,4 +411,26 @@ public class LocationServiceTest {
         assertNotNull(result);
         assertEquals(result, locationDto);
     }
+
+    @Test
+    public void updateLocation_throwsNotFoundException() {
+        double sampleLatitude = 1;
+        double sampleLongitude = 1;
+        String sampleCountry = "test";
+        String sampleCity = "test";
+        String samplePostalCode = "1";
+        String sampleAddress = "test";
+        String sampleName = "updated";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+        LocationType sampleType = LocationType.PLACE;
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto(sampleName, startDate, endDate, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress,
+                sampleType);
+
+        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> locationService.updateLocation(0L, locationUpdateDto));
+    }
 }

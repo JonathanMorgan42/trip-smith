@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc
@@ -194,5 +196,59 @@ public class TripLocationEndpointTest {
 
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertEquals("[]", responseBody);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateLocationPlace_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2221, 1, 1);
+        LocalDate endDate = LocalDate.of(2225, 5, 5);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto("updated", startDate, endDate, 1.0, 1.0, "test", "test", "1", "test", LocationType.PLACE);
+
+        MvcResult mvcResult =
+            mockMvc.perform(put("/api/v1/locations/-3")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(locationUpdateDto)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location response = objectMapper.readValue(responseBody, Location.class);
+
+        assertEquals("updated", response.getLocationName());
+        assertEquals(startDate, response.getStartDate());
+        assertEquals(endDate, response.getEndDate());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateLocationDates_updatesParents_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2221, 1, 1);
+        LocalDate endDate = LocalDate.of(2225, 5, 5);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto("updated", startDate, endDate, 1.0, 1.0, "test", "test", "1", "test", LocationType.PLACE);
+
+        mockMvc.perform(put("/api/v1/locations/-3")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationUpdateDto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        assertEquals(startDate, response[0].getStartDate());
+        assertEquals(endDate, response[0].getEndDate());
+        assertEquals(startDate, response[0].getChildren().getFirst().getStartDate());
+        assertEquals(endDate, response[0].getChildren().getFirst().getEndDate());
+        assertEquals(startDate, response[0].getChildren().getFirst().getChildren().getFirst().getStartDate());
+        assertEquals(endDate, response[0].getChildren().getFirst().getChildren().getFirst().getEndDate());
     }
 }
