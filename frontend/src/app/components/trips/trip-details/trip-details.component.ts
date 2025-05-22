@@ -29,6 +29,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 import { DocumentsService } from '../../../services/documents.service';
+import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -461,6 +462,7 @@ export class TripDetailsComponent implements OnInit {
       ref.instance.readOnly = this.tripNoteExists && !openEdit;
       ref.instance.name = 'Trip';
       ref.instance.noteParentId = this.trip.id;
+      ref.instance.deleteNote = this.deleteNote;
       ref.instance.saveNote = (note: NoteDto) => {
         return this.trips.setNote(this.trip.id, note);
       };
@@ -478,6 +480,29 @@ export class TripDetailsComponent implements OnInit {
     this.tripNoteExists = exists && content !== null;
     this.tripNotePreview = content;
   }
+
+  deleteNote = () => {
+    console.log('Delete');
+    const ref = this.modalService.open(DeleteConfirmationModalComponent);
+    ref.componentInstance.message = 'Are you sure you want to delete the note of the Trip';
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.trips.setNote(this.trip.id, { content: null }).subscribe({
+          next: value => {
+            this.passTripNotePreview(false, null);
+            if (this.openTripNote) {
+              this.openNoteView();
+            }
+            this.toastr.success('Note was deleted successfully');
+          },
+          error: err => {
+            this.toastr.error('Note was not deleted');
+          },
+        });
+      }
+    });
+  };
 
   openDocumentsPopup() {
     this.dialog.open(DocumentsDialogComponent, {

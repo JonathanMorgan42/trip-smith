@@ -1,3 +1,4 @@
+import { NoteDto } from '../dtos/NoteDto';
 import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { LocationCreateDto } from '../dtos/LocationCreateDto';
@@ -28,6 +29,17 @@ export class LocationService {
     return throwError(() => errorMessage);
   }
 
+  setNote(id: number, note: NoteDto): Observable<NoteDto> {
+    return this.http
+      .put<NoteDto>(`${this.apiUrl}/locations/${id}/note`, note)
+      .pipe(catchError(this.handleError));
+  }
+
+  receiveNote(id: number): Observable<NoteDto> {
+    return this.http
+      .get<NoteDto>(`${this.apiUrl}/locations/${id}/note`)
+      .pipe(catchError(this.handleError));
+  }
   createLocation(
     event: google.maps.MapMouseEvent,
     tripId: number,

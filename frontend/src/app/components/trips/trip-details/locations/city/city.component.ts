@@ -1,10 +1,23 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
-import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { NoteViewComponent } from '../../note-view/note-view.component';
+import { NotePreviewComponent } from '../../note-preview/note-preview.component';
+import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,7 +26,7 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 @Component({
   selector: 'app-city',
   standalone: true,
-  imports: [CommonModule, PlaceComponent],
+  imports: [CommonModule, PlaceComponent, NotePreviewComponent, MatIcon],
   templateUrl: './city.component.html',
   styleUrls: ['./city.component.scss'],
 })
@@ -27,6 +40,9 @@ export class CityComponent implements OnInit {
 
   expanded: boolean = true;
   readonly dialog = inject(MatDialog);
+  openCityNote = false;
+  cityNoteExists = false;
+  cityNotePreview = '';
 
   constructor(
     private readonly locationService: LocationService,
@@ -35,10 +51,21 @@ export class CityComponent implements OnInit {
     private readonly modalService: NgbModal,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.locationService.receiveNote(this.city.id).subscribe({
+      next: value => {
+        this.passCityNotePreview(value.content !== null, value.content);
+      },
+    });
+  }
 
   toggleExpanded(): void {
     this.expanded = !this.expanded;
+  }
+
+  handleNoteClick() {
+    console.log('Document clicked');
+    this.openNoteView();
   }
 
   handleDocumentClick() {
@@ -50,11 +77,6 @@ export class CityComponent implements OnInit {
           this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
       },
     });
-  }
-
-  handleFolderClick() {
-    console.log('Folder clicked');
-    // folder click logic here
   }
 
   deleteCity() {
@@ -85,4 +107,64 @@ export class CityComponent implements OnInit {
   onPlaceUpdated() {
     this.cityUpdated.emit();
   }
+
+  @ViewChild('cityNoteContainer', { read: ViewContainerRef, static: true })
+  cityNoteContainer!: ViewContainerRef;
+
+  openNoteView = (openOnly: boolean = false, openEdit: boolean = false) => {
+    if (!openOnly) {
+      this.openCityNote = !this.openCityNote;
+    } else {
+      this.openCityNote = true;
+      this.cityNoteContainer.clear();
+    }
+    if (!this.openCityNote) {
+      this.cityNoteContainer.clear();
+    } else {
+      const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
+      ref.instance.readOnly = this.cityNoteExists && !openEdit;
+      ref.instance.name = this.city.city || 'City';
+      ref.instance.noteParentId = this.city.id;
+      ref.instance.deleteNote = this.deleteNote;
+      ref.instance.saveNote = (note: NoteDto) => {
+        return this.locationService.setNote(this.city.id, note);
+      };
+      ref.instance.fetchNote = () => {
+        return this.locationService.receiveNote(this.city.id);
+      };
+      ref.instance.close?.subscribe(() => this.openNoteView());
+      ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
+      const rect = document.getElementById(`city-${this.city.id}`).getBoundingClientRect();
+      ref.instance.position = { x: rect.right + 10, y: rect.top };
+    }
+  };
+
+  passCityNotePreview(exists, content) {
+    this.cityNoteExists = exists && content !== null;
+    this.cityNotePreview = content;
+  }
+
+  deleteNote = () => {
+    console.log('Delete');
+    const ref = this.modalService.open(DeleteConfirmationModalComponent);
+    ref.componentInstance.message =
+      'Are you sure you want to delete the note of ' + (this.city.city || 'City');
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.locationService.setNote(this.city.id, { content: null }).subscribe({
+          next: value => {
+            this.passCityNotePreview(false, null);
+            if (this.openCityNote) {
+              this.openNoteView();
+            }
+            this.toastr.success('Note was deleted successfully');
+          },
+          error: err => {
+            this.toastr.error('Note was not deleted');
+          },
+        });
+      }
+    });
+  };
 }

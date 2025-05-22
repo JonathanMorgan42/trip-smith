@@ -52,9 +52,10 @@
 
 .city-actions {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   margin-top: 4px;
   margin-left: 32px;
+  width: 100%;
 }
 
 .action-button {
@@ -94,4 +95,8 @@
   padding: 12px;
   text-align: center;
   font-size: 14px;
+}
+
+.icon {
+  font-size: 22px;
 }
