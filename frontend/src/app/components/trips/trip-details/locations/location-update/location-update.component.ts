@@ -33,7 +33,6 @@ export class LocationUpdateComponent implements OnInit {
   offsetX = 0;
   offsetY = 0;
   position = { x: 200, y: 200 };
-  height = 385;
   readonly onMouseMoveBound = this.onMouseMove.bind(this);
   readonly onMouseUpBound = this.onMouseUp.bind(this);
 
@@ -58,10 +57,6 @@ export class LocationUpdateComponent implements OnInit {
       startDate: this.location.startDate,
       endDate: this.location.endDate,
     });
-
-    if (this.location.type === LocationType.CITY) {
-      this.height = 297;
-    }
   }
 
   onMouseDown(event: MouseEvent): void {
@@ -95,7 +90,6 @@ export class LocationUpdateComponent implements OnInit {
     return {
       left: `${this.position.x}px`,
       top: `${this.position.y}px`,
-      height: `${this.height}px`,
     };
   }
 
