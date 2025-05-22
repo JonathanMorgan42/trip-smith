@@ -239,7 +239,7 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException {
-        LOGGER.trace("Updating trip {}", locationUpdateDto);
+        LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
         Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
         newLocation.setId(id);

@@ -105,7 +105,16 @@ export class LocationUpdateComponent implements OnInit {
       return { dateInvalid: true };
     }
 
-    if (new Date(start) < new Date(Date.now())) {
+    const startDate = new Date(start);
+    const startTrimmed = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate(),
+    );
+    const nowDate = new Date(Date.now());
+    const nowTrimmed = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+
+    if (startTrimmed < nowTrimmed) {
       return { startInPast: true };
     }
     return null;
