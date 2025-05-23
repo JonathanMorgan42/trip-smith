@@ -11,13 +11,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { TripUpdateComponent } from '../trip-update/trip-update.component';
-import { NgIf, NgStyle } from '@angular/common';
+import { NgForOf, NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { LocationService } from '../../../services/location.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NoteViewComponent } from './note-view/note-view.component';
+import { NoteViewComponent } from './notes/note-view/note-view.component';
 import { NoteDto } from '../../../dtos/NoteDto';
-import { NotePreviewComponent } from './note-preview/note-preview.component';
+import { NotePreviewComponent } from './notes/note-preview/note-preview.component';
 import { CountryComponent } from './locations/country/country.component';
 import { LocationDto } from '../../../dtos/LocationDto';
 import { MatIcon } from '@angular/material/icon';
@@ -25,6 +25,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
+import { CityComponent } from './locations/city/city.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -36,6 +37,8 @@ import { MapsComponent } from './maps/maps.component';
     MatIcon,
     NotePreviewComponent,
     MapsComponent,
+    CityComponent,
+    NgForOf,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
@@ -61,6 +64,8 @@ export class TripDetailsComponent implements OnInit {
   openTripNote = false;
   tripNoteExists = false;
   tripNotePreview = '';
+  locations: LocationDto[];
+  tripId: number;
 
   constructor(
     private route: ActivatedRoute,
@@ -71,11 +76,39 @@ export class TripDetailsComponent implements OnInit {
     private modalService: NgbModal,
   ) {}
 
-  private async loadTripLocations(tripId: number) {
-    this.trips.getAllLocationsOfTripById(tripId).subscribe({
-      next: nestedLocations => {
+  ngOnInit() {
+    this.tripId = this.route.snapshot.params['id'];
+    this.fetchTrips();
+    this.loadTripLocations();
+    this.trips.receiveNote(this.tripId).subscribe({
+      next: value => {
+        this.tripNoteExists = value.content !== null;
+        this.tripNotePreview = value.content;
+      },
+      error: err => {
+        this.tripNoteExists = false;
+      },
+    });
+  }
+
+  fetchTrips() {
+    this.trips.getTripById(this.tripId).subscribe({
+      next: trip => {
+        this.trip = trip;
+      },
+      error: err => {
+        this.toastr.error('The trip could not be found');
+        this.router.navigate(['/trips/list']);
+      },
+    });
+  }
+
+  loadTripLocations() {
+    this.trips.getLocations(this.tripId).subscribe({
+      next: locations => {
         try {
-          this.placeLocations = this.extractPlaceLocations(nestedLocations);
+          this.locations = locations;
+          this.placeLocations = this.extractPlaceLocations(locations);
         } catch (error) {
           console.error('Error creating markers:', error);
           this.toastr.error('Failed to display locations on map');
@@ -106,7 +139,7 @@ export class TripDetailsComponent implements OnInit {
     return allPlaceLocations;
   }
 
-  addMarker(
+  createLocation(
     mouseEvent: google.maps.MapMouseEvent,
     startDate: Date,
     endDate: Date,
@@ -131,33 +164,6 @@ export class TripDetailsComponent implements OnInit {
         },
       });
     }
-  }
-
-  ngOnInit() {
-    this.fetchTrips();
-    this.loadTripLocations(this.route.snapshot.params['id']);
-    this.trips.receiveNote(this.route.snapshot.params['id']).subscribe({
-      next: value => {
-        this.tripNoteExists = value.content !== null;
-        this.tripNotePreview = value.content;
-      },
-      error: err => {
-        this.tripNoteExists = false;
-      },
-    });
-  }
-
-  fetchTrips() {
-    const id = this.route.snapshot.params['id'];
-    this.trips.getTripById(id).subscribe({
-      next: trip => {
-        this.trip = trip;
-      },
-      error: err => {
-        this.toastr.error('The trip could not be found');
-        this.router.navigate(['/trips/list']);
-      },
-    });
   }
 
   formatDate(dateInput: Date): string {

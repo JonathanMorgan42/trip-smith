@@ -55,9 +55,9 @@ export class TripService {
     return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`).pipe(catchError(this.handleError));
   }
 
-  getAllLocationsOfTripById(id: number): Observable<LocationDto[]> {
+  getLocations(tripId: number): Observable<LocationDto[]> {
     return this.http
-      .get<LocationDto[]>(`${this.apiUrl}/${id}/locations`)
+      .get<LocationDto[]>(`${this.apiUrl}/${tripId}/locations`)
       .pipe(catchError(this.handleError));
   }
 

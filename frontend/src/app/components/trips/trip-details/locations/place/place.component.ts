@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
-import { NotePreviewComponent } from '../../note-preview/note-preview.component';
-import { NoteViewComponent } from '../../note-view/note-view.component';
+import { NotePreviewComponent } from '../../notes/note-preview/note-preview.component';
+import { NoteViewComponent } from '../../notes/note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
