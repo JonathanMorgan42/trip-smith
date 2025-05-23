@@ -2,6 +2,7 @@ import {
   Component,
   ComponentRef,
   EventEmitter,
+  inject,
   Input,
   OnInit,
   Output,
@@ -15,10 +16,13 @@ import { NoteViewComponent } from '../../note-view/note-view.component';
 import { NotePreviewComponent } from '../../note-preview/note-preview.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 
 @Component({
@@ -31,11 +35,13 @@ import { LocationUpdateComponent } from '../location-update/location-update.comp
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
+  @Input() tripId: number;
   error: string | null = null;
 
   @Output() cityUpdated = new EventEmitter<any>();
 
   expanded: boolean = true;
+  readonly dialog = inject(MatDialog);
   openCityNote = false;
   cityNoteExists = false;
   cityNotePreview = '';
@@ -45,9 +51,10 @@ export class CityComponent implements OnInit {
   isModalOpen = false;
 
   constructor(
-    private locationService: LocationService,
-    private toastr: ToastrService,
-    private modalService: NgbModal,
+    private readonly locationService: LocationService,
+    private readonly documentsService: DocumentsService,
+    private readonly toastr: ToastrService,
+    private readonly modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {
@@ -62,15 +69,20 @@ export class CityComponent implements OnInit {
     this.expanded = !this.expanded;
   }
 
-  handleDocumentClick() {
+  handleNoteClick() {
     console.log('Document clicked');
     this.openNoteView();
-    // document click logic here
   }
 
-  handleFolderClick() {
-    console.log('Folder clicked');
-    // folder click logic here
+  handleDocumentClick() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+      },
+    });
   }
 
   handleEditClick() {

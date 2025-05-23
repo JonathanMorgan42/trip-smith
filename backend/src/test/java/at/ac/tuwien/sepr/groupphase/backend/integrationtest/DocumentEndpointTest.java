@@ -63,7 +63,7 @@ public class DocumentEndpointTest {
         String expectedContent = """
             On sweet plum blossoms
             The sun rises suddenly.
-            Look, a mountain path !""";
+            Look, a mountain path! ~ Matsuo Basho""";
         MockMultipartFile file = new MockMultipartFile(
             "document",                  // form field name
             expectedName,                 // original filename
@@ -99,7 +99,7 @@ public class DocumentEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER")
-    void uploadInvalidDocumentToTrip_shouldReturnBadRequest() throws Exception {
+    void uploadInvalidDocumentToTrip_shouldReturnUnprocessableEntity() throws Exception {
         // Arrange: create a fake invalid file with no content
         MockMultipartFile file = new MockMultipartFile(
             "document",
@@ -117,7 +117,76 @@ public class DocumentEndpointTest {
                 .with(csrf())  // enable CSRF since we're secured
             )
             .andExpect(status().isUnprocessableEntity());
+    }
 
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadDocumentToLocation_shouldReturnCreatedAndCallService() throws Exception {
+        // Arrange: create a fake file
+        String expectedName = "test.txt";
+        String expectedContent = """
+            O snail
+            Climb Mount Fuji,
+            But slowly, slowly! ~ Kobayashi Issa""";
+        MockMultipartFile file = new MockMultipartFile(
+            "document",                  // form field name
+            expectedName,                 // original filename
+            MediaType.TEXT_PLAIN_VALUE,  // content type
+            expectedContent.getBytes()  // file content
+        );
+
+        long tripId = 42L;
+        long locationId = 42L;
+
+        // Act: perform multipart POST
+        mockMvc.perform(multipart("/api/v1/trips/{id}/locations/{locationId}/documents", tripId, locationId)
+                .file(file)
+                .with(csrf())
+            )
+            .andExpect(status().isCreated());
+
+        // Assert: service was called with the same file and trip ID
+        ArgumentCaptor<MockMultipartFile> fileCaptor = ArgumentCaptor.forClass(MockMultipartFile.class);
+        ArgumentCaptor<Long> tripIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<Long> locationIdCaptor = ArgumentCaptor.forClass(Long.class);
+
+
+        verify(documentsService).saveDocument(fileCaptor.capture(), tripIdCaptor.capture(), locationIdCaptor.capture());
+
+        MockMultipartFile capturedFile = fileCaptor.getValue();
+        Long capturedTripId = tripIdCaptor.getValue();
+        Long capturedLocationId = tripIdCaptor.getValue();
+
+        // check the file metadata and content
+        assertThat(capturedFile.getOriginalFilename()).isEqualTo(expectedName);
+        assertThat(capturedFile.getContentType()).isEqualTo(MediaType.TEXT_PLAIN_VALUE);
+        assertThat(new String(capturedFile.getBytes())).isEqualTo(expectedContent);
+        // check the path variable
+        assertThat(capturedTripId).isEqualTo(tripId);
+        assertThat(capturedLocationId).isEqualTo(locationId);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadInvalidDocumentToLocation_shouldReturnUnprocessableEntity() throws Exception {
+        // Arrange: create a fake invalid file with no content
+        MockMultipartFile file = new MockMultipartFile(
+            "document",
+            "",
+            MediaType.TEXT_PLAIN_VALUE,
+            new byte[0]
+        );
+
+        long tripId = 42L;
+        long locationId = 12L;
+
+        doThrow(new ValidationException()).when(documentsService).saveDocument(any(MultipartFile.class), eq(tripId), eq(locationId));
+        mockMvc.perform(multipart("/api/v1/trips/{id}/locations/{locationId}/documents", tripId, locationId)
+                .file(file)
+                .with(csrf())
+            )
+            .andExpect(status().isUnprocessableEntity());
     }
 }
 

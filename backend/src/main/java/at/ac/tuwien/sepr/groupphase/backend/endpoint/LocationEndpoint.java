@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,7 @@ import java.lang.invoke.MethodHandles;
 public class LocationEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final LocationService locationService;
+    private final DocumentsService documentsService;
 
     @GetMapping("/{id}/note")
     @Secured("ROLE_USER")

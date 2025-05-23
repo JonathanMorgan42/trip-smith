@@ -6,7 +6,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
-import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
@@ -49,7 +48,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void setNoteOfLocation_success(){
+    public void setNoteOfLocation_success() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
@@ -75,7 +74,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void setNoteOfLocation_accessDenied_failure(){
+    public void setNoteOfLocation_accessDenied_failure() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
@@ -97,7 +96,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void setNoteOfLocation_locationNotFound_failure(){
+    public void setNoteOfLocation_locationNotFound_failure() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
@@ -117,7 +116,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void getNoteOfLocation_success(){
+    public void getNoteOfLocation_success() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
@@ -143,7 +142,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void getNoteOfLocation_accessDenied_failure(){
+    public void getNoteOfLocation_accessDenied_failure() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
@@ -166,7 +165,7 @@ public class LocationNoteServiceTest {
     }
 
     @Test
-    public void getNoteOfLocation_locationNotFound_failure(){
+    public void getNoteOfLocation_locationNotFound_failure() {
         NoteDto note = new NoteDto("This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);

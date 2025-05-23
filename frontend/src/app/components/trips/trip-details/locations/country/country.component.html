@@ -20,7 +20,7 @@
           </button>
           <button
             class="action-button folder-icon"
-            (click)="$event.stopPropagation(); handleFolderClick()"
+            (click)="$event.stopPropagation(); handleFolderClick(country.id)"
           >
             <mat-icon class="icon">folder_open</mat-icon>
           </button>
@@ -39,6 +39,7 @@
         <app-city
           *ngFor="let city of country.children"
           [city]="city"
+          [tripId]="tripId"
           [places]="city.children"
           (cityUpdated)="onCityUpdated()"
         >

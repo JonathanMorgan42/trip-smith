@@ -8,13 +8,19 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.Map;
 
+
 public class IntegrationTestUtils {
+    private static int counter = 0;
+
     public static String register(int port, TestRestTemplate restTemplate) {
+        counter++;
         Map<String, String> loginBody = Map.of(
-            "email", "test@test.test",
+            "email", ("test@" + counter + "test.test"),
             "password", "!Test123",
             "name", "test"
         );
+
+        System.out.println(counter);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

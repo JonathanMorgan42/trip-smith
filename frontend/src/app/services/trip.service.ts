@@ -65,33 +65,6 @@ export class TripService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
   }
 
-  uploadDocument(id: number, file: File): Observable<{ progress: number; body?: any }> {
-    const url = `${this.apiUrl}/${id}/documents`;
-    const form = new FormData();
-    form.append('document', file, file.name);
-
-    return this.http
-      .post<any>(url, form, {
-        reportProgress: true,
-        observe: 'events',
-      })
-      .pipe(
-        map((event: HttpEvent<any>) => {
-          switch (event.type) {
-            case HttpEventType.Sent:
-              return { progress: 0, complete: false };
-            case HttpEventType.UploadProgress:
-              const pct = Math.round(100 * (event.loaded / (event.total ?? 1)));
-              return { progress: pct, complete: false };
-            case HttpEventType.Response:
-              return { progress: 100, complete: true };
-            default:
-              return { progress: 0, complete: true };
-          }
-        }),
-      );
-  }
-
   setNote(id: number, note: NoteDto): Observable<NoteDto> {
     return this.http
       .put<NoteDto>(`${this.apiUrl}/${id}/note`, note)

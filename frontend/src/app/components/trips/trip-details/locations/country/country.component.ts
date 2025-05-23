@@ -1,4 +1,11 @@
-import { Component, OnInit, QueryList, ViewChildren, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  QueryList,
+  ViewChildren,
+  ViewContainerRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TripService } from '../../../../../services/trip.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,6 +19,9 @@ import { NotePreviewComponent } from '../../note-preview/note-preview.component'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-country',
@@ -22,17 +32,20 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 })
 export class CountryComponent implements OnInit {
   locations: LocationDto[] = [];
+  tripId: number;
+  readonly dialog = inject(MatDialog);
   openCountryNote: boolean[] = [];
   countryNoteExists: boolean[] = [];
   countryNotePreview: string[] = [];
 
   constructor(
-    private trips: TripService,
-    private route: ActivatedRoute,
-    private toastr: ToastrService,
-    private router: Router,
-    private location: LocationService,
-    private modalService: NgbModal,
+    private readonly trips: TripService,
+    private readonly route: ActivatedRoute,
+    private readonly toastr: ToastrService,
+    private readonly router: Router,
+    private readonly location: LocationService,
+    private readonly modalService: NgbModal,
+    private readonly documentsService: DocumentsService,
   ) {}
 
   ngOnInit() {
@@ -40,8 +53,8 @@ export class CountryComponent implements OnInit {
   }
 
   fetchLocations() {
-    const id = this.route.snapshot.params['id'];
-    this.trips.getAllLocationsOfTripById(id).subscribe({
+    this.tripId = this.route.snapshot.params['id'];
+    this.trips.getAllLocationsOfTripById(this.tripId).subscribe({
       next: locations => {
         this.locations = locations;
         this.countryNoteExists = new Array(this.locations.length).fill(false);
@@ -70,9 +83,16 @@ export class CountryComponent implements OnInit {
     this.createOpenNoteView(i)();
   }
 
-  handleFolderClick() {
+  handleFolderClick(countryId: number) {
     console.log('Folder clicked');
-    // folder click logic here
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+      },
+    });
   }
 
   @ViewChildren(`countryNoteContainer`, { read: ViewContainerRef })
