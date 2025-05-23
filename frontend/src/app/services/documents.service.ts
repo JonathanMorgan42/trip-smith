@@ -7,13 +7,15 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class DocumentsService {
+  private readonly apiUrl = this.globals.backendUri + '/documents';
+
   constructor(
     private readonly http: HttpClient,
     private readonly globals: Globals,
   ) {}
 
   uploadDocumentToTrip(id: number, file: File): Observable<{ progress: number; body?: any }> {
-    const url = `${this.globals.backendUri}/trips/${id}/documents`;
+    const url = `${this.apiUrl}/documents/${id}`;
     return this.uploadDocument(url, file);
   }
 
@@ -25,7 +27,7 @@ export class DocumentsService {
     progress: number;
     body?: any;
   }> {
-    const url = `${this.globals.backendUri}/trips/${tripId}/locations/${locationId}/documents`;
+    const url = `${this.apiUrl}/documents/${tripId}/${locationId}`;
     return this.uploadDocument(url, file);
   }
 
