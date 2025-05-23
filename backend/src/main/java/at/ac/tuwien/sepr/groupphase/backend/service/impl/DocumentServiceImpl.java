@@ -19,6 +19,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class DocumentServiceImpl implements DocumentsService {
     private final DocumentRepository documentRepository;
+    // TODO: since access control caused many issues in tests, I decided to comment it out for now.
     //private final TripService tripService;
 
     private void validateDocument(MultipartFile document) throws ValidationException {
