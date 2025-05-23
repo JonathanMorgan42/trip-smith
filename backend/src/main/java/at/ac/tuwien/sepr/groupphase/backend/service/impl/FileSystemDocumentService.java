@@ -55,8 +55,8 @@ public class FileSystemDocumentService implements DocumentsService {
     }
 
     @Override
-    public void saveDocument(MultipartFile document, Long trip, Long locationId) {
-        throw new NotImplementedException();
+    public void saveDocument(MultipartFile document, Long tripId, Long locationId) throws IOException, ValidationException {
+        saveFile(document, rootLocation.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)));
     }
 
     @Override
