@@ -7,7 +7,20 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create
+  servlet:
+    multipart:
+      # maximum size per uploaded file
+      max-file-size: 50MB
+      # maximum size for the entire multipart request
+      max-request-size: 50MB
 
 security:
   jwt:
     secret: 6KatnR3qWaC4z3ZYCguEfu03HDCEGxW+5PMAHjdwWu0P/5/XweomZj4rEs11UKGXLHw2PWXL8lXIoI8j/oeiVw==
+
+
+server:
+  tomcat:
+    # how much of an oversized request to consume before closing;
+    # use -1 for unlimited
+    max-swallow-size: 200MB

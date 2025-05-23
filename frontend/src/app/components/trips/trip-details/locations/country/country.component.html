@@ -28,15 +28,16 @@
   ></app-note-preview>
 </div>
 
-<div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-  <app-city
-    *ngFor="let city of country.children"
-    [city]="city"
-    [places]="city.children"
-    (cityUpdated)="onCityUpdated()"
-  >
-  </app-city>
-</div>
+      <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
+        <app-city
+          *ngFor="let city of country.children"
+          [city]="city"
+          [tripId]="tripId"
+          [places]="city.children"
+          (cityUpdated)="onCityUpdated()"
+        >
+        </app-city>
+      </div>
 
 <div
   class="no-cities ms-3 fst-italic text-muted"

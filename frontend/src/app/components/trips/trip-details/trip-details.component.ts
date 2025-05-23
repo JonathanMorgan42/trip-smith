@@ -23,6 +23,7 @@ import { LocationDto } from '../../../dtos/LocationDto';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.component';
+import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { CityComponent } from './locations/city/city.component';
@@ -74,6 +75,7 @@ export class TripDetailsComponent implements OnInit {
     private toastr: ToastrService,
     private locationService: LocationService,
     private modalService: NgbModal,
+    private documentsService: DocumentsService,
   ) {}
 
   ngOnInit() {
@@ -184,6 +186,7 @@ export class TripDetailsComponent implements OnInit {
     } else {
       this.modalRef = this.container.createComponent(TripUpdateComponent);
       this.modalRef.instance.loadedFromDetails = true;
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
       this.modalRef.instance.updateTrip?.subscribe(() => {
         this.fetchTrips();
         this.isModalOpen = false;
@@ -288,7 +291,8 @@ export class TripDetailsComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
-        uploadFunction: (file: File) => this.trips.uploadDocument(this.trip.id, file),
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentToTrip(this.trip.id, file),
       },
     });
   }

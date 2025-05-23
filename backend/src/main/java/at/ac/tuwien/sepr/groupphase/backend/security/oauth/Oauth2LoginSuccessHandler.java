@@ -28,7 +28,8 @@ public class Oauth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
     private final UserDetailsService userDetailsService;
     private final String frontendRedirectUrl;
 
-    public Oauth2LoginSuccessHandler(JwtTokenizer jwtTokenizer, UserDetailsService userDetailsService, @Value("${app.oauth2.frontend-redirect-url}")String frontendRedirectUrl) {
+    public Oauth2LoginSuccessHandler(JwtTokenizer jwtTokenizer, UserDetailsService userDetailsService,
+                                     @Value("${app.oauth2.frontend-redirect-url}") String frontendRedirectUrl) {
         this.jwtTokenizer = jwtTokenizer;
         this.userDetailsService = userDetailsService;
         this.frontendRedirectUrl = frontendRedirectUrl;
@@ -36,7 +37,8 @@ public class Oauth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
     }
 
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
+        throws IOException, ServletException {
         if (response.isCommitted()) {
             LOGGER.debug("Response has already been committed. Unable to redirect.");
             return;

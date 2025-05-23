@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  inject,
   Input,
   OnChanges,
   Output,
@@ -19,6 +20,9 @@ import { NotePreviewComponent } from '../../notes/note-preview/note-preview.comp
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 
 @Component({
   selector: 'app-country',
@@ -30,6 +34,9 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 export class CountryComponent implements OnChanges {
   @Input()
   country: LocationDto = undefined;
+  @Input()
+  tripId: number;
+  readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
   countryNotePreview: string = '';
@@ -41,6 +48,7 @@ export class CountryComponent implements OnChanges {
     private toastr: ToastrService,
     private location: LocationService,
     private modalService: NgbModal,
+    private readonly documentsService: DocumentsService,
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -61,7 +69,14 @@ export class CountryComponent implements OnChanges {
 
   handleFolderClick() {
     console.log('Folder clicked');
-    // folder click logic here
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.country.id, file),
+      },
+    });
   }
 
   @ViewChild(`countryNoteContainer`, { read: ViewContainerRef })

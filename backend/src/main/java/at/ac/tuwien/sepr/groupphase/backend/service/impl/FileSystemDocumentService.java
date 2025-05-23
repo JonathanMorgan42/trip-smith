@@ -28,8 +28,7 @@ public class FileSystemDocumentService implements DocumentsService {
         this.rootLocation = rootLocation;
     }
 
-    @Override
-    public void saveDocument(MultipartFile document, Long tripId) throws ValidationException, IOException {
+    private void saveFile(MultipartFile document, Path folderPath) throws IOException, ValidationException {
         if (document.isEmpty()) {
             throw new ValidationException("File is empty");
         }
@@ -42,14 +41,17 @@ public class FileSystemDocumentService implements DocumentsService {
 
         String filename = StringUtils.cleanPath(fileName);
 
-        // Resolve against rootLocation to prevent path traversal
-        Path destinationFile = rootLocation.resolve(String.valueOf(tripId)).resolve(filename).normalize();
-        Files.createDirectories(rootLocation.resolve(String.valueOf(tripId)));
+        Path destinationFile = folderPath.resolve(filename).normalize();
+        Files.createDirectories(folderPath);
 
         try (InputStream in = document.getInputStream()) {
             Files.copy(in, destinationFile, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
 
+    @Override
+    public void saveDocument(MultipartFile document, Long tripId) throws ValidationException, IOException {
+        saveFile(document, rootLocation.resolve(String.valueOf(tripId)));
     }
 
     @Override

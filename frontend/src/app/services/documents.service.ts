@@ -1,0 +1,63 @@
+import { map, Observable } from 'rxjs';
+import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http';
+import { Globals } from '../global/globals';
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class DocumentsService {
+  constructor(
+    private readonly http: HttpClient,
+    private readonly globals: Globals,
+  ) {}
+
+  uploadDocumentToTrip(id: number, file: File): Observable<{ progress: number; body?: any }> {
+    const url = `${this.globals.backendUri}/trips/${id}/documents`;
+    return this.uploadDocument(url, file);
+  }
+
+  uploadDocumentForLocation(
+    tripId: number,
+    locationId: number,
+    file: File,
+  ): Observable<{
+    progress: number;
+    body?: any;
+  }> {
+    const url = `${this.globals.backendUri}/trips/${tripId}/locations/${locationId}/documents`;
+    return this.uploadDocument(url, file);
+  }
+
+  private uploadDocument(
+    url: string,
+    file: File,
+  ): Observable<{
+    progress: number;
+    body?: any;
+  }> {
+    const form = new FormData();
+    form.append('document', file, file.name);
+
+    return this.http
+      .post<any>(url, form, {
+        reportProgress: true,
+        observe: 'events',
+      })
+      .pipe(
+        map((event: HttpEvent<any>) => {
+          switch (event.type) {
+            case HttpEventType.Sent:
+              return { progress: 0, complete: false };
+            case HttpEventType.UploadProgress:
+              const pct = Math.round(100 * (event.loaded / (event.total ?? 1)));
+              return { progress: pct, complete: false };
+            case HttpEventType.Response:
+              return { progress: 100, complete: true };
+            default:
+              return { progress: 0, complete: true };
+          }
+        }),
+      );
+  }
+}
