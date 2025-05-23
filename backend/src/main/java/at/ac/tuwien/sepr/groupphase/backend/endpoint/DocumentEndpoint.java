@@ -26,21 +26,21 @@ public class DocumentEndpoint {
 
     private final DocumentsService documentsService;
 
-    @PostMapping(path = "/trip/{id}/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/trips/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocumentToTrip(@PathVariable("id") Long id, @RequestParam("document") MultipartFile document) throws IOException {
         LOGGER.info("POST /api/v1/documents/trips/{}/ Add file with name {} to trip with id {}", id, document.getOriginalFilename(), id);
-        documentsService.saveDocument(document, id);
+        documentsService.saveTripDocument(document, id);
     }
 
-    @PostMapping(path = "/{trip_id}/{location_id}/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/trips/{trip_id}/{location_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocumentToLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId,
                                      @RequestParam("document") MultipartFile document) throws IOException {
         LOGGER.info("POST /api/v1/documents/{}/{}/ Add file with name {} to location with id {}", tripId, locationId,
             document.getOriginalFilename(), locationId);
-        documentsService.saveDocument(document, tripId, locationId);
+        documentsService.saveLocationDocument(document, tripId, locationId);
     }
 }

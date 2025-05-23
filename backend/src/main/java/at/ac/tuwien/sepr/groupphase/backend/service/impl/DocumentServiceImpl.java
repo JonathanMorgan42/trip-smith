@@ -1,0 +1,63 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import jakarta.validation.ValidationException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.NotImplementedException;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+
+@Service
+@Validated
+@RequiredArgsConstructor
+public class DocumentServiceImpl implements DocumentsService {
+    private final DocumentRepository documentRepository;
+
+    private void validateDocument(MultipartFile document) throws ValidationException {
+        if (document.isEmpty()) {
+            throw new ValidationException("File is empty");
+        }
+
+        if (document.getOriginalFilename() == null || document.getOriginalFilename().isBlank()) {
+            throw new ValidationException("File name is empty");
+        }
+    }
+
+    @Override
+    public void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException {
+        validateDocument(document);
+        documentRepository.saveFile(document, "trips/" + tripId);
+    }
+
+    @Override
+    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException {
+        validateDocument(document);
+        documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
+    }
+
+    @Override
+    public MultipartFile getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public MultipartFile getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) {
+        throw new NotImplementedException();
+    }
+
+    @Override
+    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) {
+        throw new NotImplementedException();
+    }
+}

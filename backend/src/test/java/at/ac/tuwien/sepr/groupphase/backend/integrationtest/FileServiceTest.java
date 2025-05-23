@@ -1,15 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.FileSystemDocumentService;
+import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -22,11 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FileServiceTest {
     @TempDir
     Path tempRoot;
-    private FileSystemDocumentService storageService;
+
+    private DocumentServiceImpl storageService;
 
     @BeforeEach
-    void setUp() {
-        storageService = new FileSystemDocumentService(tempRoot);
+    void setUp() throws IOException {
+        storageService = new DocumentServiceImpl(new FileSystemDocumentRepository(tempRoot));
     }
 
     @Test
@@ -44,10 +48,10 @@ public class FileServiceTest {
         Long tripId = 42L;
 
         // when
-        storageService.saveDocument(multipartFile, tripId);
+        storageService.saveTripDocument(multipartFile, tripId);
 
         // then
-        Path expectedDir = tempRoot.resolve(String.valueOf(tripId));
+        Path expectedDir = tempRoot.resolve("trips").resolve(String.valueOf(tripId));
         Path savedFile = expectedDir.resolve(StringUtils.cleanPath(originalFilename));
         assertTrue(Files.exists(savedFile), "File should exist on disk");
 
@@ -75,10 +79,10 @@ public class FileServiceTest {
         Long locationId = 420L;
 
         // when
-        storageService.saveDocument(multipartFile, tripId, locationId);
+        storageService.saveLocationDocument(multipartFile, tripId, locationId);
 
         // then
-        Path expectedDir = tempRoot.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId));
+        Path expectedDir = tempRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId));
         Path savedFile = expectedDir.resolve(StringUtils.cleanPath(originalFilename));
         assertTrue(Files.exists(savedFile), "File should exist on disk");
 
@@ -99,7 +103,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1L),
+            () -> storageService.saveTripDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File is empty", ex.getMessage());
@@ -120,7 +124,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1L),
+            () -> storageService.saveTripDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File name is empty", ex.getMessage());
@@ -141,7 +145,7 @@ public class FileServiceTest {
         // when / then
         ValidationException ex = assertThrows(
             ValidationException.class,
-            () -> storageService.saveDocument(emptyFile, 1L),
+            () -> storageService.saveTripDocument(emptyFile, 1L),
             "Expected ValidationException for empty file"
         );
         assertEquals("File name is empty", ex.getMessage());
