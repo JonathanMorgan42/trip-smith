@@ -59,15 +59,12 @@
   </div>
 
   <div class="map-section">
-    <google-map
-      height="100%"
-      width="100%"
-      [options]="mapOptions"
-      (mapInitialized)="onMapReady($event)"
-      (mapClick)="onMapClick($event)"
-    >
-    </google-map>
-    <gmp-place-autocomplete #search></gmp-place-autocomplete>
+    <app-maps
+      (addLocation)="
+        addMarker($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
+      "
+      [placeLocations]="placeLocations"
+    ></app-maps>
   </div>
 </div>
 
