@@ -77,19 +77,19 @@ public interface TripService {
     NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 
     /**
-     * Returns true if the current user has general access to the provided trip.
+     * Checks if the current user has general access to the provided trip.
      *
      * @param trip Trip for which the access should be checked
-     * @return True if the current user has general access, otherwise false
+     * @throws AccessDeniedException If the current user does not have general access to the trip
      */
-    boolean hasGeneralAccess(Trip trip);
+    void checkGeneralAccess(Trip trip) throws AccessDeniedException;
 
     /**
-     * Returns true if the current user has privileged access to the provided trip.
+     * Checks if the current user has privileged access to the provided trip.
      *
      * @param trip Trip for which the access should be checked
-     * @return True if the current user has privileged access, otherwise false
+     * @throws AccessDeniedException If the current user does not have privileged access to the trip
      */
-    boolean hasPrivilegedAccess(Trip trip);
+    void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
 
 }

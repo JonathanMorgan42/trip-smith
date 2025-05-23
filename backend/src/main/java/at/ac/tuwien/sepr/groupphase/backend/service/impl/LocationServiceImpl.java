@@ -80,9 +80,9 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-        if (!tripService.hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to access this trip");
-        }
+
+        tripService.checkGeneralAccess(trip);
+
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -91,9 +91,9 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-        if (!tripService.hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
-        }
+
+        tripService.checkGeneralAccess(trip);
+
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }

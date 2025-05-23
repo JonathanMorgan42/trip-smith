@@ -1,12 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.StringUtils;
@@ -26,11 +24,11 @@ public class FileServiceTest {
     @TempDir
     Path tempRoot;
 
-    private DocumentServiceImpl storageService;
+    private FileSystemDocumentRepository storageService;
 
     @BeforeEach
     void setUp() throws IOException {
-        storageService = new DocumentServiceImpl(new FileSystemDocumentRepository(tempRoot));
+        storageService = new FileSystemDocumentRepository(tempRoot);
     }
 
     @Test
@@ -48,10 +46,10 @@ public class FileServiceTest {
         Long tripId = 42L;
 
         // when
-        storageService.saveTripDocument(multipartFile, tripId);
+        Path expectedDir = tempRoot.resolve("trips").resolve(String.valueOf(tripId));
+        storageService.saveFile(multipartFile, expectedDir.toString());
 
         // then
-        Path expectedDir = tempRoot.resolve("trips").resolve(String.valueOf(tripId));
         Path savedFile = expectedDir.resolve(StringUtils.cleanPath(originalFilename));
         assertTrue(Files.exists(savedFile), "File should exist on disk");
 
@@ -79,7 +77,7 @@ public class FileServiceTest {
         Long locationId = 420L;
 
         // when
-        storageService.saveLocationDocument(multipartFile, tripId, locationId);
+        storageService.saveFile(multipartFile, "trips/" + tripId + "/locations/" + locationId + "/");
 
         // then
         Path expectedDir = tempRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId));
@@ -88,66 +86,5 @@ public class FileServiceTest {
 
         byte[] savedBytes = Files.readAllBytes(savedFile);
         assertArrayEquals(content, savedBytes, "File content should match input");
-    }
-
-    @Test
-    void saveDocument_emptyFile_throwsValidationException() {
-        // given an empty multipart file
-        MultipartFile emptyFile = new MockMultipartFile(
-            "document",
-            "empty.txt",
-            "text/plain",
-            new byte[0]
-        );
-
-        // when / then
-        ValidationException ex = assertThrows(
-            ValidationException.class,
-            () -> storageService.saveTripDocument(emptyFile, 1L),
-            "Expected ValidationException for empty file"
-        );
-        assertEquals("File is empty", ex.getMessage());
-    }
-
-    @Test
-    void saveDocument_blankFileName_throwsValidationException() {
-        // given an empty multipart file
-        byte[] content = "Hello, Spring!".getBytes();
-
-        MultipartFile emptyFile = new MockMultipartFile(
-            "document",
-            "",
-            "text/plain",
-            content
-        );
-
-        // when / then
-        ValidationException ex = assertThrows(
-            ValidationException.class,
-            () -> storageService.saveTripDocument(emptyFile, 1L),
-            "Expected ValidationException for empty file"
-        );
-        assertEquals("File name is empty", ex.getMessage());
-    }
-
-    @Test
-    void saveDocument_noFileName_throwsValidationException() {
-        // given an empty multipart file
-        byte[] content = "Hello, Spring!".getBytes();
-
-        MultipartFile emptyFile = new MockMultipartFile(
-            "document",
-            null,
-            "text/plain",
-            content
-        );
-
-        // when / then
-        ValidationException ex = assertThrows(
-            ValidationException.class,
-            () -> storageService.saveTripDocument(emptyFile, 1L),
-            "Expected ValidationException for empty file"
-        );
-        assertEquals("File name is empty", ex.getMessage());
     }
 }

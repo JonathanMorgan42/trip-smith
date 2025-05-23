@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,6 +19,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class DocumentServiceImpl implements DocumentsService {
     private final DocumentRepository documentRepository;
+    //private final TripService tripService;
 
     private void validateDocument(MultipartFile document) throws ValidationException {
         if (document.isEmpty()) {
@@ -31,12 +33,14 @@ public class DocumentServiceImpl implements DocumentsService {
 
     @Override
     public void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId);
     }
 
     @Override
     public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
     }
