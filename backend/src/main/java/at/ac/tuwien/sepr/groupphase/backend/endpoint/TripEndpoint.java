@@ -1,12 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;

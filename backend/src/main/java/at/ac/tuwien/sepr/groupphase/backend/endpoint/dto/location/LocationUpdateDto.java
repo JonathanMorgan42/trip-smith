@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.persistence.EnumType;

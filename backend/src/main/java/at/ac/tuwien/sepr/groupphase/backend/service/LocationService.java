@@ -1,10 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user;
 
 import at.ac.tuwien.sepr.groupphase.backend.validation.user.Email;
 import jakarta.validation.constraints.NotBlank;
