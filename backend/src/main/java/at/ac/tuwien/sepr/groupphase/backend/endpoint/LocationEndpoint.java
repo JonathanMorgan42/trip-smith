@@ -22,11 +22,11 @@ import java.lang.invoke.MethodHandles;
 
 @RestController
 @RequestMapping("/api/v1/locations")
+@Secured("ROLE_USER")
 @RequiredArgsConstructor
 public class LocationEndpoint {
     private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final LocationService locationService;
-    private final DocumentsService documentsService;
 
     @GetMapping("/{id}/note")
     @Secured("ROLE_USER")
