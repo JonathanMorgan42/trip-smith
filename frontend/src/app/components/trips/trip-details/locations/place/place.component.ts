@@ -38,7 +38,6 @@ export class PlaceComponent implements OnInit {
 
   @Output() placeUpdated = new EventEmitter<any>();
 
-
   readonly dialog = inject(MatDialog);
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
