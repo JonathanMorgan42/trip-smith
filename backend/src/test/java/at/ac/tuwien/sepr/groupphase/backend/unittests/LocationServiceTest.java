@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationPlaceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
@@ -358,5 +359,78 @@ public class LocationServiceTest {
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> locationService.deleteLocation(0L));
+    }
+
+    @Test
+    public void updateLocationsPlace_success() {
+        long id = -1L;
+        double sampleLatitude = 1;
+        double sampleLongitude = 1;
+        String sampleCountry = "test";
+        String sampleCity = "test";
+        String samplePostalCode = "1";
+        String sampleAddress = "test";
+        String sampleName = "updated";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+        LocationType sampleType = LocationType.PLACE;
+
+        Trip dummyTrip = new Trip();
+
+        Location locationEntity = new Location();
+        locationEntity.setId(id);
+        locationEntity.setLongitude(sampleLongitude);
+        locationEntity.setLatitude(sampleLatitude);
+        locationEntity.setCity(sampleCity);
+        locationEntity.setCountry(sampleCountry);
+        locationEntity.setFormattedAddress(sampleAddress);
+        locationEntity.setPostalCode(samplePostalCode);
+        locationEntity.setLocationName(sampleName);
+        locationEntity.setType(sampleType);
+        locationEntity.setTrip(dummyTrip);
+        locationEntity.setStartDate(startDate);
+        locationEntity.setEndDate(endDate);
+        locationEntity.setParent(null);
+        locationEntity.setChildren(List.of());
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto(sampleName, startDate, endDate, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress,
+                sampleType);
+
+        LocationDto locationDto =
+            new LocationDto(id, -1L, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate,
+                endDate, LocationType.PLACE);
+
+        Mockito.when(locationRepository.findById(id)).thenReturn(Optional.of(locationEntity));
+        Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(locationEntity);
+        Mockito.when(locationRepository.save(locationEntity)).thenReturn(locationEntity);
+        Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+
+        LocationDto result = locationService.updateLocation(id, locationUpdateDto);
+
+        assertNotNull(result);
+        assertEquals(result, locationDto);
+    }
+
+    @Test
+    public void updateLocation_throwsNotFoundException() {
+        double sampleLatitude = 1;
+        double sampleLongitude = 1;
+        String sampleCountry = "test";
+        String sampleCity = "test";
+        String samplePostalCode = "1";
+        String sampleAddress = "test";
+        String sampleName = "updated";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+        LocationType sampleType = LocationType.PLACE;
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto(sampleName, startDate, endDate, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress,
+                sampleType);
+
+        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> locationService.updateLocation(0L, locationUpdateDto));
     }
 }

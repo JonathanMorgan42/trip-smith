@@ -25,15 +25,21 @@
 
       <div class="city-actions">
         <button
+          class="action-button edit-icon"
+          (click)="$event.stopPropagation(); handleEditClick()"
+        >
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </button>
+        <button
           class="action-button document-icon"
-          (click)="$event.stopPropagation(); handleDocumentClick()"
+          (click)="$event.stopPropagation(); handleNoteClick()"
           *ngIf="!cityNoteExists"
         >
           <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
         </button>
         <button
           class="action-button folder-icon"
-          (click)="$event.stopPropagation(); handleFolderClick()"
+          (click)="$event.stopPropagation(); handleDocumentClick()"
         >
           <mat-icon class="icon">folder_open</mat-icon>
         </button>
@@ -70,6 +76,7 @@
     <app-place
       *ngFor="let place of places"
       [place]="place"
+      [tripId]="tripId"
       (placeUpdated)="onPlaceUpdated()"
     ></app-place>
 
@@ -78,3 +85,5 @@
     </div>
   </div>
 </div>
+
+<ng-template #updateContainer></ng-template>

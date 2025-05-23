@@ -56,6 +56,37 @@ public class FileServiceTest {
     }
 
     @Test
+    void saveDocumentForLocation_success() throws Exception {
+        // given
+        String originalFilename = "test.txt";
+        byte[] content = """
+            A piece of green pepper
+              fell
+            off the wooden salad bowl:
+              so what? ~ Richard Brautigan""".getBytes();
+        MultipartFile multipartFile = new MockMultipartFile(
+            "document",
+            originalFilename,
+            "text/plain",
+            content
+        );
+
+        Long tripId = 42L;
+        Long locationId = 420L;
+
+        // when
+        storageService.saveDocument(multipartFile, tripId, locationId);
+
+        // then
+        Path expectedDir = tempRoot.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId));
+        Path savedFile = expectedDir.resolve(StringUtils.cleanPath(originalFilename));
+        assertTrue(Files.exists(savedFile), "File should exist on disk");
+
+        byte[] savedBytes = Files.readAllBytes(savedFile);
+        assertArrayEquals(content, savedBytes, "File content should match input");
+    }
+
+    @Test
     void saveDocument_emptyFile_throwsValidationException() {
         // given an empty multipart file
         MultipartFile emptyFile = new MockMultipartFile(

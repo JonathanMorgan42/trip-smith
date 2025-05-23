@@ -3,9 +3,9 @@ import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { LocationCreateDto } from '../dtos/LocationCreateDto';
 import { LocationDto } from '../dtos/LocationDto';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Globals } from '../global/globals';
-import { Observable, throwError } from 'rxjs';
+import { map, Observable, throwError } from 'rxjs';
 import { LocationType } from '../dtos/LocationType';
 
 @Injectable({
@@ -166,6 +166,12 @@ export class LocationService {
   deleteLocation(id: number): Observable<void> {
     return this.http
       .delete<void>(`${this.apiUrl}/locations/${id}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  updateLocation(id: number, toUpdate: LocationDto): Observable<LocationDto> {
+    return this.http
+      .put<LocationDto>(`${this.apiUrl}/locations/${id}`, toUpdate)
       .pipe(catchError(this.handleError));
   }
 }

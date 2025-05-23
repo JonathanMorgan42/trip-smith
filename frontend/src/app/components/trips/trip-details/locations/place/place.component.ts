@@ -1,9 +1,11 @@
 import {
   Component,
+  ComponentRef,
   EventEmitter,
-  Output,
+  inject,
   Input,
   OnInit,
+  Output,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -17,6 +19,10 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { DocumentsService } from '../../../../../services/documents.service';
+import { LocationUpdateComponent } from '../location-update/location-update.component';
 
 @Component({
   selector: 'app-place',
@@ -27,14 +33,22 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 })
 export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
+  @Input() tripId: number;
   error: string | null = null;
 
   @Output() placeUpdated = new EventEmitter<any>();
 
+  readonly dialog = inject(MatDialog);
+
+  @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
+  isModalOpen = false;
+
   constructor(
-    private locationService: LocationService,
-    private toastr: ToastrService,
-    private modalService: NgbModal,
+    private readonly locationService: LocationService,
+    private readonly documentsService: DocumentsService,
+    private readonly toastr: ToastrService,
+    private readonly modalService: NgbModal,
   ) {}
 
   openPlaceNote = false;
@@ -49,15 +63,44 @@ export class PlaceComponent implements OnInit {
     });
   }
 
-  handleDocumentClick() {
+  handleNoteClick() {
     console.log('Document clicked');
     this.openNoteView();
     // document click logic here
   }
 
-  handleFolderClick() {
-    console.log('Folder clicked');
-    // folder click logic here
+  handleDocumentClick() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
+      },
+    });
+  }
+
+  handleEditClick() {
+    this.toggleModal();
+  }
+
+  toggleModal() {
+    if (this.isModalOpen) {
+      this.container.clear();
+      this.modalRef = null;
+    } else {
+      this.modalRef = this.container.createComponent(LocationUpdateComponent);
+      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
+      this.modalRef.instance.title = this.place.locationName;
+      this.modalRef.instance.location = this.place;
+      this.modalRef.instance.updateLocation?.subscribe(() => {
+        this.placeUpdated.emit();
+        this.isModalOpen = false;
+        this.container.clear();
+        this.modalRef = null;
+      });
+    }
+    this.isModalOpen = !this.isModalOpen;
   }
 
   deletePlace() {

@@ -8,7 +8,7 @@ import java.io.IOException;
 public interface DocumentsService {
     void saveDocument(MultipartFile document, Long trip) throws ValidationException, IOException;
 
-    void saveDocument(MultipartFile document, Long trip, Long locationId);
+    void saveDocument(MultipartFile document, Long tripId, Long locationId) throws IOException, ValidationException;
 
     MultipartFile getDocumentByName(Long tripId, String fileName);
 
