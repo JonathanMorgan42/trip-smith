@@ -15,7 +15,7 @@ export class DocumentsService {
   ) {}
 
   uploadDocumentToTrip(id: number, file: File): Observable<{ progress: number; body?: any }> {
-    const url = `${this.apiUrl}/documents/${id}`;
+    const url = `${this.apiUrl}/trips/${id}`;
     return this.uploadDocument(url, file);
   }
 
@@ -27,7 +27,7 @@ export class DocumentsService {
     progress: number;
     body?: any;
   }> {
-    const url = `${this.apiUrl}/documents/${tripId}/${locationId}`;
+    const url = `${this.apiUrl}/trips/${tripId}/${locationId}`;
     return this.uploadDocument(url, file);
   }
 
