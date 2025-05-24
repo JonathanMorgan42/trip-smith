@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
@@ -28,6 +30,8 @@ public record LocationCreateDto(
     @NotNull(message = "End date must not be null")
     LocalDate endDate,
 
+    @Enumerated(EnumType.STRING)
+    @NotNull
     LocationType type
 ) {
 }
