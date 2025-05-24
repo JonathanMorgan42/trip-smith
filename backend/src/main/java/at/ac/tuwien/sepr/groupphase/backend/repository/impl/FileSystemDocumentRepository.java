@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
+import io.jsonwebtoken.lang.Collections;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.core.io.Resource;
@@ -73,6 +74,11 @@ public class FileSystemDocumentRepository implements DocumentRepository {
     @Override
     public Collection<String> listFiles(String path) {
         File directory = rootLocation.resolve(path).normalize().toFile();
+
+        if (!directory.exists()) {
+            return Collections.of();
+        }
+
         File[] files = directory.listFiles();
 
         if (files == null) {
