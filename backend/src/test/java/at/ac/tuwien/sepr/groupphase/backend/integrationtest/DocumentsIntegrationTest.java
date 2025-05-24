@@ -163,18 +163,22 @@ public class DocumentsIntegrationTest {
     void listDocumentsForTrip_returnsListOfDocumentNames() throws IOException {
         // given
         ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
-        ClassPathResource sample2 = new ClassPathResource("test-files/big_test_picture.jpeg");
-        Long tripId = -3L;
+        ClassPathResource sample2 = new ClassPathResource("test-files/amazing_test_picture_2.jpeg");
+        Long tripId = -10L;
         String token = IntegrationTestUtils.register(port, restTemplate);
 
         uploadDocument(sample1, tripId, null, token);
         uploadDocument(sample2, tripId, null, token);
 
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
         // when
         ResponseEntity<List<String>> resp = restTemplate.exchange(
             "http://localhost:" + port + "/api/v1/documents/trips/{tripId}",
             HttpMethod.GET,
-            null,
+            request,
             new org.springframework.core.ParameterizedTypeReference<>() {
             },
             tripId
@@ -184,7 +188,7 @@ public class DocumentsIntegrationTest {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).containsExactlyInAnyOrder(
             "amazing_test_picture_1.jpeg",
-            "big_test_picture.jpeg"
+            "amazing_test_picture_2.jpeg"
         );
     }
 
@@ -192,7 +196,7 @@ public class DocumentsIntegrationTest {
     void listDocumentsForLocation_returnsListOfDocumentNames() throws IOException {
         // given
         ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
-        ClassPathResource sample2 = new ClassPathResource("test-files/big_test_picture.jpeg");
+        ClassPathResource sample2 = new ClassPathResource("test-files/amazing_test_picture_2.jpeg");
         Long tripId = -4L;
         Long locationId = -2L;
         String token = IntegrationTestUtils.register(port, restTemplate);
@@ -200,11 +204,15 @@ public class DocumentsIntegrationTest {
         uploadDocument(sample1, tripId, locationId, token);
         uploadDocument(sample2, tripId, locationId, token);
 
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
         // when
         ResponseEntity<List<String>> resp = restTemplate.exchange(
             "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
             HttpMethod.GET,
-            null,
+            request,
             new org.springframework.core.ParameterizedTypeReference<>() {
             },
             tripId,
@@ -215,7 +223,7 @@ public class DocumentsIntegrationTest {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).containsExactlyInAnyOrder(
             "amazing_test_picture_1.jpeg",
-            "big_test_picture.jpeg"
+            "amazing_test_picture_2.jpeg"
         );
     }
 
@@ -243,6 +251,66 @@ public class DocumentsIntegrationTest {
             Void.class
         );
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
+
+    @Test
+    void deleteDocumentFromTrip_deletesFileAndReturnsNoContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -5L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<Void> deleteResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}/delete",
+            HttpMethod.PUT,
+            request,
+            Void.class,
+            tripId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(deleteResp.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)))) {
+            assertThat(stream.count()).isEqualTo(0);
+        }
+    }
+
+    @Test
+    void deleteDocumentFromLocation_deletesFileAndReturnsNoContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -6L;
+        Long locationId = -3L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, locationId, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<Void> deleteResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}/delete",
+            HttpMethod.PUT,
+            request,
+            Void.class,
+            tripId,
+            locationId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(deleteResp.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
+            assertThat(stream.count()).isEqualTo(0);
+        }
     }
 
     /**

@@ -32,6 +32,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.when;
@@ -280,5 +281,38 @@ public class DocumentEndpointTest {
 
         // Verify the service was called with the correct IDs
         verify(documentsService).listLocationDocuments(eq(tripId), eq(locationId));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteDocumentFromTrip_shouldReturnNoContentAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(put("/api/v1/documents/trips/{id}/{file_name}/delete", tripId, fileName)
+                .with(csrf()))
+            .andExpect(status().isNoContent());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).deleteTripDocumentByName(eq(tripId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteDocumentFromLocation_shouldReturnNoContentAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        String fileName = "location_doc.txt";
+
+        // Act & Assert
+        mockMvc.perform(put("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}/delete", tripId, locationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isNoContent());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).deleteLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
     }
 }

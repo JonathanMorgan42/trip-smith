@@ -47,6 +47,11 @@ public class FileSystemDocumentRepository implements DocumentRepository {
     }
 
     @Override
+    public void deleteFile(String fileName, String directory) throws IOException {
+        Files.deleteIfExists(rootLocation.resolve(StringUtils.cleanPath(directory)).resolve(StringUtils.cleanPath(fileName)).normalize());
+    }
+
+    @Override
     public Collection<String> listFiles(String path) {
         File directory = rootLocation.resolve(path).normalize().toFile();
         File[] files = directory.listFiles();

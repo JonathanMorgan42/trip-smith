@@ -57,17 +57,20 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) {
-        throw new NotImplementedException();
+    public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        documentRepository.deleteFile(filename, "trips/" + tripId);
     }
 
     @Override
-    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) {
-        throw new NotImplementedException();
+    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
     public List<String> listTripDocuments(@NotNull Long tripId) {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
         return documentRepository.listFiles("trips/" + tripId)
             .stream()
             .sorted()
@@ -76,7 +79,8 @@ public class DocumentServiceImpl implements DocumentsService {
 
     @Override
     public List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) {
-        return documentRepository.listFiles("trips/" + tripId + "locations/" + locationId)
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        return documentRepository.listFiles("trips/" + tripId + "/locations/" + locationId)
             .stream()
             .sorted()
             .toList();

@@ -17,9 +17,9 @@ public interface DocumentsService {
 
     MultipartFile getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName);
 
-    void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename);
+    void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException;
 
-    void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename);
+    void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException;
 
     List<String> listTripDocuments(@NotNull Long tripId);
 

@@ -9,6 +9,7 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -17,7 +18,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.util.Collection;
 import java.util.List;
 
 @RestController
@@ -41,10 +41,27 @@ public class DocumentEndpoint {
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocumentToLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId,
-                                     @RequestParam("document") MultipartFile document) throws IOException {
+                                         @RequestParam("document") MultipartFile document) throws IOException {
         LOGGER.info("POST /api/v1/documents/trips/{}/{}/ Add file with name {} to location with id {}", tripId, locationId,
             document.getOriginalFilename(), locationId);
         documentsService.saveLocationDocument(document, tripId, locationId);
+    }
+
+    @PutMapping(path = "/trips/{id}/{file_name}/delete")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDocumentFromTrip(@PathVariable("id") Long id, @PathVariable("file_name") String fileName) throws IOException {
+        LOGGER.info("PUT /api/v1/documents/trips/{}/{}/delete Delete file with name {} to trip with id {}", id, fileName, fileName, id);
+        documentsService.deleteTripDocumentByName(id, fileName);
+    }
+
+    @PutMapping(path = "/trips/{trip_id}/{location_id}/{file_name}/delete")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId, @PathVariable("file_name") String fileName) throws IOException {
+        LOGGER.info("PUT /api/v1/documents/trips/{}/{}/{}/delete Delete file with name {} from location with id {}", tripId, locationId,
+            fileName, fileName, locationId);
+        documentsService.deleteLocationDocumentByName(tripId, locationId, fileName);
     }
 
     @GetMapping(path = "/trips/{trip_id}")

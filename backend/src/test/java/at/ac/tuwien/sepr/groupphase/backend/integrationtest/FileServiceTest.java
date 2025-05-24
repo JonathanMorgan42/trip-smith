@@ -90,6 +90,21 @@ public class FileServiceTest {
     }
 
     @Test
+    void deleteFile_success() throws IOException {
+        // given
+        String fileName = "to_delete.txt";
+        Path fileToDelete = tempRoot.resolve(fileName);
+        Files.createFile(fileToDelete);
+        assertTrue(Files.exists(fileToDelete));
+
+        // when
+        storageService.deleteFile(fileName, tempRoot.toString());
+
+        // then
+        assertTrue(!Files.exists(fileToDelete));
+    }
+
+    @Test
     void listFiles_success() throws IOException {
         // given
         String dirPath = "test-dir";
