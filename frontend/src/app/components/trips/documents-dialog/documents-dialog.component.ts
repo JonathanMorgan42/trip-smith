@@ -62,7 +62,7 @@ export class DocumentsDialogComponent {
     this.downloadFunction = data.downloadFunction;
     this.listFunction = data.listFunction;
     this.deleteFunction = data.deleteFunction;
-    this.listFiles()
+    this.listFiles();
   }
 
   onDragOver(event: DragEvent) {
@@ -124,8 +124,8 @@ export class DocumentsDialogComponent {
       error: err => {
         this.toast.error(`File download failed with Error: ${err.error}`);
         console.error('Download failed', err);
-      }
-    })
+      },
+    });
   }
 
   listFiles() {
@@ -137,8 +137,8 @@ export class DocumentsDialogComponent {
       error: err => {
         this.toast.error(`Files listed failed with Error: ${err.error}`);
         console.error('List failed', err);
-      }
-    })
+      },
+    });
   }
 
   deleteFile(name: string) {
@@ -150,8 +150,8 @@ export class DocumentsDialogComponent {
       },
       error: err => {
         this.toast.error(`File deletion failed with Error: ${err.error}`);
-      }
-    })
+      },
+    });
   }
 
   private handleFile(file: File) {

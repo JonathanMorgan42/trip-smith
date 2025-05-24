@@ -74,10 +74,14 @@ export class PlaceComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
-        uploadFunction: (file: File) => this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
-        downloadFunction: (file: string) => this.documentsService.downloadDocumentFromLocation(this.tripId, this.place.id, file),
-        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.place.id),
-        deleteFunction: (fileName: string) => this.documentsService.deleteDocumentFromLocation(this.tripId, this.place.id, fileName),
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromLocation(this.tripId, this.place.id, file),
+        listFunction: () =>
+          this.documentsService.listDocumentsForLocation(this.tripId, this.place.id),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteDocumentFromLocation(this.tripId, this.place.id, fileName),
       },
     });
   }
