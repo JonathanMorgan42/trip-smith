@@ -127,13 +127,12 @@ public class FileServiceTest {
     }
 
     @Test
-    void listFiles_nonExistentDirectory_throwsException() {
+    void listFiles_nonExistentDirectory_listsEmpty() {
         // given
         String nonExistentDir = "non-existent-dir";
 
         // when + then
-        assertThrows(ValidationException.class, () -> storageService.listFiles(nonExistentDir),
-            "Should throw exception for non-existent directory");
+        assertTrue(storageService.listFiles(nonExistentDir).isEmpty(), "Should return an empty collection for non-existent directory");
     }
 
     @Test

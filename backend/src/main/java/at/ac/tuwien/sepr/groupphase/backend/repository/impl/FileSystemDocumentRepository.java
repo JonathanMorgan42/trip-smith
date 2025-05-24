@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import io.jsonwebtoken.lang.Collections;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Component;
@@ -14,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +28,8 @@ import java.util.stream.Stream;
 
 @Component
 public class FileSystemDocumentRepository implements DocumentRepository {
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
     private final Path rootLocation;
 
     public FileSystemDocumentRepository() throws IOException {
@@ -39,6 +44,8 @@ public class FileSystemDocumentRepository implements DocumentRepository {
 
     @Override
     public void saveFile(MultipartFile file, String folderPath) throws IOException {
+        LOGGER.debug("Saving file {} for folder {}", file.getOriginalFilename(), folderPath);
+
         String filename = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
         String directory = StringUtils.cleanPath(folderPath);
 
@@ -53,6 +60,8 @@ public class FileSystemDocumentRepository implements DocumentRepository {
 
     @Override
     public Resource readFile(@NotBlank String file, @NotBlank String folderPath) throws IOException {
+        LOGGER.debug("Reading file {} for folder {}", file, folderPath);
+
         String filename = StringUtils.cleanPath(Objects.requireNonNull(file));
         String directory = StringUtils.cleanPath(folderPath);
 
@@ -68,11 +77,13 @@ public class FileSystemDocumentRepository implements DocumentRepository {
 
     @Override
     public void deleteFile(String fileName, String directory) throws IOException {
+        LOGGER.debug("Deleting file {} for folder {}", fileName, directory);
         Files.deleteIfExists(rootLocation.resolve(StringUtils.cleanPath(directory)).resolve(StringUtils.cleanPath(fileName)).normalize());
     }
 
     @Override
     public Collection<String> listFiles(String path) {
+        LOGGER.debug("Listing files for folder {}", path);
         File directory = rootLocation.resolve(path).normalize().toFile();
 
         if (!directory.exists()) {

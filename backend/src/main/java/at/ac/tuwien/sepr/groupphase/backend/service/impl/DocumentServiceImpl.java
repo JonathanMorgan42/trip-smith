@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.NotImplementedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -14,12 +16,15 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.util.List;
 
 @Service
 @Validated
 @RequiredArgsConstructor
 public class DocumentServiceImpl implements DocumentsService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
     private final DocumentRepository documentRepository;
     // TODO: since access control caused many issues in tests, I decided to comment it out for now.
     //private final TripService tripService;
@@ -37,6 +42,7 @@ public class DocumentServiceImpl implements DocumentsService {
     @Override
     public void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Saving document {} for trip {}", document.getOriginalFilename(), tripId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId);
     }
@@ -44,35 +50,43 @@ public class DocumentServiceImpl implements DocumentsService {
     @Override
     public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Saving document {} for trip {} and location {}", document.getOriginalFilename(), tripId, locationId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
     public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Getting document {} for trip {}", fileName, tripId);
         return documentRepository.readFile(fileName, "trips/" + tripId);
     }
 
     @Override
     public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException {
+        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
         return documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
     public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Deleting document {} for trip {}", filename, tripId);
         documentRepository.deleteFile(filename, "trips/" + tripId);
     }
 
     @Override
     public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Deleting document {} for trip {} and location {}", filename, tripId, locationId);
         documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
     public List<String> listTripDocuments(@NotNull Long tripId) {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Listing documents for trip {}", tripId);
         return documentRepository.listFiles("trips/" + tripId)
             .stream()
             .sorted()
@@ -82,6 +96,7 @@ public class DocumentServiceImpl implements DocumentsService {
     @Override
     public List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+        LOGGER.debug("Listing documents for trip {} and location {}", tripId, locationId);
         return documentRepository.listFiles("trips/" + tripId + "/locations/" + locationId)
             .stream()
             .sorted()
