@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.FileSystemDocumentService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,6 +26,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -66,7 +69,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{id}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{id}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -76,10 +79,10 @@ public class DocumentsIntegrationTest {
         //then
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         //verify exactly one file, with same name and same content length
-        try (var stream = Files.list(storageRoot.resolve(String.valueOf(tripId)))) {
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)))) {
             var files = stream.toList();
             assertThat(files).hasSize(1);
-            Path saved = files.get(0);
+            Path saved = files.getFirst();
             assertThat(Files.isRegularFile(saved)).isTrue();
             assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
             assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
@@ -104,7 +107,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -115,10 +118,10 @@ public class DocumentsIntegrationTest {
         //then
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         //verify exactly one file, with same name and same content length
-        try (var stream = Files.list(storageRoot.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
             var files = stream.toList();
             assertThat(files).hasSize(1);
-            Path saved = files.get(0);
+            Path saved = files.getFirst();
             assertThat(Files.isRegularFile(saved)).isTrue();
             assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
             assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
@@ -143,7 +146,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -165,8 +168,8 @@ public class DocumentsIntegrationTest {
     static class TestConfig {
         @Bean
         @Primary
-        DocumentsService documentsService() {
-            return new FileSystemDocumentService(storageRoot);
+        DocumentsService documentsService() throws IOException {
+            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot));
         }
     }
 }

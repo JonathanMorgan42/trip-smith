@@ -1,11 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -80,9 +80,9 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-        if (!tripService.hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to access this trip");
-        }
+
+        tripService.checkGeneralAccess(trip);
+
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -91,9 +91,9 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-        if (!tripService.hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
-        }
+
+        tripService.checkGeneralAccess(trip);
+
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }

@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.TripEndpoint;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.DocumentEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
@@ -29,7 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = TripEndpoint.class)
+@WebMvcTest(controllers = DocumentEndpoint.class)
 @ActiveProfiles({"test", "generateData"})
 public class DocumentEndpointTest {
 
@@ -53,7 +53,7 @@ public class DocumentEndpointTest {
     private SecurityProperties securityProperties;
 
     @InjectMocks
-    private TripEndpoint tripEndpoint;
+    private DocumentEndpoint documentEndpoint;
 
     @Test
     @WithMockUser(roles = "USER")
@@ -74,7 +74,7 @@ public class DocumentEndpointTest {
         long tripId = 42L;
 
         // Act: perform multipart POST
-        mockMvc.perform(multipart("/api/v1/trips/{id}/documents", tripId)
+        mockMvc.perform(multipart("/api/v1/documents/trips/{id}", tripId)
                 .file(file)
                 .with(csrf())  // enable CSRF since we're secured
             )
@@ -84,7 +84,7 @@ public class DocumentEndpointTest {
         ArgumentCaptor<MockMultipartFile> fileCaptor = ArgumentCaptor.forClass(MockMultipartFile.class);
         ArgumentCaptor<Long> idCaptor = ArgumentCaptor.forClass(Long.class);
 
-        verify(documentsService).saveDocument(fileCaptor.capture(), idCaptor.capture());
+        verify(documentsService).saveTripDocument(fileCaptor.capture(), idCaptor.capture());
 
         MockMultipartFile capturedFile = fileCaptor.getValue();
         Long capturedId = idCaptor.getValue();
@@ -110,9 +110,9 @@ public class DocumentEndpointTest {
 
         long tripId = 42L;
 
-        doThrow(new ValidationException()).when(documentsService).saveDocument(any(MultipartFile.class), eq(tripId));
+        doThrow(new ValidationException()).when(documentsService).saveTripDocument(any(MultipartFile.class), eq(tripId));
         // Act: perform multipart POST
-        mockMvc.perform(multipart("/api/v1/trips/{id}/documents", tripId)
+        mockMvc.perform(multipart("/api/v1/documents/trips/{id}", tripId)
                 .file(file)
                 .with(csrf())  // enable CSRF since we're secured
             )
@@ -140,7 +140,7 @@ public class DocumentEndpointTest {
         long locationId = 42L;
 
         // Act: perform multipart POST
-        mockMvc.perform(multipart("/api/v1/trips/{id}/locations/{locationId}/documents", tripId, locationId)
+        mockMvc.perform(multipart("/api/v1/documents/trips/{id}/{locationId}", tripId, locationId)
                 .file(file)
                 .with(csrf())
             )
@@ -152,7 +152,7 @@ public class DocumentEndpointTest {
         ArgumentCaptor<Long> locationIdCaptor = ArgumentCaptor.forClass(Long.class);
 
 
-        verify(documentsService).saveDocument(fileCaptor.capture(), tripIdCaptor.capture(), locationIdCaptor.capture());
+        verify(documentsService).saveLocationDocument(fileCaptor.capture(), tripIdCaptor.capture(), locationIdCaptor.capture());
 
         MockMultipartFile capturedFile = fileCaptor.getValue();
         Long capturedTripId = tripIdCaptor.getValue();
@@ -181,8 +181,8 @@ public class DocumentEndpointTest {
         long tripId = 42L;
         long locationId = 12L;
 
-        doThrow(new ValidationException()).when(documentsService).saveDocument(any(MultipartFile.class), eq(tripId), eq(locationId));
-        mockMvc.perform(multipart("/api/v1/trips/{id}/locations/{locationId}/documents", tripId, locationId)
+        doThrow(new ValidationException()).when(documentsService).saveLocationDocument(any(MultipartFile.class), eq(tripId), eq(locationId));
+        mockMvc.perform(multipart("/api/v1/documents/trips/{id}/{locationId}", tripId, locationId)
                 .file(file)
                 .with(csrf())
             )

@@ -1,10 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

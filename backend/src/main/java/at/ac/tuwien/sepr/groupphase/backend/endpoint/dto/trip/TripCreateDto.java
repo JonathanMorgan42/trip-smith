@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip;
 
 import at.ac.tuwien.sepr.groupphase.backend.validation.trip.ValidDateRange;
 import jakarta.validation.constraints.FutureOrPresent;

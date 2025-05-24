@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,20 +1,21 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import jakarta.validation.ValidationException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
 public interface DocumentsService {
-    void saveDocument(MultipartFile document, Long trip) throws ValidationException, IOException;
+    void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException;
 
-    void saveDocument(MultipartFile document, Long tripId, Long locationId) throws IOException, ValidationException;
+    void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException;
 
-    MultipartFile getDocumentByName(Long tripId, String fileName);
+    MultipartFile getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName);
 
-    MultipartFile getDocumentByName(Long tripId, Long locationId, String fileName);
+    MultipartFile getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName);
 
-    void deleteDocumentByName(Long tripId, String filename);
+    void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename);
 
-    void deleteDocumentByName(Long tripId, Long locationId, String filename);
+    void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename);
 }

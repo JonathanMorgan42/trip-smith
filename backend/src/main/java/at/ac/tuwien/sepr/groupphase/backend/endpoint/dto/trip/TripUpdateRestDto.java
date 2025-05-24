@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip;
 
 import at.ac.tuwien.sepr.groupphase.backend.validation.trip.ValidDateRange;
 import jakarta.validation.constraints.FutureOrPresent;
@@ -9,12 +9,9 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 @ValidDateRange(startDate = "startDate", endDate = "endDate", message = "Start date must be before end date")
-public record TripUpdateDto(
-    @NotNull(message = "ID cannot be null")
-    Long id,
-
+public record TripUpdateRestDto(
+    @NotNull(message = "Name cannot be null")
     @NotBlank(message = "Trip name must not be empty")
-    @NotNull(message = "Trip name must not be null")
     @Size(max = 100, message = "Trip name must not exceed 100 characters")
     String name,
 
