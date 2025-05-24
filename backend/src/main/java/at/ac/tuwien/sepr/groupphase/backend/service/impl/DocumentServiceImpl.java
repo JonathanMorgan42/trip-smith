@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
-import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 @Service
 @Validated
@@ -64,5 +64,21 @@ public class DocumentServiceImpl implements DocumentsService {
     @Override
     public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) {
         throw new NotImplementedException();
+    }
+
+    @Override
+    public List<String> listTripDocuments(@NotNull Long tripId) {
+        return documentRepository.listFiles("trips/" + tripId)
+            .stream()
+            .sorted()
+            .toList();
+    }
+
+    @Override
+    public List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) {
+        return documentRepository.listFiles("trips/" + tripId + "locations/" + locationId)
+            .stream()
+            .sorted()
+            .toList();
     }
 }

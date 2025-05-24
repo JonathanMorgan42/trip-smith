@@ -29,6 +29,7 @@ import org.springframework.util.MultiValueMap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -158,6 +159,91 @@ public class DocumentsIntegrationTest {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
+    @Test
+    void listDocumentsForTrip_returnsListOfDocumentNames() throws IOException {
+        // given
+        ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        ClassPathResource sample2 = new ClassPathResource("test-files/big_test_picture.jpeg");
+        Long tripId = -3L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        uploadDocument(sample1, tripId, null, token);
+        uploadDocument(sample2, tripId, null, token);
+
+        // when
+        ResponseEntity<List<String>> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}",
+            HttpMethod.GET,
+            null,
+            new org.springframework.core.ParameterizedTypeReference<>() {
+            },
+            tripId
+        );
+
+        // then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsExactlyInAnyOrder(
+            "amazing_test_picture_1.jpeg",
+            "big_test_picture.jpeg"
+        );
+    }
+
+    @Test
+    void listDocumentsForLocation_returnsListOfDocumentNames() throws IOException {
+        // given
+        ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        ClassPathResource sample2 = new ClassPathResource("test-files/big_test_picture.jpeg");
+        Long tripId = -4L;
+        Long locationId = -2L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        uploadDocument(sample1, tripId, locationId, token);
+        uploadDocument(sample2, tripId, locationId, token);
+
+        // when
+        ResponseEntity<List<String>> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
+            HttpMethod.GET,
+            null,
+            new org.springframework.core.ParameterizedTypeReference<>() {
+            },
+            tripId,
+            locationId
+        );
+
+        // then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsExactlyInAnyOrder(
+            "amazing_test_picture_1.jpeg",
+            "big_test_picture.jpeg"
+        );
+    }
+
+    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("document", document);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.setBearerAuth(token);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "http://localhost:" + port + "/api/v1/documents/trips/";
+        if (locationId != null) {
+            url += tripId + "/" + locationId;
+        } else {
+            url += tripId;
+        }
+
+        ResponseEntity<Void> resp = restTemplate.exchange(
+            url,
+            HttpMethod.POST,
+            request,
+            Void.class
+        );
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
 
     /**
      * It constructs the real DocumentService with @TempDir path.

@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Collection;
+import java.util.List;
 
 public interface DocumentsService {
     void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException;
@@ -18,4 +20,8 @@ public interface DocumentsService {
     void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename);
 
     void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename);
+
+    List<String> listTripDocuments(@NotNull Long tripId);
+
+    List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId);
 }

@@ -1,17 +1,22 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
+import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Component
 public class FileSystemDocumentRepository implements DocumentRepository {
@@ -39,5 +44,20 @@ public class FileSystemDocumentRepository implements DocumentRepository {
         try (InputStream in = file.getInputStream()) {
             Files.copy(in, filePath, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    @Override
+    public Collection<String> listFiles(String path) {
+        File directory = rootLocation.resolve(path).normalize().toFile();
+        File[] files = directory.listFiles();
+
+        if (files == null) {
+            throw new ValidationException("Path '" + path + "' is not a directory");
+        }
+
+        return Stream.of(Objects.requireNonNull(directory.listFiles()))
+            .filter(file -> !file.isDirectory())
+            .map(File::getName)
+            .collect(Collectors.toSet());
     }
 }

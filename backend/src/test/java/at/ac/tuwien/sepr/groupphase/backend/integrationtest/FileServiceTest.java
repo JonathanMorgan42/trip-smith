@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -86,5 +87,48 @@ public class FileServiceTest {
 
         byte[] savedBytes = Files.readAllBytes(savedFile);
         assertArrayEquals(content, savedBytes, "File content should match input");
+    }
+
+    @Test
+    void listFiles_success() throws IOException {
+        // given
+        String dirPath = "test-dir";
+        Path testDir = tempRoot.resolve(dirPath);
+        Files.createDirectories(testDir);
+        Files.createFile(testDir.resolve("file1.txt"));
+        Files.createFile(testDir.resolve("file2.jpg"));
+        Files.createDirectories(testDir.resolve("subdir")); // Create a sub directory, which should be ignored by listFiles
+
+        // when
+        Collection<String> files = storageService.listFiles(dirPath);
+
+        // then
+        assertEquals(2, files.size(), "Should find two files");
+        assertTrue(files.contains("file1.txt"), "Should contain file1.txt");
+        assertTrue(files.contains("file2.jpg"), "Should contain file2.jpg");
+    }
+
+    @Test
+    void listFiles_nonExistentDirectory_throwsException() {
+        // given
+        String nonExistentDir = "non-existent-dir";
+
+        // when + then
+        assertThrows(ValidationException.class, () -> storageService.listFiles(nonExistentDir),
+            "Should throw exception for non-existent directory");
+    }
+
+    @Test
+    void listFiles_emptyDirectory_returnsEmptyCollection() throws IOException {
+        // given
+        String emptyDir = "empty-dir";
+        Path emptyDirPath = tempRoot.resolve(emptyDir);
+        Files.createDirectories(emptyDirPath);
+
+        // when
+        Collection<String> files = storageService.listFiles(emptyDir);
+
+        // then
+        assertTrue(files.isEmpty(), "Should return an empty collection for an empty directory");
     }
 }
