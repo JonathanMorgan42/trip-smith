@@ -37,21 +37,11 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
 })
 export class DocumentsDialogComponent {
-  docs = [
-    'test1.pdf',
-    'test2.txt',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-  ];
+  docs: string[] | null = null;
 
   @Input() title = 'Documents of Trip';
   @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
+  @Input() listFunction: () => Observable<string[]>;
   @Output()
   download = new EventEmitter<string>();
   @Output() delete = new EventEmitter<string>();
@@ -66,6 +56,8 @@ export class DocumentsDialogComponent {
     private readonly toast: ToastrService,
   ) {
     this.uploadFunction = data.uploadFunction;
+    this.listFunction = data.listFunction;
+    this.listFiles()
   }
 
   onDragOver(event: DragEvent) {
@@ -105,6 +97,7 @@ export class DocumentsDialogComponent {
         if (event.complete) {
           this.uploadProgress = undefined;
           this.selectedFile = undefined;
+          this.listFiles();
           this.toast.success('File Uploaded successfully');
         }
       },
@@ -114,6 +107,19 @@ export class DocumentsDialogComponent {
         console.error('Upload failed', err);
       },
     });
+  }
+
+  listFiles() {
+    this.listFunction().subscribe({
+      next: files => {
+        this.docs = files;
+        console.log('Files listed successfully', files);
+      },
+      error: err => {
+        this.toast.error(`Files listed failed with Error: ${err.error}`);
+        console.error('List failed', err);
+      }
+    })
   }
 
   private handleFile(file: File) {

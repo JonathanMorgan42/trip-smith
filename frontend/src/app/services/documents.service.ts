@@ -31,6 +31,14 @@ export class DocumentsService {
     return this.uploadDocument(url, file);
   }
 
+  listDocumentsForTrip(id: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${id}`);
+  }
+
+  listDocumentsForLocation(tripId: number, locationId: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${locationId}`);
+  }
+
   private uploadDocument(
     url: string,
     file: File,

@@ -287,6 +287,7 @@ export class TripDetailsComponent implements OnInit {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentToTrip(this.trip.id, file),
+        listFunction: () => this.documentsService.listDocumentsForTrip(this.trip.id),
       },
     });
   }

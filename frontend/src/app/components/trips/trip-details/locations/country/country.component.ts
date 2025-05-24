@@ -91,6 +91,7 @@ export class CountryComponent implements OnInit {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, countryId)
       },
     });
   }
