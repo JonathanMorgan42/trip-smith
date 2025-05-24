@@ -275,7 +275,9 @@ public class LocationServiceImpl implements LocationService {
             updateParentDatesAutomatically(newLocation);
             updateParentDatesAutomatically(parent);
             locationRepository.save(parent);
-            locationRepository.save(parent.getParent());
+            if (parent.getParent() != null) {
+                locationRepository.save(parent.getParent());
+            }
         }
         return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
     }
