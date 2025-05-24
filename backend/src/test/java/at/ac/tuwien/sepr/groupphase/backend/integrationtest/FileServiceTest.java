@@ -1,10 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.core.io.Resource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.StringUtils;
@@ -15,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -145,5 +148,32 @@ public class FileServiceTest {
 
         // then
         assertTrue(files.isEmpty(), "Should return an empty collection for an empty directory");
+    }
+
+    @Test
+    void readFile_success() throws IOException {
+        // given
+        String fileName = "read_this.txt";
+        String content = "File content for reading";
+        Path filePath = tempRoot.resolve(fileName);
+        Files.write(filePath, content.getBytes());
+
+        // when
+        Resource resource = storageService.readFile(fileName, tempRoot.toString());
+
+        // then
+        assertThat(resource).isNotNull();
+        assertThat(resource.contentLength()).isEqualTo(content.length());
+        assertThat(new String(resource.getInputStream().readAllBytes())).isEqualTo(content);
+    }
+
+    @Test
+    void readFile_nonExistentFile_throwsException() {
+        // given
+        String nonExistentFile = "missing.txt";
+
+        // when + then
+        assertThrows(NotFoundException.class, () -> storageService.readFile(nonExistentFile, tempRoot.toString()),
+            "Should throw exception for non-existent file");
     }
 }

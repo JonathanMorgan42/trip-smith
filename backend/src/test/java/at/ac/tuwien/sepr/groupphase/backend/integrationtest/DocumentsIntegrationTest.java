@@ -313,6 +313,66 @@ public class DocumentsIntegrationTest {
         }
     }
 
+    @Test
+    void downloadDocumentFromTrip_returnsFileContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -11L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<byte[]> downloadResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}/download",
+            HttpMethod.GET,
+            request,
+            byte[].class,
+            tripId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(downloadResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloadResp.getBody()).isNotEmpty();
+        assertThat(downloadResp.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_JPEG);
+        assertThat(downloadResp.getHeaders().getContentLength()).isEqualTo(sample.contentLength());
+    }
+
+    @Test
+    void downloadDocumentFromLocation_returnsFileContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -12L;
+        Long locationId = -5L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, locationId, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<byte[]> downloadResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}/download",
+            HttpMethod.GET,
+            request,
+            byte[].class,
+            tripId,
+            locationId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(downloadResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloadResp.getBody()).isNotEmpty();
+        assertThat(downloadResp.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_JPEG);
+        assertThat(downloadResp.getHeaders().getContentLength()).isEqualTo(sample.contentLength());
+    }
+
     /**
      * It constructs the real DocumentService with @TempDir path.
      * All other beans

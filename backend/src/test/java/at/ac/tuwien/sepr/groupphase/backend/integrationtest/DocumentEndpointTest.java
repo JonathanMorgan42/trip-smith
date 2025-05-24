@@ -305,7 +305,7 @@ public class DocumentEndpointTest {
         // Arrange
         long tripId = 42L;
         long locationId = 12L;
-        String fileName = "location_doc.txt";
+        String fileName = "test.txt";
 
         // Act & Assert
         mockMvc.perform(put("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}/delete", tripId, locationId, fileName)
@@ -314,5 +314,38 @@ public class DocumentEndpointTest {
 
         // Verify the service was called with the correct IDs
         verify(documentsService).deleteLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void downloadDocumentFromTrip_shouldReturnOkAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{file_name}/download", tripId, fileName)
+                .with(csrf()))
+            .andExpect(status().isOk());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).getTripDocumentByName(eq(tripId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void downloadDocumentFromLocation_shouldReturnOkAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}/download", tripId, locationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isOk());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).getLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
     }
 }

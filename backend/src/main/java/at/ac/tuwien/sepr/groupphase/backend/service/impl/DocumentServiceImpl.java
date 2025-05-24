@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.NotImplementedException;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,13 +49,13 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public MultipartFile getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) {
-        throw new NotImplementedException();
+    public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException {
+        return documentRepository.readFile(fileName, "trips/" + tripId);
     }
 
     @Override
-    public MultipartFile getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) {
-        throw new NotImplementedException();
+    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException {
+        return documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override

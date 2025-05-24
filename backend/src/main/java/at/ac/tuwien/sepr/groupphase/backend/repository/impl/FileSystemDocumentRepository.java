@@ -1,7 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import jakarta.validation.ValidationException;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,6 +48,21 @@ public class FileSystemDocumentRepository implements DocumentRepository {
         try (InputStream in = file.getInputStream()) {
             Files.copy(in, filePath, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    @Override
+    public Resource readFile(@NotBlank String file, @NotBlank String folderPath) throws IOException {
+        String filename = StringUtils.cleanPath(Objects.requireNonNull(file));
+        String directory = StringUtils.cleanPath(folderPath);
+
+        Path directoryPath = rootLocation.resolve(directory).normalize();
+        Path filePath = directoryPath.resolve(filename).normalize();
+
+        if (!Files.exists(filePath)) {
+            throw new NotFoundException("File not found");
+        }
+
+        return new UrlResource(filePath.toUri());
     }
 
     @Override
