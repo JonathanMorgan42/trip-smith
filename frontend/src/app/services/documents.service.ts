@@ -39,6 +39,14 @@ export class DocumentsService {
     return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${locationId}`);
   }
 
+  deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/trips/${id}/${fileName}/delete`, {});
+  }
+
+  deleteDocumentFromLocation(tripId: number, locationId: number, fileName: string): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}/delete`, {});
+  }
+
   private uploadDocument(
     url: string,
     file: File,

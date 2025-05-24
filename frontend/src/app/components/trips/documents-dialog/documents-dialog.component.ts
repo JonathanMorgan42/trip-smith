@@ -42,6 +42,7 @@ export class DocumentsDialogComponent {
   @Input() title = 'Documents of Trip';
   @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
   @Input() listFunction: () => Observable<string[]>;
+  @Input() deleteFunction: (fileName: string) => Observable<void>;
   @Output()
   download = new EventEmitter<string>();
   @Output() delete = new EventEmitter<string>();
@@ -57,6 +58,7 @@ export class DocumentsDialogComponent {
   ) {
     this.uploadFunction = data.uploadFunction;
     this.listFunction = data.listFunction;
+    this.deleteFunction = data.deleteFunction;
     this.listFiles()
   }
 
@@ -118,6 +120,19 @@ export class DocumentsDialogComponent {
       error: err => {
         this.toast.error(`Files listed failed with Error: ${err.error}`);
         console.error('List failed', err);
+      }
+    })
+  }
+
+  deleteFile(name: string) {
+    this.deleteFunction(name).subscribe({
+      next: () => {
+        this.delete.emit(name);
+        this.listFiles();
+        this.toast.success('File deleted successfully');
+      },
+      error: err => {
+        this.toast.error(`File deletion failed with Error: ${err.error}`);
       }
     })
   }

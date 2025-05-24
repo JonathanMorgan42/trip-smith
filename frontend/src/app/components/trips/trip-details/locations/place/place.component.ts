@@ -76,7 +76,8 @@ export class PlaceComponent implements OnInit {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
-        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.place.id)
+        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.place.id),
+        deleteFunction: (fileName: string) => this.documentsService.deleteDocumentFromLocation(this.tripId, this.place.id, fileName),
       },
     });
   }
