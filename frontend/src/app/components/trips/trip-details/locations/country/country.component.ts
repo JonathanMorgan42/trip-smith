@@ -89,8 +89,8 @@ export class CountryComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
-        uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+        uploadFunction: (file: File) => this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+        downloadFunction: (file: string) => this.documentsService.downloadDocumentFromLocation(this.tripId, countryId, file),
         listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, countryId),
         deleteFunction: (fileName: string) => this.documentsService.deleteDocumentFromLocation(this.tripId, countryId, fileName)
       },

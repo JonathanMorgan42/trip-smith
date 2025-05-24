@@ -19,6 +19,7 @@ import { NgForOf, NgIf } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { Observable } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import { saveAs } from 'file-saver';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -41,6 +42,7 @@ export class DocumentsDialogComponent {
 
   @Input() title = 'Documents of Trip';
   @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
+  @Input() downloadFunction: (fileName: string) => Observable<Blob>;
   @Input() listFunction: () => Observable<string[]>;
   @Input() deleteFunction: (fileName: string) => Observable<void>;
   @Output()
@@ -57,6 +59,7 @@ export class DocumentsDialogComponent {
     private readonly toast: ToastrService,
   ) {
     this.uploadFunction = data.uploadFunction;
+    this.downloadFunction = data.downloadFunction;
     this.listFunction = data.listFunction;
     this.deleteFunction = data.deleteFunction;
     this.listFiles()
@@ -109,6 +112,20 @@ export class DocumentsDialogComponent {
         console.error('Upload failed', err);
       },
     });
+  }
+
+  downloadFile(name: string) {
+    this.downloadFunction(name).subscribe({
+      next: blob => {
+        saveAs(blob, name);
+        this.download.emit(name);
+        this.toast.success('File downloaded successfully');
+      },
+      error: err => {
+        this.toast.error(`File download failed with Error: ${err.error}`);
+        console.error('Download failed', err);
+      }
+    })
   }
 
   listFiles() {

@@ -31,6 +31,16 @@ export class DocumentsService {
     return this.uploadDocument(url, file);
   }
 
+  downloadDocumentFromTrip(id: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${id}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
+  downloadDocumentFromLocation(tripId: number, locationId: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${tripId}/${locationId}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
   listDocumentsForTrip(id: number): Observable<string[]> {
     return this.http.get<any>(`${this.apiUrl}/trips/${id}`);
   }
@@ -77,5 +87,11 @@ export class DocumentsService {
           }
         }),
       );
+  }
+
+  private downloadDocument(url: string): Observable<Blob> {
+    return this.http.get(url, {
+      responseType: 'blob',
+    });
   }
 }

@@ -79,8 +79,8 @@ export class CityComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
-        uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+        uploadFunction: (file: File) => this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+        downloadFunction: (file: string) => this.documentsService.downloadDocumentFromLocation(this.tripId, this.city.id, file),
         listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.city.id),
         deleteFunction: (fileName: string) => this.documentsService.deleteDocumentFromLocation(this.tripId, this.city.id, fileName)
       },
