@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
-import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -267,8 +266,8 @@ public class DocumentsIntegrationTest {
 
         // when
         ResponseEntity<Void> deleteResp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}/delete",
-            HttpMethod.PUT,
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}",
+            HttpMethod.DELETE,
             request,
             Void.class,
             tripId,
@@ -297,8 +296,8 @@ public class DocumentsIntegrationTest {
 
         // when
         ResponseEntity<Void> deleteResp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}/delete",
-            HttpMethod.PUT,
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}",
+            HttpMethod.DELETE,
             request,
             Void.class,
             tripId,

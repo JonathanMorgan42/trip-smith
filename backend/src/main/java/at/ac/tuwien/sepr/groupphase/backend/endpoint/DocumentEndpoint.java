@@ -4,14 +4,13 @@ import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -21,8 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
@@ -68,7 +65,7 @@ public class DocumentEndpoint {
         return documentsService.getLocationDocumentByName(tripId, locationId, filename);
     }
 
-    @PutMapping(path = "/trips/{id}/{file_name}/delete")
+    @DeleteMapping(path = "/trips/{id}/{file_name}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDocumentFromTrip(@PathVariable("id") Long id, @PathVariable("file_name") String fileName) throws IOException {
@@ -76,7 +73,7 @@ public class DocumentEndpoint {
         documentsService.deleteTripDocumentByName(id, fileName);
     }
 
-    @PutMapping(path = "/trips/{trip_id}/{location_id}/{file_name}/delete")
+    @DeleteMapping(path = "/trips/{trip_id}/{location_id}/{file_name}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId, @PathVariable("file_name") String fileName) throws IOException {

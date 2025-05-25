@@ -30,9 +30,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.mockito.Mockito.when;
@@ -291,7 +291,7 @@ public class DocumentEndpointTest {
         String fileName = "test.txt";
 
         // Act & Assert
-        mockMvc.perform(put("/api/v1/documents/trips/{id}/{file_name}/delete", tripId, fileName)
+        mockMvc.perform(delete("/api/v1/documents/trips/{id}/{file_name}", tripId, fileName)
                 .with(csrf()))
             .andExpect(status().isNoContent());
 
@@ -308,7 +308,7 @@ public class DocumentEndpointTest {
         String fileName = "test.txt";
 
         // Act & Assert
-        mockMvc.perform(put("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}/delete", tripId, locationId, fileName)
+        mockMvc.perform(delete("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}", tripId, locationId, fileName)
                 .with(csrf()))
             .andExpect(status().isNoContent());
 
