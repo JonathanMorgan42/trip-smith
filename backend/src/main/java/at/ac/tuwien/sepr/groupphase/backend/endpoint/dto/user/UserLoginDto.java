@@ -17,7 +17,6 @@ public class UserLoginDto {
     @Email
     private String email;
 
-    @NotNull(message = "Password must not be null")
     @NotBlank(message = "Password must not be empty")
     @Size(min = 1, max = 255, message = "Password length must be between 1 and 255 characters")
     private String password;
