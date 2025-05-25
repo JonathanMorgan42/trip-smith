@@ -4,7 +4,11 @@
 </div>
 <mat-dialog-content class="mat-typography">
   <div class="content">
-    <ul class="item-list">
+    <div class="spinner-border" role="status" *ngIf="!loaded"></div>
+
+    <div class="text-muted" *ngIf="loaded && docs.length === 0">No documents available</div>
+
+    <ul class="item-list" *ngIf="loaded && docs?.length > 0">
       <li *ngFor="let doc of docs" class="item">
         <span class="item-text">{{ doc }}</span>
         <div class="actions">

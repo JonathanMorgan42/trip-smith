@@ -20,6 +20,8 @@ import { MatIcon } from '@angular/material/icon';
 import { Observable } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { saveAs } from 'file-saver';
+import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -38,7 +40,8 @@ import { saveAs } from 'file-saver';
   standalone: true,
 })
 export class DocumentsDialogComponent {
-  docs: string[] | null = null;
+  docs: string[] = null;
+  loaded: boolean = false;
 
   @Input() title = 'Documents of Trip';
   @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
@@ -53,6 +56,7 @@ export class DocumentsDialogComponent {
   constructor(
     @Inject(MAT_DIALOG_DATA) data: any,
     private readonly toast: ToastrService,
+    private modalService: NgbModal,
   ) {
     this.uploadFunction = data.uploadFunction;
     this.downloadFunction = data.downloadFunction;
@@ -124,12 +128,15 @@ export class DocumentsDialogComponent {
   }
 
   listFiles() {
+    this.loaded = false;
     this.listFunction().subscribe({
       next: files => {
         this.docs = files;
+        this.loaded = true;
         console.log('Files listed successfully', files);
       },
       error: err => {
+        this.loaded = true;
         this.toast.error(`Files listed failed with Error: ${err.error}`);
         console.error('List failed', err);
       },
@@ -137,14 +144,21 @@ export class DocumentsDialogComponent {
   }
 
   deleteFile(name: string) {
-    this.deleteFunction(name).subscribe({
-      next: () => {
-        this.listFiles();
-        this.toast.success('File deleted successfully');
-      },
-      error: err => {
-        this.toast.error(`File deletion failed with Error: ${err.error}`);
-      },
+    const ref = this.modalService.open(DeleteConfirmationModalComponent);
+    ref.componentInstance.message = 'Are you sure you want to delete this document?';
+
+    ref.result.then(result => {
+      if (result === 'delete') {
+        this.deleteFunction(name).subscribe({
+          next: () => {
+            this.listFiles();
+            this.toast.success('File deleted successfully');
+          },
+          error: err => {
+            this.toast.error(`File deletion failed with Error: ${err.error}`);
+          },
+        });
+      }
     });
   }
 
