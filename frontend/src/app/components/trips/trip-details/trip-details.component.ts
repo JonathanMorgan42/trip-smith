@@ -26,7 +26,6 @@ import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.c
 import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
-import { CityComponent } from './locations/city/city.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -38,7 +37,6 @@ import { CityComponent } from './locations/city/city.component';
     MatIcon,
     NotePreviewComponent,
     MapsComponent,
-    CityComponent,
     NgForOf,
   ],
   templateUrl: './trip-details.component.html',

@@ -113,7 +113,7 @@ export class CountryComponent implements OnChanges {
         ref.instance.updateNoteContent?.subscribe(content =>
           this.passCountryNotePreview(true, content),
         );
-        const rect = document.getElementById(`country`).getBoundingClientRect();
+        const rect = document.getElementById(`country-${this.country.id}`).getBoundingClientRect();
         ref.instance.position = { x: rect.right + 10, y: rect.top };
       }
     };
