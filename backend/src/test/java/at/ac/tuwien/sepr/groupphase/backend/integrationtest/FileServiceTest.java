@@ -164,7 +164,7 @@ public class FileServiceTest {
         // then
         assertThat(resource).isNotNull();
         assertThat(resource.length()).isEqualTo(content.length());
-        assertThat(new String(Files.readString(resource.toPath()))).isEqualTo(content);
+        assertThat(Files.readString(resource.toPath())).isEqualTo(content);
     }
 
     @Test
