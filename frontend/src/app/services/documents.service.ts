@@ -50,7 +50,7 @@ export class DocumentsService {
   }
 
   deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/trips/${id}/${fileName}/delete`, {});
+    return this.http.delete<void>(`${this.apiUrl}/trips/${id}/${fileName}`, {});
   }
 
   deleteDocumentFromLocation(
@@ -58,8 +58,8 @@ export class DocumentsService {
     locationId: number,
     fileName: string,
   ): Observable<void> {
-    return this.http.put<void>(
-      `${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}/delete`,
+    return this.http.delete<void>(
+      `${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}`,
       {},
     );
   }
