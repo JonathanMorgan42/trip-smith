@@ -61,19 +61,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(1)
-    public SecurityFilterChain healthFilterChain(HttpSecurity http) throws Exception {
-        return http
-            .securityMatcher("/health/**")
-            .authorizeHttpRequests(requestMatcherRegistry -> {
-                requestMatcherRegistry.requestMatchers("/**").access(((authentication, object) ->
-                    new AuthorizationDecision(new IpAddressMatcher("127.0.0.1").matches(object.getRequest()))));
-                requestMatcherRegistry.anyRequest().denyAll();
-            })
-            .build();
-    }
-
-    @Bean
     @Order(2)
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
         return http
