@@ -156,7 +156,7 @@ export class TripDetailsComponent implements OnInit {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.placeLocations.push(location);
+          this.loadTripLocations();
         },
         error: error => {
           this.toastr.error('Failed to create location');
