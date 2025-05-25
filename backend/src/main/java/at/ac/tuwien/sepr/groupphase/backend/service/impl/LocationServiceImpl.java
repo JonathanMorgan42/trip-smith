@@ -182,7 +182,7 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.save(toCreate);
     }
 
-    // Everytime a country needs to be created automatically by the system we call this function to log that this occurs.
+    // Everytime a country needs to be deleted automatically by the system we call this function to log that this occurs.
     // We need to delete countries automatically when it has no children left after a deletion of a location.
     private void deleteCountryAutomatically(Long id) {
         LOGGER.trace("Deleting country automatically with id: {}", id);
