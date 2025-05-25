@@ -106,7 +106,27 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void createLocationPlace_invalidLocationType() throws Exception {
+    public void createLocationOrphan_success() throws Exception {
+        LocationCreateDto locationCreateDto =
+            new LocationCreateDto(1.337, 420.69, null, null, null, null, null,
+                LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.PLACE);
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationCreateDto)))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"tripId\":-1"));
+        assertTrue(responseBody.contains("\"latitude\":1.337"));
+        assertTrue(responseBody.contains("\"longitude\":420.69"));
+        assertTrue(responseBody.contains("\"country\":null"));
+        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void createLocation_invalidLocationType() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, null, "Vienna", "1060", "14. test street, 1060, Vienna, AT",
                 "Invalid Place", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), null);
@@ -141,7 +161,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getLocations_orphans_success() throws Exception {
+    public void getLocationsOrphans_success() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-3/locations"))
             .andExpect(status().isOk())
             .andReturn();
