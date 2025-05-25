@@ -45,10 +45,6 @@ export class DocumentsDialogComponent {
   @Input() downloadFunction: (fileName: string) => Observable<Blob>;
   @Input() listFunction: () => Observable<string[]>;
   @Input() deleteFunction: (fileName: string) => Observable<void>;
-  @Output()
-  download = new EventEmitter<string>();
-  @Output() delete = new EventEmitter<string>();
-  @Output() fileSelected = new EventEmitter<File>();
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   isDragOver = false;
   selectedFile: File | null = null;
@@ -118,7 +114,6 @@ export class DocumentsDialogComponent {
     this.downloadFunction(name).subscribe({
       next: blob => {
         saveAs(blob, name);
-        this.download.emit(name);
         this.toast.success('File downloaded successfully');
       },
       error: err => {
@@ -144,7 +139,6 @@ export class DocumentsDialogComponent {
   deleteFile(name: string) {
     this.deleteFunction(name).subscribe({
       next: () => {
-        this.delete.emit(name);
         this.listFiles();
         this.toast.success('File deleted successfully');
       },
