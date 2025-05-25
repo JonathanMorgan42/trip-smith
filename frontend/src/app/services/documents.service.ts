@@ -58,10 +58,7 @@ export class DocumentsService {
     locationId: number,
     fileName: string,
   ): Observable<void> {
-    return this.http.delete<void>(
-      `${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}`,
-      {},
-    );
+    return this.http.delete<void>(`${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}`, {});
   }
 
   private uploadDocument(
