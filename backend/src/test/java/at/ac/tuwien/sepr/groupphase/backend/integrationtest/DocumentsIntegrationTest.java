@@ -52,6 +52,32 @@ public class DocumentsIntegrationTest {
         storageRoot = tempDir;
     }
 
+    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("document", document);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.setBearerAuth(token);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "http://localhost:" + port + "/api/v1/documents/trips/";
+        if (locationId != null) {
+            url += tripId + "/" + locationId;
+        } else {
+            url += tripId;
+        }
+
+        ResponseEntity<Void> resp = restTemplate.exchange(
+            url,
+            HttpMethod.POST,
+            request,
+            Void.class
+        );
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
+
     @Test
     void saveDocument_withRealFile_savesFileToCorrectLocation() throws Exception {
         //given
@@ -224,32 +250,6 @@ public class DocumentsIntegrationTest {
             "amazing_test_picture_1.jpeg",
             "amazing_test_picture_2.jpeg"
         );
-    }
-
-    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
-        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-        body.add("document", document);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        headers.setBearerAuth(token);
-
-        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
-
-        String url = "http://localhost:" + port + "/api/v1/documents/trips/";
-        if (locationId != null) {
-            url += tripId + "/" + locationId;
-        } else {
-            url += tripId;
-        }
-
-        ResponseEntity<Void> resp = restTemplate.exchange(
-            url,
-            HttpMethod.POST,
-            request,
-            Void.class
-        );
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
