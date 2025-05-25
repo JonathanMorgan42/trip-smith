@@ -19,6 +19,7 @@ import { NgForOf, NgIf } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { Observable } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import { saveAs } from 'file-saver';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -37,25 +38,13 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
 })
 export class DocumentsDialogComponent {
-  docs = [
-    'test1.pdf',
-    'test2.txt',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-    'longassfilename.png',
-    'longassfilename2.png',
-  ];
+  docs: string[] | null = null;
 
   @Input() title = 'Documents of Trip';
   @Input() uploadFunction: (file: File) => Observable<{ progress: number; complete: boolean }>;
-  @Output()
-  download = new EventEmitter<string>();
-  @Output() delete = new EventEmitter<string>();
-  @Output() fileSelected = new EventEmitter<File>();
+  @Input() downloadFunction: (fileName: string) => Observable<Blob>;
+  @Input() listFunction: () => Observable<string[]>;
+  @Input() deleteFunction: (fileName: string) => Observable<void>;
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   isDragOver = false;
   selectedFile: File | null = null;
@@ -66,6 +55,10 @@ export class DocumentsDialogComponent {
     private readonly toast: ToastrService,
   ) {
     this.uploadFunction = data.uploadFunction;
+    this.downloadFunction = data.downloadFunction;
+    this.listFunction = data.listFunction;
+    this.deleteFunction = data.deleteFunction;
+    this.listFiles();
   }
 
   onDragOver(event: DragEvent) {
@@ -105,6 +98,7 @@ export class DocumentsDialogComponent {
         if (event.complete) {
           this.uploadProgress = undefined;
           this.selectedFile = undefined;
+          this.listFiles();
           this.toast.success('File Uploaded successfully');
         }
       },
@@ -112,6 +106,44 @@ export class DocumentsDialogComponent {
         this.uploadProgress = undefined;
         this.toast.error(`File Uploaded failed with Error: ${err}`);
         console.error('Upload failed', err);
+      },
+    });
+  }
+
+  downloadFile(name: string) {
+    this.downloadFunction(name).subscribe({
+      next: blob => {
+        saveAs(blob, name);
+        this.toast.success('File downloaded successfully');
+      },
+      error: err => {
+        this.toast.error(`File download failed with Error: ${err.error}`);
+        console.error('Download failed', err);
+      },
+    });
+  }
+
+  listFiles() {
+    this.listFunction().subscribe({
+      next: files => {
+        this.docs = files;
+        console.log('Files listed successfully', files);
+      },
+      error: err => {
+        this.toast.error(`Files listed failed with Error: ${err.error}`);
+        console.error('List failed', err);
+      },
+    });
+  }
+
+  deleteFile(name: string) {
+    this.deleteFunction(name).subscribe({
+      next: () => {
+        this.listFiles();
+        this.toast.success('File deleted successfully');
+      },
+      error: err => {
+        this.toast.error(`File deletion failed with Error: ${err.error}`);
       },
     });
   }

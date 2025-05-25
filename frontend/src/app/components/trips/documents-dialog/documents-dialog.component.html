@@ -8,10 +8,10 @@
       <li *ngFor="let doc of docs" class="item">
         <span class="item-text">{{ doc }}</span>
         <div class="actions">
-          <button mat-icon-button (click)="download.emit(doc)">
+          <button mat-icon-button (click)="downloadFile(doc)">
             <mat-icon aria-hidden="false" fontIcon="download"></mat-icon>
           </button>
-          <button mat-icon-button (click)="delete.emit(doc)">
+          <button mat-icon-button (click)="deleteFile(doc)">
             <mat-icon aria-hidden="false" fontIcon="delete"></mat-icon>
           </button>
         </div>
