@@ -59,7 +59,7 @@ public class FileSystemDocumentRepository implements DocumentRepository {
     }
 
     @Override
-    public Resource readFile(@NotBlank String file, @NotBlank String folderPath) throws IOException {
+    public File readFile(@NotBlank String file, @NotBlank String folderPath) throws IOException {
         LOGGER.debug("Reading file {} for folder {}", file, folderPath);
 
         String filename = StringUtils.cleanPath(Objects.requireNonNull(file));
@@ -72,7 +72,7 @@ public class FileSystemDocumentRepository implements DocumentRepository {
             throw new NotFoundException("File not found");
         }
 
-        return new UrlResource(filePath.toUri());
+        return filePath.toFile();
     }
 
     @Override

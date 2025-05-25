@@ -59,14 +59,14 @@ public class DocumentServiceImpl implements DocumentsService {
     public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
         LOGGER.debug("Getting document {} for trip {}", fileName, tripId);
-        return documentRepository.readFile(fileName, "trips/" + tripId);
+        return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId).toURI().toURL());
     }
 
     @Override
     public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException {
         //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
         LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
-        return documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId);
+        return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId).toURI().toURL());
     }
 
     @Override

@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -158,12 +159,12 @@ public class FileServiceTest {
         Files.write(filePath, content.getBytes());
 
         // when
-        Resource resource = storageService.readFile(fileName, tempRoot.toString());
+        File resource = storageService.readFile(fileName, tempRoot.toString());
 
         // then
         assertThat(resource).isNotNull();
-        assertThat(resource.contentLength()).isEqualTo(content.length());
-        assertThat(new String(resource.getInputStream().readAllBytes())).isEqualTo(content);
+        assertThat(resource.length()).isEqualTo(content.length());
+        assertThat(new String(Files.readString(resource.toPath()))).isEqualTo(content);
     }
 
     @Test
