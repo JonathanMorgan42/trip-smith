@@ -1,9 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -93,9 +93,9 @@ public class TripServiceImpl implements TripService {
     @Override
     public NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
-        if (!hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to access this trip");
-        }
+
+        checkGeneralAccess(trip);
+
         return tripMapper.toNoteDtoFromTrip(trip);
     }
 
@@ -103,23 +103,26 @@ public class TripServiceImpl implements TripService {
     public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
-        if (!hasGeneralAccess(trip)) {
-            throw new AccessDeniedException("You do not have permission to insert a note into this trip");
-        }
+
+        checkGeneralAccess(trip);
+
         tripMapper.updateTripWithNote(setNoteDto, trip);
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }
 
     @Override
-    public boolean hasGeneralAccess(Trip trip) {
+    public void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
-        // This will be extended when participants are introduced
-        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
+        if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
     }
 
     @Override
-    public boolean hasPrivilegedAccess(Trip trip) {
+    public void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
-        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
+        if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
+            throw new AccessDeniedException("You do not have permission to access this trip");
+        }
     }
 }

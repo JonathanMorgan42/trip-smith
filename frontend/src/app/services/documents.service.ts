@@ -7,13 +7,15 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class DocumentsService {
+  private readonly apiUrl = this.globals.backendUri + '/documents';
+
   constructor(
     private readonly http: HttpClient,
     private readonly globals: Globals,
   ) {}
 
   uploadDocumentToTrip(id: number, file: File): Observable<{ progress: number; body?: any }> {
-    const url = `${this.globals.backendUri}/trips/${id}/documents`;
+    const url = `${this.apiUrl}/trips/${id}`;
     return this.uploadDocument(url, file);
   }
 
@@ -25,8 +27,38 @@ export class DocumentsService {
     progress: number;
     body?: any;
   }> {
-    const url = `${this.globals.backendUri}/trips/${tripId}/locations/${locationId}/documents`;
+    const url = `${this.apiUrl}/trips/${tripId}/${locationId}`;
     return this.uploadDocument(url, file);
+  }
+
+  downloadDocumentFromTrip(id: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${id}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
+  downloadDocumentFromLocation(tripId: number, locationId: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${tripId}/${locationId}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
+  listDocumentsForTrip(id: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${id}`);
+  }
+
+  listDocumentsForLocation(tripId: number, locationId: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${locationId}`);
+  }
+
+  deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/trips/${id}/${fileName}`, {});
+  }
+
+  deleteDocumentFromLocation(
+    tripId: number,
+    locationId: number,
+    fileName: string,
+  ): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}`, {});
   }
 
   private uploadDocument(
@@ -59,5 +91,11 @@ export class DocumentsService {
           }
         }),
       );
+  }
+
+  private downloadDocument(url: string): Observable<Blob> {
+    return this.http.get(url, {
+      responseType: 'blob',
+    });
   }
 }

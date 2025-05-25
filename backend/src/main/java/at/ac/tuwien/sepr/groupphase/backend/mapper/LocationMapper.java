@@ -1,11 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCityDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCityDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

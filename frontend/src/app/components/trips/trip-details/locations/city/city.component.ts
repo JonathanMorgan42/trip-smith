@@ -81,6 +81,12 @@ export class CityComponent implements OnInit {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromLocation(this.tripId, this.city.id, file),
+        listFunction: () =>
+          this.documentsService.listDocumentsForLocation(this.tripId, this.city.id),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteDocumentFromLocation(this.tripId, this.city.id, fileName),
       },
     });
   }

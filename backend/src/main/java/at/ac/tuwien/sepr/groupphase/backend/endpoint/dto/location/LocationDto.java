@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.validation.constraints.NotNull;
@@ -22,7 +22,6 @@ import java.time.LocalDate;
  * @param type             the type of location (COUNTRY, CITY, ADDRESS)
  */
 public record LocationDto(
-    @NotNull
     Long id,
     @NotNull
     Long tripId,

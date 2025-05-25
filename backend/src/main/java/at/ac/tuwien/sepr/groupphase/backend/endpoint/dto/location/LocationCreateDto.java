@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.persistence.EnumType;
@@ -7,15 +7,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
-public record LocationUpdateDto(
-    String locationName,
-
-    @NotNull(message = "Start date must no be null")
-    LocalDate startDate,
-
-    @NotNull(message = "End date must not be null")
-    LocalDate endDate,
-
+public record LocationCreateDto(
     @NotNull(message = "Latitude must not be null")
     double latitude,
 
@@ -30,8 +22,16 @@ public record LocationUpdateDto(
 
     String formattedAddress,
 
+    String locationName,
+
+    @NotNull(message = "Start date must not be null")
+    LocalDate startDate,
+
+    @NotNull(message = "End date must not be null")
+    LocalDate endDate,
+
     @Enumerated(EnumType.STRING)
-    @NotNull(message = "The type of location must not be null. It needs to be of 'COUNTRY', 'CITY' or 'PLACE'")
+    @NotNull
     LocationType type
 ) {
 }

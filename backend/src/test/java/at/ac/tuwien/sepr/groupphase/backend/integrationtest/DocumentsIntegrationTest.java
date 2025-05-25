@@ -1,7 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.FileSystemDocumentService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,8 +25,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -49,6 +52,32 @@ public class DocumentsIntegrationTest {
         storageRoot = tempDir;
     }
 
+    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("document", document);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        headers.setBearerAuth(token);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "http://localhost:" + port + "/api/v1/documents/trips/";
+        if (locationId != null) {
+            url += tripId + "/" + locationId;
+        } else {
+            url += tripId;
+        }
+
+        ResponseEntity<Void> resp = restTemplate.exchange(
+            url,
+            HttpMethod.POST,
+            request,
+            Void.class
+        );
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
+
     @Test
     void saveDocument_withRealFile_savesFileToCorrectLocation() throws Exception {
         //given
@@ -66,7 +95,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{id}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{id}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -76,10 +105,10 @@ public class DocumentsIntegrationTest {
         //then
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         //verify exactly one file, with same name and same content length
-        try (var stream = Files.list(storageRoot.resolve(String.valueOf(tripId)))) {
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)))) {
             var files = stream.toList();
             assertThat(files).hasSize(1);
-            Path saved = files.get(0);
+            Path saved = files.getFirst();
             assertThat(Files.isRegularFile(saved)).isTrue();
             assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
             assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
@@ -104,7 +133,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -115,10 +144,10 @@ public class DocumentsIntegrationTest {
         //then
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         //verify exactly one file, with same name and same content length
-        try (var stream = Files.list(storageRoot.resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
             var files = stream.toList();
             assertThat(files).hasSize(1);
-            Path saved = files.get(0);
+            Path saved = files.getFirst();
             assertThat(Files.isRegularFile(saved)).isTrue();
             assertThat(Files.size(saved)).isEqualTo(sample.contentLength());
             assertThat(saved.getFileName().toString()).isEqualTo("amazing_test_picture_1.jpeg");
@@ -143,7 +172,7 @@ public class DocumentsIntegrationTest {
 
         //when
         ResponseEntity<Void> resp = restTemplate.exchange(
-            "http://localhost:" + port + "/api/v1/trips/{tripId}/locations/{locationId}/documents",
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
             HttpMethod.POST,
             request,
             Void.class,
@@ -155,6 +184,193 @@ public class DocumentsIntegrationTest {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
+    @Test
+    void listDocumentsForTrip_returnsListOfDocumentNames() throws IOException {
+        // given
+        ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        ClassPathResource sample2 = new ClassPathResource("test-files/amazing_test_picture_2.jpeg");
+        Long tripId = -10L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        uploadDocument(sample1, tripId, null, token);
+        uploadDocument(sample2, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<List<String>> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}",
+            HttpMethod.GET,
+            request,
+            new org.springframework.core.ParameterizedTypeReference<>() {
+            },
+            tripId
+        );
+
+        // then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsExactlyInAnyOrder(
+            "amazing_test_picture_1.jpeg",
+            "amazing_test_picture_2.jpeg"
+        );
+    }
+
+    @Test
+    void listDocumentsForLocation_returnsListOfDocumentNames() throws IOException {
+        // given
+        ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        ClassPathResource sample2 = new ClassPathResource("test-files/amazing_test_picture_2.jpeg");
+        Long tripId = -4L;
+        Long locationId = -2L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        uploadDocument(sample1, tripId, locationId, token);
+        uploadDocument(sample2, tripId, locationId, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<List<String>> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}",
+            HttpMethod.GET,
+            request,
+            new org.springframework.core.ParameterizedTypeReference<>() {
+            },
+            tripId,
+            locationId
+        );
+
+        // then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsExactlyInAnyOrder(
+            "amazing_test_picture_1.jpeg",
+            "amazing_test_picture_2.jpeg"
+        );
+    }
+
+    @Test
+    void deleteDocumentFromTrip_deletesFileAndReturnsNoContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -5L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<Void> deleteResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}",
+            HttpMethod.DELETE,
+            request,
+            Void.class,
+            tripId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(deleteResp.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)))) {
+            assertThat(stream.count()).isEqualTo(0);
+        }
+    }
+
+    @Test
+    void deleteDocumentFromLocation_deletesFileAndReturnsNoContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -6L;
+        Long locationId = -3L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, locationId, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<Void> deleteResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}",
+            HttpMethod.DELETE,
+            request,
+            Void.class,
+            tripId,
+            locationId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(deleteResp.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        try (var stream = Files.list(storageRoot.resolve("trips").resolve(String.valueOf(tripId)).resolve("locations").resolve(String.valueOf(locationId)))) {
+            assertThat(stream.count()).isEqualTo(0);
+        }
+    }
+
+    @Test
+    void downloadDocumentFromTrip_returnsFileContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -11L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<byte[]> downloadResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{fileName}/download",
+            HttpMethod.GET,
+            request,
+            byte[].class,
+            tripId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(downloadResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloadResp.getBody()).isNotEmpty();
+        assertThat(downloadResp.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_JPEG);
+        assertThat(downloadResp.getHeaders().getContentLength()).isEqualTo(sample.contentLength());
+    }
+
+    @Test
+    void downloadDocumentFromLocation_returnsFileContent() throws IOException {
+        // given
+        ClassPathResource sample = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -12L;
+        Long locationId = -5L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+        uploadDocument(sample, tripId, locationId, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<byte[]> downloadResp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}/{locationId}/{fileName}/download",
+            HttpMethod.GET,
+            request,
+            byte[].class,
+            tripId,
+            locationId,
+            "amazing_test_picture_1.jpeg"
+        );
+
+        // then
+        assertThat(downloadResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloadResp.getBody()).isNotEmpty();
+        assertThat(downloadResp.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_JPEG);
+        assertThat(downloadResp.getHeaders().getContentLength()).isEqualTo(sample.contentLength());
+    }
 
     /**
      * It constructs the real DocumentService with @TempDir path.
@@ -165,8 +381,8 @@ public class DocumentsIntegrationTest {
     static class TestConfig {
         @Bean
         @Primary
-        DocumentsService documentsService() {
-            return new FileSystemDocumentService(storageRoot);
+        DocumentsService documentsService() throws IOException {
+            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot));
         }
     }
 }

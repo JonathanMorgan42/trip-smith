@@ -1,9 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NoteDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
@@ -77,19 +77,19 @@ public interface TripService {
     NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 
     /**
-     * Returns true if the current user has general access to the provided trip.
+     * Checks if the current user has general access to the provided trip.
      *
      * @param trip Trip for which the access should be checked
-     * @return True if the current user has general access, otherwise false
+     * @throws AccessDeniedException If the current user does not have general access to the trip
      */
-    boolean hasGeneralAccess(Trip trip);
+    void checkGeneralAccess(Trip trip) throws AccessDeniedException;
 
     /**
-     * Returns true if the current user has privileged access to the provided trip.
+     * Checks if the current user has privileged access to the provided trip.
      *
      * @param trip Trip for which the access should be checked
-     * @return True if the current user has privileged access, otherwise false
+     * @throws AccessDeniedException If the current user does not have privileged access to the trip
      */
-    boolean hasPrivilegedAccess(Trip trip);
+    void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
 
 }

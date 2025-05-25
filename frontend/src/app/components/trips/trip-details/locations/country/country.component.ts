@@ -75,6 +75,11 @@ export class CountryComponent implements OnChanges {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.tripId, this.country.id, file),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromLocation(this.tripId, this.country.id, file),
+        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.country.id),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteDocumentFromLocation(this.tripId, this.country.id, fileName),
       },
     });
   }

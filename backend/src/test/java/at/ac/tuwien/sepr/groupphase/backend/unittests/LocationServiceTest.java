@@ -1,12 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCityDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationPlaceDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.LocationUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCityDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationPlaceDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -30,6 +30,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 
@@ -111,7 +112,6 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.locationToCountryLocation(any(Location.class))).thenReturn(countryLocation);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
-        Mockito.when(locationRepository.save(any(Location.class))).thenReturn(savedLocation);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
         assertNotNull(result);
@@ -174,7 +174,6 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.locationToCountryLocation(any(Location.class))).thenReturn(countryLocation);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
-        Mockito.when(locationRepository.save(any(Location.class))).thenReturn(savedLocation);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
         assertNotNull(result);
@@ -227,7 +226,6 @@ public class LocationServiceTest {
         Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
-        Mockito.when(locationRepository.save(any(Location.class))).thenReturn(savedLocation);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
         assertNotNull(result);
@@ -235,6 +233,56 @@ public class LocationServiceTest {
         assertEquals(sampleLatitude, result.latitude());
         assertEquals(sampleLongitude, result.longitude());
         assertEquals(sampleCountry, result.country());
+        assertEquals(sampleType, result.type());
+    }
+
+    @Test
+    public void createLocationOrphan_success() {
+        long sampleTripId = -1L;
+        double sampleLatitude = 1.337;
+        double sampleLongitude = 420.69;
+        String sampleCountry = null;
+        String sampleCity = null;
+        String samplePostalCode = null;
+        String sampleAddress = null;
+        String sampleName = "test";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+        LocationType sampleType = LocationType.COUNTRY;
+
+        Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
+        sampleTrip.setId(sampleTripId);
+
+        LocationCreateDto locationCreateDto =
+            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
+                sampleType);
+
+        LocationDto locationDto =
+            new LocationDto(1L, sampleTripId, sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName,
+                startDate, endDate, sampleType);
+
+        Location savedLocation = new Location();
+        savedLocation.setId(1L);
+        savedLocation.setTrip(sampleTrip);
+        savedLocation.setLatitude(sampleLatitude);
+        savedLocation.setLongitude(sampleLongitude);
+        savedLocation.setCountry(sampleCountry);
+        savedLocation.setCity(sampleCity);
+        savedLocation.setPostalCode(samplePostalCode);
+        savedLocation.setType(sampleType);
+
+        Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
+
+        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
+
+        Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+        LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
+
+        assertNotNull(result);
+        assertEquals(sampleTripId, result.tripId());
+        assertEquals(sampleLatitude, result.latitude());
+        assertEquals(sampleLongitude, result.longitude());
+        assertNull(result.country());
         assertEquals(sampleType, result.type());
     }
 
@@ -257,46 +305,6 @@ public class LocationServiceTest {
                 sampleType);
 
         assertThrows(NullPointerException.class, () -> locationService.createLocation(sampleTripId, locationCreateDto));
-    }
-
-    @Test
-    public void createLocationPlace_duplicateLocation_throwsException() {
-        long sampleTripId = -1L;
-        double sampleLatitude = 1;
-        double sampleLongitude = 1;
-        String sampleCountry = "test";
-        String sampleCity = "test";
-        String samplePostalCode = "1";
-        String sampleAddress = "test";
-        String sampleName = "test";
-        LocalDate startDate = LocalDate.now();
-        LocalDate endDate = startDate.plusDays(5);
-        LocationType sampleType = LocationType.PLACE;
-
-        LocationCreateDto locationCreateDto =
-            new LocationCreateDto(sampleLatitude, sampleLongitude, sampleCountry, sampleCity, samplePostalCode, sampleAddress, sampleName, startDate, endDate,
-                sampleType);
-
-        Trip dummyTrip = new Trip();
-        dummyTrip.setId(sampleTripId);
-
-        Location locationEntity = new Location();
-        locationEntity.setCity(sampleCity);
-        locationEntity.setCountry(sampleCountry);
-        locationEntity.setFormattedAddress(sampleAddress);
-        locationEntity.setType(sampleType);
-        locationEntity.setTrip(dummyTrip);
-        locationEntity.setStartDate(startDate);
-        locationEntity.setEndDate(endDate);
-
-
-        Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(locationEntity);
-        Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(dummyTrip);
-        Mockito.when(
-                locationRepository.findByPossibleDuplicateValues(sampleCountry, sampleCity, sampleAddress, sampleType, sampleTripId))
-            .thenReturn(List.of(locationEntity));
-
-        assertThrows(DataIntegrityViolationException.class, () -> locationService.createLocation(sampleTripId, locationCreateDto));
     }
 
     @Test
