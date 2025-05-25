@@ -60,7 +60,7 @@ security:
 
 app:
   oauth2:
-    frontend-redirect-url: "http://localhost:4200/login/oauth2/success"
+    frontend-redirect-url: "http://localhost:4200/#/login/oauth2/success"
 
 
 management:
