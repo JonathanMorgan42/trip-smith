@@ -60,7 +60,7 @@ security:
 
 app:
   oauth2:
-    frontend-redirect-url: "http://localhost:4200/#/login/oauth2/success"
+    frontend-redirect-url: "https://25ss-se-pr-qse-07-gzssayyp9ytxwbaxy8suc.apps.student.inso-w.at/#/login/oauth2/success"
 
 
 management:
