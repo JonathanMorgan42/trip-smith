@@ -40,7 +40,7 @@ test-frontend:
     - cd frontend
     - npm ci --legacy-peer-deps
     - npm run lint
-    - npm run build
+    - npm run build:prod
   artifacts:
     paths:
       - frontend/dist
