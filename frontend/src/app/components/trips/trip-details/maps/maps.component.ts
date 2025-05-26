@@ -9,6 +9,10 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ApplicationRef,
+  ComponentFactoryResolver,
+  Injector,
+  ComponentRef as AngularComponentRef
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -23,6 +27,10 @@ export interface AddLocationEvent {
   startDate: Date;
   endDate: Date;
   locationName: string;
+}
+
+interface MapMouseEventWithPlaceId extends google.maps.MapMouseEvent {
+  placeId?: string;
 }
 
 @Component({
@@ -44,6 +52,10 @@ export class MapsComponent implements OnInit, OnChanges {
     mapId: environment.googleMapsMapId,
   };
 
+  private activeInfoWindow: google.maps.InfoWindow | null = null;
+  private activeComponentRef: AngularComponentRef<ConfirmDialogComponent> | null = null;
+  private tempMarker: google.maps.marker.AdvancedMarkerElement | null = null;
+
   markerClusterer: MarkerClusterer | undefined;
 
   @Input()
@@ -57,13 +69,16 @@ export class MapsComponent implements OnInit, OnChanges {
   @Output()
   addLocation = new EventEmitter<AddLocationEvent>();
 
-  markers: google.maps.marker.AdvancedMarkerElement[];
+  markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
   private initDone: Promise<void>;
 
   constructor(
     private readonly modalService: NgbModal,
     private readonly toastr: ToastrService,
+    private appRef: ApplicationRef,
+    private injector: Injector,
+    private resolver: ComponentFactoryResolver,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -93,6 +108,13 @@ export class MapsComponent implements OnInit, OnChanges {
       v: 'weekly',
       key: environment.googleMapsApiKey,
     });
+  }
+
+  // function to detect POI clicks
+  private isIconMouseEvent(
+    event: google.maps.MapMouseEvent | google.maps.IconMouseEvent
+  ): event is google.maps.IconMouseEvent {
+    return "placeId" in event;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -149,18 +171,55 @@ export class MapsComponent implements OnInit, OnChanges {
             map.setCenter(place.location);
             map.setZoom(15);
           }
+
+          this.toastr.success('Location added to trip successfully!');
         }
       } catch (error) {
-        if (error === 'cancel' || error === 'backdrop click') {
+        if (error === 'cancel' || error === 'backdrop click' || error === 0) {
+          this.toastr.info('Adding location to trip cancelled.');
+        } else {
           this.toastr.error('Failed to add location to trip');
           console.error('Error adding location:', error);
         }
       }
     });
+
+    // poi case handling
+    map.addListener('click', (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
+      if (this.isIconMouseEvent(event)) {
+        console.log('POI click detected for placeId:', event.placeId);
+
+        // Stop the default POI InfoWindow from showing
+        event.stop();
+
+        if (event.placeId) {
+          this.handlePoiClick(event, map);
+        }
+      } else {
+        console.log('Regular map click detected');
+        this.onMapClick(event);
+      }
+    });
   }
 
   async onMapClick(event: google.maps.MapMouseEvent) {
-    if (!event.latLng) return;
+    if ((event as any).placeId) return;
+
+    if (!event.latLng || !this.map.googleMap) return;
+
+    if (this.tempMarker) {
+      this.tempMarker.map = null;
+      this.tempMarker = null;
+    }
+    if (this.activeInfoWindow) {
+      this.activeInfoWindow.close();
+    }
+
+    this.tempMarker = new google.maps.marker.AdvancedMarkerElement({
+      position: event.latLng,
+      map: this.map.googleMap,
+      title: 'Temporary Location',
+    });
 
     const geocoder = new google.maps.Geocoder();
     try {
@@ -170,35 +229,200 @@ export class MapsComponent implements OnInit, OnChanges {
 
       if (response.results[0]) {
         const place = response.results[0];
-        const modalRef = this.modalService.open(ConfirmDialogComponent);
-        modalRef.componentInstance.placeName = place.formatted_address;
+        const placeNameStr = place.formatted_address;
 
-        try {
-          const confirmed = await modalRef.result;
-          if (confirmed) {
-            const startDate = new Date(confirmed.startDate);
-            const endDate = new Date(confirmed.endDate);
+        const confirmedData = await this.openInfoWindow(this.tempMarker, this.map.googleMap, placeNameStr);
 
-            this.addLocation.emit({
-              mouseEvent: event,
-              startDate,
-              endDate,
-              locationName: place.formatted_address,
-            });
-          }
-        } catch (error) {
-          if (error === 'cancel' || error === 'backdrop click') {
-            this.toastr.error('Failed to add location to trip');
-            console.error('Error adding location:', error);
-          }
+        const startDate = new Date(confirmedData.startDate);
+        const endDate = new Date(confirmedData.endDate);
+
+        this.addLocation.emit({
+          mouseEvent: event,
+          startDate,
+          endDate,
+          locationName: placeNameStr,
+        });
+
+        this.toastr.success('Location added to trip successfully!');
+
+        if (this.tempMarker) {
+          this.tempMarker.map = null;
+          this.tempMarker = null;
         }
+      } else {
+        this.toastr.error('Could not find address for this location.');
+        if (this.tempMarker) { this.tempMarker.map = null; this.tempMarker = null; }
       }
+
     } catch (error) {
-      console.error('Geocoding failed:', error);
+      if (error === 'cancel' || error === 'closeclick') {
+        this.toastr.info('Adding location to trip cancelled.');
+      } else {
+        this.toastr.error('Failed to add location to trip.');
+        console.error('Error adding location:', error);
+      }
+      if (this.tempMarker) {
+        this.tempMarker.map = null;
+        this.tempMarker = null;
+      }
     }
   }
 
-  private createMarkers(allPlaceLocations: any[]): {
+  private openInfoWindow(
+    marker: google.maps.marker.AdvancedMarkerElement,
+    map: google.maps.Map,
+    placeName: string
+  ):
+    Promise<{ startDate: Date; endDate: Date }> {
+    return new Promise((resolve, reject) => {
+      try {
+        if (this.activeInfoWindow) {
+          this.activeInfoWindow.close();
+        }
+        if (this.activeComponentRef) {
+          if (!this.activeComponentRef.hostView.destroyed) {
+            this.appRef.detachView(this.activeComponentRef.hostView);
+          }
+          this.activeComponentRef.destroy();
+          this.activeComponentRef = null;
+        }
+
+        console.log('Creating dynamic component for:', placeName);
+        const factory = this.resolver.resolveComponentFactory(ConfirmDialogComponent);
+        const componentRef = factory.create(this.injector);
+        this.activeComponentRef = componentRef;
+
+        componentRef.instance.placeName = placeName;
+
+        const subscriptions = [
+          componentRef.instance.confirmed.subscribe(
+            (data: { startDate: Date; endDate: Date }) => {
+              console.log('Confirmed with data:', data);
+              performCleanupAndClose();
+              resolve(data);
+            }
+          ),
+          componentRef.instance.cancelled.subscribe(() => {
+            console.log('Cancelled');
+            performCleanupAndClose();
+            reject('cancel');
+          })
+        ];
+
+        this.appRef.attachView(componentRef.hostView);
+        componentRef.changeDetectorRef.detectChanges();
+        const componentElement = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
+
+        const infoWindow = new google.maps.InfoWindow({
+          content: componentElement,
+          maxWidth: 350,
+          ariaLabel: marker.title || 'Location Details'
+        });
+        this.activeInfoWindow = infoWindow;
+
+        const performCleanupAndClose = (isInfoWindowCloseClick: boolean = false) => {
+          subscriptions.forEach(sub => sub.unsubscribe());
+
+          if (this.activeInfoWindow === infoWindow) {
+            if (!isInfoWindowCloseClick) {
+              this.activeInfoWindow.close();
+            }
+            this.activeInfoWindow = null;
+          }
+          if (this.activeComponentRef === componentRef) {
+            if (!componentRef.hostView.destroyed) {
+              this.appRef.detachView(componentRef.hostView);
+            }
+            componentRef.destroy();
+            this.activeComponentRef = null;
+          }
+        };
+
+        infoWindow.addListener('closeclick', () => {
+          console.log('InfoWindow close clicked');
+          if (!subscriptions.some(s => s.closed)) {
+            reject('closeclick');
+          }
+          performCleanupAndClose(true);
+        });
+
+        console.log('Opening InfoWindow');
+        infoWindow.open({
+          anchor: marker,
+          map: map,
+        });
+
+      } catch (error) {
+        console.error('Error in openInfoWindow:', error);
+        reject(error);
+      }
+    });
+  }
+
+  private async handlePoiClick(event: google.maps.IconMouseEvent, map: google.maps.Map) {
+    if (!event.latLng || !event.placeId) return;
+
+    if (this.tempMarker) {
+      this.tempMarker.map = null;
+      this.tempMarker = null;
+    }
+    if (this.activeInfoWindow) {
+      this.activeInfoWindow.close();
+    }
+
+    // Create temporary marker for the POI
+    this.tempMarker = new google.maps.marker.AdvancedMarkerElement({
+      position: event.latLng,
+      map: map,
+      title: 'POI Location',
+    });
+
+    try {
+      const { Place } = await google.maps.importLibrary("places") as google.maps.PlacesLibrary;
+      const place = new Place({
+        id: event.placeId,
+      });
+
+      await place.fetchFields({
+        fields: ['displayName', 'formattedAddress', 'location']
+      });
+
+      const placeName = place.displayName || place.formattedAddress || 'Unknown Place';
+
+      const confirmedData = await this.openInfoWindow(this.tempMarker, map, placeName);
+
+      const startDate = new Date(confirmedData.startDate);
+      const endDate = new Date(confirmedData.endDate);
+
+      this.addLocation.emit({
+        mouseEvent: event,
+        startDate,
+        endDate,
+        locationName: placeName,
+      });
+
+      this.toastr.success('Location added to trip successfully!');
+
+      if (this.tempMarker) {
+        this.tempMarker.map = null;
+        this.tempMarker = null;
+      }
+
+    } catch (error) {
+      if (error === 'cancel' || error === 'closeclick') {
+        this.toastr.info('Adding location to trip cancelled.');
+      } else {
+        this.toastr.error('Failed to add POI location to trip.');
+        console.error('Error adding POI location:', error);
+      }
+      if (this.tempMarker) {
+        this.tempMarker.map = null;
+        this.tempMarker = null;
+      }
+    }
+  }
+
+  private createMarkers(allPlaceLocations: LocationDto[]): {
     markers: google.maps.marker.AdvancedMarkerElement[];
     bounds: google.maps.LatLngBounds;
   } {
