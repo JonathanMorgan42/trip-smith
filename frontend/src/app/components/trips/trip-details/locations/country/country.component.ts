@@ -1,21 +1,22 @@
 import {
   Component,
+  EventEmitter,
   inject,
-  OnInit,
-  QueryList,
-  ViewChildren,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ViewChild,
   ViewContainerRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TripService } from '../../../../../services/trip.service';
-import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { CityComponent } from '../city/city.component';
-import { NoteViewComponent } from '../../note-view/note-view.component';
+import { NoteViewComponent } from '../../notes/note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
-import { NotePreviewComponent } from '../../note-preview/note-preview.component';
+import { NotePreviewComponent } from '../../notes/note-preview/note-preview.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
@@ -30,130 +31,113 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss'],
 })
-export class CountryComponent implements OnInit {
-  locations: LocationDto[] = [];
+export class CountryComponent implements OnChanges {
+  @Input()
+  country: LocationDto = undefined;
+  @Input()
   tripId: number;
   readonly dialog = inject(MatDialog);
-  openCountryNote: boolean[] = [];
-  countryNoteExists: boolean[] = [];
-  countryNotePreview: string[] = [];
+  openCountryNote: boolean = false;
+  countryNoteExists: boolean = false;
+  countryNotePreview: string = '';
+
+  @Output()
+  countryChange = new EventEmitter<void>();
 
   constructor(
-    private readonly trips: TripService,
-    private readonly route: ActivatedRoute,
-    private readonly toastr: ToastrService,
-    private readonly router: Router,
-    private readonly location: LocationService,
-    private readonly modalService: NgbModal,
+    private toastr: ToastrService,
+    private location: LocationService,
+    private modalService: NgbModal,
     private readonly documentsService: DocumentsService,
   ) {}
 
-  ngOnInit() {
-    this.fetchLocations();
-  }
-
-  fetchLocations() {
-    this.tripId = this.route.snapshot.params['id'];
-    this.trips.getAllLocationsOfTripById(this.tripId).subscribe({
-      next: locations => {
-        this.locations = locations;
-        this.countryNoteExists = new Array(this.locations.length).fill(false);
-        this.openCountryNote = new Array(this.locations.length).fill(false);
-        this.countryNotePreview = new Array(this.locations.length).fill('');
-        for (let i = 0; i < locations.length; i++) {
-          const loc = locations[i];
-          this.location.receiveNote(loc.id).subscribe({
-            next: value => {
-              this.passCountryNotePreview(i, value.content !== null, value.content);
-            },
-          });
-        }
-        console.log(locations);
-      },
-      error: err => {
-        this.toastr.error('The trip could not be found');
-        this.router.navigate(['/trips/list']);
+  ngOnChanges(changes: SimpleChanges): void {
+    this.location.receiveNote(this.country.id).subscribe({
+      next: value => {
+        this.passCountryNotePreview(value.content !== null, value.content);
       },
     });
+
+    console.log(this.country);
   }
 
-  handleDocumentClick(i: number) {
+  handleDocumentClick() {
     console.log('Document clicked for country:');
     // document click logic here
-    this.createOpenNoteView(i)();
+    this.createOpenNoteView()();
   }
 
-  handleFolderClick(countryId: number) {
+  handleFolderClick() {
     console.log('Folder clicked');
     this.dialog.open(DocumentsDialogComponent, {
       width: '500px',
       height: '600px',
       data: {
         uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, countryId, file),
+          this.documentsService.uploadDocumentForLocation(this.tripId, this.country.id, file),
         downloadFunction: (file: string) =>
-          this.documentsService.downloadDocumentFromLocation(this.tripId, countryId, file),
-        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, countryId),
+          this.documentsService.downloadDocumentFromLocation(this.tripId, this.country.id, file),
+        listFunction: () => this.documentsService.listDocumentsForLocation(this.tripId, this.country.id),
         deleteFunction: (fileName: string) =>
-          this.documentsService.deleteDocumentFromLocation(this.tripId, countryId, fileName),
+          this.documentsService.deleteDocumentFromLocation(this.tripId, this.country.id, fileName),
       },
     });
   }
 
-  @ViewChildren(`countryNoteContainer`, { read: ViewContainerRef })
-  countryNoteContainer!: QueryList<ViewContainerRef>;
+  @ViewChild(`countryNoteContainer`, { read: ViewContainerRef })
+  countryNoteContainer!: ViewContainerRef;
 
-  createOpenNoteView(i: number) {
+  createOpenNoteView() {
     return (openOnly: boolean = false, openEdit: boolean = false) => {
       if (!openOnly) {
-        this.openCountryNote[i] = !this.openCountryNote[i];
+        this.openCountryNote = !this.openCountryNote;
       } else {
-        this.openCountryNote[i] = true;
-        this.countryNoteContainer.toArray()[i].clear();
+        this.openCountryNote = true;
+        this.countryNoteContainer.clear();
       }
-      if (!this.openCountryNote[i]) {
-        this.countryNoteContainer.toArray()[i].clear();
+      if (!this.openCountryNote) {
+        this.countryNoteContainer.clear();
       } else {
-        const ref = this.countryNoteContainer.toArray()[i].createComponent(NoteViewComponent);
-        ref.instance.readOnly = this.countryNoteExists[i] && !openEdit;
-        ref.instance.name = this.locations[i].country || 'Country';
-        ref.instance.noteParentId = this.locations[i].id;
-        ref.instance.deleteNote = this.createDeleteNote(i);
+        const ref = this.countryNoteContainer.createComponent(NoteViewComponent);
+        ref.instance.readOnly = this.countryNoteExists && !openEdit;
+        ref.instance.name = this.country.country || 'Country';
+        ref.instance.noteParentId = this.country.id;
+        ref.instance.deleteNote = this.createDeleteNote();
         ref.instance.saveNote = (note: NoteDto) => {
-          return this.location.setNote(this.locations[i].id, note);
+          return this.location.setNote(this.country.id, note);
         };
         ref.instance.fetchNote = () => {
-          return this.location.receiveNote(this.locations[i].id);
+          return this.location.receiveNote(this.country.id);
         };
-        ref.instance.close?.subscribe(() => this.createOpenNoteView(i)());
+        ref.instance.close?.subscribe(() => this.createOpenNoteView()());
         ref.instance.updateNoteContent?.subscribe(content =>
-          this.passCountryNotePreview(i, true, content),
+          this.passCountryNotePreview(true, content),
         );
-        const rect = document.getElementById(`country-${i}`).getBoundingClientRect();
+        const rect = document.getElementById(`country-${this.country.id}`).getBoundingClientRect();
         ref.instance.position = { x: rect.right + 10, y: rect.top };
       }
     };
   }
 
-  passCountryNotePreview(i, exists, content) {
-    this.countryNoteExists[i] = exists && content !== null;
-    this.countryNotePreview[i] = content;
+  passCountryNotePreview(exists, content) {
+    this.countryNoteExists = exists && content !== null;
+    this.countryNotePreview = content;
   }
 
-  createDeleteNote(i: number) {
+  createDeleteNote() {
     return () => {
       console.log('Delete');
       const ref = this.modalService.open(DeleteConfirmationModalComponent);
       ref.componentInstance.message =
-        'Are you sure you want to delete the note of ' + (this.locations[i].country || 'Country');
+        'Are you sure you want to delete the note of ' + (this.country.country || 'Country');
 
       ref.result.then(result => {
         if (result === 'delete') {
-          this.location.setNote(this.locations[i].id, { content: null }).subscribe({
+          this.location.setNote(this.country.id, { content: null }).subscribe({
             next: value => {
-              this.passCountryNotePreview(i, false, null);
-              if (this.openCountryNote[i]) {
-                this.createOpenNoteView(i)();
+              this.passCountryNotePreview(false, null);
+              if (this.openCountryNote) {
+                this.createOpenNoteView()();
               }
               this.toastr.success('Note was deleted successfully');
             },
@@ -167,6 +151,6 @@ export class CountryComponent implements OnInit {
   }
 
   onCityUpdated() {
-    this.fetchLocations();
+    this.countryChange.emit();
   }
 }
