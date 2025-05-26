@@ -105,7 +105,10 @@ public class LocationServiceImpl implements LocationService {
                 .findFirst();
 
         possibleCity.ifPresentOrElse(
-            city -> setParentAndChild(city, locationToCreate),
+            city -> {
+                setParentAndChild(city, locationToCreate);
+                locationRepository.save(city);
+            },
             () -> {
                 Optional<Location> possibleOverlappingCity =
                     locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId()).stream()
@@ -144,7 +147,10 @@ public class LocationServiceImpl implements LocationService {
                 .findFirst();
 
         possibleCountry.ifPresentOrElse(
-            country -> setParentAndChild(country, locationToCreate),
+            country -> {
+                setParentAndChild(country, locationToCreate);
+                locationRepository.save(country);
+            },
             () -> {
                 Optional<Location> possibleOverlappingCountry =
                     locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()).stream()
