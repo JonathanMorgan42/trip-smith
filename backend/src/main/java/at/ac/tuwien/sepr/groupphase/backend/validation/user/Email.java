@@ -17,9 +17,8 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = {})
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-@NotNull(message = "Email must not be null")
 @NotBlank(message = "Email must not be blank")
-@Size(max = 64, message = "Email cannot be more than {max} characters long")
+@Size(max = 128, message = "Email cannot be more than {max} characters long")
 @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Invalid email")
 public @interface Email {
     String message() default "Invalid email";

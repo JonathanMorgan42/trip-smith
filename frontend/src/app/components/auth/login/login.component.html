@@ -5,10 +5,9 @@
         <div class="card-body">
           <h2 class="card-title text-center mb-4">Login</h2>
           <form [formGroup]="loginForm" (ngSubmit)="loginUser()">
-            <div class="mb-3">
+            <div class="mb-3 text-input">
               <input
                 type="email"
-                placeholder="Email"
                 class="form-control"
                 id="email"
                 formControlName="email"
@@ -17,13 +16,15 @@
                 [ngbTooltip]="'Invalid email'"
                 placement="right"
                 [class.is-invalid]="!validEmail"
+                #email
+                [class.text-input-empty]="email.value === ''"
               />
+              <label>Email</label>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3 text-input">
               <input
                 type="password"
-                placeholder="Password"
                 class="form-control"
                 id="password"
                 formControlName="password"
@@ -32,7 +33,10 @@
                 [ngbTooltip]="'Password required'"
                 placement="right"
                 [class.is-invalid]="!validPassword"
+                #password
+                [class.text-input-empty]="password.value === ''"
               />
+              <label>Password</label>
             </div>
             <button type="submit" class="btn btn-primary w-100" [disabled]="!loginForm.valid">
               Login

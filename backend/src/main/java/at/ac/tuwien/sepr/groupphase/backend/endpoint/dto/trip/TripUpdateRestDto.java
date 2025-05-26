@@ -10,7 +10,6 @@ import java.time.LocalDate;
 
 @ValidDateRange(startDate = "startDate", endDate = "endDate", message = "Start date must be before end date")
 public record TripUpdateRestDto(
-    @NotNull(message = "Name cannot be null")
     @NotBlank(message = "Trip name must not be empty")
     @Size(max = 100, message = "Trip name must not exceed 100 characters")
     String name,

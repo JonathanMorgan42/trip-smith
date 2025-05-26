@@ -17,7 +17,6 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = {})
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-@NotNull(message = "Password must not be null")
 @NotBlank(message = "Password must not be blank")
 @Size(min = 8, max = 128, message = "Password must be between {min} and {max} characters")
 @Pattern(regexp = "^[a-zA-Z0-9!@#$%^&*()_+\\-=\\[\\]{}|;:,.<>? \"']*$", message = "Password contains invalid characters")

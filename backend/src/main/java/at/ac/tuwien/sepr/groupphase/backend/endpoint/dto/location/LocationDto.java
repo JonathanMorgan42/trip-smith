@@ -22,7 +22,6 @@ import java.time.LocalDate;
  * @param type             the type of location (COUNTRY, CITY, ADDRESS)
  */
 public record LocationDto(
-    @NotNull
     Long id,
     @NotNull
     Long tripId,

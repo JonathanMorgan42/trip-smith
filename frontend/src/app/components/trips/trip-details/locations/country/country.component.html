@@ -1,62 +1,47 @@
-<div class="countries-container">
-  <div class="country-list" *ngIf="locations?.length > 0">
-    <div
-      class="country-item mb-3"
-      *ngFor="let country of locations; let i = index"
-      [id]="'country-' + i"
+<div class="country-header py-2" id="country-{{ country.id }}">
+  <div class="d-flex align-items-center">
+    <span class="country-name fw-bold">{{ country.country }}</span>
+  </div>
+
+  <div class="country-actions">
+    <button
+      class="action-button document-icon"
+      (click)="$event.stopPropagation(); handleDocumentClick()"
+      *ngIf="!countryNoteExists && country.id !== null"
     >
-      <div class="country-header py-2" id="">
-        <div class="d-flex align-items-center">
-          <span class="country-name fw-bold">{{ country.country }}</span>
-        </div>
-
-        <div class="country-actions">
-          <button
-            class="action-button document-icon"
-            (click)="$event.stopPropagation(); handleDocumentClick(i)"
-            *ngIf="!countryNoteExists[i] && country.id !== null"
-          >
-            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-          </button>
-          <button
-            class="action-button folder-icon"
-            (click)="$event.stopPropagation(); handleFolderClick(country.id)"
-          >
-            <mat-icon class="icon">folder_open</mat-icon>
-          </button>
-        </div>
-      </div>
-      <ng-container #countryNoteContainer></ng-container>
-      <div *ngIf="countryNoteExists[i]" class="ms-3 mb-3">
-        <app-note-preview
-          [notePreview]="countryNotePreview[i]"
-          [openNoteView]="createOpenNoteView(i)"
-          [deleteNote]="createDeleteNote(i)"
-        ></app-note-preview>
-      </div>
-
-      <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-        <app-city
-          *ngFor="let city of country.children"
-          [city]="city"
-          [tripId]="tripId"
-          [places]="city.children"
-          (cityUpdated)="onCityUpdated()"
-        >
-        </app-city>
-      </div>
-
-      <div
-        class="no-cities ms-3 fst-italic text-muted"
-        *ngIf="!country.children || country.children.length === 0"
-      >
-        No cities added to this country.
-      </div>
-    </div>
+      <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+    </button>
+    <button
+      class="action-button folder-icon"
+      (click)="$event.stopPropagation(); handleFolderClick()"
+    >
+      <mat-icon class="icon">folder_open</mat-icon>
+    </button>
   </div>
+</div>
+<ng-container #countryNoteContainer></ng-container>
+<div *ngIf="countryNoteExists" class="ms-3 mb-3">
+  <app-note-preview
+    [notePreview]="countryNotePreview"
+    [openNoteView]="createOpenNoteView()"
+    [deleteNote]="createDeleteNote()"
+  ></app-note-preview>
+</div>
 
-  <div *ngIf="!locations || locations.length === 0" class="no-countries p-3 text-center">
-    <i class="bi bi-geo-alt mb-2" style="font-size: 1.5rem"></i>
-    <div>Add your first location now!</div>
-  </div>
+<div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
+  <app-city
+    *ngFor="let city of country.children"
+    [city]="city"
+    [tripId]="tripId"
+    [places]="city.children"
+    (cityUpdated)="onCityUpdated()"
+  >
+  </app-city>
+</div>
+
+<div
+  class="no-cities ms-3 fst-italic text-muted"
+  *ngIf="!country.children || country.children.length === 0"
+>
+  No cities added to this country.
 </div>

@@ -14,7 +14,6 @@ public record TripUpdateDto(
     Long id,
 
     @NotBlank(message = "Trip name must not be empty")
-    @NotNull(message = "Trip name must not be null")
     @Size(max = 100, message = "Trip name must not exceed 100 characters")
     String name,
 

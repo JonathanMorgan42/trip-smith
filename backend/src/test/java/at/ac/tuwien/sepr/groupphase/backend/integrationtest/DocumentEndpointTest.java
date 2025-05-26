@@ -18,7 +18,11 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,8 +30,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.when;
 
 @WebMvcTest(controllers = DocumentEndpoint.class)
 @ActiveProfiles({"test", "generateData"})
@@ -188,5 +196,156 @@ public class DocumentEndpointTest {
             )
             .andExpect(status().isUnprocessableEntity());
     }
-}
 
+    @Test
+    @WithMockUser(roles = "USER")
+    void listTripDocuments_shouldReturnOkAndDocumentsList() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        List<String> expectedDocuments = Arrays.asList("document1.txt", "document2.pdf", "image.jpg");
+
+        // Mock the service response
+        when(documentsService.listTripDocuments(eq(tripId))).thenReturn(expectedDocuments);
+
+        // Act & Assert
+        MvcResult result = mockMvc.perform(get("/api/v1/documents/trips/{trip_id}", tripId)
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[\"document1.txt\",\"document2.pdf\",\"image.jpg\"]"))
+            .andReturn();
+
+        // Verify the service was called with the correct trip ID
+        verify(documentsService).listTripDocuments(eq(tripId));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void listTripDocuments_emptyList_shouldReturnOkAndEmptyList() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        List<String> emptyList = List.of();
+
+        // Mock the service response
+        when(documentsService.listTripDocuments(eq(tripId))).thenReturn(emptyList);
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}", tripId)
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[]"))
+            .andReturn();
+
+        // Verify the service was called with the correct trip ID
+        verify(documentsService).listTripDocuments(eq(tripId));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void listLocationDocuments_shouldReturnOkAndDocumentsList() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        List<String> expectedDocuments = Arrays.asList("location_doc1.txt", "location_image.jpg");
+
+        // Mock the service response
+        when(documentsService.listLocationDocuments(eq(tripId), eq(locationId))).thenReturn(expectedDocuments);
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{location_id}", tripId, locationId)
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[\"location_doc1.txt\",\"location_image.jpg\"]"))
+            .andReturn();
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).listLocationDocuments(eq(tripId), eq(locationId));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void listLocationDocuments_emptyList_shouldReturnOkAndEmptyList() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        List<String> emptyList = List.of();
+
+        // Mock the service response
+        when(documentsService.listLocationDocuments(eq(tripId), eq(locationId))).thenReturn(emptyList);
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{location_id}", tripId, locationId)
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[]"))
+            .andReturn();
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).listLocationDocuments(eq(tripId), eq(locationId));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteDocumentFromTrip_shouldReturnNoContentAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/v1/documents/trips/{id}/{file_name}", tripId, fileName)
+                .with(csrf()))
+            .andExpect(status().isNoContent());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).deleteTripDocumentByName(eq(tripId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteDocumentFromLocation_shouldReturnNoContentAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(delete("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}", tripId, locationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isNoContent());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).deleteLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void downloadDocumentFromTrip_shouldReturnOkAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{file_name}/download", tripId, fileName)
+                .with(csrf()))
+            .andExpect(status().isOk());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).getTripDocumentByName(eq(tripId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void downloadDocumentFromLocation_shouldReturnOkAndCallService() throws Exception {
+        // Arrange
+        long tripId = 42L;
+        long locationId = 12L;
+        String fileName = "test.txt";
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/{location_id}/{file_name}/download", tripId, locationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isOk());
+
+        // Verify the service was called with the correct IDs
+        verify(documentsService).getLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
+    }
+}

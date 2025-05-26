@@ -15,14 +15,26 @@ import java.util.List;
 
 public interface LocationService {
     /**
-     * Creates a new location.
+     * Creates a new location and groups them to a corresponding parent location
+     * or if no parent exists and a parent was given that parent will be created automatically.
+     * This behaviour will cascade upwards.
+     * <br>
+     * <br>
+     * When creating a new location with given parent, 3 scenarios can occur.
+     * In every scenario only the parent location will be saved and because of 'CascadeType.ALL' the children will be saved automatically.
+     * If a location has no given parent, it will still be saved.
+     * <ul>
+     * <li> New location with no pre-existing possible parents. The parent locations and the original will be created within the persistent data store. </li>
+     * <li> New location with pre-existing parents, where the date matches up perfectly. The location will be grouped to that parent. </li>
+     * <li> New location with pre-existing parents, where the dates only overlap. Then the new location will be grouped to that parent and the parent's date
+     *  will be updated automatically so that the new location will fit inside it. This behaviour will also cascade upwards. </li>
+     * </ul>
      *
      * @param tripId   the trip that corresponds to the location
      * @param location the location to create
-     * @return the created location with generated id
-     * @throws DataIntegrityViolationException when the location already persists in the data store.
+     * @return the created location
      */
-    LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto location) throws DataIntegrityViolationException;
+    LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto location);
 
     /**
      * Gets a note from a location with the given id.

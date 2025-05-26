@@ -8,28 +8,22 @@
         >
       </div>
 
-      <div class="place-actions">
-        <button
-          class="action-button edit-icon"
-          (click)="$event.stopPropagation(); handleEditClick()"
-        >
-          <mat-icon fontIcon="edit" class="icon"></mat-icon>
-        </button>
-        <button
-          class="action-button document-icon"
-          (click)="$event.stopPropagation(); handleNoteClick()"
-          *ngIf="!placeNoteExists"
-        >
-          <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-        </button>
-        <button
-          class="action-button folder-icon"
-          (click)="$event.stopPropagation(); handleDocumentClick()"
-        >
-          <mat-icon class="icon">folder_open</mat-icon>
-        </button>
-      </div>
       <div class="place-content">
+        <div class="place-actions">
+          <button
+            class="action-button document-icon"
+            (click)="$event.stopPropagation(); handleNoteClick()"
+            *ngIf="!placeNoteExists"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+          </button>
+          <button
+            class="action-button folder-icon"
+            (click)="$event.stopPropagation(); handleDocumentClick()"
+          >
+            <mat-icon class="icon">folder_open</mat-icon>
+          </button>
+        </div>
         <div class="place-address">
           <div class="street">{{ place.formattedAddress }}</div>
         </div>

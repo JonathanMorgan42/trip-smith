@@ -31,6 +31,36 @@ export class DocumentsService {
     return this.uploadDocument(url, file);
   }
 
+  downloadDocumentFromTrip(id: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${id}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
+  downloadDocumentFromLocation(tripId: number, locationId: number, file: string): Observable<Blob> {
+    const url = `${this.apiUrl}/trips/${tripId}/${locationId}/${file}/download`;
+    return this.downloadDocument(url);
+  }
+
+  listDocumentsForTrip(id: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${id}`);
+  }
+
+  listDocumentsForLocation(tripId: number, locationId: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${locationId}`);
+  }
+
+  deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/trips/${id}/${fileName}`, {});
+  }
+
+  deleteDocumentFromLocation(
+    tripId: number,
+    locationId: number,
+    fileName: string,
+  ): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/trips/${tripId}/${locationId}/${fileName}`, {});
+  }
+
   private uploadDocument(
     url: string,
     file: File,
@@ -61,5 +91,11 @@ export class DocumentsService {
           }
         }),
       );
+  }
+
+  private downloadDocument(url: string): Observable<Blob> {
+    return this.http.get(url, {
+      responseType: 'blob',
+    });
   }
 }

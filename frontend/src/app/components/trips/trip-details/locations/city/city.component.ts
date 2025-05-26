@@ -12,8 +12,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { PlaceComponent } from '../place/place.component';
-import { NoteViewComponent } from '../../note-view/note-view.component';
-import { NotePreviewComponent } from '../../note-preview/note-preview.component';
+import { NoteViewComponent } from '../../notes/note-view/note-view.component';
+import { NotePreviewComponent } from '../../notes/note-preview/note-preview.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { LocationService } from '../../../../../services/location.service';
 import { ToastrService } from 'ngx-toastr';
@@ -81,6 +81,12 @@ export class CityComponent implements OnInit {
       data: {
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromLocation(this.tripId, this.city.id, file),
+        listFunction: () =>
+          this.documentsService.listDocumentsForLocation(this.tripId, this.city.id),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteDocumentFromLocation(this.tripId, this.city.id, fileName),
       },
     });
   }

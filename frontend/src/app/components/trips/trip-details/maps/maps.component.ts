@@ -128,7 +128,6 @@ export class MapsComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    console.log('on init called');
     this.initDone = (async () => {
       await google.maps.importLibrary('places');
       await google.maps.importLibrary('marker');
