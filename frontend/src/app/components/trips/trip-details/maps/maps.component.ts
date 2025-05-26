@@ -12,7 +12,7 @@ import {
   ApplicationRef,
   ComponentFactoryResolver,
   Injector,
-  ComponentRef as AngularComponentRef
+  ComponentRef as AngularComponentRef,
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -112,9 +112,9 @@ export class MapsComponent implements OnInit, OnChanges {
 
   // function to detect POI clicks
   private isIconMouseEvent(
-    event: google.maps.MapMouseEvent | google.maps.IconMouseEvent
+    event: google.maps.MapMouseEvent | google.maps.IconMouseEvent,
   ): event is google.maps.IconMouseEvent {
-    return "placeId" in event;
+    return 'placeId' in event;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -231,7 +231,11 @@ export class MapsComponent implements OnInit, OnChanges {
         const place = response.results[0];
         const placeNameStr = place.formatted_address;
 
-        const confirmedData = await this.openInfoWindow(this.tempMarker, this.map.googleMap, placeNameStr);
+        const confirmedData = await this.openInfoWindow(
+          this.tempMarker,
+          this.map.googleMap,
+          placeNameStr,
+        );
 
         const startDate = new Date(confirmedData.startDate);
         const endDate = new Date(confirmedData.endDate);
@@ -251,9 +255,11 @@ export class MapsComponent implements OnInit, OnChanges {
         }
       } else {
         this.toastr.error('Could not find address for this location.');
-        if (this.tempMarker) { this.tempMarker.map = null; this.tempMarker = null; }
+        if (this.tempMarker) {
+          this.tempMarker.map = null;
+          this.tempMarker = null;
+        }
       }
-
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
         this.toastr.info('Adding location to trip cancelled.');
@@ -271,9 +277,8 @@ export class MapsComponent implements OnInit, OnChanges {
   private openInfoWindow(
     marker: google.maps.marker.AdvancedMarkerElement,
     map: google.maps.Map,
-    placeName: string
-  ):
-    Promise<{ startDate: Date; endDate: Date }> {
+    placeName: string,
+  ): Promise<{ startDate: Date; endDate: Date }> {
     return new Promise((resolve, reject) => {
       try {
         if (this.activeInfoWindow) {
@@ -295,18 +300,16 @@ export class MapsComponent implements OnInit, OnChanges {
         componentRef.instance.placeName = placeName;
 
         const subscriptions = [
-          componentRef.instance.confirmed.subscribe(
-            (data: { startDate: Date; endDate: Date }) => {
-              console.log('Confirmed with data:', data);
-              performCleanupAndClose();
-              resolve(data);
-            }
-          ),
+          componentRef.instance.confirmed.subscribe((data: { startDate: Date; endDate: Date }) => {
+            console.log('Confirmed with data:', data);
+            performCleanupAndClose();
+            resolve(data);
+          }),
           componentRef.instance.cancelled.subscribe(() => {
             console.log('Cancelled');
             performCleanupAndClose();
             reject('cancel');
-          })
+          }),
         ];
 
         this.appRef.attachView(componentRef.hostView);
@@ -316,7 +319,7 @@ export class MapsComponent implements OnInit, OnChanges {
         const infoWindow = new google.maps.InfoWindow({
           content: componentElement,
           maxWidth: 350,
-          ariaLabel: marker.title || 'Location Details'
+          ariaLabel: marker.title || 'Location Details',
         });
         this.activeInfoWindow = infoWindow;
 
@@ -351,7 +354,6 @@ export class MapsComponent implements OnInit, OnChanges {
           anchor: marker,
           map: map,
         });
-
       } catch (error) {
         console.error('Error in openInfoWindow:', error);
         reject(error);
@@ -378,13 +380,13 @@ export class MapsComponent implements OnInit, OnChanges {
     });
 
     try {
-      const { Place } = await google.maps.importLibrary("places") as google.maps.PlacesLibrary;
+      const { Place } = (await google.maps.importLibrary('places')) as google.maps.PlacesLibrary;
       const place = new Place({
         id: event.placeId,
       });
 
       await place.fetchFields({
-        fields: ['displayName', 'formattedAddress', 'location']
+        fields: ['displayName', 'formattedAddress', 'location'],
       });
 
       const placeName = place.displayName || place.formattedAddress || 'Unknown Place';
@@ -407,7 +409,6 @@ export class MapsComponent implements OnInit, OnChanges {
         this.tempMarker.map = null;
         this.tempMarker = null;
       }
-
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
         this.toastr.info('Adding location to trip cancelled.');

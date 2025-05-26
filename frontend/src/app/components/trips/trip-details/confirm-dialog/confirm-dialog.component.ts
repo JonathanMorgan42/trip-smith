@@ -1,12 +1,5 @@
 // src/app/components/trips/trip-details/confirm-dialog/confirm-dialog.component.ts
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  Optional
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Optional } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -21,7 +14,7 @@ export interface ConfirmDialogOutput {
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule]
+  imports: [CommonModule, ReactiveFormsModule],
 })
 export class ConfirmDialogComponent implements OnInit {
   @Input() placeName: string = '';
@@ -35,12 +28,15 @@ export class ConfirmDialogComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    @Optional() public activeModal?: NgbActiveModal
+    @Optional() public activeModal?: NgbActiveModal,
   ) {
-    this.locationForm = this.fb.group({
-      startDate: ['', [Validators.required, this.startDateNotInPastValidator.bind(this)]],
-      endDate: [''],
-    }, { validators: this.dateRangeValidator.bind(this) });
+    this.locationForm = this.fb.group(
+      {
+        startDate: ['', [Validators.required, this.startDateNotInPastValidator.bind(this)]],
+        endDate: [''],
+      },
+      { validators: this.dateRangeValidator.bind(this) },
+    );
   }
 
   ngOnInit(): void {
@@ -78,7 +74,7 @@ export class ConfirmDialogComponent implements OnInit {
         this.confirmed.emit(result);
       }
     } else {
-      console.log("ConfirmDialog Form Invalid:", this.locationForm.errors, this.locationForm.value);
+      console.log('ConfirmDialog Form Invalid:', this.locationForm.errors, this.locationForm.value);
     }
   }
 
@@ -129,7 +125,7 @@ export class ConfirmDialogComponent implements OnInit {
       selectedDate.setHours(0, 0, 0, 0);
       const today = new Date(this.minDate);
       if (selectedDate < today) {
-        return { 'startInPast': true };
+        return { startInPast: true };
       }
     }
     return null;
@@ -142,8 +138,10 @@ export class ConfirmDialogComponent implements OnInit {
       const d1 = new Date(startDate);
       const d2 = new Date(endDate);
       if (d2 < d1) {
-        formGroup.get('endDate')?.setErrors({ ...(formGroup.get('endDate')?.errors || {}), 'dateInvalid': true });
-        return { 'dateRangeInvalid': true };
+        formGroup
+          .get('endDate')
+          ?.setErrors({ ...(formGroup.get('endDate')?.errors || {}), dateInvalid: true });
+        return { dateRangeInvalid: true };
       } else {
         const endDateErrors = formGroup.get('endDate')?.errors;
         if (endDateErrors && endDateErrors['dateInvalid']) {
