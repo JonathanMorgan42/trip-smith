@@ -72,6 +72,7 @@ export class MapsComponent implements OnInit, OnChanges {
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
 
   private initDone: Promise<void>;
+  private isMapReady = false;
 
   constructor(
     private readonly modalService: NgbModal,
@@ -118,8 +119,8 @@ export class MapsComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log('on changes called');
-    if (this.initDone) {
+    if (changes['placeLocations'] && this.isMapReady) {
+      console.log('Place locations changed, updating markers');
       this.initDone.then(() => {
         this.processAndDisplayMarkers();
       });
@@ -136,6 +137,14 @@ export class MapsComponent implements OnInit, OnChanges {
   }
 
   async onMapReady(map: google.maps.Map) {
+    this.isMapReady = true;
+
+    // Process any existing markers
+    if (this.placeLocations.length > 0) {
+      await this.initDone;
+      this.processAndDisplayMarkers();
+    }
+
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
 
     //add event listener when element is selected in search
@@ -158,6 +167,7 @@ export class MapsComponent implements OnInit, OnChanges {
             latLng: place.location,
           } as google.maps.MapMouseEvent;
 
+          this.addTemporaryMarker(place.location, place.displayName);
           this.addLocation.emit({
             mouseEvent: mockEvent,
             startDate,
@@ -202,6 +212,21 @@ export class MapsComponent implements OnInit, OnChanges {
     });
   }
 
+  private addTemporaryMarker(position: google.maps.LatLng, title: string) {
+    if (!this.map.googleMap) return;
+
+    const tempMarker = new google.maps.marker.AdvancedMarkerElement({
+      position,
+      title,
+      map: this.map.googleMap,
+    });
+
+    this.markers.push(tempMarker);
+    if (this.markerClusterer) {
+      this.markerClusterer.addMarker(tempMarker);
+    }
+  }
+
   async onMapClick(event: google.maps.MapMouseEvent) {
     if ((event as any).placeId) return;
 
@@ -240,6 +265,16 @@ export class MapsComponent implements OnInit, OnChanges {
         const startDate = new Date(confirmedData.startDate);
         const endDate = new Date(confirmedData.endDate);
 
+        // Convert temp marker to permanent marker
+        if (this.tempMarker) {
+          this.tempMarker.title = placeNameStr;
+          this.markers.push(this.tempMarker);
+          if (this.markerClusterer) {
+            this.markerClusterer.addMarker(this.tempMarker);
+          }
+          this.tempMarker = null;
+        }
+
         this.addLocation.emit({
           mouseEvent: event,
           startDate,
@@ -248,11 +283,6 @@ export class MapsComponent implements OnInit, OnChanges {
         });
 
         this.toastr.success('Location added to trip successfully!');
-
-        if (this.tempMarker) {
-          this.tempMarker.map = null;
-          this.tempMarker = null;
-        }
       } else {
         this.toastr.error('Could not find address for this location.');
         if (this.tempMarker) {
@@ -396,6 +426,16 @@ export class MapsComponent implements OnInit, OnChanges {
       const startDate = new Date(confirmedData.startDate);
       const endDate = new Date(confirmedData.endDate);
 
+      // Convert temp marker to permanent marker
+      if (this.tempMarker) {
+        this.tempMarker.title = placeName;
+        this.markers.push(this.tempMarker);
+        if (this.markerClusterer) {
+          this.markerClusterer.addMarker(this.tempMarker);
+        }
+        this.tempMarker = null;
+      }
+
       this.addLocation.emit({
         mouseEvent: event,
         startDate,
@@ -404,11 +444,6 @@ export class MapsComponent implements OnInit, OnChanges {
       });
 
       this.toastr.success('Location added to trip successfully!');
-
-      if (this.tempMarker) {
-        this.tempMarker.map = null;
-        this.tempMarker = null;
-      }
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
         this.toastr.info('Adding location to trip cancelled.');
@@ -444,6 +479,7 @@ export class MapsComponent implements OnInit, OnChanges {
         const marker = new google.maps.marker.AdvancedMarkerElement({
           position,
           title: location.locationName,
+          map: this.map.googleMap,
         });
 
         markers.push(marker);
@@ -459,6 +495,10 @@ export class MapsComponent implements OnInit, OnChanges {
   }
 
   private clearPreviousMarkers() {
+    this.markers.forEach(marker => {
+      marker.map = null;
+    });
+
     if (this.markerClusterer) {
       this.markerClusterer.clearMarkers();
       this.markerClusterer = undefined;
@@ -470,6 +510,7 @@ export class MapsComponent implements OnInit, OnChanges {
     this.clearPreviousMarkers();
 
     const { markers, bounds } = this.createMarkers(this.placeLocations);
+    this.markers = markers;
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
