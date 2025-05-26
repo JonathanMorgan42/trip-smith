@@ -1,75 +1,159 @@
-// confirm-dialog.component.ts
-import { Component, Input, OnInit } from '@angular/core';
-import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgIf } from '@angular/common';
+// src/app/components/trips/trip-details/confirm-dialog/confirm-dialog.component.ts
+import { Component, EventEmitter, Input, OnInit, Output, Optional } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+
+export interface ConfirmDialogOutput {
+  startDate: Date;
+  endDate: Date;
+}
 
 @Component({
   selector: 'app-confirm-dialog',
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.scss'],
   standalone: true,
-  imports: [NgbModule, ReactiveFormsModule, NgIf],
+  imports: [CommonModule, ReactiveFormsModule],
 })
 export class ConfirmDialogComponent implements OnInit {
   @Input() placeName: string = '';
+
+  @Output() confirmed = new EventEmitter<ConfirmDialogOutput>();
+  @Output() cancelled = new EventEmitter<void>();
+
   locationForm: FormGroup;
+  isRangeMode: boolean = false;
+  minDate: string = new Date().toISOString().split('T')[0];
 
   constructor(
-    public modal: NgbActiveModal,
     private fb: FormBuilder,
+    @Optional() public activeModal?: NgbActiveModal,
   ) {
     this.locationForm = this.fb.group(
       {
-        startDate: ['', [Validators.required]],
-        endDate: ['', [Validators.required]],
+        startDate: ['', [Validators.required, this.startDateNotInPastValidator.bind(this)]],
+        endDate: [''],
       },
-      { validators: this.dateDifferenceValidator },
+      { validators: this.dateRangeValidator.bind(this) },
     );
   }
 
-  ngOnInit() {}
+  ngOnInit(): void {
+    this.updateEndDateValidators();
+  }
 
-  private dateDifferenceValidator(group: FormGroup): { [key: string]: any } | null {
-    const start = group.get('startDate')?.value;
-    const end = group.get('endDate')?.value;
-
-    if (!start || !end) return null;
-
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (startDate < today) {
-      return { startInPast: true };
+  private updateEndDateValidators(): void {
+    const endDateControl = this.locationForm.get('endDate');
+    if (this.isRangeMode) {
+      endDateControl?.setValidators([Validators.required]);
+    } else {
+      endDateControl?.clearValidators();
     }
+    endDateControl?.updateValueAndValidity();
+  }
 
-    if (endDate < startDate) {
-      return { dateInvalid: true };
+  onConfirm(): void {
+    this.locationForm.markAllAsTouched();
+    if (this.locationForm.valid) {
+      const startDateValue = this.locationForm.value.startDate;
+      let endDateValue = this.locationForm.value.endDate;
+
+      if (!this.isRangeMode || !endDateValue) {
+        endDateValue = startDateValue;
+      }
+
+      const result: ConfirmDialogOutput = {
+        startDate: new Date(startDateValue),
+        endDate: new Date(endDateValue),
+      };
+
+      if (this.activeModal) {
+        this.activeModal.close(result);
+      } else {
+        this.confirmed.emit(result);
+      }
+    } else {
+      console.log('ConfirmDialog Form Invalid:', this.locationForm.errors, this.locationForm.value);
     }
+  }
 
+  onCancel(): void {
+    if (this.activeModal) {
+      this.activeModal.dismiss('cancel');
+    } else {
+      this.cancelled.emit();
+    }
+  }
+
+  isInvalid(controlName: string, errorName: string): boolean {
+    const control = this.locationForm.get(controlName);
+    return !!(control && control.hasError(errorName) && (control.dirty || control.touched));
+  }
+
+  isFormGroupError(errorName: string): boolean {
+    return !!(this.locationForm.hasError(errorName) && this.locationForm.touched);
+  }
+
+  onStartDateChange(): void {
+    this.locationForm.get('endDate')?.updateValueAndValidity();
+    this.locationForm.updateValueAndValidity();
+  }
+
+  toggleDateMode(): void {
+    this.isRangeMode = !this.isRangeMode;
+    this.updateEndDateValidators();
+    if (!this.isRangeMode) {
+      this.locationForm.get('endDate')?.setValue('');
+      const endDateErrors = this.locationForm.get('endDate')?.errors;
+      if (endDateErrors && (endDateErrors['required'] || endDateErrors['dateInvalid'])) {
+        delete endDateErrors['required'];
+        delete endDateErrors['dateInvalid'];
+        if (Object.keys(endDateErrors).length === 0) {
+          this.locationForm.get('endDate')?.setErrors(null);
+        } else {
+          this.locationForm.get('endDate')?.setErrors(endDateErrors);
+        }
+      }
+    }
+    this.locationForm.updateValueAndValidity();
+  }
+
+  private startDateNotInPastValidator(control: any): { [key: string]: boolean } | null {
+    if (control.value) {
+      const selectedDate = new Date(control.value);
+      selectedDate.setHours(0, 0, 0, 0);
+      const today = new Date(this.minDate);
+      if (selectedDate < today) {
+        return { startInPast: true };
+      }
+    }
     return null;
   }
 
-  onConfirm() {
-    if (this.locationForm.valid) {
-      this.modal.close({
-        confirmed: true,
-        startDate: this.locationForm.get('startDate')?.value,
-        endDate: this.locationForm.get('endDate')?.value,
-      });
-    } else {
-      this.markFormGroupTouched(this.locationForm);
-    }
-  }
-
-  markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
-      control.markAsTouched();
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
+  private dateRangeValidator(formGroup: FormGroup): { [key: string]: boolean } | null {
+    const startDate = formGroup.get('startDate')?.value;
+    const endDate = formGroup.get('endDate')?.value;
+    if (this.isRangeMode && startDate && endDate) {
+      const d1 = new Date(startDate);
+      const d2 = new Date(endDate);
+      if (d2 < d1) {
+        formGroup
+          .get('endDate')
+          ?.setErrors({ ...(formGroup.get('endDate')?.errors || {}), dateInvalid: true });
+        return { dateRangeInvalid: true };
+      } else {
+        const endDateErrors = formGroup.get('endDate')?.errors;
+        if (endDateErrors && endDateErrors['dateInvalid']) {
+          delete endDateErrors['dateInvalid'];
+          if (Object.keys(endDateErrors).length === 0) {
+            formGroup.get('endDate')?.setErrors(null);
+          } else {
+            formGroup.get('endDate')?.setErrors(endDateErrors);
+          }
+        }
       }
-    });
+    }
+    return null;
   }
 }
