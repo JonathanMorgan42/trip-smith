@@ -59,7 +59,8 @@ body {
 }
 
 /* If focused or not empty, display minimized */
-.text-input > input:focus ~ label, .text-input > input:not(.text-input-empty) ~ label {
+.text-input > input:focus ~ label,
+.text-input > input:not(.text-input-empty) ~ label {
   left: 12px;
   top: 3px;
   transform: translate(0, 0);
