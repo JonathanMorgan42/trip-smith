@@ -1,8 +1,7 @@
 <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
-  <div class="mb-3">
+  <div class="mb-3 text-input">
     <input
       type="text"
-      placeholder="Name"
       class="form-control"
       id="name"
       formControlName="name"
@@ -12,13 +11,15 @@
       [ngbTooltip]="getErrorMessage('name')"
       placement="right"
       [class.is-invalid]="!validInput('name')"
+      #name
+      [class.text-input-empty]="name.value === ''"
     />
+    <label>Name</label>
   </div>
 
-  <div class="mb-3">
+  <div class="mb-3 text-input">
     <input
       type="email"
-      placeholder="Email"
       class="form-control"
       id="email"
       formControlName="email"
@@ -28,13 +29,15 @@
       [ngbTooltip]="getErrorMessage('email')"
       placement="right"
       [class.is-invalid]="!validInput('email')"
+      #email
+      [class.text-input-empty]="email.value === ''"
     />
+    <label>Email</label>
   </div>
 
-  <div class="mb-3">
+  <div class="mb-3 text-input">
     <input
       type="password"
-      placeholder="Password"
       class="form-control"
       id="password"
       formControlName="password"
@@ -44,13 +47,15 @@
       [ngbTooltip]="getErrorMessage('password')"
       placement="right"
       [class.is-invalid]="!validInput('password')"
+      #password
+      [class.text-input-empty]="password.value === ''"
     />
+    <label>Password</label>
   </div>
 
-  <div class="mb-3">
+  <div class="mb-3 text-input">
     <input
       type="password"
-      placeholder="Confirm password"
       class="form-control"
       id="confirmPassword"
       formControlName="confirmPassword"
@@ -59,7 +64,10 @@
       [ngbTooltip]="getErrorMessage('confirmPassword')"
       placement="right"
       [class.is-invalid]="!validInput('confirmPassword')"
+      #confirmPassword
+      [class.text-input-empty]="confirmPassword.value === ''"
     />
+    <label>Confirm Password</label>
   </div>
 
   <button type="submit" class="btn btn-primary w-100" [disabled]="!registrationForm.valid">
