@@ -75,7 +75,7 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    private User registerUser(User user) {
+    private User registerUser(User user) throws ConflictException {
         LOGGER.trace("registerUser({})", user);
         if (userRepository.existsByEmail(user.getEmail())) {
             LOGGER.debug("User with email address {} already exists", user.getEmail());
