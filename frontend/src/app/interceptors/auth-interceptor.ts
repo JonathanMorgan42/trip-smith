@@ -13,8 +13,8 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const authUris = [
-      //'/user/login',
-      //'/user/register'
+      '/user/login',
+      '/user/register'
     ];
 
     // Do not intercept authentication requests
