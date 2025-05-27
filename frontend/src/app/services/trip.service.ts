@@ -20,21 +20,11 @@ export class TripService {
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
-    return this.http.post<TripDto>(this.apiUrl, tripData).pipe(catchError(this.handleError));
-  }
-
-  private handleError(error: HttpErrorResponse) {
-    let errorMessage = 'An error occurred';
-    if (error.error instanceof ErrorEvent) {
-      errorMessage = error.error.message;
-    } else {
-      errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
-    }
-    return throwError(() => errorMessage);
+    return this.http.post<TripDto>(this.apiUrl, tripData)
   }
 
   getTripById(id: number) {
-    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {}).pipe(catchError(this.handleError));
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {})
   }
 
   /**
@@ -48,30 +38,27 @@ export class TripService {
         startDate: trip.startDate,
         endDate: trip.endDate,
       })
-      .pipe(catchError(err => throwError(() => err.error)));
   }
 
   getAllTrips(): Observable<TripDto[]> {
-    return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`).pipe(catchError(this.handleError));
+    return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`)
   }
 
   getLocations(tripId: number): Observable<LocationDto[]> {
     return this.http
       .get<LocationDto[]>(`${this.apiUrl}/${tripId}/locations`)
-      .pipe(catchError(this.handleError));
   }
 
   deleteTrip(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(catchError(this.handleError));
+    return this.http.delete<void>(`${this.apiUrl}/${id}`)
   }
 
   setNote(id: number, note: NoteDto): Observable<NoteDto> {
     return this.http
       .put<NoteDto>(`${this.apiUrl}/${id}/note`, note)
-      .pipe(catchError(this.handleError));
   }
 
   receiveNote(id: number): Observable<NoteDto> {
-    return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`).pipe(catchError(this.handleError));
+    return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`)
   }
 }

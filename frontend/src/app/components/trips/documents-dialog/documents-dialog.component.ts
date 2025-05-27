@@ -1,6 +1,6 @@
 import {
   Component,
-  ElementRef,
+  ElementRef, ErrorHandler,
   EventEmitter,
   Inject,
   Input,
@@ -22,6 +22,7 @@ import { ToastrService } from 'ngx-toastr';
 import { saveAs } from 'file-saver';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -57,6 +58,7 @@ export class DocumentsDialogComponent {
     @Inject(MAT_DIALOG_DATA) data: any,
     private readonly toast: ToastrService,
     private modalService: NgbModal,
+    private errorHandler: HttpErrorHandler,
   ) {
     this.uploadFunction = data.uploadFunction;
     this.downloadFunction = data.downloadFunction;
@@ -108,8 +110,12 @@ export class DocumentsDialogComponent {
       },
       error: err => {
         this.uploadProgress = undefined;
-        this.toast.error(`File Uploaded failed with Error: ${err}`);
-        console.error('Upload failed', err);
+
+        if (err.status === 0) {
+          this.toast.error('Maximum file size exceeded', 'File upload failed: File too large');
+        } else {
+          this.errorHandler.handleError('File upload failed', err);
+        }
       },
     });
   }
@@ -121,8 +127,7 @@ export class DocumentsDialogComponent {
         this.toast.success('File downloaded successfully');
       },
       error: err => {
-        this.toast.error(`File download failed with Error: ${err.error}`);
-        console.error('Download failed', err);
+        this.errorHandler.handleError('File download failed', err);
       },
     });
   }
@@ -137,8 +142,7 @@ export class DocumentsDialogComponent {
       },
       error: err => {
         this.loaded = true;
-        this.toast.error(`Files listed failed with Error: ${err.error}`);
-        console.error('List failed', err);
+        this.errorHandler.handleError('Files listing failed', err);
       },
     });
   }
@@ -155,7 +159,7 @@ export class DocumentsDialogComponent {
             this.toast.success('File deleted successfully');
           },
           error: err => {
-            this.toast.error(`File deletion failed with Error: ${err.error}`);
+            this.errorHandler.handleError('File deletion failed', err);
           },
         });
       }

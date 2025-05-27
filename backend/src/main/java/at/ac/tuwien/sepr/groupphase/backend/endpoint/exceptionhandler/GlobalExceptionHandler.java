@@ -2,6 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import jakarta.validation.ValidationException;
 import net.minidev.json.JSONObject;
 import org.slf4j.Logger;
@@ -17,10 +20,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.lang.invoke.MethodHandles;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -35,21 +38,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private JSONObject createBodyForError(String error, String details) {
-        LOGGER.trace("createBodyForError: error: {}, details: {}", error, details);
+    private JSONObject createBodyForError(String error, String message) {
+        LOGGER.trace("createBodyForError: error: {}, message: {}", error, message);
 
         JSONObject body = new JSONObject();
-        body.put("error", error);
-        body.put("details", details);
+        body.put("title", error);
+        body.put("message", message);
         return body;
     }
 
-    private JSONObject createBodyForErrors(String error, Map<String, String> details) {
+    private JSONObject createBodyForErrors(String error, String message, Map<String, String> details) {
         LOGGER.trace("createBodyForErrors: error: {}, details: {}", error, details);
 
         JSONObject body = new JSONObject();
-        body.put("error", error);
-        body.put("details", details);
+        body.put("title", error);
+        body.put("message", message);
+        body.put("detail", details);
         return body;
     }
 
@@ -63,19 +67,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status, WebRequest request) {
-        LOGGER.warn("Validation failed: {}", ex.getMessage());
+        LOGGER.warn("Invalid method argument: {}", ex.getMessage());
         Map<String, String> errors = ex.getBindingResult()
             .getFieldErrors()
             .stream()
-            .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage()), (a, b) -> a));
+            .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage())));
 
-        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", errors), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
 
     @ExceptionHandler(value = {ConflictException.class})
     protected ResponseEntity<Object> handleConflict(ConflictException ex, WebRequest request) {
         LOGGER.warn("Conflict: {}", ex.getConflicts());
-        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", ex.getConflicts()), new HttpHeaders(), HttpStatus.CONFLICT, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", "Conflicts occurred while processing request", ex.getConflicts()), new HttpHeaders(), HttpStatus.CONFLICT, request);
     }
 
     @ExceptionHandler(value = {BadCredentialsException.class})
@@ -90,10 +94,37 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, createBodyForError("Forbidden access", "Access denied"), new HttpHeaders(), HttpStatus.FORBIDDEN, request);
     }
 
+    @ExceptionHandler(value = {ConstraintViolationException.class})
+    protected ResponseEntity<Object> handleConstraintViolationException(ConstraintViolationException ex, WebRequest request) {
+        LOGGER.warn("Constraint violation: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+
+        var map = ex.getConstraintViolations().stream()
+            .collect(Collectors.toMap(
+                a -> {
+                    // get argument name (last element in property path)
+                    String result = "";
+                    for (Path.Node node : a.getPropertyPath()) result = node.getName();
+                    return result;
+                },
+                ConstraintViolation::getMessage
+            ));
+
+        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", "Validation errors occurred while processing request", map), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+    }
+
     @ExceptionHandler(value = {ValidationException.class})
     protected ResponseEntity<Object> handleValidationException(ValidationException ex, WebRequest request) {
+        // if this doesn't give you the format you want, write a separate handler for the child class you're handling
+        LOGGER.warn("Validation failed: {}", ex.getMessage());
         HttpHeaders headers = new HttpHeaders();
         return handleExceptionInternal(ex, createBodyForError("Validation failed", ex.getMessage()), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        LOGGER.warn("File upload exceeded max size: {}", ex.getMessage());
+        return super.handleMaxUploadSizeExceededException(ex, headers, status, request);
     }
 
     @ExceptionHandler(value = {Exception.class})

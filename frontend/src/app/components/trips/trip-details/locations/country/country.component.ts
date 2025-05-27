@@ -23,6 +23,7 @@ import { DeleteConfirmationModalComponent } from '../../../../delete-confirmatio
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-country',
@@ -49,6 +50,7 @@ export class CountryComponent implements OnChanges {
     private location: LocationService,
     private modalService: NgbModal,
     private readonly documentsService: DocumentsService,
+    private readonly errorHandler: HttpErrorHandler,
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -143,7 +145,7 @@ export class CountryComponent implements OnChanges {
               this.toastr.success('Note was deleted successfully');
             },
             error: err => {
-              this.toastr.error('Note was not deleted');
+              this.errorHandler.handleError('Deleting note failed', err);
             },
           });
         }

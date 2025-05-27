@@ -11,6 +11,7 @@ import { NgIf } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-trip-update',
@@ -37,6 +38,7 @@ export class TripUpdateComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
   ) {
     this.tripForm = this.fb.group(
       {
@@ -69,7 +71,7 @@ export class TripUpdateComponent implements OnInit {
         this.trip = trip;
       },
       error: err => {
-        this.toastr.error('The trip could not be found');
+        this.errorHandler.handleError("Loading trip failed", err)
         this.redirectTo();
       },
     });
@@ -115,8 +117,7 @@ export class TripUpdateComponent implements OnInit {
           this.redirectTo();
         },
         error: error => {
-          console.log(error);
-          this.parseError(error);
+          this.errorHandler.handleError("Trip update failed", error)
           this.isSubmitting = false;
         },
       });
@@ -132,24 +133,6 @@ export class TripUpdateComponent implements OnInit {
         this.markFormGroupTouched(control);
       }
     });
-  }
-
-  private parseError(error) {
-    if (error.message) {
-      this.errorMessage = error.message;
-      if (error.details) {
-        let details = error.details;
-        this.toastr.error(details.join('\n'), error.message);
-      } else {
-        this.toastr.error(error.message);
-      }
-    } else if (error['Validation errors']) {
-      console.log(error['Validation errors']);
-      const values: string[] = Object.values(error['Validation errors']);
-      this.toastr.error(values.join('\n'), 'The Validation failed');
-    } else {
-      this.errorMessage = error;
-    }
   }
 
   private redirectTo() {

@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
-import { AuthRequest } from '../dtos/auth-request';
+import { LoginRequest } from '../dtos/login-request';
 import { RegistrationRequest } from '../dtos/registration-request';
 
 @Injectable({
@@ -34,7 +34,7 @@ export class UserService {
    *
    * @param authRequest User data
    */
-  loginUser(authRequest: AuthRequest): Observable<string> {
+  loginUser(authRequest: LoginRequest): Observable<string> {
     return this.httpClient
       .post(this.userBaseUri + '/login', authRequest)
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
@@ -74,7 +74,7 @@ export class UserService {
    */
   registerUser(registrationRequest: RegistrationRequest): Observable<string> {
     return this.httpClient
-      .post(this.userBaseUri + '/register', registrationRequest, { responseType: 'text' })
+      .post(this.userBaseUri + '/register', registrationRequest)
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
 }

@@ -3,6 +3,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripCreateDto } from '../../../dtos/TripCreateDto';
+import { ToastrService } from 'ngx-toastr';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-create-trips',
@@ -20,6 +22,8 @@ export class TripCreateComponent implements OnInit {
     private fb: FormBuilder,
     private tripService: TripService,
     private router: Router,
+    private toastr: ToastrService,
+    private errorHandler: HttpErrorHandler,
   ) {
     this.tripForm = this.fb.group(
       {
@@ -64,7 +68,7 @@ export class TripCreateComponent implements OnInit {
           this.router.navigate(['/trips/list']);
         },
         error: error => {
-          this.errorMessage = error;
+          this.errorHandler.handleError("Trip creation failed", error)
           this.isSubmitting = false;
         },
       });

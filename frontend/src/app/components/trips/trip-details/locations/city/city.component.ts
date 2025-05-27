@@ -24,6 +24,7 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-city',
@@ -55,6 +56,7 @@ export class CityComponent implements OnInit {
     private readonly documentsService: DocumentsService,
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
+    private readonly errorHandler: HttpErrorHandler,
   ) {}
 
   ngOnInit(): void {
@@ -130,7 +132,7 @@ export class CityComponent implements OnInit {
               this.onPlaceUpdated();
             },
             error: error => {
-              this.toastr.error('The id of the city is malformed');
+              this.toastr.error(error.error.message, `City deletion failed: ${error.error.title}`);
             },
           });
         }
@@ -196,7 +198,7 @@ export class CityComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.toastr.error('Note was not deleted');
+            this.errorHandler.handleError('Note deletion failed', err)
           },
         });
       }
