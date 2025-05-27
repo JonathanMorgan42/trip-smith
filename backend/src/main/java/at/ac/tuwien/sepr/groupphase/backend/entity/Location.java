@@ -18,6 +18,8 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -34,9 +36,10 @@ public class Location {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "trip_id", nullable = false)
     @NotNull(message = "The trip id must not be null")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Trip trip;
 
     @NotNull(message = "Latitude must not be null")
