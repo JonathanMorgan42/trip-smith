@@ -66,7 +66,7 @@ export class RegisterComponent implements OnInit {
         if ([HttpStatusCode.UnprocessableEntity, HttpStatusCode.Conflict].includes(error.status)) {
           this.serverErrors = error.error.details;
         } else {
-          this.errorHandler.handleError("Registration failed", error)
+          this.errorHandler.handleError('Registration failed', error);
         }
       },
     });

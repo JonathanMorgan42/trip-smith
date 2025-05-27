@@ -71,7 +71,7 @@ export class TripUpdateComponent implements OnInit {
         this.trip = trip;
       },
       error: err => {
-        this.errorHandler.handleError("Loading trip failed", err)
+        this.errorHandler.handleError('Loading trip failed', err);
         this.redirectTo();
       },
     });
@@ -117,7 +117,7 @@ export class TripUpdateComponent implements OnInit {
           this.redirectTo();
         },
         error: error => {
-          this.errorHandler.handleError("Trip update failed", error)
+          this.errorHandler.handleError('Trip update failed', error);
           this.isSubmitting = false;
         },
       });

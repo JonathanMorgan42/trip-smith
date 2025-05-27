@@ -1,6 +1,7 @@
 import {
   Component,
-  ElementRef, ErrorHandler,
+  ElementRef,
+  ErrorHandler,
   EventEmitter,
   Inject,
   Input,

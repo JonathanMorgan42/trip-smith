@@ -68,7 +68,7 @@ export class TripCreateComponent implements OnInit {
           this.router.navigate(['/trips/list']);
         },
         error: error => {
-          this.errorHandler.handleError("Trip creation failed", error)
+          this.errorHandler.handleError('Trip creation failed', error);
           this.isSubmitting = false;
         },
       });

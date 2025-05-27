@@ -134,7 +134,7 @@ export class LocationUpdateComponent implements OnInit {
           this.updateLocation.emit();
         },
         error: error => {
-          this.errorHandler.handleError("Location update failed", error)
+          this.errorHandler.handleError('Location update failed', error);
           this.isSubmitting = false;
         },
       });

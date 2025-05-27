@@ -59,7 +59,7 @@ export class LoginComponent implements OnInit {
           console.error('Could not log in due to invalid credentials');
           this.loginFailed = true;
         } else {
-          this.errorHandler.handleError("Login failed", error)
+          this.errorHandler.handleError('Login failed', error);
         }
       },
     });

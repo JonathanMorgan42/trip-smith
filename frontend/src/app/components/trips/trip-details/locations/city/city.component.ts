@@ -198,7 +198,7 @@ export class CityComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.errorHandler.handleError('Note deletion failed', err)
+            this.errorHandler.handleError('Note deletion failed', err);
           },
         });
       }

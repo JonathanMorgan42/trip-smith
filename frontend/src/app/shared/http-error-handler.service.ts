@@ -5,11 +5,10 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class HttpErrorHandler {
-  constructor(private toastr: ToastrService) {
-  }
+  constructor(private toastr: ToastrService) {}
 
   public handleError(prefix: string, error: any) {
-    console.error(prefix, error)
+    console.error(prefix, error);
     if (error.status === 0) {
       this.toastr.error('Server is not available');
     } else {

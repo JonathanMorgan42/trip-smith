@@ -33,7 +33,10 @@ export class NoteViewComponent implements OnInit {
   @Output() close = new EventEmitter();
   @Output() updateNoteContent = new EventEmitter();
 
-  constructor(private toastr: ToastrService, private readonly errorHandler: HttpErrorHandler) {}
+  constructor(
+    private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
+  ) {}
 
   ngOnInit() {
     this.receiveNote();
@@ -87,7 +90,7 @@ export class NoteViewComponent implements OnInit {
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {
-        this.errorHandler.handleError("Updating note failed", error)
+        this.errorHandler.handleError('Updating note failed', error);
       },
     });
   }
@@ -99,7 +102,7 @@ export class NoteViewComponent implements OnInit {
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {
-        this.errorHandler.handleError("Receiving note failed", error)
+        this.errorHandler.handleError('Receiving note failed', error);
       },
     });
   }

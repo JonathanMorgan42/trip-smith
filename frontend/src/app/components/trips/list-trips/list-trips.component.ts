@@ -72,7 +72,7 @@ export class ListTripsComponent implements OnInit {
               this.toastr.success('Trip deleted successfully');
             },
             error: error => {
-              this.errorHandler.handleError("Trip deletion failed", error)
+              this.errorHandler.handleError('Trip deletion failed', error);
             },
           });
         }

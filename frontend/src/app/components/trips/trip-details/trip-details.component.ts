@@ -117,7 +117,7 @@ export class TripDetailsComponent implements OnInit {
         }
       },
       error: error => {
-        this.errorHandler.handleError("Loading locations failed", error)
+        this.errorHandler.handleError('Loading locations failed', error);
       },
     });
   }
@@ -160,7 +160,7 @@ export class TripDetailsComponent implements OnInit {
           this.loadTripLocations();
         },
         error: error => {
-          this.errorHandler.handleError("Updating note failed", error)
+          this.errorHandler.handleError('Updating note failed', error);
           console.error('Error creating location:', error);
         },
       });
@@ -278,7 +278,7 @@ export class TripDetailsComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.errorHandler.handleError("Deleting note failed", err)
+            this.errorHandler.handleError('Deleting note failed', err);
           },
         });
       }

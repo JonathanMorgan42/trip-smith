@@ -20,11 +20,11 @@ export class TripService {
   ) {}
 
   createTrip(tripData: TripCreateDto): Observable<TripDto> {
-    return this.http.post<TripDto>(this.apiUrl, tripData)
+    return this.http.post<TripDto>(this.apiUrl, tripData);
   }
 
   getTripById(id: number) {
-    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {})
+    return this.http.get<TripDto>(`${this.apiUrl}/${id}`, {});
   }
 
   /**
@@ -32,33 +32,30 @@ export class TripService {
    * @param trip Trip-Data for the trip to be updated with
    */
   updateTrip(trip: TripDto) {
-    return this.http
-      .put<TripDto>(`${this.apiUrl}/${trip.id}`, {
-        name: trip.name,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-      })
+    return this.http.put<TripDto>(`${this.apiUrl}/${trip.id}`, {
+      name: trip.name,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+    });
   }
 
   getAllTrips(): Observable<TripDto[]> {
-    return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`)
+    return this.http.get<TripDto[]>(`${this.apiUrl}/my-trips`);
   }
 
   getLocations(tripId: number): Observable<LocationDto[]> {
-    return this.http
-      .get<LocationDto[]>(`${this.apiUrl}/${tripId}/locations`)
+    return this.http.get<LocationDto[]>(`${this.apiUrl}/${tripId}/locations`);
   }
 
   deleteTrip(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`)
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   setNote(id: number, note: NoteDto): Observable<NoteDto> {
-    return this.http
-      .put<NoteDto>(`${this.apiUrl}/${id}/note`, note)
+    return this.http.put<NoteDto>(`${this.apiUrl}/${id}/note`, note);
   }
 
   receiveNote(id: number): Observable<NoteDto> {
-    return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`)
+    return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`);
   }
 }
