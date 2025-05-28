@@ -153,25 +153,25 @@ public class LocationServiceImpl implements LocationService {
                 locationRepository.save(country);
             },
             () -> {
-                Optional<Location> possibleOverlappingCountry =
+                List<Location> possibleOverlappingCountries =
                     locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()).stream()
                         .filter(
                             country -> datesOverlap(locationToCreate.getStartDate(), locationToCreate.getEndDate(), country.getStartDate(),
                                 country.getEndDate()))
-                        .findFirst();
+                        .toList();
 
-                possibleOverlappingCountry.ifPresentOrElse(
-                    country -> {
-                        setParentAndChild(country, locationToCreate);
-                        updateParentDatesAutomatically(locationToCreate);
-                        locationRepository.save(country);
-                    },
-                    () -> {
-                        Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
-                        setParentAndChild(countryToCreate, locationToCreate);
-                        createLocationAutomatically(countryToCreate);
-                    }
-                );
+                if (possibleOverlappingCountries.isEmpty()) {
+                    Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
+                    setParentAndChild(countryToCreate, locationToCreate);
+                    createLocationAutomatically(countryToCreate);
+                } else if (possibleOverlappingCountries.size() == 1) {
+                    Location country = possibleOverlappingCountries.getFirst();
+                    setParentAndChild(country, locationToCreate);
+                    updateParentDatesAutomatically(locationToCreate);
+                    locationRepository.save(country);
+                } else {
+                    mergeLocations(locationToCreate, possibleOverlappingCountries, trip);
+                }
             }
         );
     }
@@ -228,6 +228,31 @@ public class LocationServiceImpl implements LocationService {
             );
 
             locationRepository.deleteAll(parentLocations);
+        } else if (locationToCreate.getType() == LocationType.CITY) {
+            Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
+
+            setParentAndChild(countryToCreate, locationToCreate);
+
+            locationRepository.save(countryToCreate);
+
+            overlappingLocations.forEach(
+                location -> {
+                    if (location.getChildren() != null) {
+                        setParentAndChildren(countryToCreate, location.getChildren());
+                    }
+                }
+            );
+
+            locationRepository.save(countryToCreate);
+
+
+            overlappingLocations.forEach(
+                location -> {
+                    location.setChildren(null);
+                }
+            );
+
+            locationRepository.deleteAll(overlappingLocations);
         }
     }
 
