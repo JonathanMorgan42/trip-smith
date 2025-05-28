@@ -49,11 +49,10 @@ public class LocationServiceImpl implements LocationService {
         Trip trip = tripService.getTripEntityById(tripId);
         locationToCreate.setTrip(trip);
 
-        // Location hierarchy logic
-        if (locationToCreate.getType() == LocationType.CITY) {
-            setCountry(locationToCreate, trip);
-        } else if (locationToCreate.getType() == LocationType.PLACE) {
+        if (locationToCreate.getType() == LocationType.PLACE) {
             setCity(locationToCreate, trip);
+        } else if (locationToCreate.getType() == LocationType.CITY) {
+            setCountry(locationToCreate, trip);
         } else if (locationToCreate.getType() == LocationType.COUNTRY) {
             locationToCreate.setParent(null);
             locationRepository.save(locationToCreate);
@@ -192,7 +191,7 @@ public class LocationServiceImpl implements LocationService {
             }
         }
 
-        if (locationToCreate.getType() == LocationType.PLACE) {
+        if (overlappingLocations.getFirst().getType().equals(LocationType.CITY)) {
             Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
             Location cityToCreate = locationMapper.locationToCustomCityLocation(locationToCreate, newStart, newEnd);
 
@@ -228,7 +227,7 @@ public class LocationServiceImpl implements LocationService {
             );
 
             locationRepository.deleteAll(parentLocations);
-        } else if (locationToCreate.getType() == LocationType.CITY) {
+        } else if (overlappingLocations.getFirst().getType().equals(LocationType.COUNTRY)) {
             Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
 
             setParentAndChild(countryToCreate, locationToCreate);
