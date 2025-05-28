@@ -101,11 +101,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         var map = ex.getConstraintViolations().stream()
             .collect(Collectors.toMap(
-                a -> {
+                constraintViolation -> {
                     // get argument name (last element in property path)
                     String result = "";
-                    for (Path.Node node : a.getPropertyPath()) result = node.getName();
-                    return result;
+                    for (Path.Node node : constraintViolation.getPropertyPath()) result = node.getName();
+                    return result != null ? result : "";
                 },
                 ConstraintViolation::getMessage
             ));
