@@ -29,6 +29,7 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -110,27 +111,27 @@ public class LocationServiceImpl implements LocationService {
                 locationRepository.save(city);
             },
             () -> {
-                Optional<Location> possibleOverlappingCity =
+                List<Location> possibleOverlappingCities =
                     locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId()).stream()
                         .filter(
                             city -> datesOverlap(locationToCreate.getStartDate(), locationToCreate.getEndDate(), city.getStartDate(),
                                 city.getEndDate()))
-                        .findFirst();
+                        .toList();
 
-                possibleOverlappingCity.ifPresentOrElse(
-                    city -> {
-                        setParentAndChild(city, locationToCreate);
-                        updateParentDatesAutomatically(locationToCreate);
-                        updateParentDatesAutomatically(city);
-                        locationRepository.save(city.getParent());
-                    },
-                    () -> {
-                        Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
-                        setParentAndChild(cityToCreate, locationToCreate);
-                        setCountry(cityToCreate, trip);
-                        createLocationAutomatically(cityToCreate);
-                    }
-                );
+                if (possibleOverlappingCities.isEmpty()) {
+                    Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
+                    setParentAndChild(cityToCreate, locationToCreate);
+                    setCountry(cityToCreate, trip);
+                    createLocationAutomatically(cityToCreate);
+                } else if (possibleOverlappingCities.size() == 1) {
+                    Location city = possibleOverlappingCities.getFirst();
+                    setParentAndChild(city, locationToCreate);
+                    updateParentDatesAutomatically(locationToCreate);
+                    updateParentDatesAutomatically(city);
+                    locationRepository.save(city.getParent());
+                } else {
+                    mergeLocations(locationToCreate, possibleOverlappingCities, trip);
+                }
             }
         );
     }
@@ -175,6 +176,72 @@ public class LocationServiceImpl implements LocationService {
         );
     }
 
+    private void mergeLocations(Location locationToCreate, List<Location> overlappingLocations, Trip trip) {
+        LOGGER.trace("Merging locations {} of trip {} because of {}", overlappingLocations, trip, locationToCreate);
+        LocalDate newStart = locationToCreate.getStartDate();
+        LocalDate newEnd = locationToCreate.getEndDate();
+
+        for (Location location : overlappingLocations) {
+            LocalDate startDate = location.getStartDate();
+            LocalDate endDate = location.getEndDate();
+            if (startDate.isBefore(newStart)) {
+                newStart = startDate;
+            }
+            if (endDate.isAfter(newEnd)) {
+                newEnd = endDate;
+            }
+        }
+
+        if (locationToCreate.getType() == LocationType.PLACE) {
+            Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
+            Location cityToCreate = locationMapper.locationToCustomCityLocation(locationToCreate, newStart, newEnd);
+
+            setParentAndChild(countryToCreate, cityToCreate);
+            setParentAndChild(cityToCreate, locationToCreate);
+
+            locationRepository.save(countryToCreate);
+            locationRepository.save(cityToCreate);
+
+            overlappingLocations.forEach(
+                location -> {
+                    if (location.getChildren() != null) {
+                        setParentAndChildren(cityToCreate, location.getChildren());
+                    }
+                }
+            );
+
+            locationRepository.save(countryToCreate);
+
+            List<Location> parentLocations = overlappingLocations.stream()
+                .map(Location::getParent)
+                .filter(Objects::nonNull)
+                .toList();
+
+            parentLocations.forEach(
+                location -> {
+                    location.getChildren().forEach(
+                        child -> {
+                            child.setChildren(null);
+                        }
+                    );
+                }
+            );
+
+            locationRepository.deleteAll(parentLocations);
+        }
+    }
+
+    private void setParentAndChildren(Location parent, List<Location> children) {
+        children.forEach(
+            child -> {
+                Optional<Location> freshChild = locationRepository.findById(child.getId());
+                freshChild.ifPresent(
+                    location -> setParentAndChild(parent, location)
+                );
+            }
+        );
+    }
+
     private void setParentAndChild(Location parentLocation, Location childLocation) {
         childLocation.setParent(parentLocation);
         parentLocation.getChildren().add(childLocation);
@@ -196,7 +263,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
-        return start1.isBefore(end2) && start2.isBefore(end1) || start1.isEqual(end2) || start2.isEqual(end1);
+        return !start1.isAfter(end2) && !start2.isAfter(end1) || start1.isEqual(end2) || start2.isEqual(end1);
     }
 
     private boolean datesWithinRange(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {

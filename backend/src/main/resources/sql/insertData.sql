@@ -21,6 +21,8 @@ INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-2, 'trip2', '2026-05-01', '2026-05-05', -1);
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-3, 'trip3', '2222-02-02', '2223-03-03', -1);
+INSERT INTO Trip(id, name, start_date, end_date, owner_id)
+VALUES (-4, 'trip4', '2222-02-02', '2223-03-03', -1);
 
 UPDATE Trip
 SET note = 'This is a note for testing purposes'
@@ -45,6 +47,25 @@ VALUES (-5, null, 'place_to_country', null, 1, 1, '1', 'COUNTRY', null, -2, '222
 INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
                      end_date)
 VALUES (-6, null, 'place_to_country', 'place_to_country', 1, 1, '1', 'PLACE', -5, -2, '2222-02-02', '2223-03-03');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-7, 'merge', 'merge', 'merge1', 1, 1, '1', 'COUNTRY', null, -4, '2221-01-01', '2222-02-02');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-8, 'merge', 'merge', 'merge1', 1, 1, '1', 'CITY', -7, -4, '2221-01-01', '2222-02-02');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-9, 'merge', 'merge', 'merge1', 1, 1, '1', 'PLACE', -8, -4, '2221-01-01', '2222-02-02');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-10, 'merge', 'merge', 'merge2', 1, 1, '1', 'COUNTRY', null, -4, '2223-03-03', '2224-04-04');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-11, 'merge', 'merge', 'merge2', 1, 1, '1', 'CITY', -10, -4, '2223-03-03', '2224-04-04');
+INSERT INTO Location(id, city, country, address, latitude, longitude, postal_code, type, parent_id, trip_id, start_date,
+                     end_date)
+VALUES (-12, 'merge', 'merge', 'merge2', 1, 1, '1', 'PLACE', -11, -4, '2223-03-03', '2224-04-04');
+
 
 UPDATE Location
 SET note = 'This is a note for testing purposes'
