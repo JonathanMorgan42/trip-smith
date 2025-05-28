@@ -104,7 +104,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 constraintViolation -> {
                     // get argument name (last element in property path)
                     String result = "";
-                    for (Path.Node node : constraintViolation.getPropertyPath()) result = node.getName();
+                    for (Path.Node node : constraintViolation.getPropertyPath()) {
+                        result = node.getName();
+                    }
                     return result != null ? result : "";
                 },
                 ConstraintViolation::getMessage
