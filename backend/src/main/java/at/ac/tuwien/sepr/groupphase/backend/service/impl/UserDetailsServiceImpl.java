@@ -1,8 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -10,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.FatalBeanException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -42,16 +41,16 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         LOGGER.debug("loadUserByUsername({})", email);
-        User user = userRepositoryDao.getByEmail(email);
+        var user = userRepositoryDao.getByEmail(email);
 
         if (user == null) {
             throw new UsernameNotFoundException("User with email address " + email + " not found");
         }
 
         if (user.getAuthProvider() == AuthProvider.LOCAL) {
-            return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getPasswordHash(), grantedAuthorities);
+            return new User(user.getEmail(), user.getPasswordHash(), grantedAuthorities);
         } else if (user.getAuthProvider() == AuthProvider.GOOGLE) {
-            return new org.springframework.security.core.userdetails.User(user.getEmail(), "OAUTH2_USER", grantedAuthorities);
+            return new User(user.getEmail(), "OAUTH2_USER", grantedAuthorities);
         } else {
             throw new FatalBeanException("AuthProvider " + user.getAuthProvider() + " not supported by UserDetailsServiceImpl.loadUserByUsername(String email");
         }
