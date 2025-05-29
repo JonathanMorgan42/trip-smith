@@ -99,10 +99,8 @@ public class LocationServiceImpl implements LocationService {
         }
 
         Optional<Location> possibleCity =
-            locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId()).stream()
-                .filter(
-                    city -> datesWithinRange(locationToCreate.getStartDate(), locationToCreate.getEndDate(), city.getStartDate(), city.getEndDate()))
-                .findFirst();
+            locationRepository.findCityWithinDateRange(LocationType.CITY, locationToCreate.getCity(), trip.getId(),
+                locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         possibleCity.ifPresentOrElse(
             city -> {
@@ -111,11 +109,8 @@ public class LocationServiceImpl implements LocationService {
             },
             () -> {
                 List<Location> possibleOverlappingCities =
-                    locationRepository.findByTypeAndCityAndTripId(LocationType.CITY, locationToCreate.getCity(), trip.getId()).stream()
-                        .filter(
-                            city -> datesOverlap(locationToCreate.getStartDate(), locationToCreate.getEndDate(), city.getStartDate(),
-                                city.getEndDate()))
-                        .toList();
+                    locationRepository.findOverlappingCities(LocationType.CITY, locationToCreate.getCity(), trip.getId(), locationToCreate.getStartDate(),
+                        locationToCreate.getEndDate());
 
                 if (possibleOverlappingCities.isEmpty()) {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
@@ -141,10 +136,8 @@ public class LocationServiceImpl implements LocationService {
         }
 
         Optional<Location> possibleCountry =
-            locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()).stream()
-                .filter(
-                    country -> datesWithinRange(locationToCreate.getStartDate(), locationToCreate.getEndDate(), country.getStartDate(), country.getEndDate()))
-                .findFirst();
+            locationRepository.findCountryWithinDateRange(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId(),
+                locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         possibleCountry.ifPresentOrElse(
             country -> {
@@ -153,11 +146,8 @@ public class LocationServiceImpl implements LocationService {
             },
             () -> {
                 List<Location> possibleOverlappingCountries =
-                    locationRepository.findByTypeAndCountryAndTripId(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId()).stream()
-                        .filter(
-                            country -> datesOverlap(locationToCreate.getStartDate(), locationToCreate.getEndDate(), country.getStartDate(),
-                                country.getEndDate()))
-                        .toList();
+                    locationRepository.findOverlappingCountries(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId(),
+                        locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
                 if (possibleOverlappingCountries.isEmpty()) {
                     Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
@@ -218,11 +208,13 @@ public class LocationServiceImpl implements LocationService {
 
             parentLocations.forEach(
                 location -> {
-                    location.getChildren().forEach(
-                        child -> {
-                            child.setChildren(null);
-                        }
-                    );
+                    if (location.getChildren() != null) {
+                        location.getChildren().forEach(
+                            child -> {
+                                child.setChildren(null);
+                            }
+                        );
+                    }
                 }
             );
 
