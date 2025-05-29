@@ -45,7 +45,7 @@ public class LocationServiceImpl implements LocationService {
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
-        Trip trip = tripService.getTripEntityById(tripId);
+        Trip trip = tripService.getTripEntityByIdIfAllowed(tripId);
         locationToCreate.setTrip(trip);
 
         // Location hierarchy logic
@@ -70,9 +70,7 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-
         tripService.checkGeneralAccess(trip);
-
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -81,9 +79,7 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         Trip trip = location.getTrip();
-
         tripService.checkGeneralAccess(trip);
-
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }

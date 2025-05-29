@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -381,8 +382,8 @@ public class DocumentsIntegrationTest {
     static class TestConfig {
         @Bean
         @Primary
-        DocumentsService documentsService() throws IOException {
-            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot));
+        DocumentsService documentsService(TripService tripService) throws IOException {
+            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot), tripService);
         }
     }
 }
