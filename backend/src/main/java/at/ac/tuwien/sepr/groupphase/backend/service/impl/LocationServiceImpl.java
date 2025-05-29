@@ -116,12 +116,12 @@ public class LocationServiceImpl implements LocationService {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
                     setParentAndChild(cityToCreate, locationToCreate);
                     setCountry(cityToCreate, trip);
-                    createLocationAutomatically(cityToCreate);
+                    locationRepository.save(cityToCreate);
                 } else if (possibleOverlappingCities.size() == 1) {
                     Location city = possibleOverlappingCities.getFirst();
                     setParentAndChild(city, locationToCreate);
-                    updateParentDatesAutomatically(locationToCreate);
-                    updateParentDatesAutomatically(city);
+                    updateParentDates(locationToCreate);
+                    updateParentDates(city);
                     locationRepository.save(city.getParent());
                 } else {
                     mergeLocations(locationToCreate, possibleOverlappingCities, trip);
@@ -152,11 +152,11 @@ public class LocationServiceImpl implements LocationService {
                 if (possibleOverlappingCountries.isEmpty()) {
                     Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
                     setParentAndChild(countryToCreate, locationToCreate);
-                    createLocationAutomatically(countryToCreate);
+                    locationRepository.save(countryToCreate);
                 } else if (possibleOverlappingCountries.size() == 1) {
                     Location country = possibleOverlappingCountries.getFirst();
                     setParentAndChild(country, locationToCreate);
-                    updateParentDatesAutomatically(locationToCreate);
+                    updateParentDates(locationToCreate);
                     locationRepository.save(country);
                 } else {
                     mergeLocations(locationToCreate, possibleOverlappingCountries, trip);
@@ -263,21 +263,6 @@ public class LocationServiceImpl implements LocationService {
         parentLocation.getChildren().add(childLocation);
     }
 
-    // Everytime a location needs to be created automatically by the system we call this function to log that this occurs.
-    // We need to create locations automatically either when a location is of type city and has a country
-    // or when a location is of type place and has a city and/or country.
-    private void createLocationAutomatically(@Valid Location toCreate) {
-        LOGGER.trace("Creating location automatically {}", toCreate);
-        locationRepository.save(toCreate);
-    }
-
-    // Everytime a country needs to be deleted automatically by the system we call this function to log that this occurs.
-    // We need to delete countries automatically when it has no children left after a deletion of a location.
-    private void deleteCountryAutomatically(Long id) {
-        LOGGER.trace("Deleting country automatically with id: {}", id);
-        locationRepository.deleteById(id);
-    }
-
     private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
         return !start1.isAfter(end2) && !start2.isAfter(end1) || start1.isEqual(end2) || start2.isEqual(end1);
     }
@@ -340,7 +325,7 @@ public class LocationServiceImpl implements LocationService {
             throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
         }
         if (parent != null && parent.getChildren().isEmpty()) {
-            deleteCountryAutomatically(parent.getId());
+            locationRepository.delete(parent);
         }
     }
 
@@ -361,8 +346,8 @@ public class LocationServiceImpl implements LocationService {
 
         Location parent = toUpdate.getParent();
         if (parent != null && !datesWithinRange(newLocation.getStartDate(), newLocation.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
-            updateParentDatesAutomatically(newLocation);
-            updateParentDatesAutomatically(parent);
+            updateParentDates(newLocation);
+            updateParentDates(parent);
             locationRepository.save(parent);
             if (parent.getParent() != null) {
                 locationRepository.save(parent.getParent());
@@ -371,7 +356,7 @@ public class LocationServiceImpl implements LocationService {
         return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
     }
 
-    private void updateParentDatesAutomatically(Location location) {
+    private void updateParentDates(Location location) {
         Location parent = location.getParent();
         if (parent == null) {
             return;
@@ -387,7 +372,6 @@ public class LocationServiceImpl implements LocationService {
         }
 
         if (!newStart.equals(parent.getStartDate()) || !newEnd.equals(parent.getEndDate())) {
-            LOGGER.trace("Automatically updating dates of {}", parent);
             parent.setStartDate(newStart);
             parent.setEndDate(newEnd);
         }
