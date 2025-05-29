@@ -112,11 +112,7 @@ export class DocumentsDialogComponent {
       error: err => {
         this.uploadProgress = undefined;
 
-        if (err.status === 0) {
-          this.toast.error('Maximum file size exceeded', 'File upload failed: File too large');
-        } else {
-          this.errorHandler.handleError('File upload failed', err);
-        }
+        this.errorHandler.handleError('File upload failed', err);
       },
     });
   }

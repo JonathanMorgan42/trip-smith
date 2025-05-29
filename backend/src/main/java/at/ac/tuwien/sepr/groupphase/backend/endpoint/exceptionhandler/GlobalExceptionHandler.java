@@ -9,6 +9,7 @@ import jakarta.validation.ValidationException;
 import net.minidev.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -35,8 +36,10 @@ import java.util.stream.Collectors;
  */
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    @Value("${security.client.origin}")
+    private String clientOrigin;
 
     private JSONObject createBodyForError(String error, String message) {
         LOGGER.trace("createBodyForError: error: {}, message: {}", error, message);
@@ -126,7 +129,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         LOGGER.warn("File upload exceeded max size: {}", ex.getMessage());
-        return super.handleMaxUploadSizeExceededException(ex, headers, status, request);
+        HttpHeaders newHeaders = new HttpHeaders(headers);
+        newHeaders.set("Access-Control-Allow-Origin", clientOrigin);
+        return super.handleMaxUploadSizeExceededException(ex, newHeaders, status, request);
     }
 
     @ExceptionHandler(value = {Exception.class})
