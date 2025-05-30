@@ -131,20 +131,27 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public TripInviteTokenDto retrieveInviteToken(@NotNull Long id, boolean force) throws NotFoundException, AccessDeniedException {
+    public TripInviteTokenDto createInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
         checkPrivilegedAccess(trip);
-        if (force || trip.getToken() == null
-            || (trip.getTokenExpiration() != null
-            && trip.getTokenExpiration().isBefore(LocalDateTime.now()))) {
-            String token = UUID.randomUUID().toString();
-            while (tripRepository.existsByToken(token)) {
-                token = UUID.randomUUID().toString();
-            }
-            trip.setToken(token);
-            trip.setTokenExpiration(LocalDateTime.now().plusMinutes(INVITE_TOKEN_EXPIRATION_MINUTES));
-            trip = tripRepository.save(trip);
+        String token = UUID.randomUUID().toString();
+        while (tripRepository.existsByToken(token)) {
+            token = UUID.randomUUID().toString();
         }
+        trip.setToken(token);
+        trip.setTokenExpiration(LocalDateTime.now().plusMinutes(INVITE_TOKEN_EXPIRATION_MINUTES));
+        trip = tripRepository.save(trip);
         return tripMapper.toInviteTokenDtoFromTrip(trip);
+    }
+
+    @Override
+    public TripInviteTokenDto getInviteToken(Long id) throws NotFoundException, AccessDeniedException {
+        Trip trip = getTripEntityById(id);
+        checkPrivilegedAccess(trip);
+        TripInviteTokenDto tokenDto = tripMapper.toInviteTokenDtoFromTrip(trip);
+        if (tokenDto.token() == null || tokenDto.validUntil().isBefore(LocalDateTime.now())) {
+            throw new NotFoundException("Could not find valid invite token for this trip");
+        }
+        return tokenDto;
     }
 }

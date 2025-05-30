@@ -117,11 +117,19 @@ public class TripEndpoint {
         return locationService.createLocation(id, locationCreateDto);
     }
 
-    @PostMapping("{id}/retrieveInviteToken")
+    @PostMapping("{id}/inviteToken")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
-    public TripInviteTokenDto retrieveInviteToken(@PathVariable("id") Long id, @RequestParam(required = false, defaultValue = "false") boolean force) {
-        LOGGER.info("POST /api/v1/trips/{}/retrieveInviteToken?force={}", id, force);
-        return tripService.retrieveInviteToken(id, force);
+    public TripInviteTokenDto createInviteToken(@PathVariable("id") Long id) {
+        LOGGER.info("POST /api/v1/trips/{}/createInviteToken Creating invite-token for trip {}", id, id);
+        return tripService.createInviteToken(id);
+    }
+
+    @GetMapping("{id}/inviteToken")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public TripInviteTokenDto getInviteToken(@PathVariable("id") Long id) throws AccessDeniedException, NotFoundException {
+        LOGGER.info("GET /api/v1/trips/{}/getInviteToken Getting invite-token for trip {}", id, id);
+        return tripService.getInviteToken(id);
     }
 }

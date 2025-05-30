@@ -96,16 +96,24 @@ public interface TripService {
     void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
 
     /**
-     * Returns the current invite-token of the trip with the given id.
-     * If there currently is no valid invite-token or force is true,
-     * an invite-token is generated, saved in the database and returned.
+     * Creates an invite-token for the trip with the given id.
+     * If there already exists an invite-token for the trip, the old token is invalidated and replaced by the new one.
      *
-     * @param id                ID of the trip for which the token should be retrieved
-     * @param force if true a new token is always generated, if false a new token is only generated if there is no valid token for the trip
+     * @param id ID of the trip for which the token should be retrieved
      * @return the token of the trip
      * @throws AccessDeniedException If the user is not the owner of the trip
      * @throws NotFoundException     If trip with given id is not found
      */
-    TripInviteTokenDto retrieveInviteToken(@NotNull Long id, boolean force) throws NotFoundException, AccessDeniedException;
+    TripInviteTokenDto createInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Gets the invite-token for the trip with the given id.
+     *
+     * @param id ID of the trip for which the token should be retrieved
+     * @return the token of the trip
+     * @throws AccessDeniedException If the user is not the owner of the trip
+     * @throws NotFoundException     If trip with given id is not found or there is no invite token for the trip
+     */
+    TripInviteTokenDto getInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
 }
