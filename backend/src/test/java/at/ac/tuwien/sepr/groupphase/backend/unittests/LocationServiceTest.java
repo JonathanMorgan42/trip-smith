@@ -22,7 +22,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -350,16 +349,6 @@ public class LocationServiceTest {
     @Test
     public void getLocationsByTripId_invalidTripId_throwsException() {
         assertThrows(NotFoundException.class, () -> locationService.getLocationsByTripId(-1L));
-    }
-
-    @Test
-    public void deleteLocations_throwsDataIntegrityViolationException() {
-        Location location = new Location();
-        location.setId(-1L);
-        location.setType(LocationType.COUNTRY);
-        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(location));
-
-        assertThrows(DataIntegrityViolationException.class, () -> locationService.deleteLocation(-1L));
     }
 
     @Test

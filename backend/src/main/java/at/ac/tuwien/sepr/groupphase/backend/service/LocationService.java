@@ -8,7 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
@@ -70,10 +69,9 @@ public interface LocationService {
      * Deletes a location given by their id.
      *
      * @param id The id of the location to delete.
-     * @throws NotFoundException               if the location with given id is not found
-     * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
+     * @throws NotFoundException if the location with given id is not found
      */
-    void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException;
+    void deleteLocation(@NotNull Long id) throws NotFoundException;
 
     /**
      * Updates a location given by their id.
