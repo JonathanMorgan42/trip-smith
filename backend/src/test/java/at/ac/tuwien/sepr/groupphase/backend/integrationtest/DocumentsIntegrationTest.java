@@ -1,15 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -32,6 +37,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(DocumentsIntegrationTest.TestConfig.class)
@@ -47,10 +53,18 @@ public class DocumentsIntegrationTest {
     private int port;
     @Autowired
     private TestRestTemplate restTemplate;
+    @MockitoBean
+    private TripService tripService;
+
 
     @BeforeAll
     static void init(@TempDir Path tempDir) {
         storageRoot = tempDir;
+    }
+
+    @BeforeEach
+    void setUp() {
+        Mockito.when(tripService.getTripEntityByIdIfAllowed(any())).thenReturn(null);
     }
 
     private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
