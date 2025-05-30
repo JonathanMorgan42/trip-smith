@@ -119,7 +119,9 @@ public class TripServiceImpl implements TripService {
     @Override
     public void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
-        if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
+        Long userId = userService.getCurrentUser().getId();
+        if (!userId.equals(trip.getOwner().getId()) &&
+            trip.getParticipants().stream().noneMatch(user -> user.getId().equals(userId))) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
     }
