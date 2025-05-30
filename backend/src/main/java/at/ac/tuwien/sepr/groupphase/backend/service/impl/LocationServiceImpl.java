@@ -99,7 +99,7 @@ public class LocationServiceImpl implements LocationService {
         }
 
         Optional<Location> possibleCity =
-            locationRepository.findCityWithinDateRange(LocationType.CITY, locationToCreate.getCity(), trip.getId(),
+            locationRepository.findCityWithinDateRange(locationToCreate.getCity(), trip.getId(),
                 locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         possibleCity.ifPresentOrElse(
@@ -109,7 +109,7 @@ public class LocationServiceImpl implements LocationService {
             },
             () -> {
                 List<Location> possibleOverlappingCities =
-                    locationRepository.findOverlappingCities(LocationType.CITY, locationToCreate.getCity(), trip.getId(), locationToCreate.getStartDate(),
+                    locationRepository.findOverlappingCities(locationToCreate.getCity(), trip.getId(), locationToCreate.getStartDate(),
                         locationToCreate.getEndDate());
 
                 if (possibleOverlappingCities.isEmpty()) {
@@ -136,7 +136,7 @@ public class LocationServiceImpl implements LocationService {
         }
 
         Optional<Location> possibleCountry =
-            locationRepository.findCountryWithinDateRange(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId(),
+            locationRepository.findCountryWithinDateRange(locationToCreate.getCountry(), trip.getId(),
                 locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
         possibleCountry.ifPresentOrElse(
@@ -146,7 +146,7 @@ public class LocationServiceImpl implements LocationService {
             },
             () -> {
                 List<Location> possibleOverlappingCountries =
-                    locationRepository.findOverlappingCountries(LocationType.COUNTRY, locationToCreate.getCountry(), trip.getId(),
+                    locationRepository.findOverlappingCountries(locationToCreate.getCountry(), trip.getId(),
                         locationToCreate.getStartDate(), locationToCreate.getEndDate());
 
                 if (possibleOverlappingCountries.isEmpty()) {
