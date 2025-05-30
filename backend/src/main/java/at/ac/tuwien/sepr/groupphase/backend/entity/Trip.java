@@ -65,7 +65,7 @@ public class Trip {
     @Column(name = "token", unique = true)
     private String token;
 
-    @Column(name = "tokenExpiration")
+    @Column(name = "token_expiration")
     private LocalDateTime tokenExpiration;
 
 

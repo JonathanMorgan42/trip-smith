@@ -84,7 +84,9 @@ public class TripServiceImpl implements TripService {
     @Override
     public List<TripDetailDto> getTripsForUser() {
         LOGGER.trace("Getting trips for user {}", userService.getCurrentUser().getId());
-        List<Trip> trips = tripRepository.findByOwner(userService.getCurrentUser());
+        User currentUser = userService.getCurrentUser();
+        List<Trip> trips = tripRepository.findByOwner(currentUser);
+        trips.addAll(currentUser.getParticipatedTrips());
         return trips.stream()
             .map(tripMapper::entityToTripDetailDto)
             .collect(Collectors.toList());
@@ -165,11 +167,13 @@ public class TripServiceImpl implements TripService {
             throw new NotFoundException("Could not find trip with this invite token");
         }
         Trip resultingTrip = trip.get();
-        if (!resultingTrip.getOwner().getId().equals(userService.getCurrentUser().getId())) {
+        User currentUser = userService.getCurrentUser();
+        if (!resultingTrip.getOwner().getId().equals(currentUser.getId())) {
             Set<User> participants = resultingTrip.getParticipants();
-            if (participants.stream().map(User::getId).noneMatch(id -> id.equals(userService.getCurrentUser().getId()))) {
-                participants.add(userService.getCurrentUser());
+            if (participants.stream().map(User::getId).noneMatch(id -> id.equals(currentUser.getId()))) {
+                participants.add(currentUser);
                 resultingTrip = tripRepository.save(resultingTrip);
+                currentUser.getParticipatedTrips().add(resultingTrip);
             }
         }
 
