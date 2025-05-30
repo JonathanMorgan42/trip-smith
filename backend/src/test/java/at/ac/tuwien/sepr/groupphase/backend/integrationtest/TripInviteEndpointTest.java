@@ -37,7 +37,7 @@ public class TripInviteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createInviteToken_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/inviteToken"))
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isOk())
             .andReturn();
         String responseBody = mvcResult.getResponse().getContentAsString();
@@ -51,28 +51,28 @@ public class TripInviteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void createInviteToken_wrongUser_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/-2/inviteToken"))
+        mockMvc.perform(post("/api/v1/trips/-2/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void createInviteToken_participant_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/-1/inviteToken"))
+        mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void createInviteToken_tripDoesNotExist_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/0/inviteToken"))
+        mockMvc.perform(post("/api/v1/trips/0/token"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getInviteToken_success() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/inviteToken"))
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/token"))
             .andExpect(status().isOk())
             .andReturn();
         String responseBody = mvcResult.getResponse().getContentAsString();
@@ -87,35 +87,35 @@ public class TripInviteEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void getInviteToken_wrongUser_failure() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/-2/inviteToken"))
+        mockMvc.perform(get("/api/v1/trips/-2/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void getInviteToken_participant_failure() throws Exception {
-        mockMvc.perform(post("/api/v1/trips/-1/inviteToken"))
+        mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getInviteToken_expired_failure() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/-2/inviteToken"))
+        mockMvc.perform(get("/api/v1/trips/-2/token"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getInviteToken_tripDoesNotExist_failure() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/0/inviteToken"))
+        mockMvc.perform(get("/api/v1/trips/0/token"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getInviteToken_hasNoToken_failure() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/-3/inviteToken"))
+        mockMvc.perform(get("/api/v1/trips/-3/token"))
             .andExpect(status().isNotFound());
     }
 

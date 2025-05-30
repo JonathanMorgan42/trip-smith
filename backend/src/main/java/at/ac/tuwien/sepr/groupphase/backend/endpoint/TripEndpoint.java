@@ -116,7 +116,7 @@ public class TripEndpoint {
         return locationService.createLocation(id, locationCreateDto);
     }
 
-    @PostMapping("{id}/inviteToken")
+    @PostMapping("{id}/token")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
     public TripInviteTokenDto createInviteToken(@PathVariable("id") Long id) {
@@ -124,7 +124,7 @@ public class TripEndpoint {
         return tripService.createInviteToken(id);
     }
 
-    @GetMapping("{id}/inviteToken")
+    @GetMapping("{id}/token")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
     public TripInviteTokenDto getInviteToken(@PathVariable("id") Long id) throws AccessDeniedException, NotFoundException {

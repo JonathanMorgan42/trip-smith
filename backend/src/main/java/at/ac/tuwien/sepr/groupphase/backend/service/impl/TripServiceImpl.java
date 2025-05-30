@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -82,6 +83,7 @@ public class TripServiceImpl implements TripService {
         return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
     }
 
+    @Transactional
     @Override
     public List<TripDetailDto> getTripsForUser() {
         LOGGER.trace("Getting trips for user {}", userService.getCurrentUser().getId());
@@ -162,6 +164,7 @@ public class TripServiceImpl implements TripService {
         return tokenDto;
     }
 
+    @Transactional
     @Override
     public Long processInviteToken(String inviteToken) throws NotFoundException {
         Optional<Trip> trip = tripRepository.findByToken(inviteToken);
