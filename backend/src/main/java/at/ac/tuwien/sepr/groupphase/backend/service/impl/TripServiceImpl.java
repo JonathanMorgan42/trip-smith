@@ -23,6 +23,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -85,7 +86,8 @@ public class TripServiceImpl implements TripService {
     public List<TripDetailDto> getTripsForUser() {
         LOGGER.trace("Getting trips for user {}", userService.getCurrentUser().getId());
         User currentUser = userService.getCurrentUser();
-        List<Trip> trips = tripRepository.findByOwner(currentUser);
+        List<Trip> trips = new ArrayList<>();
+        trips.addAll(tripRepository.findByOwner(currentUser));
         trips.addAll(currentUser.getParticipatedTrips());
         return trips.stream()
             .map(tripMapper::entityToTripDetailDto)
@@ -122,8 +124,8 @@ public class TripServiceImpl implements TripService {
     public void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         Long userId = userService.getCurrentUser().getId();
-        if (!userId.equals(trip.getOwner().getId()) &&
-            trip.getParticipants().stream().noneMatch(user -> user.getId().equals(userId))) {
+        if (!userId.equals(trip.getOwner().getId())
+            && trip.getParticipants().stream().noneMatch(user -> user.getId().equals(userId))) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
     }
