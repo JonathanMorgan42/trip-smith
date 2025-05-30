@@ -144,8 +144,7 @@ public class TripServiceImpl implements TripService {
         }
         trip.setToken(token);
         trip.setTokenExpiration(LocalDateTime.now().plusMinutes(INVITE_TOKEN_EXPIRATION_MINUTES));
-        trip = tripRepository.save(trip);
-        return tripMapper.toInviteTokenDtoFromTrip(trip);
+        return tripMapper.toInviteTokenDtoFromTrip(tripRepository.save(trip));
     }
 
     @Override

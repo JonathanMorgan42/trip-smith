@@ -19,6 +19,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -69,11 +70,13 @@ public class Trip {
 
 
     public Trip() {
+        participants = new HashSet<>();
     }
 
     public Trip(String name, LocalDate startDate, LocalDate endDate) {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;
+        participants = new HashSet<>();
     }
 }
