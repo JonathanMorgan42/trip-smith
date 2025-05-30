@@ -6,6 +6,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
@@ -113,5 +115,13 @@ public class TripEndpoint {
     public LocationDto createLocation(@PathVariable("id") Long id, @RequestBody LocationCreateDto locationCreateDto) {
         LOGGER.info("POST /api/v1/trips/{}/locations Creating location with {}", id, locationCreateDto);
         return locationService.createLocation(id, locationCreateDto);
+    }
+
+    @PostMapping("{id}/retrieveInviteToken")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public TripInviteTokenDto retrieveInviteToken(@PathVariable("id") Long id, @RequestBody TripGenerateInviteDto tripGenerateInviteDto) {
+        LOGGER.info("POST /api/v1/trips/{}/retrieveInviteToken", id);
+        return tripService.retrieveInviteToken(id, tripGenerateInviteDto);
     }
 }

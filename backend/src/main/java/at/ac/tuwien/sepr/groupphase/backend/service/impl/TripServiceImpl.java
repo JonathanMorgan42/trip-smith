@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
@@ -21,7 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +34,7 @@ import java.util.stream.Collectors;
 public class TripServiceImpl implements TripService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final long INVITE_TOKEN_EXPIRATION_MINUTES = 24 * 60;
     private final TripRepository tripRepository;
     private final UserService userService;
     private final TripMapper tripMapper;
@@ -124,5 +129,23 @@ public class TripServiceImpl implements TripService {
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
+    }
+
+    @Override
+    public TripInviteTokenDto retrieveInviteToken(@NotNull Long id, @Valid TripGenerateInviteDto generateInviteDto) throws NotFoundException, AccessDeniedException {
+        Trip trip = getTripEntityById(id);
+        checkPrivilegedAccess(trip);
+        if (generateInviteDto.force() || trip.getToken() == null
+            || (trip.getTokenExpiration() != null
+            && trip.getTokenExpiration().isBefore(LocalDateTime.now()))) {
+            String token = UUID.randomUUID().toString();
+            while (tripRepository.existsByToken(token)) {
+                token = UUID.randomUUID().toString();
+            }
+            trip.setToken(token);
+            trip.setTokenExpiration(LocalDateTime.now().plusMinutes(INVITE_TOKEN_EXPIRATION_MINUTES));
+            trip = tripRepository.save(trip);
+        }
+        return tripMapper.toInviteTokenDtoFromTrip(trip);
     }
 }

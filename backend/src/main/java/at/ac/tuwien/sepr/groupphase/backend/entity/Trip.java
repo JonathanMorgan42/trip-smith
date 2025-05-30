@@ -16,6 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -57,6 +58,12 @@ public class Trip {
         inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<User> participants;*/
+
+    @Column(name = "token", unique = true)
+    private String token;
+
+    @Column(name = "tokenExpiration")
+    private LocalDateTime tokenExpiration;
 
 
     public Trip() {

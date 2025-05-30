@@ -3,12 +3,15 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -91,5 +94,18 @@ public interface TripService {
      * @throws AccessDeniedException If the current user does not have privileged access to the trip
      */
     void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
+
+    /**
+     * Returns the current invite-token of the trip with the given id.
+     * If there currently is no valid invite-token or the passed data indicates that a new invite-token should be generated,
+     * one is generated, saved in the database and returned.
+     *
+     * @param id                ID of the trip for which the token should be retrieved
+     * @param generateInviteDto information about the retrieval-request (like if the token should be newly generated)
+     * @return the token of the trip
+     * @throws AccessDeniedException If the user is not the owner of the trip
+     * @throws NotFoundException     If trip with given id is not found
+     */
+    TripInviteTokenDto retrieveInviteToken(@NotNull Long id, @Valid TripGenerateInviteDto generateInviteDto) throws NotFoundException, AccessDeniedException;
 
 }

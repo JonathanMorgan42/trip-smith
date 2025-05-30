@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.mapper;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -30,4 +31,8 @@ public interface TripMapper {
 
     @Mapping(target = "content", source = "note")
     NoteDto toNoteDtoFromTrip(Trip trip);
+
+    @Mapping(target = "token", source = "token")
+    @Mapping(target = "validUntil", source = "tokenExpiration")
+    TripInviteTokenDto toInviteTokenDtoFromTrip(Trip trip);
 }
