@@ -89,7 +89,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityByIdIfAllowed(sampleTripId)).thenReturn(sampleTrip);
 
         Location cityLocation = new Location();
         cityLocation.setId(2L);
@@ -162,7 +162,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityByIdIfAllowed(sampleTripId)).thenReturn(sampleTrip);
 
         Location countryLocation = new Location();
         countryLocation.setId(3L);
@@ -223,7 +223,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityByIdIfAllowed(sampleTripId)).thenReturn(sampleTrip);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
@@ -273,7 +273,7 @@ public class LocationServiceTest {
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
-        Mockito.when(tripService.getTripEntityById(sampleTripId)).thenReturn(sampleTrip);
+        Mockito.when(tripService.getTripEntityByIdIfAllowed(sampleTripId)).thenReturn(sampleTrip);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
