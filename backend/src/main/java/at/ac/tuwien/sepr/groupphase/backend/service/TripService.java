@@ -97,15 +97,15 @@ public interface TripService {
 
     /**
      * Returns the current invite-token of the trip with the given id.
-     * If there currently is no valid invite-token or the passed data indicates that a new invite-token should be generated,
-     * one is generated, saved in the database and returned.
+     * If there currently is no valid invite-token or force is true,
+     * an invite-token is generated, saved in the database and returned.
      *
      * @param id                ID of the trip for which the token should be retrieved
-     * @param generateInviteDto information about the retrieval-request (like if the token should be newly generated)
+     * @param force if true a new token is always generated, if false a new token is only generated if there is no valid token for the trip
      * @return the token of the trip
      * @throws AccessDeniedException If the user is not the owner of the trip
      * @throws NotFoundException     If trip with given id is not found
      */
-    TripInviteTokenDto retrieveInviteToken(@NotNull Long id, @Valid TripGenerateInviteDto generateInviteDto) throws NotFoundException, AccessDeniedException;
+    TripInviteTokenDto retrieveInviteToken(@NotNull Long id, boolean force) throws NotFoundException, AccessDeniedException;
 
 }

@@ -3,7 +3,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -132,10 +131,10 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public TripInviteTokenDto retrieveInviteToken(@NotNull Long id, @Valid TripGenerateInviteDto generateInviteDto) throws NotFoundException, AccessDeniedException {
+    public TripInviteTokenDto retrieveInviteToken(@NotNull Long id, boolean force) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
         checkPrivilegedAccess(trip);
-        if (generateInviteDto.force() || trip.getToken() == null
+        if (force || trip.getToken() == null
             || (trip.getTokenExpiration() != null
             && trip.getTokenExpiration().isBefore(LocalDateTime.now()))) {
             String token = UUID.randomUUID().toString();

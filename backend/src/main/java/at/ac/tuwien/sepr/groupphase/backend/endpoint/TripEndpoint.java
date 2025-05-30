@@ -6,7 +6,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -120,8 +120,8 @@ public class TripEndpoint {
     @PostMapping("{id}/retrieveInviteToken")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
-    public TripInviteTokenDto retrieveInviteToken(@PathVariable("id") Long id, @RequestBody TripGenerateInviteDto tripGenerateInviteDto) {
-        LOGGER.info("POST /api/v1/trips/{}/retrieveInviteToken", id);
-        return tripService.retrieveInviteToken(id, tripGenerateInviteDto);
+    public TripInviteTokenDto retrieveInviteToken(@PathVariable("id") Long id, @RequestParam(required = false, defaultValue = "false") boolean force) {
+        LOGGER.info("POST /api/v1/trips/{}/retrieveInviteToken?force={}", id, force);
+        return tripService.retrieveInviteToken(id, force);
     }
 }
