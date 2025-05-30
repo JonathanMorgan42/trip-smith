@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -131,5 +130,13 @@ public class TripEndpoint {
     public TripInviteTokenDto getInviteToken(@PathVariable("id") Long id) throws AccessDeniedException, NotFoundException {
         LOGGER.info("GET /api/v1/trips/{}/getInviteToken Getting invite-token for trip {}", id, id);
         return tripService.getInviteToken(id);
+    }
+
+    @PostMapping("invite/{inviteToken}")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws NotFoundException {
+        LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
+        return tripService.processInviteToken(inviteToken);
     }
 }

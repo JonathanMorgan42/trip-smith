@@ -3,7 +3,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripGenerateInviteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -11,7 +10,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -115,5 +113,16 @@ public interface TripService {
      * @throws NotFoundException     If trip with given id is not found or there is no invite token for the trip
      */
     TripInviteTokenDto getInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Processes the input of an inviteToken, by adding the user to the related trip.
+     * After successfully adding the user to the trip, the id of the trip is returned.
+     * If the user is already part of the trip, the id is returned too.
+     *
+     * @param inviteToken token of the trip to associate the user with
+     * @return the id of the trip, if the user is part of the trip associated with the token after this method
+     * @throws NotFoundException if there is no trip found to which this token belongs (or the token is expired)
+     */
+    Long processInviteToken(String inviteToken) throws NotFoundException;
 
 }

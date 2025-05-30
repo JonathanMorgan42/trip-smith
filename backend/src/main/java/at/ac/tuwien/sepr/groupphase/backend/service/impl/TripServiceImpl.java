@@ -24,6 +24,8 @@ import org.springframework.validation.annotation.Validated;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -153,5 +155,23 @@ public class TripServiceImpl implements TripService {
             throw new NotFoundException("Could not find valid invite token for this trip");
         }
         return tokenDto;
+    }
+
+    @Override
+    public Long processInviteToken(String inviteToken) throws NotFoundException {
+        Optional<Trip> trip = tripRepository.findByToken(inviteToken);
+        if (trip.isEmpty() || trip.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
+            throw new NotFoundException("Could not find trip with this invite token");
+        }
+        Trip resultingTrip = trip.get();
+        if (!resultingTrip.getOwner().getId().equals(userService.getCurrentUser().getId())) {
+            Set<User> participants = resultingTrip.getParticipants();
+            if (participants.stream().map(User::getId).noneMatch(id -> id.equals(userService.getCurrentUser().getId()))) {
+                participants.add(userService.getCurrentUser());
+                resultingTrip = tripRepository.save(resultingTrip);
+            }
+        }
+
+        return resultingTrip.getId();
     }
 }
