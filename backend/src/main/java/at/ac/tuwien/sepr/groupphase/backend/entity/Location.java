@@ -95,6 +95,8 @@ public class Location {
             + ", city='" + city + '\''
             + ", latitude=" + latitude
             + ", longitude=" + longitude
+            + ", startDate=" + startDate
+            + ", endDate=" + endDate
             + ", parentId=" + (parent != null ? parent.getId() : null)
             + ", childrenCount=" + (children != null ? children.size() : 0)
             + '}';
