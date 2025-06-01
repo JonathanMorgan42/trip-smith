@@ -79,4 +79,13 @@ public interface TripService {
      * @throws NotFoundException     If trip with given id is not found
      */
     NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
+
+    /**
+     * Checks whether the current user has general access to the trip with the given tripId.
+     *
+     * @param tripId ID of the trip for which to check access
+     * @throws NotFoundException     If there is no trip with the given tripId
+     * @throws AccessDeniedException If the user does not have general access to the trip
+     */
+    void checkGeneralAccess(Long tripId) throws NotFoundException, AccessDeniedException;
 }
