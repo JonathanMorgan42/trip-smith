@@ -45,7 +45,7 @@ public class LocationServiceImpl implements LocationService {
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
-        Trip trip = tripService.getTripEntityByIdIfAllowed(tripId);
+        Trip trip = tripService.getTripEntityById(tripId);
         locationToCreate.setTrip(trip);
 
         // Location hierarchy logic

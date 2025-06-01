@@ -8,7 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
@@ -28,19 +27,22 @@ public interface TripService {
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws NotFoundException if trip is not found
+     * @throws NotFoundException     if trip is not found
      * @throws AccessDeniedException if the user does not have general access to the trip
      */
     TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
-     * Retrieves a tripDetailDto by its ID.
+     * Retrieves a Trip-Entity by its ID.
+     * This should method also provides general access tests for the trip,
+     * so that the trip is only delivered if the calling user has general access.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with given ID
-     * @throws NotFoundException if trip is not found
+     * @throws NotFoundException     if trip is not found
+     * @throws AccessDeniedException if the user does not have general access to the trip
      */
-    Trip getTripEntityById(@NotNull Long id) throws NotFoundException;
+    Trip getTripEntityById(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
      * Updates the trip specified by the given DTO
@@ -93,16 +95,4 @@ public interface TripService {
      * @throws AccessDeniedException If the current user does not have privileged access to the trip
      */
     void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
-
-    /**
-     * Retrieves a Trip-Entity by its ID.
-     * This should method also provides general access tests for the trip,
-     * so that the trip is only delivered if the calling user has general access.
-     *
-     * @param id the ID of the trip to retrieve
-     * @return the trip with given ID
-     * @throws NotFoundException if trip is not found
-     * @throws AccessDeniedException if the user does not have general access to the trip
-     */
-    Trip getTripEntityByIdIfAllowed(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 }

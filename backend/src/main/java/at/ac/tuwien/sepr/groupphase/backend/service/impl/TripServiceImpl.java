@@ -47,18 +47,13 @@ public class TripServiceImpl implements TripService {
     @Override
     public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting trip with id {}", id);
-        return tripMapper.entityToTripDetailDto(getTripEntityByIdIfAllowed(id));
+        return tripMapper.entityToTripDetailDto(getTripEntityById(id));
     }
 
 
     @Override
-    public Trip getTripEntityById(Long id) throws NotFoundException {
-        return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
-    }
-
-    @Override
-    public Trip getTripEntityByIdIfAllowed(Long id) throws NotFoundException, AccessDeniedException {
-        Trip t = getTripEntityById(id);
+    public Trip getTripEntityById(@NotNull Long id) throws NotFoundException {
+        Trip t = tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
         checkGeneralAccess(t);
         return t;
     }
@@ -93,14 +88,14 @@ public class TripServiceImpl implements TripService {
     @Override
     public NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting note for trip with id {}", id);
-        Trip trip = getTripEntityByIdIfAllowed(id);
+        Trip trip = getTripEntityById(id);
         return tripMapper.toNoteDtoFromTrip(trip);
     }
 
     @Override
     public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
-        Trip trip = getTripEntityByIdIfAllowed(id);
+        Trip trip = getTripEntityById(id);
         tripMapper.updateTripWithNote(setNoteDto, trip);
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }

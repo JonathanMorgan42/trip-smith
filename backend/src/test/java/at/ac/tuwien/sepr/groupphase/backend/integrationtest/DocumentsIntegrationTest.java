@@ -62,7 +62,7 @@ public class DocumentsIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        Mockito.when(tripService.getTripEntityByIdIfAllowed(any())).thenReturn(null);
+        Mockito.when(tripService.getTripEntityById(any())).thenReturn(null);
     }
 
     private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
