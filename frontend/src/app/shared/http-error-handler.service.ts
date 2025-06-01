@@ -12,7 +12,6 @@ export class HttpErrorHandler {
     if (error.status === 0) {
       this.toastr.error('Server is not available');
     } else {
-      // this.toastr.error(error.error.message, `${prefix}: ${error.error.title}`);
       this.toastr.error(error.error.message, `${prefix}`);
     }
   }
