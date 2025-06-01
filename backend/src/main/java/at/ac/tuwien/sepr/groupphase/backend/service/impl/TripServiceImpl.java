@@ -100,16 +100,14 @@ public class TripServiceImpl implements TripService {
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }
 
-    @Override
-    public void checkGeneralAccess(Trip trip) throws AccessDeniedException {
+    private void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
             throw new AccessDeniedException("You do not have permission to access this action for this trip");
         }
     }
 
-    @Override
-    public void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
+    private void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
             throw new AccessDeniedException("You do not have permission to access this action for this trip");

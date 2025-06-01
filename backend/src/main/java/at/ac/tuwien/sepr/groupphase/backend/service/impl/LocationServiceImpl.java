@@ -69,8 +69,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-        tripService.checkGeneralAccess(trip);
+        tripService.getTripEntityById(location.getTrip().getId());
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -78,8 +77,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto setNoteOfLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-        tripService.checkGeneralAccess(trip);
+        tripService.getTripEntityById(location.getTrip().getId());
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }
