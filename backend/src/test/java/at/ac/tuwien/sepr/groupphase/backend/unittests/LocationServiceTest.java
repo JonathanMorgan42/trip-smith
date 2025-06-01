@@ -357,7 +357,11 @@ public class LocationServiceTest {
         Location location = new Location();
         location.setId(-1L);
         location.setType(LocationType.COUNTRY);
+        Trip t = new Trip();
+        t.setId(-1L);
+        location.setTrip(t);
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(location));
+        Mockito.when(tripService.getTripEntityById(-1L)).thenReturn(t);
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.deleteLocation(-1L));
     }

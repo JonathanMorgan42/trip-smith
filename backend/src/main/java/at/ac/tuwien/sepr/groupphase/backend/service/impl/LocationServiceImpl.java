@@ -198,7 +198,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException {
         LOGGER.info("Retrieving locations by trip id {}", tripId);
         TripDetailDto trip = tripService.getTripById(tripId);
         if (trip == null) {
@@ -235,9 +235,10 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
+        tripService.getTripEntityById(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;
         if (type == LocationType.CITY || type == LocationType.PLACE) {
@@ -261,9 +262,10 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException {
+    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
+        tripService.getTripEntityById(toUpdate.getTrip().getId());
         Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
         newLocation.setId(id);
         newLocation.setTrip(toUpdate.getTrip());
