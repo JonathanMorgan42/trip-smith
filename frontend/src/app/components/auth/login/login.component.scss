@@ -111,3 +111,24 @@
   background-color: #303030;
   opacity: 8%;
 }
+
+.separator {
+  border: 0;
+  height: 1px;
+  background: #333; /* Or your preferred line color */
+  overflow: visible; /* Allow content overflow */
+  padding: 0;
+  /* Adjust vertical spacing */
+  /* Adjust vertical spacing */
+  margin: 40px 30px;
+  text-align: center;
+}
+
+.separator::before {
+  content: attr(data-content);
+  display: inline-block;
+  background: white;
+  padding: 0 12px;
+  position: relative;
+  top: -12px;
+}

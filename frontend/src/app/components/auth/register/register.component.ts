@@ -4,6 +4,9 @@ import { AuthFormModel } from '../../../shared/models/auth-form.model';
 import { RegistrationRequest } from '../../../dtos/registration-request';
 import { UserService } from '../../../services/user.service';
 import { Router } from '@angular/router';
+import { HttpStatusCode } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-register',
@@ -20,6 +23,8 @@ export class RegisterComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private readonly router: Router,
+    private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
   ) {
     this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
   }
@@ -56,9 +61,13 @@ export class RegisterComponent implements OnInit {
         this.router.navigate(['/'], { replaceUrl: true });
       },
       error: error => {
-        console.log('Could not log in due to:');
-        console.log(error.error);
-        this.serverErrors = JSON.parse(error.error);
+        console.error('Could not log in due to:');
+        console.error(error);
+        if ([HttpStatusCode.UnprocessableEntity, HttpStatusCode.Conflict].includes(error.status)) {
+          this.serverErrors = error.error.details;
+        } else {
+          this.errorHandler.handleError('Registration failed', error);
+        }
       },
     });
   }

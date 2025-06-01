@@ -6,6 +6,7 @@ import { TripService } from '../../../services/trip.service';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-list-trips',
@@ -24,6 +25,7 @@ export class ListTripsComponent implements OnInit {
     private router: Router,
     private toastr: ToastrService,
     private modalService: NgbModal,
+    private errorHandler: HttpErrorHandler,
   ) {}
 
   ngOnInit(): void {
@@ -40,7 +42,7 @@ export class ListTripsComponent implements OnInit {
         this.loading = false;
       },
       error: error => {
-        this.error = 'Failed to load trips: ' + error;
+        this.error = 'Failed to load trips: ' + error.error.message;
         this.loading = false;
       },
     });
@@ -70,7 +72,7 @@ export class ListTripsComponent implements OnInit {
               this.toastr.success('Trip deleted successfully');
             },
             error: error => {
-              this.toastr.error('The id of the trip is malformed');
+              this.errorHandler.handleError('Trip deletion failed', error);
             },
           });
         }
