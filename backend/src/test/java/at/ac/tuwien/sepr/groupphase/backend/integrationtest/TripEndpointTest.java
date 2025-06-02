@@ -80,8 +80,8 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"id\":-1"));
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
         assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
@@ -95,8 +95,8 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"id\":-1"));
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
         assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
