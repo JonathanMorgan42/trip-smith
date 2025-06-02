@@ -70,7 +70,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void createTripInviteToken_failure_unauthorized() {
+    public void createTripInviteToken_userIsNotOwner_returnsAccessDenied() {
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
         user.setId(1L);
@@ -88,11 +88,8 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void createTripInviteToken_failure_tripNotFound() {
+    public void createTripInviteToken_tripDoesNotExist_returnsNotFound() {
         Long tripId = 1L;
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.empty());
         assertThrows(NotFoundException.class, () -> tripService.createInviteToken(tripId));
     }
@@ -120,7 +117,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void getTripInviteToken_failure_unauthorized() {
+    public void getTripInviteToken_userIsNotOwner_returnsAccessDenied() {
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
         user.setId(1L);
@@ -138,17 +135,14 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void getTripInviteToken_failure_tripNotFound() {
+    public void getTripInviteToken_tripDoesNotExist_returnsNotFound() {
         Long tripId = 1L;
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.empty());
         assertThrows(NotFoundException.class, () -> tripService.getInviteToken(tripId));
     }
 
     @Test
-    public void getTripInviteToken_failure_tokenIsNull() {
+    public void getTripInviteToken_tokenIsNull_returnsNotFound() {
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
         user.setId(1L);
@@ -163,7 +157,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void getTripInviteToken_failure_tokenIsExpired() {
+    public void getTripInviteToken_tokenIsExpired_returnsNotFound() {
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
         user.setId(1L);
@@ -203,7 +197,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void processTripInviteToken_failure_tripNotFound() {
+    public void processTripInviteToken_tripDoesNotExist_returnsNotFound() {
         String token = UUID.randomUUID().toString();
 
         Mockito.when(tripRepository.findByToken(token)).thenReturn(Optional.empty());
@@ -212,7 +206,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void processTripInviteToken_asOwner() {
+    public void processTripInviteToken_userIsOwner_doesNotChangeTrip() {
         String token = UUID.randomUUID().toString();
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
@@ -233,7 +227,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void processTripInviteToken_alreadyParticipant() {
+    public void processTripInviteToken_alreadyParticipant_doesNotChangeTrip() {
         String token = UUID.randomUUID().toString();
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");
@@ -257,7 +251,7 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void processTripInviteToken_failure_tokenIsExpired() {
+    public void processTripInviteToken_tokenIsExpired_returnsNotFound() {
         String token = UUID.randomUUID().toString();
         Long tripId = 1L;
         User user = new User("test", "test@test.test", "pw");

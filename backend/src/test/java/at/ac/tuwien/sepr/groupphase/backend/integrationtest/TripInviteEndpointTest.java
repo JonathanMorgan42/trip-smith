@@ -53,21 +53,21 @@ public class TripInviteEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void createInviteToken_wrongUser_failure() throws Exception {
+    public void createInviteToken_userIsNotOwner_returnsForbidden() throws Exception {
         mockMvc.perform(post("/api/v1/trips/-2/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void createInviteToken_participant_failure() throws Exception {
+    public void createInviteToken_userIsParticipant_returnsForbidden() throws Exception {
         mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void createInviteToken_tripDoesNotExist_failure() throws Exception {
+    public void createInviteToken_tripDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/0/token"))
             .andExpect(status().isNotFound());
     }
@@ -89,35 +89,35 @@ public class TripInviteEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void getInviteToken_wrongUser_failure() throws Exception {
+    public void getInviteToken_userIsNotOwner_returnsForbidden() throws Exception {
         mockMvc.perform(get("/api/v1/trips/-2/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void getInviteToken_participant_failure() throws Exception {
+    public void getInviteToken_userIsParticipant_returnsForbidden() throws Exception {
         mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getInviteToken_expired_failure() throws Exception {
+    public void getInviteToken_tokenIsExpired_returnsNotFound() throws Exception {
         mockMvc.perform(get("/api/v1/trips/-2/token"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getInviteToken_tripDoesNotExist_failure() throws Exception {
+    public void getInviteToken_tripDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(get("/api/v1/trips/0/token"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void getInviteToken_hasNoToken_failure() throws Exception {
+    public void getInviteToken_tripHasNoToken_returnsNotFound() throws Exception {
         mockMvc.perform(get("/api/v1/trips/-3/token"))
             .andExpect(status().isNotFound());
     }
@@ -143,21 +143,21 @@ public class TripInviteEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test3@test.test")
-    public void processInviteToken_failure_tokenExpired() throws Exception {
+    public void processInviteToken_tokenIsExpired_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd0804g"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test3@test.test")
-    public void processInviteToken_failure_tokenDoesNotExist() throws Exception {
+    public void processInviteToken_tokenDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd080ee"))
             .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void processInviteToken_userIsOwner() throws Exception {
+    public void processInviteToken_userIsOwner_doesNotChangeTrip() throws Exception {
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd0804f"))
             .andExpect(status().isOk())
             .andReturn();
