@@ -38,24 +38,28 @@
       <label>Password</label>
     </div>
 
-    <div class="row mb-3">
-      <a class="fst-italic text-primary text-decoration-underline" style="cursor: pointer" (click)="forgotPassword()">Forgot
-        password?</a>
-    </div>
-
     <button type="submit" class="mb-3 btn btn-primary w-100" [disabled]="!loginForm.valid">
       Login
     </button>
 
-    <small class="mb-3 text-center d-block">
-      Don't have an account yet?
-      <a
-        (click)="onRegister.emit()"
-        class="fst-italic text-primary text-decoration-underline"
-        style="cursor: pointer"
-      >Register here</a
-      ></small
-    >
+    <small class="mb-3 d-block">
+      <div class="row mb-3 align-items-center">
+        <div class="col text-start">
+          <a class="fst-italic text-primary text-decoration-underline" style="cursor: pointer"
+             (click)="forgotPassword()">
+            Forgot password?
+          </a>
+        </div>
+        <div class="col-auto">Don't have an account yet?
+          <a
+            (click)="onRegister.emit()"
+            class="fst-italic text-primary text-decoration-underline"
+            style="cursor: pointer"
+          >Register here</a
+          >
+        </div>
+      </div>
+    </small>
 
     <div class="text-center">
       <app-google-login></app-google-login>
