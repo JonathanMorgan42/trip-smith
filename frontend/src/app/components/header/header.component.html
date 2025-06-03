@@ -1,11 +1,11 @@
-<nav class="navbar navbar-expand-lg navbar-dark">
+<nav *ngIf="userService.isLoggedIn()" class="navbar navbar-expand-lg navbar-dark">
   <div class="navbar_logo">
     <a routerLink="">
       <img src="assets/logo_cropped.png" alt="TripSmith Logo" />
     </a>
   </div>
 
-  <div *ngIf="userService.isLoggedIn()" class="navbar_menu">
+  <div class="navbar_menu">
     <button class="navbar_button" routerLink="trips/create">Create New Trip</button>
     <button class="navbar_button" routerLink="trips/list">My Trips</button>
     <div class="navbar_icon">
