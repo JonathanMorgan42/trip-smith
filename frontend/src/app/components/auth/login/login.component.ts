@@ -73,7 +73,9 @@ export class LoginComponent implements OnInit {
     return !this.loginForm.get('password').touched || this.loginForm.get('password').valid;
   }
 
-
+  forgotPassword() {
+    alert("Then you should have remembered it.")
+  }
 
   protected readonly AuthFormModel = AuthFormModel;
 }
