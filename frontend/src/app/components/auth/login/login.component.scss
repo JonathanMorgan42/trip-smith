@@ -1,20 +1,24 @@
-.separator::before {
-  content: attr(data-content);
-  display: inline-block;
-  background: white;
-  padding: 0 12px;
-  position: relative;
-  top: -12px;
-}
-
 .background {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: lightskyblue;
+  left: -10px;
+  top: -10px;
+  width: calc(100vw + 20px);
+  height: calc(100vh + 20px);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('/assets/map.png');
+  background-size: auto 200vh;
+  animation: scrollBackground 300s linear infinite;
+
   z-index: -5;
+  filter: blur(10px);
+}
+
+@keyframes scrollBackground {
+  0% {
+    background-position: 0 -200px;
+  }
+  100% {
+    background-position: -2825px -200px;
+  }
 }
 
 .container {
