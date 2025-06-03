@@ -15,6 +15,7 @@ import { RegisterComponent } from './components/auth/register/register.component
 import { AuthComponent } from './components/auth/auth.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
 import { CommonModule } from '@angular/common';
+import { GoogleLoginComponent } from './components/auth/login/google-login/google-login.component';
 
 @NgModule({
   declarations: [
@@ -38,6 +39,7 @@ import { CommonModule } from '@angular/common';
       positionClass: 'toast-top-right',
       preventDuplicates: true,
     }),
+    GoogleLoginComponent,
   ],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })

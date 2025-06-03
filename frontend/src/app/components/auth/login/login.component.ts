@@ -73,9 +73,7 @@ export class LoginComponent implements OnInit {
     return !this.loginForm.get('password').touched || this.loginForm.get('password').valid;
   }
 
-  loginWithGoogle(): void {
-    window.location.href = environment.googleAuthUrl;
-  }
+
 
   protected readonly AuthFormModel = AuthFormModel;
 }
