@@ -26,10 +26,6 @@ export class AuthValidation {
     },
   };
 
-  private readonly PASSWORD_VALIDATION_FEEDBACK = `Password must be at least ${
-    this.requirements.PASSWORD_MIN_LENGTH
-  } characters long, contain at least one uppercase letter, one lowercase letter, one number and one special character`;
-
   private readonly validationMessages = {
     name: {
       required: 'Name is required',
@@ -45,13 +41,13 @@ export class AuthValidation {
     },
     password: {
       required: 'Password is required',
-      minlength: this.PASSWORD_VALIDATION_FEEDBACK,
+      minlength: `Password must be at least ${this.requirements.PASSWORD_MIN_LENGTH} characters long`,
       maxlength: `Password cannot be more than ${this.requirements.PASSWORD_MAX_LENGTH} characters long`,
-      noUppercase: this.PASSWORD_VALIDATION_FEEDBACK,
-      noLowercase: this.PASSWORD_VALIDATION_FEEDBACK,
-      noNumeric: this.PASSWORD_VALIDATION_FEEDBACK,
+      noUppercase: `Password must contain at least one uppercase letter.`,
+      noLowercase: `Password must contain at least one lowercase letter.`,
+      noNumeric: `Password must contain at least one numeric character.`,
       pattern: 'Please type in a valid password',
-      noSpecial: this.PASSWORD_VALIDATION_FEEDBACK,
+      noSpecial: `Password must contain at least one special character.`,
     },
     confirmPassword: {
       required: 'Please confirm your password',
@@ -82,16 +78,16 @@ export class AuthValidation {
         password: [
           '',
           [
-            Validators.required,
+            a => {console.log('a', a); return Validators.required(a)},
             Validators.minLength(this.requirements.PASSWORD_MIN_LENGTH),
             Validators.maxLength(this.requirements.PASSWORD_MAX_LENGTH),
             Validators.pattern(this.requirements.PASSWORD_PATTERN),
-            this.passwordStrengthValidator,
+            (control: AbstractControl) => this.passwordStrengthValidator(control),
           ],
         ],
         confirmPassword: ['', [Validators.required]],
       },
-      { validators: this.passwordMatchValidator },
+      { validators: (control: AbstractControl) => this.passwordMatchValidator(control) },
     );
   }
 
