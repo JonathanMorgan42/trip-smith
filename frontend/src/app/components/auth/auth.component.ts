@@ -1,26 +1,43 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-auth',
+  standalone: false,
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss',
-  standalone: false,
 })
-export class AuthComponent implements OnInit, OnDestroy {
-  @ViewChild('registerModal') registerModal: TemplateRef<any>;
+export class AuthComponent {
+  private isLogin_: boolean;
+  private isRegister_: boolean;
 
-  constructor(private modalService: NgbModal) {}
-
-  ngOnInit() {}
-
-  openRegister() {
-    this.modalService.open(this.registerModal, { ariaLabelledBy: 'modal-basic-title' });
+  constructor(
+    private router: Router,
+    private location: Location,
+  ) {
+    this.setType(this.router.url);
+    this.location.onUrlChange(url => this.setType(url));
   }
 
-  ngOnDestroy() {
-    if (this.modalService) {
-      this.modalService.dismissAll();
-    }
+  private setType(url: string) {
+    this.isLogin = url.endsWith('/login');
+    this.isRegister = url.endsWith('/register');
+  }
+
+  get isLogin() {
+    return this.isLogin_;
+  }
+
+  set isLogin(value: boolean) {
+    this.isLogin_ = value;
+  }
+
+  get isRegister() {
+    return this.isRegister_;
+  }
+
+  set isRegister(value: boolean) {
+    this.isRegister_ = value;
   }
 }

@@ -87,7 +87,7 @@ export class DocumentsService {
             case HttpEventType.Response:
               return { progress: 100, complete: true };
             default:
-              return { progress: 0, complete: true };
+              return { progress: 0, complete: false };
           }
         }),
       );

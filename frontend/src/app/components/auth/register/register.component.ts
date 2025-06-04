@@ -1,14 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { AuthFormModel } from '../../../shared/models/auth-form.model';
+import { AuthValidation } from '../auth.validation';
 import { RegistrationRequest } from '../../../dtos/registration-request';
 import { UserService } from '../../../services/user.service';
 import { Router } from '@angular/router';
+import { HttpStatusCode } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrl: './register.component.scss',
+  styleUrls: ['./register.component.scss', '../style.scss'],
   standalone: false,
 })
 export class RegisterComponent implements OnInit {
@@ -20,8 +24,12 @@ export class RegisterComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private readonly router: Router,
+    private location: Location,
+    private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
+    readonly authValidation: AuthValidation,
   ) {
-    this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
+    this.registrationForm = authValidation.createRegistration(this.formBuilder);
   }
 
   get serverErrors(): any {
@@ -56,9 +64,13 @@ export class RegisterComponent implements OnInit {
         this.router.navigate(['/'], { replaceUrl: true });
       },
       error: error => {
-        console.log('Could not log in due to:');
-        console.log(error.error);
-        this.serverErrors = JSON.parse(error.error);
+        console.error('Could not log in due to:');
+        console.error(error);
+        if ([HttpStatusCode.UnprocessableEntity, HttpStatusCode.Conflict].includes(error.status)) {
+          this.serverErrors = error.error.detail;
+        } else {
+          this.errorHandler.handleError('Registration failed', error);
+        }
       },
     });
   }
@@ -78,7 +90,7 @@ export class RegisterComponent implements OnInit {
       }
     }
 
-    return AuthFormModel.getErrorMessage(field, error);
+    return this.authValidation.getErrorMessage(field, error);
   }
 
   validInput(field: string) {
@@ -99,5 +111,8 @@ export class RegisterComponent implements OnInit {
     return !(serverErrors && serverErrors.length !== 0);
   }
 
-  protected readonly AuthFormModel = AuthFormModel;
+  onLogin() {
+    // quick fix: auth component should not be reloaded, since it resets animation
+    this.location.go('/login');
+  }
 }

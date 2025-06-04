@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, map, Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
-import { AuthRequest } from '../dtos/auth-request';
+import { LoginRequest } from '../dtos/login-request';
 import { RegistrationRequest } from '../dtos/registration-request';
 
 @Injectable({
@@ -34,9 +34,10 @@ export class UserService {
    *
    * @param authRequest User data
    */
-  loginUser(authRequest: AuthRequest): Observable<string> {
+  loginUser(authRequest: LoginRequest): Observable<string> {
     return this.httpClient
-      .post(this.userBaseUri + '/login', authRequest, { responseType: 'text' })
+      .post(this.userBaseUri + '/login', authRequest)
+      .pipe(map(authResponse => authResponse['token']))
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
 
@@ -74,7 +75,19 @@ export class UserService {
    */
   registerUser(registrationRequest: RegistrationRequest): Observable<string> {
     return this.httpClient
-      .post(this.userBaseUri + '/register', registrationRequest, { responseType: 'text' })
+      .post<string>(this.userBaseUri + '/register', registrationRequest)
+      .pipe(map(authResponse => authResponse['token']))
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+  }
+
+  // TODO: will be used for async client validation
+  userExists(email: string): Observable<boolean> {
+    return this.httpClient
+      .get<string>(`${this.userBaseUri}/exists`, { params: new HttpParams().set('email', email) })
+      .pipe(
+        map(data => {
+          return data == '1';
+        }),
+      );
   }
 }

@@ -11,6 +11,7 @@ import { NgIf, NgStyle } from '@angular/common';
 import { LocationService } from '../../../../../services/location.service';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { LocationType } from '../../../../../dtos/LocationType';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-location-update',
@@ -40,6 +41,7 @@ export class LocationUpdateComponent implements OnInit {
     private fb: FormBuilder,
     private locationService: LocationService,
     private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
   ) {
     this.locationForm = this.fb.group(
       {
@@ -132,8 +134,7 @@ export class LocationUpdateComponent implements OnInit {
           this.updateLocation.emit();
         },
         error: error => {
-          console.log(error);
-          this.parseError(error);
+          this.errorHandler.handleError('Location update failed', error);
           this.isSubmitting = false;
         },
       });
@@ -149,24 +150,6 @@ export class LocationUpdateComponent implements OnInit {
         this.markFormGroupTouched(control);
       }
     });
-  }
-
-  private parseError(error) {
-    if (error.message) {
-      this.errorMessage = error.message;
-      if (error.details) {
-        let details = error.details;
-        this.toastr.error(details.join('\n'), error.message);
-      } else {
-        this.toastr.error(error.message);
-      }
-    } else if (error['Validation errors']) {
-      console.log(error['Validation errors']);
-      const values: string[] = Object.values(error['Validation errors']);
-      this.toastr.error(values.join('\n'), 'The Validation failed');
-    } else {
-      this.errorMessage = error;
-    }
   }
 
   protected readonly LocationType = LocationType;

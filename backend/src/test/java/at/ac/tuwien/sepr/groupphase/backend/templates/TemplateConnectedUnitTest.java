@@ -30,7 +30,7 @@ public class TemplateConnectedUnitTest {
     @Test
     public void UserService_loadUserByUsername_success() {
         User applicationUser = new User("admin", "abc", true);
-        Mockito.when(userRepository.findUserByEmail("admin")).thenReturn(applicationUser);
+        Mockito.when(userRepository.getUserByEmail("admin")).thenReturn(applicationUser);
 
 
         UserDetails result = userService.loadUserByUsername("admin");

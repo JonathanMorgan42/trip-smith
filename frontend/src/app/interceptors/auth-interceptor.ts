@@ -12,10 +12,10 @@ export class AuthInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const authUri = this.globals.backendUri + '/authentication';
+    const authUris = ['/user/login', '/user/register'];
 
     // Do not intercept authentication requests
-    if (req.url === authUri) {
+    if (authUris.map(uri => this.globals.backendUri + uri).includes(req.url)) {
       return next.handle(req);
     }
 

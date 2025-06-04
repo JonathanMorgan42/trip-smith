@@ -49,7 +49,7 @@ public class OidcUserService extends org.springframework.security.oauth2.client.
 
         User appUser;
         try {
-            appUser = userService.findUserByEmail(email);
+            appUser = userService.getUserByEmail(email);
             LOGGER.info("CustomOidcUserService: Found existing user {}", email);
         } catch (NotFoundException e) {
             LOGGER.info("CustomOidcUserService: No local user for {}, creating new one", email);

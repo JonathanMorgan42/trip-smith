@@ -11,6 +11,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+import java.time.LocalDate;
+
 @Mapper(componentModel = "spring")
 public interface LocationMapper {
 
@@ -32,12 +34,34 @@ public interface LocationMapper {
     Location locationToCountryLocation(Location location);
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "city", ignore = true)
+    @Mapping(target = "postalCode", ignore = true)
+    @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "locationName", ignore = true)
+    @Mapping(target = "startDate", source = "startDate")
+    @Mapping(target = "endDate", source = "endDate")
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "children", ignore = true)
+    @Mapping(target = "type", constant = "COUNTRY")
+    Location locationToCustomCountryLocation(Location location, LocalDate startDate, LocalDate endDate);
+
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "formattedAddress", ignore = true)
     @Mapping(target = "locationName", ignore = true)
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
     Location locationToCityLocation(Location location);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "formattedAddress", ignore = true)
+    @Mapping(target = "locationName", ignore = true)
+    @Mapping(target = "startDate", source = "startDate")
+    @Mapping(target = "endDate", source = "endDate")
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "children", ignore = true)
+    @Mapping(target = "type", constant = "CITY")
+    Location locationToCustomCityLocation(Location location, LocalDate startDate, LocalDate endDate);
 
     @Mapping(target = "content", source = "note")
     NoteDto toNoteDtoFromLocation(Location location);

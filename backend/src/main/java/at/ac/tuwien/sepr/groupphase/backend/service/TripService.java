@@ -28,18 +28,22 @@ public interface TripService {
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with the given ID
-     * @throws NotFoundException if trip is not found
+     * @throws NotFoundException     if trip is not found
+     * @throws AccessDeniedException if the user does not have general access to the trip
      */
-    TripDetailDto getTripById(@NotNull Long id) throws NotFoundException;
+    TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
-     * Retrieves a tripDetailDto by its ID.
+     * Retrieves a Trip-Entity by its ID.
+     * This should method also provides general access tests for the trip,
+     * so that the trip is only delivered if the calling user has general access.
      *
      * @param id the ID of the trip to retrieve
      * @return the trip with given ID
-     * @throws NotFoundException if trip is not found
+     * @throws NotFoundException     if trip is not found
+     * @throws AccessDeniedException if the user does not have general access to the trip
      */
-    Trip getTripEntityById(@NotNull Long id) throws NotFoundException;
+    Trip getTripEntityById(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
      * Updates the trip specified by the given DTO
@@ -78,20 +82,13 @@ public interface TripService {
     NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 
     /**
-     * Checks if the current user has general access to the provided trip.
+     * Checks whether the current user has general access to the trip with the given tripId.
      *
-     * @param trip Trip for which the access should be checked
-     * @throws AccessDeniedException If the current user does not have general access to the trip
+     * @param tripId ID of the trip for which to check access
+     * @throws NotFoundException     If there is no trip with the given tripId
+     * @throws AccessDeniedException If the user does not have general access to the trip
      */
-    void checkGeneralAccess(Trip trip) throws AccessDeniedException;
-
-    /**
-     * Checks if the current user has privileged access to the provided trip.
-     *
-     * @param trip Trip for which the access should be checked
-     * @throws AccessDeniedException If the current user does not have privileged access to the trip
-     */
-    void checkPrivilegedAccess(Trip trip) throws AccessDeniedException;
+    void checkGeneralAccess(Long tripId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Creates an invite-token for the trip with the given id.
@@ -124,5 +121,4 @@ public interface TripService {
      * @throws NotFoundException if there is no trip found to which this token belongs (or the token is expired)
      */
     Long processInviteToken(String inviteToken) throws NotFoundException;
-
 }

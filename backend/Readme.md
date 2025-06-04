@@ -10,14 +10,14 @@ If the database is not clean, the test data won't be inserted
 
 `mvn spring-boot:run -Dspring-boot.run.profiles=generateData`
 
-### Configure OAuth for local development
+### Configure CORS for local development
 
-To use OAuth locally, create a `application-local.yml` in the same location as the normal `application.yml`
+To use bypass CORS locally, create a `application-local.yml` in the same location as the normal `application.yml`
 Then paste this into it, to overwrite the normal `application.yml` :
 ````
-app:
-  oauth2:
-    frontend-redirect-url: "http://localhost:4200/#/login/oauth2/success"
+security:
+  client:
+    origin: "http://localhost:4200"
 ````
 
 Finally in IntelliJ go to `Edit Configurations` and add to your `BackendApplication` configuration the `local` profile. It should look like this then.

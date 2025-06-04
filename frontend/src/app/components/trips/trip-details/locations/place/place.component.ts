@@ -23,6 +23,7 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-place',
@@ -49,6 +50,7 @@ export class PlaceComponent implements OnInit {
     private readonly documentsService: DocumentsService,
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
+    private readonly errorHandler: HttpErrorHandler,
   ) {}
 
   openPlaceNote = false;
@@ -123,7 +125,7 @@ export class PlaceComponent implements OnInit {
               this.updatePlace();
             },
             error: error => {
-              this.toastr.error('The id of the trip is malformed');
+              this.toastr.error(error.error.message, `Trip deletion failed: ${error.error.title}`);
             },
           });
         }
@@ -191,7 +193,7 @@ export class PlaceComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.toastr.error('Note was not deleted');
+            this.errorHandler.handleError('Note deletion failed', err);
           },
         });
       }
