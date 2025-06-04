@@ -12,13 +12,12 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
+  styleUrls: ['./login.component.scss', '../style.scss'],
   standalone: false,
 })
 export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   loginFailed = false;
-  @Output() onRegister = new EventEmitter<void>();
 
   constructor(
     private formBuilder: UntypedFormBuilder,
@@ -75,6 +74,10 @@ export class LoginComponent implements OnInit {
 
   forgotPassword() {
     alert("Then you should've remembered it.")
+  }
+
+  onRegister() {
+    this.router.navigate(['/register']);
   }
 
   protected readonly AuthFormModel = AuthFormModel;

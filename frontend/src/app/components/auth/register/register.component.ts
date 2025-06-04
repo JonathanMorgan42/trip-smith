@@ -11,7 +11,7 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrl: './register.component.scss',
+  styleUrls: ['./register.component.scss', '../style.scss'],
   standalone: false,
 })
 export class RegisterComponent implements OnInit {
