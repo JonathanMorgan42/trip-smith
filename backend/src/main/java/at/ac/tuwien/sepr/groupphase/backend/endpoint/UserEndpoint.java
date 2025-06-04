@@ -56,18 +56,6 @@ public class UserEndpoint {
         return json;
     }
 
-    // TODO: will be used for async validation for client registration
-    @GetMapping(path = "/exists", produces = "text/plain")
-    @PermitAll
-    public String exists(@RequestParam(value = "email") String email) {
-        LOGGER.info("GET /api/v1/user/exists email: {}", email);
-        try {
-            return userService.getUserByEmail(email) != null ? "1" : "0";
-        } catch (NotFoundException e) {
-            return "0";
-        }
-    }
-
     @GetMapping(path = "/me", produces = "text/plain")
     @Secured("ROLE_USER")
     public String getName() {
