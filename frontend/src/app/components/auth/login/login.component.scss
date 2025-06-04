@@ -1,24 +1,55 @@
+.btn {
+  color: white;
+  background-color: #1d493f;
+  font-weight: 600;
+  line-height: 1.75;
+  border: none;
+}
+
+.btn:hover {
+  background-color: #215448;
+}
+
+.btn:active {
+  color: #ddd;
+  border: none;
+  background-color: #173a33;
+}
+
+.btn.disabled, .btn:disabled {
+  color: #aaa;
+  background-color: #15332d;
+  opacity: 0.9;
+}
+
 .background {
   position: absolute;
-  left: -10px;
-  top: -10px;
-  width: calc(100vw + 20px);
-  height: calc(100vh + 20px);
-  background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('/assets/map.png');
+  left: -15px;
+  top: -15px;
+  width: calc(100vw + 30px);
+  height: calc(100vh + 30px);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('/assets/map.png');
   background-size: auto 200vh;
   animation: scrollBackground 300s linear infinite;
 
   z-index: -5;
-  filter: blur(10px);
+  filter: blur(15px);
 }
 
 @keyframes scrollBackground {
   0% {
-    background-position: 0 -200px;
+    background-position: 0 -350px;
   }
   100% {
-    background-position: -2825px -200px;
+    background-position: -2825px -350px;
   }
+}
+
+input, input:focus {
+  background: #fff8;
+  backdrop-filter: blur(40px);
+  border-color: transparent;
+  color: black;
 }
 
 .container {
@@ -27,4 +58,8 @@
   left: 50%;
   transform: translate(-50%, -50%);
   width: 25%;
+}
+
+.invalid-credentials {
+  color: #a00000;
 }

@@ -2,7 +2,7 @@
 </div>
 
 <div class="container">
-  <h2 class="card-title text-center mb-4">Login</h2>
+  <h1 class="text-center mb-4 text-black">Login</h1>
   <form [formGroup]="loginForm" (ngSubmit)="loginUser()">
     <div class="mb-3 text-input">
       <input
@@ -12,13 +12,13 @@
         formControlName="email"
         [maxlength]="AuthFormModel.emailMaxLength"
         [disableTooltip]="validEmail"
-        [ngbTooltip]="'Invalid email'"
+        [ngbTooltip]="email.value === '' ? 'Email required' : 'Invalid email'"
         placement="right"
         [class.is-invalid]="!validEmail"
         #email
         [class.text-input-empty]="email.value === ''"
       />
-      <label>Email</label>
+      <label class="text-black">Email</label>
     </div>
 
     <div class="mb-3 text-input">
@@ -35,10 +35,12 @@
         #password
         [class.text-input-empty]="password.value === ''"
       />
-      <label>Password</label>
+      <label class="text-black">Password</label>
     </div>
 
-    <button type="submit" class="mb-3 btn btn-primary w-100" [disabled]="!loginForm.valid">
+    <div class="mb-3 text-center fw-bold invalid-credentials" [hidden]="!loginFailed">Invalid credentials!</div>
+
+    <button type="submit" class="mb-3 btn w-100" [disabled]="!loginForm.valid">
       Login
     </button>
 

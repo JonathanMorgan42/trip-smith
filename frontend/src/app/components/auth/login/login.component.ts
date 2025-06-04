@@ -74,7 +74,7 @@ export class LoginComponent implements OnInit {
   }
 
   forgotPassword() {
-    alert("Then you should have remembered it.")
+    alert("Then you should've remembered it.")
   }
 
   protected readonly AuthFormModel = AuthFormModel;
