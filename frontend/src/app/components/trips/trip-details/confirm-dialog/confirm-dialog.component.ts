@@ -42,7 +42,7 @@ export class ConfirmDialogComponent implements OnInit {
             this.locationToTripStartDateValidator.bind(this),
           ],
         ],
-        endDate: ['', [this.locationToTripEndDateValidator.bind(this)]],
+        endDate: [''],
       },
       { validators: this.dateRangeValidator.bind(this) },
     );
@@ -55,7 +55,10 @@ export class ConfirmDialogComponent implements OnInit {
   private updateEndDateValidators(): void {
     const endDateControl = this.locationForm.get('endDate');
     if (this.isRangeMode) {
-      endDateControl?.setValidators([Validators.required]);
+      endDateControl?.setValidators([
+        Validators.required,
+        this.locationToTripEndDateValidator.bind(this),
+      ]);
     } else {
       endDateControl?.clearValidators();
     }
@@ -118,6 +121,7 @@ export class ConfirmDialogComponent implements OnInit {
       if (endDateErrors && (endDateErrors['required'] || endDateErrors['dateInvalid'])) {
         delete endDateErrors['required'];
         delete endDateErrors['dateInvalid'];
+        delete endDateErrors['endOutOfTripBounds'];
         if (Object.keys(endDateErrors).length === 0) {
           this.locationForm.get('endDate')?.setErrors(null);
         } else {
@@ -166,25 +170,27 @@ export class ConfirmDialogComponent implements OnInit {
     return null;
   }
 
-  private locationToTripStartDateValidator(
-    formGroup: FormGroup,
-  ): { [key: string]: boolean } | null {
-    const startDate = formGroup.get('startDate')?.value;
+  private locationToTripStartDateValidator(control: any): { [key: string]: boolean } | null {
+    const startDate = control?.value;
     if (startDate && startDate !== '') {
       const start = new Date(startDate);
-      if (this.trip.startDate && start < this.trip.startDate) {
-        return { startBeforeTripStart: true };
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && start < tripStart) || (tripEnd && start > tripEnd)) {
+        return { startOutOfTripBounds: true };
       }
     }
     return null;
   }
 
-  private locationToTripEndDateValidator(formGroup: FormGroup): { [key: string]: boolean } | null {
-    const endDate = formGroup.get('endDate')?.value;
+  private locationToTripEndDateValidator(control: any): { [key: string]: boolean } | null {
+    const endDate = control?.value;
     if (endDate && endDate !== '') {
       const end = new Date(endDate);
-      if (this.trip.endDate && end < this.trip.endDate) {
-        return { endAfterTripEnd: true };
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && end < tripStart) || (tripEnd && end > tripEnd)) {
+        return { endOutOfTripBounds: true };
       }
     }
     return null;
@@ -195,15 +201,17 @@ export class ConfirmDialogComponent implements OnInit {
     if (!this.trip || !this.trip.startDate) {
       result = this.minDate;
     } else {
-      result = this.minDate > this.trip.startDate ? this.minDate : this.trip.startDate;
+      const start = new Date(this.trip.startDate);
+      result = this.minDate > start ? this.minDate : start;
     }
     return result.toISOString().split('T')[0];
   }
 
   get maxDateConstraint(): string | null {
-    if (!this.trip || !this.trip.startDate) {
+    if (!this.trip || !this.trip.endDate) {
       return null;
     }
-    return this.trip.endDate.toISOString().split('T')[0];
+    const end = new Date(this.trip.endDate);
+    return end.toISOString().split('T')[0];
   }
 }
