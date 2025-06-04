@@ -7,7 +7,7 @@ import {
 } from '@angular/forms';
 import { Injectable } from '@angular/core';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class AuthValidation {
   private readonly requirements = {
     NAME_MIN_LENGTH: 2,
@@ -78,7 +78,10 @@ export class AuthValidation {
         password: [
           '',
           [
-            a => {console.log('a', a); return Validators.required(a)},
+            a => {
+              console.log('a', a);
+              return Validators.required(a);
+            },
             Validators.minLength(this.requirements.PASSWORD_MIN_LENGTH),
             Validators.maxLength(this.requirements.PASSWORD_MAX_LENGTH),
             Validators.pattern(this.requirements.PASSWORD_PATTERN),

@@ -16,7 +16,8 @@
   background-color: #173a33;
 }
 
-.btn.disabled, .btn:disabled {
+.btn.disabled,
+.btn:disabled {
   color: #aaa;
   opacity: 0.6;
 }
@@ -44,7 +45,8 @@
   }
 }
 
-input, input:focus {
+input,
+input:focus {
   background: #fff8;
   backdrop-filter: blur(40px);
   border-color: transparent;
@@ -77,4 +79,3 @@ input, input:focus {
 .link:hover {
   text-decoration: underline;
 }
-

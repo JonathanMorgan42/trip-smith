@@ -82,9 +82,12 @@ export class UserService {
 
   // TODO: will be used for async client validation
   userExists(email: string): Observable<boolean> {
-    return this.httpClient.get<string>(`${this.userBaseUri}/exists`, {params: new HttpParams().set('email', email)})
-      .pipe(map(data => {
-        return data == '1';
-      }));
+    return this.httpClient
+      .get<string>(`${this.userBaseUri}/exists`, { params: new HttpParams().set('email', email) })
+      .pipe(
+        map(data => {
+          return data == '1';
+        }),
+      );
   }
 }

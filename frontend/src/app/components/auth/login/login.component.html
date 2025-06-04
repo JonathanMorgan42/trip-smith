@@ -1,5 +1,4 @@
-<div class="background">
-</div>
+<div class="background"></div>
 
 <div class="container">
   <h1 class="text-center mb-4 text-black">Login</h1>
@@ -40,24 +39,22 @@
 
     <small class="ms-2 me-2 invalid-input" [hidden]="!loginFailed">Invalid credentials!</small>
 
-    <button type="submit" class="mt-3 mb-3 btn w-100" [disabled]="!loginForm.valid">
-      Login
-    </button>
+    <button type="submit" class="mt-3 mb-3 btn w-100" [disabled]="!loginForm.valid">Login</button>
 
     <small class="mb-4 ms-2 me-2 d-block">
       <div class="row align-items-center">
         <div class="col text-start">
-          <div class="link" (click)="forgotPassword()">
-            Forgot password?
-          </div>
+          <div class="link" (click)="forgotPassword()">Forgot password?</div>
         </div>
-        <div class="col-auto text-black">Don't have an account yet?
+        <div class="col-auto text-black">
+          Don't have an account yet?
           <div
             (click)="onRegister()"
             class="link fst-italic m-0 p-0 d-inline"
             style="cursor: pointer"
-          >Register here</div
           >
+            Register here
+          </div>
         </div>
       </div>
     </small>

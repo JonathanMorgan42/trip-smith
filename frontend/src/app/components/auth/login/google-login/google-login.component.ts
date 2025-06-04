@@ -6,11 +6,10 @@ import { Router } from '@angular/router';
   selector: 'app-google-login',
   imports: [],
   templateUrl: './google-login.component.html',
-  styleUrl: './google-login.component.scss'
+  styleUrl: './google-login.component.scss',
 })
 export class GoogleLoginComponent {
-  constructor(private router: Router) {
-  }
+  constructor(private router: Router) {}
 
   login() {
     window.location.href = environment.googleAuthUrl;
