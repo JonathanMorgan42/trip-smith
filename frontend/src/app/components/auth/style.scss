@@ -16,6 +16,10 @@
   background-color: #173a33;
 }
 
+input:focus, .btn:focus {
+  box-shadow: 0 0 0 0.25rem rgba(2, 86, 212, 0.5);
+}
+
 .btn.disabled,
 .btn:disabled {
   color: #aaa;
