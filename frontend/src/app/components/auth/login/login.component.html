@@ -1,6 +1,6 @@
 <div class="background"></div>
 
-<div class="container">
+<div class="container" [class.shake]="playShakeAnimation">
   <h1 class="text-center mb-4 text-black">Login</h1>
   <form [formGroup]="loginForm" (ngSubmit)="loginUser()">
     <div class="mb-3 text-input">

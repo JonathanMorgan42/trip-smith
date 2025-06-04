@@ -18,6 +18,7 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   loginFailed = false;
+  playShakeAnimation = false;
 
   constructor(
     private formBuilder: UntypedFormBuilder,
@@ -48,6 +49,7 @@ export class LoginComponent implements OnInit {
 
   private sendLoginRequest(loginRequest: LoginRequest) {
     console.log('Try to authenticate user: ' + loginRequest.email);
+    this.playShakeAnimation = false;
     this.userService.loginUser(loginRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + loginRequest.email);
@@ -57,6 +59,7 @@ export class LoginComponent implements OnInit {
         if (error.status === HttpStatusCode.Unauthorized) {
           console.error('Could not log in due to invalid credentials');
           this.loginFailed = true;
+          this.playShakeAnimation = true;
         } else {
           this.errorHandler.handleError('Login failed', error);
         }
