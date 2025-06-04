@@ -44,20 +44,19 @@
       Login
     </button>
 
-    <small class="mb-3 d-block">
-      <div class="row mb-3 align-items-center">
+    <small class="mb-4 ms-2 me-2 d-block">
+      <div class="row align-items-center">
         <div class="col text-start">
-          <a class="fst-italic text-primary text-decoration-underline" style="cursor: pointer"
-             (click)="forgotPassword()">
+          <div class="link" (click)="forgotPassword()">
             Forgot password?
-          </a>
+          </div>
         </div>
-        <div class="col-auto">Don't have an account yet?
-          <a
+        <div class="col-auto text-black">Don't have an account yet?
+          <div
             (click)="onRegister.emit()"
-            class="fst-italic text-primary text-decoration-underline"
+            class="link fst-italic m-0 p-0 d-inline"
             style="cursor: pointer"
-          >Register here</a
+          >Register here</div
           >
         </div>
       </div>

@@ -18,8 +18,7 @@
 
 .btn.disabled, .btn:disabled {
   color: #aaa;
-  background-color: #15332d;
-  opacity: 0.9;
+  opacity: 0.6;
 }
 
 .background {
@@ -62,4 +61,14 @@ input, input:focus {
 
 .invalid-credentials {
   color: #a00000;
+}
+
+.link {
+  color: black;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.link:hover {
+  text-decoration: underline;
 }
