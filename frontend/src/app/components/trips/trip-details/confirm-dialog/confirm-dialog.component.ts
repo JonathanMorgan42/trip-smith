@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output, Optional } from '@angul
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TripDto } from '../../../../dtos/TripDto';
 
 export interface ConfirmDialogOutput {
   startDate: Date;
@@ -18,13 +19,14 @@ export interface ConfirmDialogOutput {
 })
 export class ConfirmDialogComponent implements OnInit {
   @Input() placeName: string = '';
+  @Input() trip: TripDto;
 
   @Output() confirmed = new EventEmitter<ConfirmDialogOutput>();
   @Output() cancelled = new EventEmitter<void>();
 
   locationForm: FormGroup;
   isRangeMode: boolean = false;
-  minDate: string = new Date().toISOString().split('T')[0];
+  minDate: Date = new Date();
 
   constructor(
     private fb: FormBuilder,
@@ -155,5 +157,22 @@ export class ConfirmDialogComponent implements OnInit {
       }
     }
     return null;
+  }
+
+  get minDateConstraint(): string {
+    let result: Date;
+    if (!this.trip || !this.trip.startDate) {
+      result = this.minDate;
+    } else {
+      result = this.minDate > this.trip.startDate ? this.minDate : this.trip.startDate;
+    }
+    return result.toISOString().split('T')[0];
+  }
+
+  get maxDateConstraint(): string | null {
+    if (!this.trip || !this.trip.startDate) {
+      return null;
+    }
+    return this.trip.endDate.toISOString().split('T')[0];
   }
 }

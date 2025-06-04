@@ -18,7 +18,8 @@
             id="singleDateConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="startDate"
-            [min]="minDate"
+            [min]="minDateConstraint"
+            [max]="maxDateConstraint"
             [class.is-invalid]="
               isInvalid('startDate', 'required') || isInvalid('startDate', 'startInPast')
             "
@@ -57,7 +58,8 @@
             id="startDateRangeConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="startDate"
-            [min]="minDate"
+            [min]="minDateConstraint"
+            [max]="maxDateConstraint"
             (change)="onStartDateChange()"
             [class.is-invalid]="
               isInvalid('startDate', 'required') || isInvalid('startDate', 'startInPast')
@@ -79,7 +81,8 @@
             id="endDateRangeConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="endDate"
-            [min]="locationForm.get('startDate')?.value || minDate"
+            [min]="locationForm.get('startDate')?.value || minDateConstraint"
+            [max]="maxDateConstraint"
             [class.is-invalid]="
               isInvalid('endDate', 'required') ||
               isInvalid('endDate', 'dateInvalid') ||

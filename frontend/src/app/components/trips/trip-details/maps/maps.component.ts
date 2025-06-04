@@ -21,6 +21,7 @@ import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { ToastrService } from 'ngx-toastr';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { LocationDto } from '../../../../dtos/LocationDto';
+import { TripDto } from '../../../../dtos/TripDto';
 
 export interface AddLocationEvent {
   mouseEvent: google.maps.MapMouseEvent;
@@ -60,6 +61,9 @@ export class MapsComponent implements OnInit, OnChanges {
 
   @Input()
   placeLocations: LocationDto[] = [];
+
+  @Input()
+  trip: TripDto;
 
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
@@ -155,6 +159,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
       const modalRef = this.modalService.open(ConfirmDialogComponent);
       modalRef.componentInstance.placeName = place.displayName;
+      modalRef.componentInstance.trip = this.trip;
 
       try {
         const confirmed = await modalRef.result;
@@ -327,6 +332,7 @@ export class MapsComponent implements OnInit, OnChanges {
         this.activeComponentRef = componentRef;
 
         componentRef.instance.placeName = placeName;
+        componentRef.instance.trip = this.trip;
 
         const subscriptions = [
           componentRef.instance.confirmed.subscribe((data: { startDate: Date; endDate: Date }) => {
