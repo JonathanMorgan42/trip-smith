@@ -4,7 +4,7 @@
   top: -15px;
   width: calc(100vw + 30px);
   height: calc(100vh + 30px);
-  background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('/assets/map.png');
+  background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('/assets/map.png');
   background-size: auto 200vh;
   animation: scrollBackground 300s linear infinite;
   transition: filter 1s ease;
