@@ -65,7 +65,7 @@ export class RegisterComponent implements OnInit {
         console.error('Could not log in due to:');
         console.error(error);
         if ([HttpStatusCode.UnprocessableEntity, HttpStatusCode.Conflict].includes(error.status)) {
-          this.serverErrors = error.error.details;
+          this.serverErrors = error.error.detail;
         } else {
           this.errorHandler.handleError('Registration failed', error);
         }
