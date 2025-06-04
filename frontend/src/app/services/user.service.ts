@@ -36,7 +36,7 @@ export class UserService {
    */
   loginUser(authRequest: LoginRequest): Observable<string> {
     return this.httpClient
-      .post(this.userBaseUri + '/login', authRequest)
+      .post(this.userBaseUri + '/login', authRequest, {responseType: 'text'})
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
 
