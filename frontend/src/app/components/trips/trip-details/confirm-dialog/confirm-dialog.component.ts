@@ -34,8 +34,15 @@ export class ConfirmDialogComponent implements OnInit {
   ) {
     this.locationForm = this.fb.group(
       {
-        startDate: ['', [Validators.required, this.startDateNotInPastValidator.bind(this)]],
-        endDate: [''],
+        startDate: [
+          '',
+          [
+            Validators.required,
+            this.startDateNotInPastValidator.bind(this),
+            this.locationToTripStartDateValidator.bind(this),
+          ],
+        ],
+        endDate: ['', [this.locationToTripEndDateValidator.bind(this)]],
       },
       { validators: this.dateRangeValidator.bind(this) },
     );
@@ -154,6 +161,30 @@ export class ConfirmDialogComponent implements OnInit {
             formGroup.get('endDate')?.setErrors(endDateErrors);
           }
         }
+      }
+    }
+    return null;
+  }
+
+  private locationToTripStartDateValidator(
+    formGroup: FormGroup,
+  ): { [key: string]: boolean } | null {
+    const startDate = formGroup.get('startDate')?.value;
+    if (startDate && startDate !== '') {
+      const start = new Date(startDate);
+      if (this.trip.startDate && start < this.trip.startDate) {
+        return { startBeforeTripStart: true };
+      }
+    }
+    return null;
+  }
+
+  private locationToTripEndDateValidator(formGroup: FormGroup): { [key: string]: boolean } | null {
+    const endDate = formGroup.get('endDate')?.value;
+    if (endDate && endDate !== '') {
+      const end = new Date(endDate);
+      if (this.trip.endDate && end < this.trip.endDate) {
+        return { endAfterTripEnd: true };
       }
     }
     return null;

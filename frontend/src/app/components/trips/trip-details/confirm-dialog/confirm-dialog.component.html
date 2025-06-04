@@ -71,6 +71,9 @@
           <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'startInPast')">
             Start date must be today or in the future.
           </div>
+          <div class="invalid-feedback" *ngIf="isInvalid('endDate', 'startBeforeTripStart')">
+            Start date must be on or after start of the trip.
+          </div>
         </div>
 
         <div class="date-section">
@@ -91,6 +94,9 @@
           />
           <div class="invalid-feedback" *ngIf="isInvalid('endDate', 'required')">
             End date is required.
+          </div>
+          <div class="invalid-feedback" *ngIf="isInvalid('endDate', 'endAfterTripEnd')">
+            End date must be on or before end of the trip.
           </div>
           <div
             class="invalid-feedback"
