@@ -365,7 +365,11 @@ public class LocationServiceTest {
         Location location = new Location();
         location.setId(-1L);
         location.setType(LocationType.COUNTRY);
+        Trip t = new Trip();
+        t.setId(-1L);
+        location.setTrip(t);
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(location));
+        Mockito.doNothing().when(tripService).checkGeneralAccess(-1L);
 
         assertThrows(DataIntegrityViolationException.class, () -> locationService.deleteLocation(-1L));
     }
@@ -394,6 +398,7 @@ public class LocationServiceTest {
         Trip dummyTrip = new Trip();
         dummyTrip.setStartDate(startDate.minusDays(1));
         dummyTrip.setEndDate(endDate.plusDays(1));
+        dummyTrip.setId(-1L);
 
         Location locationEntity = new Location();
         locationEntity.setId(id);
@@ -423,6 +428,8 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(locationEntity);
         Mockito.when(locationRepository.save(locationEntity)).thenReturn(locationEntity);
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+
+        Mockito.doNothing().when(tripService).checkGeneralAccess(-1L);
 
         LocationDto result = locationService.updateLocation(id, locationUpdateDto);
 

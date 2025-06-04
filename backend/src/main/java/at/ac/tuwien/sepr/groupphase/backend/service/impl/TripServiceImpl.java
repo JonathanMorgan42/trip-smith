@@ -59,30 +59,24 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException {
+    public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting trip with id {}", id);
-
-        if (id == null) {
-            throw new IllegalArgumentException("Id must not be null");
-        }
-
-        return tripMapper.entityToTripDetailDto(tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id)));
+        return tripMapper.entityToTripDetailDto(getTripEntityById(id));
     }
 
 
     @Override
-    public Trip getTripEntityById(Long id) throws NotFoundException {
-        return tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
+    public Trip getTripEntityById(@NotNull Long id) throws NotFoundException {
+        Trip t = tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
+        checkGeneralAccess(t);
+        return t;
     }
 
     @Override
     public TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Updating trip {}", updateDto);
         Trip tripToUpdate = getTripEntityById(updateDto.id());
-        if (!tripToUpdate.getOwner().getId().equals(userService.getCurrentUser().getId())) {
-            throw new AccessDeniedException("You do not have permission to update this trip");
-        }
-
+        checkPrivilegedAccess(tripToUpdate);
         Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
         checkUpdateDateConflicts(newTrip);
         newTrip.setOwner(tripToUpdate.getOwner());
@@ -100,17 +94,16 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public void deleteTrip(Long id) throws NotFoundException, AccessDeniedException { // TODO: return value?
+    public void deleteTrip(Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Delete trip with id {}", id);
+        this.checkPrivilegedAccess(getTripEntityById(id));
         tripRepository.deleteById(id);
     }
 
     @Override
     public NoteDto getNoteOfTrip(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Getting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
-
-        checkGeneralAccess(trip);
-
         return tripMapper.toNoteDtoFromTrip(trip);
     }
 
@@ -118,26 +111,26 @@ public class TripServiceImpl implements TripService {
     public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
-
-        checkGeneralAccess(trip);
-
         tripMapper.updateTripWithNote(setNoteDto, trip);
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }
 
     @Override
-    public void checkGeneralAccess(Trip trip) throws AccessDeniedException {
+    public void checkGeneralAccess(Long tripId) throws NotFoundException, AccessDeniedException {
+        getTripEntityById(tripId);
+    }
+
+    private void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
-            throw new AccessDeniedException("You do not have permission to access this trip");
+            throw new AccessDeniedException("You do not have permission to access this action for this trip");
         }
     }
 
-    @Override
-    public void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
+    private void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
         if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
-            throw new AccessDeniedException("You do not have permission to access this trip");
+            throw new AccessDeniedException("You do not have permission to access this action for this trip");
         }
     }
 
