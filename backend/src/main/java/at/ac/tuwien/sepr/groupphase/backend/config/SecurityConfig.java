@@ -49,6 +49,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/user/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/user/register").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/user/exists").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(ex -> ex

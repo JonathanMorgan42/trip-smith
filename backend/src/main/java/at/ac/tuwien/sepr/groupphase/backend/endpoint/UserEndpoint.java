@@ -9,12 +9,14 @@ import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.repository.query.Param;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
@@ -48,6 +50,12 @@ public class UserEndpoint {
         return userService.register(userRegisterDto);
     }
 
+    @GetMapping(path = "/exists", produces = "text/plain")
+    @PermitAll
+    public String exists(@RequestParam(value = "email") String email) {
+        LOGGER.info("GET /api/v1/user/exists email: {}", email);
+        return userService.getUserByEmail(email) != null ? "1" : "0";
+    }
 
     @GetMapping(path = "/me", produces = "text/plain")
     @Secured("ROLE_USER")
