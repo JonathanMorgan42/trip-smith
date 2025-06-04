@@ -25,7 +25,7 @@ export class RegisterComponent implements OnInit {
     private readonly router: Router,
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
-    private readonly authValidation: AuthValidation,
+    readonly authValidation: AuthValidation,
   ) {
     this.registrationForm = authValidation.createRegistration(this.formBuilder);
   }

@@ -152,7 +152,7 @@ export class AuthValidation {
     return this.requirements.NAME_MAX_LENGTH;
   }
 
-  public  get passwordMaxLength() {
+  public get passwordMaxLength() {
     return this.requirements.PASSWORD_MAX_LENGTH;
   }
 }

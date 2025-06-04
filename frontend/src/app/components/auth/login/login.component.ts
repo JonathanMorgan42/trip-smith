@@ -24,7 +24,7 @@ export class LoginComponent implements OnInit {
     private userService: UserService,
     private router: Router,
     private readonly errorHandler: HttpErrorHandler,
-    private readonly authValidation: AuthValidation,
+    readonly authValidation: AuthValidation,
   ) {
     this.loginForm = authValidation.createLogin(this.formBuilder);
   }
