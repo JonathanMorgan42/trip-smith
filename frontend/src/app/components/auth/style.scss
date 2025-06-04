@@ -16,7 +16,8 @@
   background-color: #173a33;
 }
 
-input:focus, .btn:focus {
+input:focus,
+.btn:focus {
   box-shadow: 0 0 0 0.25rem rgba(2, 86, 212, 0.5);
 }
 
@@ -55,7 +56,9 @@ input:focus {
   left: 50%;
   transform: translate(-50%, -50%);
   width: 500px;
-  transition: opacity 0.75s ease, transform 0.6s ease;
+  transition:
+    opacity 0.75s ease,
+    transform 0.6s ease;
 }
 
 .shake {
@@ -64,9 +67,17 @@ input:focus {
 }
 
 @keyframes shake {
-  0%, 50%, 100% { transform: translate(calc(-50% + 0px), -50%) }
-  25% { transform: translate(calc(-50% + 15px), -50%) }
-  75% { transform: translate(calc(-50% - 15px), -50%) }
+  0%,
+  50%,
+  100% {
+    transform: translate(calc(-50% + 0px), -50%);
+  }
+  25% {
+    transform: translate(calc(-50% + 15px), -50%);
+  }
+  75% {
+    transform: translate(calc(-50% - 15px), -50%);
+  }
 }
 
 @starting-style {

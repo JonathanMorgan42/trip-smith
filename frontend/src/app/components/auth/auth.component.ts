@@ -6,13 +6,16 @@ import { Location } from '@angular/common';
   selector: 'app-auth',
   standalone: false,
   templateUrl: './auth.component.html',
-  styleUrl: './auth.component.scss'
+  styleUrl: './auth.component.scss',
 })
 export class AuthComponent {
   private isLogin_: boolean;
   private isRegister_: boolean;
 
-  constructor(private router: Router, private location: Location) {
+  constructor(
+    private router: Router,
+    private location: Location,
+  ) {
     this.setType(this.router.url);
     this.location.onUrlChange(url => this.setType(url));
   }
