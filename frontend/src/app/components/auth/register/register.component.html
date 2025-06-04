@@ -78,5 +78,16 @@
     <button type="submit" class="btn btn-primary w-100" [disabled]="!registrationForm.valid">
       Register
     </button>
+
+    <small class="mb-4 mt-3 ms-2 me-2 d-block">
+      <div class="text-end">
+        Already have an account?
+        <div
+          (click)="onLogin()"
+          class="link fst-italic m-0 p-0 d-inline"
+          style="cursor: pointer"
+        >Login here</div>
+      </div>
+    </small>
   </form>
 </div>

@@ -108,4 +108,8 @@ export class RegisterComponent implements OnInit {
     let serverErrors = this.serverErrors[field];
     return !(serverErrors && serverErrors.length !== 0);
   }
+
+  onLogin() {
+    this.router.navigate(['/login']);
+  }
 }

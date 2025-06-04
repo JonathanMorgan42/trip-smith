@@ -56,7 +56,7 @@ input, input:focus {
   top: 45%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 25%;
+  width: 500px;
 }
 
 .invalid-input {
@@ -67,3 +67,14 @@ input, input:focus {
 .text-input > label {
   color: black;
 }
+
+.link {
+  color: black;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
