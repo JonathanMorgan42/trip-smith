@@ -1,14 +1,14 @@
 <!-- This is a temporary solution, while other pages still have the old layout -->
 <div class="navbar-logo" *ngIf="!userService.isLoggedIn()">
   <a routerLink="">
-    <img src="assets/logo_cropped-transparent-black.png" alt="TripSmith Logo" />
+    <img src="../../../assets/logo-cropped-transparent-black.png" alt="TripSmith Logo" />
   </a>
 </div>
 
 <nav *ngIf="userService.isLoggedIn()" class="navbar navbar-expand-lg navbar-dark">
   <div class="navbar_logo">
     <a routerLink="">
-      <img src="assets/logo_cropped.png" alt="TripSmith Logo" />
+      <img src="../../../assets/logo-cropped.png" alt="TripSmith Logo" />
     </a>
   </div>
 
