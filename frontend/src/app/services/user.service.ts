@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
@@ -76,5 +76,10 @@ export class UserService {
     return this.httpClient
       .post(this.userBaseUri + '/register', registrationRequest)
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+  }
+
+  userExists(email: string): Observable<boolean> {
+    return this.httpClient.get<string>(`${this.userBaseUri}/exists?email=${email}`)
+      .pipe(map(data => data === '1'));
   }
 }

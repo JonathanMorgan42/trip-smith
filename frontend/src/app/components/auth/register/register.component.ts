@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { AuthFormModel } from '../../../shared/models/auth-form.model';
+import { AuthValidation } from '../auth.validation';
 import { RegistrationRequest } from '../../../dtos/registration-request';
 import { UserService } from '../../../services/user.service';
 import { Router } from '@angular/router';
@@ -25,8 +25,9 @@ export class RegisterComponent implements OnInit {
     private readonly router: Router,
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly authValidation: AuthValidation,
   ) {
-    this.registrationForm = AuthFormModel.createRegistration(this.formBuilder);
+    this.registrationForm = authValidation.createRegistration(this.formBuilder);
   }
 
   get serverErrors(): any {
@@ -87,7 +88,7 @@ export class RegisterComponent implements OnInit {
       }
     }
 
-    return AuthFormModel.getErrorMessage(field, error);
+    return this.authValidation.getErrorMessage(field, error);
   }
 
   validInput(field: string) {
@@ -107,6 +108,4 @@ export class RegisterComponent implements OnInit {
     let serverErrors = this.serverErrors[field];
     return !(serverErrors && serverErrors.length !== 0);
   }
-
-  protected readonly AuthFormModel = AuthFormModel;
 }

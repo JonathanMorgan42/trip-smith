@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoginRequest } from '../../../dtos/login-request';
-import { AuthFormModel } from '../../../shared/models/auth-form.model';
+import { AuthValidation } from '../auth.validation';
 import { HttpStatusCode } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
@@ -23,10 +23,10 @@ export class LoginComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private router: Router,
-    private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly authValidation: AuthValidation,
   ) {
-    this.loginForm = AuthFormModel.createLogin(this.formBuilder);
+    this.loginForm = authValidation.createLogin(this.formBuilder);
   }
 
   ngOnInit() {}
@@ -79,6 +79,4 @@ export class LoginComponent implements OnInit {
   onRegister() {
     this.router.navigate(['/register']);
   }
-
-  protected readonly AuthFormModel = AuthFormModel;
 }
