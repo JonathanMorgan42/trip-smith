@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoginRequest } from '../../../dtos/login-request';
@@ -8,6 +8,7 @@ import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
 import { ToastrService } from 'ngx-toastr';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { CommonModule, Location } from '@angular/common';
 
 @Component({
   selector: 'app-login',
@@ -24,6 +25,7 @@ export class LoginComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private router: Router,
+    private location: Location,
     private readonly errorHandler: HttpErrorHandler,
     readonly authValidation: AuthValidation,
   ) {
@@ -80,6 +82,7 @@ export class LoginComponent implements OnInit {
   }
 
   onRegister() {
-    this.router.navigate(['/register']);
+    // quick fix: auth component should not be reloaded, since it resets animation
+    this.location.go('/register');
   }
 }

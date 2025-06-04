@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { HttpStatusCode } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-register',
@@ -23,6 +24,7 @@ export class RegisterComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private readonly router: Router,
+    private location: Location,
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
     readonly authValidation: AuthValidation,
@@ -110,6 +112,7 @@ export class RegisterComponent implements OnInit {
   }
 
   onLogin() {
-    this.router.navigate(['/login']);
+    // quick fix: auth component should not be reloaded, since it resets animation
+    this.location.go('/login');
   }
 }

@@ -8,13 +8,12 @@ import { TripUpdateComponent } from './components/trips/trip-update/trip-update.
 import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
 import { ErrorComponent } from './components/error/error.component';
 import { NotAuthGuard } from './guards/not-auth.guard';
-import { LoginComponent } from './components/auth/login/login.component';
-import { RegisterComponent } from './components/auth/register/register.component';
+import { AuthComponent } from './components/auth/auth.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
-  { path: 'register', component: RegisterComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
+  { path: 'login', component: AuthComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
+  { path: 'register', component: AuthComponent, canActivate: mapToCanActivate([NotAuthGuard])  },
   { path: 'error/:code', component: ErrorComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {
