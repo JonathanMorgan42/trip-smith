@@ -16,6 +16,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -440,5 +441,90 @@ public class LocationServiceTest {
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> locationService.updateLocation(0L, locationUpdateDto));
+    }
+
+    @Test
+    public void updateLocation_throwsValidationException() {
+        long id = -1L;
+        double sampleLatitude = 1;
+        double sampleLongitude = 1;
+        String sampleCountry = "test";
+        String sampleCity = "test";
+        String samplePostalCode = "1";
+        String sampleAddress = "test";
+        String sampleName = "updated";
+        LocalDate startDate = LocalDate.now();
+        LocalDate endDate = startDate.plusDays(5);
+        LocationType sampleType = LocationType.COUNTRY;
+
+        Trip dummyTrip = new Trip();
+
+        Location country = new Location();
+        Location city = new Location();
+        Location place = new Location();
+
+        country.setId(id);
+        country.setLongitude(sampleLongitude);
+        country.setLatitude(sampleLatitude);
+        country.setCity(sampleCity);
+        country.setCountry(sampleCountry);
+        country.setFormattedAddress(sampleAddress);
+        country.setPostalCode(samplePostalCode);
+        country.setLocationName(sampleName);
+        country.setType(sampleType);
+        country.setTrip(dummyTrip);
+        country.setStartDate(startDate);
+        country.setEndDate(endDate);
+        country.setParent(null);
+
+        city.setId(-2L);
+        city.setLongitude(sampleLongitude);
+        city.setLatitude(sampleLatitude);
+        city.setCity(sampleCity);
+        city.setCountry(sampleCountry);
+        city.setFormattedAddress(sampleAddress);
+        city.setPostalCode(samplePostalCode);
+        city.setLocationName(sampleName);
+        city.setType(LocationType.CITY);
+        city.setTrip(dummyTrip);
+        city.setStartDate(startDate);
+        city.setEndDate(endDate);
+        city.setParent(country);
+
+        place.setId(-3L);
+        place.setLongitude(sampleLongitude);
+        place.setLatitude(sampleLatitude);
+        place.setCity(sampleCity);
+        place.setCountry(sampleCountry);
+        place.setFormattedAddress(sampleAddress);
+        place.setPostalCode(samplePostalCode);
+        place.setLocationName(sampleName);
+        place.setType(LocationType.PLACE);
+        place.setTrip(dummyTrip);
+        place.setStartDate(startDate);
+        place.setEndDate(endDate);
+        place.setParent(city);
+
+        place.setChildren(List.of());
+        city.setChildren(List.of(place));
+        country.setChildren(List.of(city));
+
+        Location updatedCountry = new Location();
+        updatedCountry.setId(id);
+        updatedCountry.setStartDate(startDate.plusDays(200));
+        updatedCountry.setEndDate(endDate.plusDays(200));
+        updatedCountry.setType(sampleType);
+        updatedCountry.setTrip(dummyTrip);
+        updatedCountry.setChildren(List.of(city));
+        updatedCountry.setParent(null);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto(sampleName, startDate.plusDays(200), endDate.plusDays(200), sampleLatitude, sampleLongitude, sampleCountry, sampleCity,
+                samplePostalCode, sampleAddress, sampleType);
+
+        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(country));
+        Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(updatedCountry);
+        
+        assertThrows(ValidationException.class, () -> locationService.updateLocation(id, locationUpdateDto));
     }
 }

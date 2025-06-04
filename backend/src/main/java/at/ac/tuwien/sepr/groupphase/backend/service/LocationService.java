@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdate
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
+import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
@@ -81,7 +82,8 @@ public interface LocationService {
      * @param id                The id of the location to update
      * @param locationUpdateDto The updated data
      * @return the details of the updated location
-     * @throws NotFoundException if the location with given id is not found
+     * @throws NotFoundException   if the location with given id is not found
+     * @throws ValidationException if the new dates are outside any of the children date range.
      */
-    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException;
+    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, ValidationException;
 }
