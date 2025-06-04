@@ -1,3 +1,13 @@
+.navbar-logo {
+  width: auto;
+  height: 130px;
+
+  img {
+    width: auto;
+    height: 100%;
+  }
+}
+
 .navbar {
   background-color: var(--bg-header);
   padding: 1rem 1.5rem;
