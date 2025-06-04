@@ -21,7 +21,8 @@
             [min]="minDateConstraint"
             [max]="maxDateConstraint"
             [class.is-invalid]="
-              isInvalid('startDate', 'required') || isInvalid('startDate', 'startInPast') ||
+              isInvalid('startDate', 'required') ||
+              isInvalid('startDate', 'startInPast') ||
               isInvalid('startDate', 'startOutOfTripBounds')
             "
           />
