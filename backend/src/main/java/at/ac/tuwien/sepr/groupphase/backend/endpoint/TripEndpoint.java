@@ -4,13 +4,17 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountr
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
@@ -39,6 +43,7 @@ public class TripEndpoint {
     private final TripService tripService;
     private final LocationService locationService;
     private final TripMapper tripMapper;
+    private final TransportationService transportationService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -113,5 +118,13 @@ public class TripEndpoint {
     public LocationDto createLocation(@PathVariable("id") Long id, @RequestBody LocationCreateDto locationCreateDto) {
         LOGGER.info("POST /api/v1/trips/{}/locations Creating location with {}", id, locationCreateDto);
         return locationService.createLocation(id, locationCreateDto);
+    }
+
+    @PostMapping("/{id}/transportations")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Secured("ROLE_USER")
+    public TransportationDto createTransportation(@PathVariable("id") Long id, @RequestBody @Valid TransportationCreateDto transportationCreateDto) {
+        LOGGER.info("POST /api/v1/trips/{}/transportation Creating transportation with {}", id, transportationCreateDto);
+        return transportationService.createTransportation(id, transportationCreateDto);
     }
 }
