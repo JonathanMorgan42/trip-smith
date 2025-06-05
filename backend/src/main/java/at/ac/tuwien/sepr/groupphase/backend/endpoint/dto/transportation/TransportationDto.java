@@ -1,0 +1,29 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
+
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public record TransportationDto(
+    String id,
+    String tripId,
+    TransportationMode transportationMode,
+    String encodedPolyline,
+    Integer distanceMeters,
+    Integer durationSeconds,
+    String startAddress,
+    String endAddress,
+    BigDecimal estimatedCost,
+    BigDecimal fuelPrice,
+    GasType gasType,
+    LocalDateTime departureTime,
+    LocalDateTime arrivalTime,
+    Boolean avoidTolls,
+    Boolean avoidHighways,
+    Boolean avoidFerries
+) {
+
+}
