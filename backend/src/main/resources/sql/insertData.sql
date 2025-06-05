@@ -22,13 +22,13 @@ VALUES (-1, 'test1', 'test1@test.test', 'secret'),
        (-3, 'test2', 'test3@test.test', 'secret');
 
 INSERT INTO Trip(id, name, start_date, end_date, owner_id, token, token_expiration)
-VALUES (-1, 'trip1', '2026-01-01', '2026-01-07', -1, '9f2edc38-0a58-4e67-86c1-21c29bd0804f', '2026-01-01 10:10:10');
+VALUES (-1, 'trip1', '2220-02-02', '2230-03-03', -1, '9f2edc38-0a58-4e67-86c1-21c29bd0804f', '2026-01-01 10:10:10');
 INSERT INTO Trip(id, name, start_date, end_date, owner_id, token, token_expiration)
 VALUES (-2, 'trip2', '2026-05-01', '2026-05-05', -1, '9f2edc38-0a58-4e67-86c1-21c29bd0804g', '2024-01-01 10:10:10');
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-3, 'trip3', '2222-02-02', '2223-03-03', -1);
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
-VALUES (-4, 'trip4', '2222-02-02', '2223-03-03', -1);
+VALUES (-4, 'trip4', '2110-02-02', '2400-03-03', -1);
 
 UPDATE Trip
 SET note = 'This is a note for testing purposes'

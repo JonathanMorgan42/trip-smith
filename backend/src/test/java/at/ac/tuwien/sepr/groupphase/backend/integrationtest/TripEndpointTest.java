@@ -80,8 +80,8 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"id\":-1"));
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
         assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
@@ -95,8 +95,8 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"id\":-1"));
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2026-01-01\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2026-01-07\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
         assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
     }
 
@@ -119,7 +119,7 @@ public class TripEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void updateTrip_success() throws Exception {
-        TripUpdateRestDto tripUpdateDto = new TripUpdateRestDto("afterTest", LocalDate.of(2222, 2, 22), LocalDate.of(2222, 2, 25));
+        TripUpdateRestDto tripUpdateDto = new TripUpdateRestDto("afterTest", LocalDate.of(2200, 1, 1), LocalDate.of(2300, 12, 31));
         MvcResult mvcResult = mockMvc.perform(put("/api/v1/trips/-1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(tripUpdateDto)))
@@ -129,9 +129,20 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"name\":\"afterTest\""));
         assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2222-02-22\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2222-02-25\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2200-01-01\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2300-12-31\""));
         assertTrue(responseBody.contains("\"id\":-1"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateTrip_conflictWithContainedLocationDates_returnsConflict() throws Exception {
+        TripUpdateRestDto tripUpdateDto = new TripUpdateRestDto("afterTest", LocalDate.of(2222, 1, 1), LocalDate.of(2222, 12, 31));
+        MvcResult mvcResult = mockMvc.perform(put("/api/v1/trips/-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(tripUpdateDto)))
+            .andExpect(status().isConflict())
+            .andReturn();
     }
 
     @Test

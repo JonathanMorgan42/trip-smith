@@ -160,7 +160,7 @@ export class TripDetailsComponent implements OnInit {
           this.loadTripLocations();
         },
         error: error => {
-          this.errorHandler.handleError('Updating note failed', error);
+          this.errorHandler.handleError('Creating location failed', error);
           console.error('Error creating location:', error);
         },
       });
