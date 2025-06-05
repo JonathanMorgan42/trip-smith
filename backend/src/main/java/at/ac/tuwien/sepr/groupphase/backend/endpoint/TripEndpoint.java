@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
@@ -113,5 +114,29 @@ public class TripEndpoint {
     public LocationDto createLocation(@PathVariable("id") Long id, @RequestBody LocationCreateDto locationCreateDto) {
         LOGGER.info("POST /api/v1/trips/{}/locations Creating location with {}", id, locationCreateDto);
         return locationService.createLocation(id, locationCreateDto);
+    }
+
+    @PostMapping("{id}/token")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public TripInviteTokenDto createInviteToken(@PathVariable("id") Long id) {
+        LOGGER.info("POST /api/v1/trips/{}/createInviteToken Creating invite-token for trip {}", id, id);
+        return tripService.createInviteToken(id);
+    }
+
+    @GetMapping("{id}/token")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public TripInviteTokenDto getInviteToken(@PathVariable("id") Long id) throws AccessDeniedException, NotFoundException {
+        LOGGER.info("GET /api/v1/trips/{}/getInviteToken Getting invite-token for trip {}", id, id);
+        return tripService.getInviteToken(id);
+    }
+
+    @PostMapping("invite/{inviteToken}")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws NotFoundException {
+        LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
+        return tripService.processInviteToken(inviteToken);
     }
 }

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -88,4 +89,36 @@ public interface TripService {
      * @throws AccessDeniedException If the user does not have general access to the trip
      */
     void checkGeneralAccess(Long tripId) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Creates an invite-token for the trip with the given id.
+     * If there already exists an invite-token for the trip, the old token is invalidated and replaced by the new one.
+     *
+     * @param id ID of the trip for which the token should be retrieved
+     * @return the token of the trip
+     * @throws AccessDeniedException If the user is not the owner of the trip
+     * @throws NotFoundException     If trip with given id is not found
+     */
+    TripInviteTokenDto createInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Gets the invite-token for the trip with the given id.
+     *
+     * @param id ID of the trip for which the token should be retrieved
+     * @return the token of the trip
+     * @throws AccessDeniedException If the user is not the owner of the trip
+     * @throws NotFoundException     If trip with given id is not found or there is no invite token for the trip
+     */
+    TripInviteTokenDto getInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Processes the input of an inviteToken, by adding the user to the related trip.
+     * After successfully adding the user to the trip, the id of the trip is returned.
+     * If the user is already part of the trip, the id is returned too.
+     *
+     * @param inviteToken token of the trip to associate the user with
+     * @return the id of the trip, if the user is part of the trip associated with the token after this method
+     * @throws NotFoundException if there is no trip found to which this token belongs (or the token is expired)
+     */
+    Long processInviteToken(String inviteToken) throws NotFoundException;
 }
