@@ -1,0 +1,21 @@
+package at.ac.tuwien.sepr.groupphase.backend.mapper;
+
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring")
+public interface TransportationMapper {
+
+    @Mapping(target = "tripId", source = "trip.id")
+    TransportationDto entityToTransportationDto(Transportation transportation);
+
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "trip", ignore = true)
+    Transportation transportationCreateDtoToEntity(TransportationCreateDto transportationCreateDto);
+
+}
