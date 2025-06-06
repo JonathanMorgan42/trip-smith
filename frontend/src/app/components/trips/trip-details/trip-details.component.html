@@ -9,7 +9,7 @@
           class="icon"
           *ngIf="!tripNoteExists"
           (click)="openNoteView()"
-          >note_add
+        >note_add
         </mat-icon>
         <mat-icon
           aria-hidden="false"
@@ -78,6 +78,7 @@
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
+      [encodedPolyline]="polylineString"
       [placeLocations]="placeLocations"
     ></app-maps>
   </div>
