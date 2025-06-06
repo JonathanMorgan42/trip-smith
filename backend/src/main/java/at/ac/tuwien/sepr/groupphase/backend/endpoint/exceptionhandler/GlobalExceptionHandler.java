@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -74,10 +75,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status, WebRequest request) {
         LOGGER.warn("Invalid method argument: {}", ex.getMessage());
-        Map<String, String> errors = ex.getBindingResult()
+
+        Map<String, String> errors = new HashMap<>();
+
+        // Handle field-level errors (like @NotNull, @Size on individual fields)
+        ex.getBindingResult()
             .getFieldErrors()
-            .stream()
-            .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage())));
+            .forEach(fieldError ->
+                errors.put(fieldError.getField(), String.valueOf(fieldError.getDefaultMessage()))
+            );
+
+        // Handle class-level/global errors (like @ValidDateTimeRange, @ValidDateRange)
+        ex.getBindingResult()
+            .getGlobalErrors()
+            .forEach(globalError -> {
+                // Use the annotation name as the key for better identification
+                String errorKey = globalError.getCodes() != null && globalError.getCodes().length > 0
+                    ? globalError.getCodes()[0]
+                    : "classValidation";
+                errors.put(errorKey, String.valueOf(globalError.getDefaultMessage()));
+            });
+
+        LOGGER.warn("Validation errors: {}", errors);
 
         return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
     }

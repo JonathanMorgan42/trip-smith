@@ -48,7 +48,7 @@ public class TripEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
-    public TripDetailDto createTrip(@RequestBody TripCreateDto tripCreateDto) {
+    public TripDetailDto createTrip(@RequestBody @Valid TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
         return tripService.createTrip(tripCreateDto);
     }
