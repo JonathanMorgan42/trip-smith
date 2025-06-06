@@ -475,6 +475,9 @@ public class LocationServiceTest {
         LocationType sampleType = LocationType.COUNTRY;
 
         Trip dummyTrip = new Trip();
+        dummyTrip.setStartDate(startDate.minusDays(1));
+        dummyTrip.setEndDate(endDate.plusDays(1));
+        dummyTrip.setId(-1L);
 
         Location country = new Location();
         Location city = new Location();
@@ -541,7 +544,9 @@ public class LocationServiceTest {
 
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(country));
         Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(updatedCountry);
-        
+
+        Mockito.doNothing().when(tripService).checkGeneralAccess(-1L);
+
         assertThrows(ValidationException.class, () -> locationService.updateLocation(id, locationUpdateDto));
     }
 }

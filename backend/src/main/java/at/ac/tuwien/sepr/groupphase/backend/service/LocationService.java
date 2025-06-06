@@ -89,5 +89,6 @@ public interface LocationService {
      * @throws AccessDeniedException if the user does not have the rights to update this location
      * @throws ValidationException   if the new dates are outside any of the children date range.
      */
-    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException;
+    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto)
+        throws NotFoundException, ValidationException, AccessDeniedException;
 }

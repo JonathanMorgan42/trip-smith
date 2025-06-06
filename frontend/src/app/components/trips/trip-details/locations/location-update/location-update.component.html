@@ -73,6 +73,16 @@
         <div class="invalid-feedback" *ngIf="locationForm.errors?.['startInPast']">
           Start date must be today or in the future
         </div>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            locationForm.get('startDate')?.errors?.['startExcludesChildren'] &&
+            !locationForm.errors?.['dateInvalid'] &&
+            locationForm.get('startDate')?.touched
+          "
+        >
+          Start date must be within the date range of all child locations.
+        </div>
       </div>
 
       <div class="mb-3">
@@ -110,6 +120,16 @@
         </div>
         <div class="invalid-feedback" *ngIf="locationForm.errors?.['dateInvalid']">
           End date must be after start date
+        </div>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            locationForm.get('endDate')?.errors?.['endExcludesChildren'] &&
+            !locationForm.errors?.['dateInvalid'] &&
+            locationForm.get('endDate')?.touched
+          "
+        >
+          End date must be within the date range of all child locations.
         </div>
       </div>
       <div *ngIf="errorMessage" class="alert alert-danger mt-3">
