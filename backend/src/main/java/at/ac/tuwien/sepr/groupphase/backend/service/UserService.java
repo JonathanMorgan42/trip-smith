@@ -14,7 +14,7 @@ public interface UserService {
      * @return an application user
      * @throws NotFoundException if the user does not exist
      */
-    User findUserByEmail(String email) throws NotFoundException;
+    User getUserByEmail(String email) throws NotFoundException;
 
     /**
      * Log in a user.

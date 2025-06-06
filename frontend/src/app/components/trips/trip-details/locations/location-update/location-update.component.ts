@@ -11,6 +11,8 @@ import { NgIf, NgStyle } from '@angular/common';
 import { LocationService } from '../../../../../services/location.service';
 import { LocationDto } from '../../../../../dtos/LocationDto';
 import { LocationType } from '../../../../../dtos/LocationType';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { TripDto } from '../../../../../dtos/TripDto';
 
 @Component({
   selector: 'app-location-update',
@@ -25,6 +27,7 @@ export class LocationUpdateComponent implements OnInit {
   errorMessage: string | null = null;
   successMessage: string | null = null;
   @Input() title!: string;
+  @Input() trip: TripDto;
 
   @Output() updateLocation = new EventEmitter();
   @Output() close = new EventEmitter();
@@ -40,12 +43,13 @@ export class LocationUpdateComponent implements OnInit {
     private fb: FormBuilder,
     private locationService: LocationService,
     private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
   ) {
     this.locationForm = this.fb.group(
       {
         name: [''],
-        startDate: ['', [Validators.required]],
-        endDate: ['', [Validators.required]],
+        startDate: ['', [Validators.required, this.locationToTripStartDateValidator.bind(this)]],
+        endDate: ['', [Validators.required, this.locationToTripEndDateValidator.bind(this)]],
       },
       { validators: this.dateDifferenceValidator },
     );
@@ -132,8 +136,7 @@ export class LocationUpdateComponent implements OnInit {
           this.updateLocation.emit();
         },
         error: error => {
-          console.log(error);
-          this.parseError(error);
+          this.errorHandler.handleError('Location update failed', error);
           this.isSubmitting = false;
         },
       });
@@ -151,23 +154,51 @@ export class LocationUpdateComponent implements OnInit {
     });
   }
 
-  private parseError(error) {
-    if (error.message) {
-      this.errorMessage = error.message;
-      if (error.details) {
-        let details = error.details;
-        this.toastr.error(details.join('\n'), error.message);
-      } else {
-        this.toastr.error(error.message);
+  protected readonly LocationType = LocationType;
+
+  private locationToTripStartDateValidator(control: any): { [key: string]: boolean } | null {
+    const startDate = control?.value;
+    if (startDate && startDate !== '') {
+      const start = new Date(startDate);
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && start < tripStart) || (tripEnd && start > tripEnd)) {
+        return { startOutOfTripBounds: true };
       }
-    } else if (error['Validation errors']) {
-      console.log(error['Validation errors']);
-      const values: string[] = Object.values(error['Validation errors']);
-      this.toastr.error(values.join('\n'), 'The Validation failed');
-    } else {
-      this.errorMessage = error;
     }
+    return null;
   }
 
-  protected readonly LocationType = LocationType;
+  private locationToTripEndDateValidator(control: any): { [key: string]: boolean } | null {
+    const endDate = control?.value;
+    if (endDate && endDate !== '') {
+      const end = new Date(endDate);
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && end < tripStart) || (tripEnd && end > tripEnd)) {
+        return { endOutOfTripBounds: true };
+      }
+    }
+    return null;
+  }
+
+  get minDateConstraint(): string {
+    let result: Date;
+    const minDate = new Date();
+    if (!this.trip || !this.trip.startDate) {
+      result = minDate;
+    } else {
+      const start = new Date(this.trip.startDate);
+      result = minDate > start ? minDate : start;
+    }
+    return result.toISOString().split('T')[0];
+  }
+
+  get maxDateConstraint(): string | null {
+    if (!this.trip || !this.trip.endDate) {
+      return null;
+    }
+    const end = new Date(this.trip.endDate);
+    return end.toISOString().split('T')[0];
+  }
 }

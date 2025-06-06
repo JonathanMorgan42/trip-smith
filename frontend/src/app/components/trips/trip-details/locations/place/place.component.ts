@@ -23,6 +23,8 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { MatDialog } from '@angular/material/dialog';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { TripDto } from '../../../../../dtos/TripDto';
 
 @Component({
   selector: 'app-place',
@@ -33,7 +35,7 @@ import { LocationUpdateComponent } from '../location-update/location-update.comp
 })
 export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
-  @Input() tripId: number;
+  @Input() trip: TripDto;
   error: string | null = null;
 
   @Output() placeUpdated = new EventEmitter<any>();
@@ -49,6 +51,7 @@ export class PlaceComponent implements OnInit {
     private readonly documentsService: DocumentsService,
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
+    private readonly errorHandler: HttpErrorHandler,
   ) {}
 
   openPlaceNote = false;
@@ -75,13 +78,13 @@ export class PlaceComponent implements OnInit {
       height: '600px',
       data: {
         uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, this.place.id, file),
+          this.documentsService.uploadDocumentForLocation(this.trip.id, this.place.id, file),
         downloadFunction: (file: string) =>
-          this.documentsService.downloadDocumentFromLocation(this.tripId, this.place.id, file),
+          this.documentsService.downloadDocumentFromLocation(this.trip.id, this.place.id, file),
         listFunction: () =>
-          this.documentsService.listDocumentsForLocation(this.tripId, this.place.id),
+          this.documentsService.listDocumentsForLocation(this.trip.id, this.place.id),
         deleteFunction: (fileName: string) =>
-          this.documentsService.deleteDocumentFromLocation(this.tripId, this.place.id, fileName),
+          this.documentsService.deleteDocumentFromLocation(this.trip.id, this.place.id, fileName),
       },
     });
   }
@@ -98,6 +101,7 @@ export class PlaceComponent implements OnInit {
       this.modalRef = this.container.createComponent(LocationUpdateComponent);
       this.modalRef.instance.close?.subscribe(() => this.toggleModal());
       this.modalRef.instance.title = this.place.locationName;
+      this.modalRef.instance.trip = this.trip;
       this.modalRef.instance.location = this.place;
       this.modalRef.instance.updateLocation?.subscribe(() => {
         this.placeUpdated.emit();
@@ -123,7 +127,7 @@ export class PlaceComponent implements OnInit {
               this.updatePlace();
             },
             error: error => {
-              this.toastr.error('The id of the trip is malformed');
+              this.toastr.error(error.error.message, `Trip deletion failed: ${error.error.title}`);
             },
           });
         }
@@ -191,7 +195,7 @@ export class PlaceComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.toastr.error('Note was not deleted');
+            this.errorHandler.handleError('Note deletion failed', err);
           },
         });
       }

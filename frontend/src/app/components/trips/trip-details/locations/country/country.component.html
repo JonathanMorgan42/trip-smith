@@ -32,7 +32,7 @@
   <app-city
     *ngFor="let city of country.children"
     [city]="city"
-    [tripId]="tripId"
+    [trip]="trip"
     [places]="city.children"
     (cityUpdated)="onCityUpdated()"
   >

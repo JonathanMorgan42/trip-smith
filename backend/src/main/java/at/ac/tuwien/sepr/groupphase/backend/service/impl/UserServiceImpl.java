@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.AuthProvider;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -14,8 +13,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.FatalBeanException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -46,8 +43,8 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
 
     @Override
-    public User findUserByEmail(String email) throws NotFoundException {
-        LOGGER.trace("findUserByEmail({})", email);
+    public User getUserByEmail(String email) throws NotFoundException {
+        LOGGER.trace("getUserByEmail({})", email);
         User user = userRepository.getByEmail(email);
         if (user != null) {
             return user;
@@ -78,26 +75,26 @@ public class UserServiceImpl implements UserService {
         );
     }
 
+    private User registerUser(User user) throws ConflictException {
+        LOGGER.trace("registerUser({})", user);
+        if (userRepository.existsByEmail(user.getEmail())) {
+            LOGGER.debug("User with email address {} already exists", user.getEmail());
+            throw new ConflictException("Registration failed", Map.of("email", "Email already exists"));
+        }
+
+        return userRepository.save(user);
+    }
+
     @Override
     public String register(@Valid UserRegisterDto userRegisterDto) throws ConflictException {
         LOGGER.trace("register({})", userRegisterDto);
-        String email;
-        try {
-            User user = userMapper.toEntity(
-                userRegisterDto,
-                passwordEncoder.encode(userRegisterDto.getPassword())
-            );
-            user.setAuthProvider(AuthProvider.LOCAL);
-            email = userRepository.save(user).getEmail();
-        } catch (DataIntegrityViolationException e) {
-            // if a conflict occurred during insertion to the database: check if it was due to email first
-            if (userRepository.existsByEmail(userRegisterDto.getEmail())) {
-                LOGGER.debug("User creation failed: Email already exists");
-                throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
-            }
 
-            throw new FatalBeanException("Unexpected conflict during user registration", e);
-        }
+        User user = userMapper.toEntity(
+            userRegisterDto,
+            passwordEncoder.encode(userRegisterDto.getPassword())
+        );
+
+        String email = registerUser(user).getEmail();
 
         List<String> roles = userDetailsService.loadUserByUsername(email)
             .getAuthorities().stream()
@@ -108,25 +105,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void createOauthUser(User user) {
+        LOGGER.trace("createOauthUser(email={})", user.getEmail());
+        registerUser(user);
+    }
+
+    @Override
     public User getCurrentUser() {
         LOGGER.trace("getCurrentUser()");
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.getByEmail(email);
-    }
-
-    @Override
-    public void createOauthUser(User user) {
-        LOGGER.trace("createOauthUser(email={})", user.getEmail());
-        try {
-            userRepository.save(user);
-        } catch (DataIntegrityViolationException e) {
-            // if a conflict occurred during insertion to the database: check if it was due to email first
-            if (userRepository.existsByEmail(user.getEmail())) {
-                LOGGER.debug("User creation failed: Email already exists");
-                throw new ConflictException("Registration failed due to constraint validation", Map.of("email", "Email already exists"));
-            }
-
-            throw new FatalBeanException("Unexpected conflict during user registration", e);
-        }
     }
 }

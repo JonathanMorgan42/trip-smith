@@ -9,5 +9,6 @@ import org.mapstruct.Mapping;
 public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "passwordHash", source = "hashedPassword")
+    @Mapping(target = "authProvider", constant = "LOCAL")
     User toEntity(UserRegisterDto userRegisterDto, String hashedPassword);
 }

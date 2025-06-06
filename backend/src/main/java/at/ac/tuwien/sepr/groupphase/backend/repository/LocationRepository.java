@@ -16,8 +16,8 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
             WHERE l.type = at.ac.tuwien.sepr.groupphase.backend.entity.LocationType.COUNTRY
               AND l.country = :country
               AND l.trip.id = :tripId
-              AND l.startDate >= :startDate
-              AND l.endDate <= :endDate
+              AND l.startDate <= :startDate
+              AND l.endDate >= :endDate
         """)
     Optional<Location> findCountryWithinDateRange(
         @Param("country") String country,
@@ -31,8 +31,8 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
             WHERE l.type = at.ac.tuwien.sepr.groupphase.backend.entity.LocationType.CITY
               AND l.city = :city
               AND l.trip.id = :tripId
-              AND l.startDate >= :startDate
-              AND l.endDate <= :endDate
+              AND l.startDate <= :startDate
+              AND l.endDate >= :endDate
         """)
     Optional<Location> findCityWithinDateRange(
         @Param("city") String city,

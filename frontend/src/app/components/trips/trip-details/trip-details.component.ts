@@ -26,6 +26,7 @@ import { DocumentsDialogComponent } from '../documents-dialog/documents-dialog.c
 import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-trip-details',
@@ -74,6 +75,7 @@ export class TripDetailsComponent implements OnInit {
     private locationService: LocationService,
     private modalService: NgbModal,
     private documentsService: DocumentsService,
+    private errorHandler: HttpErrorHandler,
   ) {}
 
   ngOnInit() {
@@ -97,7 +99,7 @@ export class TripDetailsComponent implements OnInit {
         this.trip = trip;
       },
       error: err => {
-        this.toastr.error('The trip could not be found');
+        this.toastr.error(err.error.message, `Fetching trip failed ${err.error.title}`);
         this.router.navigate(['/trips/list']);
       },
     });
@@ -115,8 +117,7 @@ export class TripDetailsComponent implements OnInit {
         }
       },
       error: error => {
-        console.error('Error loading locations:', error);
-        this.toastr.error('Failed to load trip locations');
+        this.errorHandler.handleError('Loading locations failed', error);
       },
     });
   }
@@ -159,7 +160,7 @@ export class TripDetailsComponent implements OnInit {
           this.loadTripLocations();
         },
         error: error => {
-          this.toastr.error('Failed to create location');
+          this.errorHandler.handleError('Creating location failed', error);
           console.error('Error creating location:', error);
         },
       });
@@ -277,7 +278,7 @@ export class TripDetailsComponent implements OnInit {
             this.toastr.success('Note was deleted successfully');
           },
           error: err => {
-            this.toastr.error('Note was not deleted');
+            this.errorHandler.handleError('Deleting note failed', err);
           },
         });
       }

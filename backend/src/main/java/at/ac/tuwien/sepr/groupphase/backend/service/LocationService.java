@@ -32,8 +32,9 @@ public interface LocationService {
      * @param tripId   the trip that corresponds to the location
      * @param location the location to create
      * @return the created location
+     * @throws AccessDeniedException if the user does not have the rights to add location to the trip
      */
-    LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto location);
+    LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto location) throws AccessDeniedException;
 
     /**
      * Gets a note from a location with the given id.
@@ -62,16 +63,21 @@ public interface LocationService {
      * @param tripId the given trip id
      * @return A list of LocationsCountryDtos that include all Locations and the grouping structure underneath.
      * @throws NotFoundException when the trip is not present
+     * @throws AccessDeniedException if the user does not have the rights to get the locations
      */
-    List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException;
+    List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Deletes a location given by their id.
      *
      * @param id The id of the location to delete.
      * @throws NotFoundException if the location with given id is not found
+     * @throws NotFoundException               if the location with given id is not found
+     * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
+     * @throws AccessDeniedException if the user does not have the rights to delete this location
      */
     void deleteLocation(@NotNull Long id) throws NotFoundException;
+    void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException;
 
     /**
      * Updates a location given by their id.
@@ -80,6 +86,7 @@ public interface LocationService {
      * @param locationUpdateDto The updated data
      * @return the details of the updated location
      * @throws NotFoundException if the location with given id is not found
+     * @throws AccessDeniedException if the user does not have the rights to update this location
      */
-    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException;
+    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException;
 }

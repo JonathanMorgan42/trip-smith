@@ -6,7 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
@@ -17,6 +19,9 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -50,23 +55,30 @@ public class Trip {
     @Lob
     @Column(name = "note")
     private String note;
-    /*
-    For future use with participants
+
     @ManyToMany
     @JoinTable(
         name = "trip_participants",
         joinColumns = @JoinColumn(name = "trip_id"),
         inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    private Set<User> participants;*/
+    private Set<User> participants;
+
+    @Column(name = "token", unique = true)
+    private String token;
+
+    @Column(name = "token_expiration")
+    private LocalDateTime tokenExpiration;
 
 
     public Trip() {
+        participants = new HashSet<>();
     }
 
     public Trip(String name, LocalDate startDate, LocalDate endDate) {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;
+        participants = new HashSet<>();
     }
 }

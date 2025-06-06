@@ -1,30 +1,35 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthRequest } from '../../../dtos/auth-request';
-import { AuthFormModel } from '../../../shared/models/auth-form.model';
+import { LoginRequest } from '../../../dtos/login-request';
+import { AuthValidation } from '../auth.validation';
 import { HttpStatusCode } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
+import { ToastrService } from 'ngx-toastr';
+import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { CommonModule, Location } from '@angular/common';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
+  styleUrls: ['./login.component.scss', '../style.scss'],
   standalone: false,
 })
 export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   loginFailed = false;
-  errorMessage: string | null = null;
-  @Output() onRegister = new EventEmitter<void>();
+  playShakeAnimation = false;
 
   constructor(
     private formBuilder: UntypedFormBuilder,
     private userService: UserService,
     private router: Router,
+    private location: Location,
+    private readonly errorHandler: HttpErrorHandler,
+    readonly authValidation: AuthValidation,
   ) {
-    this.loginForm = AuthFormModel.createLogin(this.formBuilder);
+    this.loginForm = authValidation.createLogin(this.formBuilder);
   }
 
   ngOnInit() {}
@@ -34,41 +39,31 @@ export class LoginComponent implements OnInit {
    */
   loginUser() {
     if (this.loginForm.valid) {
-      this.errorMessage = null;
-      const authRequest: AuthRequest = new AuthRequest(
+      const loginRequest: LoginRequest = new LoginRequest(
         this.loginForm.controls.email.value,
         this.loginForm.controls.password.value,
       );
-      this.authenticateUser(authRequest);
+      this.sendLoginRequest(loginRequest);
     } else {
       console.log('Invalid input');
     }
   }
 
-  /**
-   * Send authentication data to the authService. If the authentication was successfully, the user will be forwarded to the message page
-   *
-   * @param authRequest authentication data from the user login form
-   */
-  authenticateUser(authRequest: AuthRequest) {
-    console.log('Try to authenticate user: ' + authRequest.email);
-    this.userService.loginUser(authRequest).subscribe({
+  private sendLoginRequest(loginRequest: LoginRequest) {
+    console.log('Try to authenticate user: ' + loginRequest.email);
+    this.playShakeAnimation = false;
+    this.userService.loginUser(loginRequest).subscribe({
       next: () => {
-        console.log('Successfully logged in user: ' + authRequest.email);
+        console.log('Successfully logged in user: ' + loginRequest.email);
         this.router.navigate(['/'], { replaceUrl: true });
       },
       error: error => {
-        console.log('Could not log in due to:');
-        console.log(error);
-
         if (error.status === HttpStatusCode.Unauthorized) {
+          console.error('Could not log in due to invalid credentials');
           this.loginFailed = true;
+          this.playShakeAnimation = true;
         } else {
-          if (typeof error.error === 'object') {
-            this.errorMessage = error.error.error;
-          } else {
-            this.errorMessage = error.error;
-          }
+          this.errorHandler.handleError('Login failed', error);
         }
       },
     });
@@ -82,9 +77,12 @@ export class LoginComponent implements OnInit {
     return !this.loginForm.get('password').touched || this.loginForm.get('password').valid;
   }
 
-  loginWithGoogle(): void {
-    window.location.href = environment.googleAuthUrl;
+  forgotPassword() {
+    alert("Then you should've remembered it.");
   }
 
-  protected readonly AuthFormModel = AuthFormModel;
+  onRegister() {
+    // quick fix: auth component should not be reloaded, since it resets animation
+    this.location.go('/register');
+  }
 }

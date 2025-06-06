@@ -4,6 +4,7 @@ import { NoteDto } from '../../../../../dtos/NoteDto';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 
 @Component({
   selector: 'app-note-view',
@@ -32,7 +33,10 @@ export class NoteViewComponent implements OnInit {
   @Output() close = new EventEmitter();
   @Output() updateNoteContent = new EventEmitter();
 
-  constructor(private toastr: ToastrService) {}
+  constructor(
+    private toastr: ToastrService,
+    private readonly errorHandler: HttpErrorHandler,
+  ) {}
 
   ngOnInit() {
     this.receiveNote();
@@ -86,8 +90,7 @@ export class NoteViewComponent implements OnInit {
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {
-        this.toastr.error('Note was not updated');
-        console.error(error);
+        this.errorHandler.handleError('Updating note failed', error);
       },
     });
   }
@@ -99,7 +102,7 @@ export class NoteViewComponent implements OnInit {
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {
-        console.error(error);
+        this.errorHandler.handleError('Receiving note failed', error);
       },
     });
   }
