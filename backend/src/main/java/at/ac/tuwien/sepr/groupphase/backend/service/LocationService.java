@@ -64,7 +64,7 @@ public interface LocationService {
      *
      * @param tripId the given trip id
      * @return A list of LocationsCountryDtos that include all Locations and the grouping structure underneath.
-     * @throws NotFoundException when the trip is not present
+     * @throws NotFoundException     when the trip is not present
      * @throws AccessDeniedException if the user does not have the rights to get the locations
      */
     List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
@@ -75,7 +75,7 @@ public interface LocationService {
      * @param id The id of the location to delete.
      * @throws NotFoundException               if the location with given id is not found
      * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
-     * @throws AccessDeniedException if the user does not have the rights to delete this location
+     * @throws AccessDeniedException           if the user does not have the rights to delete this location
      */
     void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException;
 
@@ -85,9 +85,9 @@ public interface LocationService {
      * @param id                The id of the location to update
      * @param locationUpdateDto The updated data
      * @return the details of the updated location
-     * @throws NotFoundException if the location with given id is not found
+     * @throws NotFoundException     if the location with given id is not found
      * @throws AccessDeniedException if the user does not have the rights to update this location
-     * @throws ValidationException if the new dates are outside any of the children date range.
+     * @throws ValidationException   if the new dates are outside any of the children date range.
      */
     LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException;
 }
