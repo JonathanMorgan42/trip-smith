@@ -1,16 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.NotImplementedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,8 +28,7 @@ public class DocumentServiceImpl implements DocumentsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private final DocumentRepository documentRepository;
-    // TODO: since access control caused many issues in tests, I decided to comment it out for now.
-    //private final TripService tripService;
+    private final TripService tripService;
 
     private void validateDocument(MultipartFile document) throws ValidationException {
         if (document.isEmpty()) {
@@ -40,52 +41,52 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public void saveTripDocument(@NotNull MultipartFile document, @NotNull Long tripId) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Saving document {} for trip {}", document.getOriginalFilename(), tripId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId);
     }
 
     @Override
-    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Saving document {} for trip {} and location {}", document.getOriginalFilename(), tripId, locationId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
-    public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {}", fileName, tripId);
         return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId).toURI().toURL());
     }
 
     @Override
-    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
         return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId).toURI().toURL());
     }
 
     @Override
-    public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {}", filename, tripId);
         documentRepository.deleteFile(filename, "trips/" + tripId);
     }
 
     @Override
-    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {} and location {}", filename, tripId, locationId);
         documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
     }
 
     @Override
-    public List<String> listTripDocuments(@NotNull Long tripId) {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public List<String> listTripDocuments(@NotNull Long tripId) throws AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Listing documents for trip {}", tripId);
         return documentRepository.listFiles("trips/" + tripId)
             .stream()
@@ -94,8 +95,8 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) {
-        //tripService.checkGeneralAccess(tripService.getTripEntityById(tripId));
+    public List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) throws AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Listing documents for trip {} and location {}", tripId, locationId);
         return documentRepository.listFiles("trips/" + tripId + "/locations/" + locationId)
             .stream()

@@ -48,6 +48,7 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
         Trip trip = tripService.getTripEntityById(tripId);
+        checkTripDateConstraint(trip, locationToCreate);
         locationToCreate.setTrip(trip);
 
         if (locationToCreate.getType() == LocationType.PLACE) {
@@ -70,10 +71,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-
-        tripService.checkGeneralAccess(trip);
-
+        tripService.checkGeneralAccess(location.getTrip().getId());
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -81,10 +79,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto setNoteOfLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-
-        tripService.checkGeneralAccess(trip);
-
+        tripService.checkGeneralAccess(location.getTrip().getId());
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }
@@ -289,7 +284,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException {
         LOGGER.info("Retrieving locations by trip id {}", tripId);
         TripDetailDto trip = tripService.getTripById(tripId);
         if (trip == null) {
@@ -326,9 +321,10 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
+        tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;
         if (type == LocationType.CITY || type == LocationType.PLACE) {
@@ -352,14 +348,16 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, ValidationException {
+    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, ValidationException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
+        tripService.checkGeneralAccess(toUpdate.getTrip().getId());
         Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
         newLocation.setId(id);
         newLocation.setTrip(toUpdate.getTrip());
         newLocation.setParent(toUpdate.getParent());
         newLocation.setChildren(toUpdate.getChildren());
+        checkTripDateConstraint(newLocation.getTrip(), newLocation);
 
         for (Location child : newLocation.getChildren()) {
             if (!datesWithinRange(child.getStartDate(), child.getEndDate(), newLocation.getStartDate(), newLocation.getEndDate())) {
@@ -414,6 +412,12 @@ public class LocationServiceImpl implements LocationService {
         if (!newStart.equals(parent.getStartDate()) || !newEnd.equals(parent.getEndDate())) {
             parent.setStartDate(newStart);
             parent.setEndDate(newEnd);
+        }
+    }
+
+    private void checkTripDateConstraint(Trip trip, Location location) throws ValidationException {
+        if (!datesWithinRange(location.getStartDate(), location.getEndDate(), trip.getStartDate(), trip.getEndDate())) {
+            throw new ValidationException("Start- and end-date of the location must be within the bounds of the trip");
         }
     }
 }

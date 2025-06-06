@@ -91,17 +91,17 @@ public class UserServiceTest {
     }
 
     @Test
-    public void findUserByEmail_whenUserExists_returnsUser() {
+    public void getUserByEmail_whenUserExists_returnsUser() {
         Mockito.when(userRepository.getByEmail("traveler@tripsmith.com")).thenReturn(sampleUser);
-        User result = userService.findUserByEmail("traveler@tripsmith.com");
+        User result = userService.getUserByEmail("traveler@tripsmith.com");
         assertNotNull(result);
         assertEquals("traveler@tripsmith.com", result.getEmail());
     }
 
     @Test
-    public void findUserByEmail_whenUserDoesNotExist_throwsNotFoundException() {
+    public void getUserByEmail_whenUserDoesNotExist_throwsNotFoundException() {
         Mockito.when(userRepository.getByEmail("nonexistent@email.com")).thenReturn(null);
-        assertThrows(NotFoundException.class, () -> userService.findUserByEmail("nonexistent@email.com"));
+        assertThrows(NotFoundException.class, () -> userService.getUserByEmail("nonexistent@email.com"));
     }
 
     @Test

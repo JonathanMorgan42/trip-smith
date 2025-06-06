@@ -3,7 +3,6 @@ logging:
   level:
     root: INFO
     at: DEBUG
-    org.springframework.security.web.FilterChainProxy: DEBUG
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
   pattern:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
@@ -45,7 +44,13 @@ spring:
             user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
             user-name-attribute: sub
 
+server:
+  tomcat:
+    max-swallow-size: 200MB
+
 security:
+  client:
+    origin: "https://25ss-se-pr-qse-07-gzssayyp9ytxwbaxy8suc.apps.student.inso-w.at"
   auth:
     header: Authorization
     prefix: "Bearer "
@@ -60,7 +65,7 @@ security:
 
 app:
   oauth2:
-    frontend-redirect-url: "https://25ss-se-pr-qse-07-gzssayyp9ytxwbaxy8suc.apps.student.inso-w.at/#/login/oauth2/success"
+    frontend-redirect-url: "${security.client.origin}/#/login/oauth2/success"
 
 
 management:
