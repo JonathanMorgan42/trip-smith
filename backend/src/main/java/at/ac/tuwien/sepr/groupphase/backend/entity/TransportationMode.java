@@ -6,4 +6,4 @@ public enum TransportationMode {
     WALK,
     BICYCLE,
     FLIGHT
-    }
+}
