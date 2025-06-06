@@ -320,22 +320,19 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
-        Location parent = null;
-        if (type == LocationType.CITY || type == LocationType.PLACE) {
-            parent = location.getParent();
-            if (parent != null) {
-                parent.getChildren().remove(location);
-                location.setParent(null);
-            }
-            locationRepository.deleteById(id);
-        } else if (type == LocationType.COUNTRY) {
-            locationRepository.deleteById(id);
+        Location parent;
+        parent = location.getParent();
+        if (parent != null) {
+            parent.getChildren().remove(location);
+            location.setParent(null);
         }
+        locationRepository.deleteById(id);
+
         if (parent != null && parent.getChildren().isEmpty()) {
             locationRepository.delete(parent);
         }
