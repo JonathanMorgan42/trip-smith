@@ -48,8 +48,22 @@ export class LocationUpdateComponent implements OnInit {
     this.locationForm = this.fb.group(
       {
         name: [''],
-        startDate: ['', [Validators.required, this.locationToTripStartDateValidator.bind(this)]],
-        endDate: ['', [Validators.required, this.locationToTripEndDateValidator.bind(this)]],
+        startDate: [
+          '',
+          [
+            Validators.required,
+            this.locationToTripStartDateValidator.bind(this),
+            this.startDateIncludesChildrenValidator,
+          ],
+        ],
+        endDate: [
+          '',
+          [
+            Validators.required,
+            this.locationToTripEndDateValidator.bind(this),
+            this.endDateIncludesChildrenValidator,
+          ],
+        ],
       },
       { validators: this.dateDifferenceValidator },
     );
@@ -118,6 +132,48 @@ export class LocationUpdateComponent implements OnInit {
       return { startInPast: true };
     }
     return null;
+  }
+
+  private startDateIncludesChildrenValidator = (
+    control: any,
+  ): { [key: string]: boolean } | null => {
+    if (!this.location || !this.location.children || this.location.children.length === 0) {
+      return null;
+    }
+
+    const proposedStart = this.stripTime(new Date(control?.value));
+    const childrenStarts = this.location.children.map(child =>
+      this.stripTime(new Date(child.startDate)),
+    );
+    const earliestChildStart = new Date(Math.min(...childrenStarts.map(d => d.getTime())));
+
+    if (proposedStart > earliestChildStart) {
+      return { startExcludesChildren: true };
+    }
+
+    return null;
+  };
+
+  private endDateIncludesChildrenValidator = (control: any): { [key: string]: boolean } | null => {
+    if (!this.location || !this.location.children || this.location.children.length === 0) {
+      return null;
+    }
+
+    const proposedEnd = this.stripTime(new Date(control?.value));
+    const childrenEnds = this.location.children.map(child =>
+      this.stripTime(new Date(child.endDate)),
+    );
+    const latestChildEnd = new Date(Math.max(...childrenEnds.map(d => d.getTime())));
+
+    if (proposedEnd < latestChildEnd) {
+      return { endExcludesChildren: true };
+    }
+
+    return null;
+  };
+
+  private stripTime(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
   onSubmit(): void {
