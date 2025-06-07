@@ -461,7 +461,7 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void updateLocation_throwsValidationException() {
+    public void updateLocation_childrenOutOfBounds_throwsValidationException() {
         long id = -1L;
         double sampleLatitude = 1;
         double sampleLongitude = 1;
@@ -475,8 +475,8 @@ public class LocationServiceTest {
         LocationType sampleType = LocationType.COUNTRY;
 
         Trip dummyTrip = new Trip();
-        dummyTrip.setStartDate(startDate.minusDays(1));
-        dummyTrip.setEndDate(endDate.plusDays(1));
+        dummyTrip.setStartDate(startDate.minusDays(1000));
+        dummyTrip.setEndDate(endDate.plusDays(1000));
         dummyTrip.setId(-1L);
 
         Location country = new Location();
