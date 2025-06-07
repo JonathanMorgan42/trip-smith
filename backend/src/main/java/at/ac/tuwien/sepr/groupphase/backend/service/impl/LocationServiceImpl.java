@@ -21,7 +21,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -321,22 +320,19 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;
-        if (type == LocationType.CITY || type == LocationType.PLACE) {
-            parent = location.getParent();
-            if (parent != null) {
-                parent.getChildren().remove(location);
-                location.setParent(null);
-            }
-            locationRepository.deleteById(id);
-        } else {
-            throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
+        parent = location.getParent();
+        if (parent != null) {
+            parent.getChildren().remove(location);
+            location.setParent(null);
         }
+        locationRepository.deleteById(id);
+
         if (parent != null && parent.getChildren().isEmpty()) {
             locationRepository.delete(parent);
         }

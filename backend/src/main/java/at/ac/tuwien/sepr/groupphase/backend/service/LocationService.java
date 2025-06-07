@@ -9,7 +9,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
@@ -73,11 +72,10 @@ public interface LocationService {
      * Deletes a location given by their id.
      *
      * @param id The id of the location to delete.
-     * @throws NotFoundException               if the location with given id is not found
-     * @throws DataIntegrityViolationException if the location type is not of PLACE or CITY
-     * @throws AccessDeniedException           if the user does not have the rights to delete this location
+     * @throws NotFoundException     if the location with given id is not found
+     * @throws AccessDeniedException if the user does not have the rights to delete this location
      */
-    void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException, AccessDeniedException;
+    void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 
     /**
      * Updates a location given by their id.
