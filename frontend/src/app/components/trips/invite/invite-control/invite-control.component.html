@@ -18,7 +18,7 @@
   <div class="invite-section">
     <div class="label">Invite Link:</div>
     <div class="link-box">
-      <span class="link-text">{{ linkExists?link:'No invite link available' }}</span>
+      <span class="link-text">{{ linkExists ? link : 'No invite link available' }}</span>
     </div>
     <div class="expiration">
       <span *ngIf="linkExists">Valid until: {{ expiration | date: 'yyyy-MM-dd HH:mm' }}</span>

@@ -8,9 +8,8 @@ describe('InviteControlComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InviteControlComponent]
-    })
-    .compileComponents();
+      imports: [InviteControlComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(InviteControlComponent);
     component = fixture.componentInstance;
