@@ -251,6 +251,21 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteLocationCountry_success() throws Exception {
+        mockMvc.perform(delete("/api/v1/locations/-1"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertEquals("[]", responseBody);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
     public void deleteLocationPlace_automaticallyDeletesCountry_success() throws Exception {
         mockMvc.perform(delete("/api/v1/locations/-6"))
             .andExpect(status().isOk())
