@@ -5,9 +5,11 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { Injectable } from '@angular/core';
 
-export class AuthFormModel {
-  private static requirements = {
+@Injectable({ providedIn: 'root' })
+export class AuthValidation {
+  private readonly requirements = {
     NAME_MIN_LENGTH: 2,
     NAME_MAX_LENGTH: 128,
     NAME_PATTERN: /^[A-Za-zÀ-ÖØ-öø-ÿ]+((\. |[ '.-])[A-Za-zÀ-ÖØ-öø-ÿ]+)*$/,
@@ -24,7 +26,7 @@ export class AuthFormModel {
     },
   };
 
-  private static validationMessages = {
+  private readonly validationMessages = {
     name: {
       required: 'Name is required',
       minlength: `Name must be at least ${this.requirements.NAME_MIN_LENGTH} characters long`,
@@ -35,16 +37,17 @@ export class AuthFormModel {
       required: 'Email is required',
       maxlength: `Email cannot be more than ${this.requirements.EMAIL_MAX_LENGTH} characters long`,
       pattern: 'Please enter a valid email address',
+      exists: 'Email already exists',
     },
     password: {
       required: 'Password is required',
       minlength: `Password must be at least ${this.requirements.PASSWORD_MIN_LENGTH} characters long`,
       maxlength: `Password cannot be more than ${this.requirements.PASSWORD_MAX_LENGTH} characters long`,
-      noUppercase: 'Password must contain at least one uppercase letter',
-      noLowercase: 'Password must contain at least one lowercase letter',
-      noNumeric: 'Password must contain at least one number',
+      noUppercase: `Password must contain at least one uppercase letter.`,
+      noLowercase: `Password must contain at least one lowercase letter.`,
+      noNumeric: `Password must contain at least one numeric character.`,
       pattern: 'Please type in a valid password',
-      noSpecial: 'Password must contain at least one special character',
+      noSpecial: `Password must contain at least one special character.`,
     },
     confirmPassword: {
       required: 'Please confirm your password',
@@ -52,57 +55,60 @@ export class AuthFormModel {
     },
   };
 
-  static createRegistration(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+  public createRegistration(formBuilder: UntypedFormBuilder): UntypedFormGroup {
     return formBuilder.group(
       {
         name: [
           '',
           [
             Validators.required,
-            Validators.minLength(AuthFormModel.requirements.NAME_MIN_LENGTH),
-            Validators.maxLength(AuthFormModel.requirements.NAME_MAX_LENGTH),
-            Validators.pattern(AuthFormModel.requirements.NAME_PATTERN),
+            Validators.minLength(this.requirements.NAME_MIN_LENGTH),
+            Validators.maxLength(this.requirements.NAME_MAX_LENGTH),
+            Validators.pattern(this.requirements.NAME_PATTERN),
           ],
         ],
         email: [
           '',
           [
             Validators.required,
-            Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
-            Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
+            Validators.pattern(this.requirements.EMAIL_PATTERN),
+            Validators.maxLength(this.requirements.EMAIL_MAX_LENGTH),
           ],
         ],
         password: [
           '',
           [
-            Validators.required,
-            Validators.minLength(AuthFormModel.requirements.PASSWORD_MIN_LENGTH),
-            Validators.maxLength(AuthFormModel.requirements.PASSWORD_MAX_LENGTH),
-            Validators.pattern(AuthFormModel.requirements.PASSWORD_PATTERN),
-            AuthFormModel.passwordStrengthValidator,
+            a => {
+              console.log('a', a);
+              return Validators.required(a);
+            },
+            Validators.minLength(this.requirements.PASSWORD_MIN_LENGTH),
+            Validators.maxLength(this.requirements.PASSWORD_MAX_LENGTH),
+            Validators.pattern(this.requirements.PASSWORD_PATTERN),
+            (control: AbstractControl) => this.passwordStrengthValidator(control),
           ],
         ],
         confirmPassword: ['', [Validators.required]],
       },
-      { validators: AuthFormModel.passwordMatchValidator },
+      { validators: (control: AbstractControl) => this.passwordMatchValidator(control) },
     );
   }
 
-  static createLogin(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+  public createLogin(formBuilder: UntypedFormBuilder): UntypedFormGroup {
     return formBuilder.group({
       email: [
         '',
         [
           Validators.required,
-          Validators.pattern(AuthFormModel.requirements.EMAIL_PATTERN),
-          Validators.maxLength(AuthFormModel.requirements.EMAIL_MAX_LENGTH),
+          Validators.pattern(this.requirements.EMAIL_PATTERN),
+          Validators.maxLength(this.requirements.EMAIL_MAX_LENGTH),
         ],
       ],
       password: ['', [Validators.required]],
     });
   }
 
-  private static passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
+  private passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.value;
 
     if (!password) {
@@ -111,7 +117,7 @@ export class AuthFormModel {
 
     const errors: ValidationErrors = {};
 
-    for (const [key, pattern] of Object.entries(AuthFormModel.requirements.PASSWORD_STRENGTH)) {
+    for (const [key, pattern] of Object.entries(this.requirements.PASSWORD_STRENGTH)) {
       if (!pattern.test(password)) {
         errors[key] = true;
       }
@@ -120,7 +126,7 @@ export class AuthFormModel {
     return Object.keys(errors).length ? errors : null;
   }
 
-  private static passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
 
@@ -133,19 +139,19 @@ export class AuthFormModel {
       : null;
   }
 
-  public static getErrorMessage(field: string, error: string): string {
-    return AuthFormModel.validationMessages[field]?.[error] || 'Invalid value';
+  public getErrorMessage(field: string, error: string): string {
+    return this.validationMessages[field]?.[error] || 'Invalid value';
   }
 
-  public static get emailMaxLength() {
-    return AuthFormModel.requirements.EMAIL_MAX_LENGTH;
+  public get emailMaxLength() {
+    return this.requirements.EMAIL_MAX_LENGTH;
   }
 
-  public static get nameMaxLength() {
-    return AuthFormModel.requirements.NAME_MAX_LENGTH;
+  public get nameMaxLength() {
+    return this.requirements.NAME_MAX_LENGTH;
   }
 
-  public static get passwordMaxLength() {
-    return AuthFormModel.requirements.PASSWORD_MAX_LENGTH;
+  public get passwordMaxLength() {
+    return this.requirements.PASSWORD_MAX_LENGTH;
   }
 }

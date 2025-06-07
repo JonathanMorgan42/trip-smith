@@ -44,6 +44,8 @@
           class="form-control not-draggable"
           id="startDate"
           formControlName="startDate"
+          [min]="minDateConstraint"
+          [max]="maxDateConstraint"
           [class.is-invalid]="
             (locationForm.get('startDate')?.invalid || locationForm.errors?.['startInPast']) &&
             locationForm.get('startDate')?.touched
@@ -58,6 +60,16 @@
         >
           Start date is required
         </div>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            locationForm.get('startDate')?.errors?.['startOutOfTripBounds'] &&
+            !locationForm.errors?.['startInPast'] &&
+            locationForm.get('startDate')?.touched
+          "
+        >
+          Start date cannot be outside of trip start- and end-date.
+        </div>
         <div class="invalid-feedback" *ngIf="locationForm.errors?.['startInPast']">
           Start date must be today or in the future
         </div>
@@ -70,6 +82,8 @@
           class="form-control not-draggable"
           id="endDate"
           formControlName="endDate"
+          [min]="minDateConstraint"
+          [max]="maxDateConstraint"
           [class.is-invalid]="
             (locationForm.get('endDate')?.invalid || locationForm.errors?.['dateInvalid']) &&
             locationForm.get('endDate')?.touched
@@ -83,6 +97,16 @@
           "
         >
           End date is required
+        </div>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            locationForm.get('endDate')?.errors?.['endOutOfTripBounds'] &&
+            !locationForm.errors?.['dateInvalid'] &&
+            locationForm.get('endDate')?.touched
+          "
+        >
+          End date cannot be outside of trip start- and end-date.
         </div>
         <div class="invalid-feedback" *ngIf="locationForm.errors?.['dateInvalid']">
           End date must be after start date

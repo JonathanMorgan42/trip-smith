@@ -57,7 +57,7 @@
             <div class="country-item mb-3" *ngFor="let country of locations">
               <app-country
                 [country]="country"
-                [tripId]="tripId"
+                [trip]="trip"
                 (countryChange)="loadTripLocations()"
               ></app-country>
             </div>
@@ -79,6 +79,7 @@
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
       [placeLocations]="placeLocations"
+      [trip]="trip"
     ></app-maps>
   </div>
 </div>

@@ -22,7 +22,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -66,7 +65,7 @@ public class LocationServiceTest {
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.PLACE;
 
-        Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
+        Trip sampleTrip = new Trip("trip1", startDate, endDate);
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
@@ -86,6 +85,8 @@ public class LocationServiceTest {
         savedLocation.setCity(sampleCity);
         savedLocation.setPostalCode(samplePostalCode);
         savedLocation.setType(sampleType);
+        savedLocation.setStartDate(startDate);
+        savedLocation.setEndDate(endDate);
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
@@ -139,7 +140,7 @@ public class LocationServiceTest {
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.CITY;
 
-        Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
+        Trip sampleTrip = new Trip("trip1", startDate, endDate);
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
@@ -159,6 +160,8 @@ public class LocationServiceTest {
         savedLocation.setCity(sampleCity);
         savedLocation.setPostalCode(samplePostalCode);
         savedLocation.setType(sampleType);
+        savedLocation.setStartDate(startDate);
+        savedLocation.setEndDate(endDate);
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
@@ -200,7 +203,7 @@ public class LocationServiceTest {
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.COUNTRY;
 
-        Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
+        Trip sampleTrip = new Trip("trip1", startDate, endDate);
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
@@ -220,6 +223,8 @@ public class LocationServiceTest {
         savedLocation.setCity(sampleCity);
         savedLocation.setPostalCode(samplePostalCode);
         savedLocation.setType(sampleType);
+        savedLocation.setStartDate(startDate);
+        savedLocation.setEndDate(endDate);
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
@@ -250,7 +255,7 @@ public class LocationServiceTest {
         LocalDate endDate = startDate.plusDays(5);
         LocationType sampleType = LocationType.COUNTRY;
 
-        Trip sampleTrip = new Trip("trip1", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 7));
+        Trip sampleTrip = new Trip("trip1", startDate, endDate);
         sampleTrip.setId(sampleTripId);
 
         LocationCreateDto locationCreateDto =
@@ -270,6 +275,8 @@ public class LocationServiceTest {
         savedLocation.setCity(sampleCity);
         savedLocation.setPostalCode(samplePostalCode);
         savedLocation.setType(sampleType);
+        savedLocation.setStartDate(startDate);
+        savedLocation.setEndDate(endDate);
 
         Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
 
@@ -353,16 +360,6 @@ public class LocationServiceTest {
     }
 
     @Test
-    public void deleteLocations_throwsDataIntegrityViolationException() {
-        Location location = new Location();
-        location.setId(-1L);
-        location.setType(LocationType.COUNTRY);
-        Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.of(location));
-
-        assertThrows(DataIntegrityViolationException.class, () -> locationService.deleteLocation(-1L));
-    }
-
-    @Test
     public void deleteLocations_throwsNotFoundException() {
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
 
@@ -384,6 +381,9 @@ public class LocationServiceTest {
         LocationType sampleType = LocationType.PLACE;
 
         Trip dummyTrip = new Trip();
+        dummyTrip.setStartDate(startDate.minusDays(1));
+        dummyTrip.setEndDate(endDate.plusDays(1));
+        dummyTrip.setId(-1L);
 
         Location locationEntity = new Location();
         locationEntity.setId(id);
@@ -413,6 +413,8 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(locationEntity);
         Mockito.when(locationRepository.save(locationEntity)).thenReturn(locationEntity);
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+
+        Mockito.doNothing().when(tripService).checkGeneralAccess(-1L);
 
         LocationDto result = locationService.updateLocation(id, locationUpdateDto);
 

@@ -4,10 +4,10 @@ import at.ac.tuwien.sepr.groupphase.backend.security.JwtAuthorizationFilter;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.Oauth2LoginSuccessHandler;
 import at.ac.tuwien.sepr.groupphase.backend.security.oauth.OidcUserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,8 +27,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true, prePostEnabled = true)
 @Configuration
 public class SecurityConfig {
-    private static Environment environment;
-
     private final JwtAuthorizationFilter jwtAuthorizationFilter;
     private final OidcUserService oidcUserService;
     private final Oauth2LoginSuccessHandler oauth2LoginSuccessHandler;
@@ -38,11 +36,6 @@ public class SecurityConfig {
         this.jwtAuthorizationFilter = jwtAuthorizationFilter;
         this.oidcUserService = oidcUserService;
         this.oauth2LoginSuccessHandler = oauth2LoginSuccessHandler;
-    }
-
-    @Autowired
-    public void setEnvironment(Environment env) {
-        SecurityConfig.environment = env;
     }
 
     @Bean
@@ -90,10 +83,13 @@ public class SecurityConfig {
 
     @Configuration
     public static class CorsConfig implements WebMvcConfigurer {
+        @Value("${security.client.origin}")
+        private String origin;
+
         @Override
         public void addCorsMappings(CorsRegistry registry) {
             registry.addMapping("/**")
-                .allowedOriginPatterns(environment.getProperty("security.client.origin", String.class))
+                .allowedOriginPatterns(origin)
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD")
                 .allowCredentials(true);
         }

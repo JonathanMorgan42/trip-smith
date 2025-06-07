@@ -8,8 +8,12 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -49,6 +53,9 @@ public class TripServiceTest {
 
     @Mock
     private TripMapper tripMapper;
+
+    @Mock
+    private LocationService locationService;
 
     @Test
     public void createTrip_success() {
@@ -105,13 +112,18 @@ public class TripServiceTest {
         trip.setName("Test Trip");
         trip.setStartDate(LocalDate.now());
         trip.setEndDate(LocalDate.now().plusDays(5));
+        User user = new User("test", "test@test.test", "pw");
+        user.setId(1L);
+        trip.setOwner(user);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), "");
+        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), "test");
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
         Mockito.when(tripMapper.entityToTripDetailDto(trip)).thenReturn(tripDetailDto);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+
 
         TripDetailDto result = tripService.getTripById(tripId);
 
@@ -121,8 +133,12 @@ public class TripServiceTest {
     }
 
     @Test
-    public void getTripById_nullId_throwsException() {
-        assertThrows(IllegalArgumentException.class, () -> tripService.getTripById(null));
+    public void getTripById_nullId_throwsException() throws Exception {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        Assertions.assertFalse(validator.forExecutables()
+            .validateParameters(tripService,
+                TripServiceImpl.class.getMethod("getTripById", Long.class), new Object[] {null})
+            .isEmpty());
     }
 
     @Test
@@ -236,8 +252,14 @@ public class TripServiceTest {
     @Test
     public void deleteTrip_success() {
         Long id = 1L;
+        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
+        User user = new User("test", "test", "test");
+        user.setId(1L);
+        trip.setOwner(user);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
 
         assertDoesNotThrow(() -> tripService.deleteTrip(id));
     }
