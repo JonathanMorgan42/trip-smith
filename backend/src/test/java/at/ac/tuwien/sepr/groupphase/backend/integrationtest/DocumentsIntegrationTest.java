@@ -52,7 +52,7 @@ public class DocumentsIntegrationTest {
         storageRoot = tempDir;
     }
 
-    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token) throws IOException {
+    private void uploadDocument(ClassPathResource document, Long tripId, Long locationId, String token)  {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("document", document);
 
