@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
-import { map, Observable, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
@@ -61,11 +61,27 @@ export class TripService {
   }
 
   createInviteToken(id: number): Observable<TripTokenDto> {
-    return this.http.post<TripTokenDto>(`${this.apiUrl}/${id}/token`, {});
+    return this.http.post<TripTokenDto>(`${this.apiUrl}/${id}/token`, {}).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status === 404) {
+          //Catches valid 404 errors
+          return of({ token: '', validUntil: null });
+        }
+        return throwError(() => error);
+      }),
+    );
   }
 
   getInviteToken(id: number): Observable<TripTokenDto> {
-    return this.http.get<TripTokenDto>(`${this.apiUrl}/${id}/token`);
+    return this.http.get<TripTokenDto>(`${this.apiUrl}/${id}/token`).pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status === 404) {
+          //Catches valid 404 errors
+          return of({ token: '', validUntil: null });
+        }
+        return throwError(() => error);
+      }),
+    );
   }
 
   processInviteToken(token: string): Observable<number> {
