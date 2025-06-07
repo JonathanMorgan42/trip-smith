@@ -4,7 +4,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 public interface TripNotificationsService {
-    SseEmitter subscribeToTrip(Long tripId, SecurityContext securityContext);
+    SseEmitter subscribeToTrip(Long tripId);
 
     void sendUpdate(Long tripId);
 

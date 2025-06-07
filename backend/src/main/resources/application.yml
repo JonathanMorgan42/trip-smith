@@ -47,6 +47,8 @@ spring:
 server:
   tomcat:
     max-swallow-size: 200MB
+  shutdown: graceful
+
 
 security:
   client:

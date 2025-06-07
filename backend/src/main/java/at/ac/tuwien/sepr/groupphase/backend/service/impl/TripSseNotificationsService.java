@@ -15,7 +15,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,10 +22,10 @@ public class TripSseNotificationsService implements TripNotificationsService {
 
     private final TripService tripService;
     private final ConcurrentMap<Long, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
-    private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final ExecutorService executor;
 
     @Override
-    public SseEmitter subscribeToTrip(Long tripId, SecurityContext securityContext) throws NotFoundException {
+    public SseEmitter subscribeToTrip(Long tripId) throws NotFoundException {
         tripService.getTripById(tripId); // will throw not found if no trip is found
         SseEmitter emitter = new SseEmitter(0L);
         List<SseEmitter> tripEmittersList = emitters.getOrDefault(tripId, new CopyOnWriteArrayList<>());
@@ -36,13 +35,10 @@ public class TripSseNotificationsService implements TripNotificationsService {
         emitter.onTimeout(() -> tripEmittersList.remove(emitter));
         emitter.onError(ignored -> tripEmittersList.remove(emitter));
         executor.execute(() -> {
-            SecurityContextHolder.setContext(securityContext);
             try {
-                emitter.send(SseEmitter.event().name("connected").data("SSE connection established"));
+                emitter.send(SseEmitter.event().name("connected"));
             } catch (IOException e) {
                 emitter.completeWithError(e);
-            } finally {
-                SecurityContextHolder.clearContext();
             }
         });
 
@@ -53,6 +49,7 @@ public class TripSseNotificationsService implements TripNotificationsService {
 
     @Override
     public void sendUpdate(Long tripId) {
+        tripService.getTripById(tripId); // will throw not found if no trip is found
         List<SseEmitter> tripEmittersList = emitters.getOrDefault(tripId, new CopyOnWriteArrayList<>());
         for (SseEmitter emitter : tripEmittersList) {
             try {

@@ -10,6 +10,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -27,9 +28,12 @@ class TripNotificationEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     void subscribeToTrip_returnsSubscription() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/{tripId}/subscribe", tripId))
+        String responseContent = mockMvc.perform(get("/api/v1/trips/{tripId}/subscribe", tripId))
             .andExpect(status().isOk())
-            .andExpect(header().string("Content-Type", "text/event-stream;charset=UTF-8"));
+            .andExpect(header().string("Content-Type", "text/event-stream")).andReturn().getResponse().getContentAsString();
+
+        // Assert that the initial event message is present
+        assertTrue(responseContent.contains("event:connected"));
     }
 
     @Test
