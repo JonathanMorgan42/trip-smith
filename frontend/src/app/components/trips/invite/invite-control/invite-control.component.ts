@@ -20,7 +20,6 @@ import { HttpErrorHandler } from '../../../../shared/http-error-handler.service'
 })
 export class InviteControlComponent implements OnInit {
   @Input() trip: TripDto;
-  loaded: boolean = false;
 
   basePath: string = window.location.origin + '/#/trips/invite/';
   link: string;
@@ -42,7 +41,6 @@ export class InviteControlComponent implements OnInit {
         this.link = this.basePath + data.token;
         this.expiration = new Date(data.validUntil);
         this.linkExists = !!data.token;
-        this.loaded = true;
         console.log(this.expiration.toISOString());
       },
       error: err => {
@@ -57,7 +55,6 @@ export class InviteControlComponent implements OnInit {
         this.link = this.basePath + data.token;
         this.expiration = data.validUntil;
         this.linkExists = !!data.token;
-        this.loaded = true;
       },
       error: err => {
         this.errorHandler.handleError('Creation of link failed', err);
