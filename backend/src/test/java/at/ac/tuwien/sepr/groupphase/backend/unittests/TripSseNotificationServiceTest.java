@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
@@ -54,12 +53,11 @@ class TripSseNotificationServiceTest {
         };
 
         service = new TripSseNotificationsService(tripService, directExecutor, emitterSupplier);
-        when(tripService.getTripById(tripId)).thenReturn(TripBuilders.defaultTripDetailDto().build());
+        doNothing().when(tripService).checkGeneralAccess(tripId);
     }
 
     @Test
-    void subscribeToTrip_validParams_sendsConnectedEvent() throws Exception {
-
+    void subscribeToTrip_validParams_sendsConnectedEvent() {
         SseEmitter emitter = service.subscribeToTrip(tripId);
 
         assertThat(emitter).isInstanceOf(TestEmitter.class);
@@ -68,17 +66,18 @@ class TripSseNotificationServiceTest {
     }
 
     @Test
-    @MockitoSettings(strictness = Strictness.LENIENT) //else test fails with unnecessary stub, but I rather do this than have the same stub duplicated x times for all other tests
+    @MockitoSettings(strictness = Strictness.LENIENT)
+        //else test fails with unnecessary stub, but I rather do this than have the same stub duplicated x times for all other tests
     void subscribeToTrip_tripNotFound_throws() {
-        doThrow(new NotFoundException("not found")).when(tripService).getTripById(tripId);
+        doThrow(new NotFoundException("not found")).when(tripService).checkGeneralAccess(tripId);
 
         assertThatThrownBy(() -> service.subscribeToTrip(tripId))
             .isInstanceOf(NotFoundException.class);
     }
 
     @Test
-    void sendUpdate_oneEmitter_eventSent() throws Exception {
-        SseEmitter emitter = service.subscribeToTrip(tripId);
+    void sendUpdate_oneEmitter_eventSent() {
+        service.subscribeToTrip(tripId);
         TestEmitter testEmitter = currentEmitter.get();
 
         service.sendUpdate(tripId);
@@ -87,7 +86,7 @@ class TripSseNotificationServiceTest {
     }
 
     @Test
-    void sendUpdate_multipleEmitters_eventsSent() throws Exception {
+    void sendUpdate_multipleEmitters_eventsSent() {
         when(tripService.getTripById(tripId)).thenReturn(TripBuilders.defaultTripDetailDto().build());
 
         service.subscribeToTrip(tripId);
@@ -102,10 +101,8 @@ class TripSseNotificationServiceTest {
     }
 
     @Test
-    void sendUpdate_emittersOfOtherTrip_notAffected() throws Exception {
+    void sendUpdate_emittersOfOtherTrip_notAffected() {
         Long tripId2 = 11L;
-        when(tripService.getTripById(tripId)).thenReturn(TripBuilders.defaultTripDetailDto().build());
-
 
         service.subscribeToTrip(tripId);
         TestEmitter emitter1 = currentEmitter.get();
@@ -163,7 +160,6 @@ class TripSseNotificationServiceTest {
         final CopyOnWriteArrayList<String> sentEvents = new CopyOnWriteArrayList<>();
         boolean completed = false;
         boolean errored = false;
-        boolean timeout = false;
         boolean throwOnSend = false;
         Runnable onCompletion;
 
