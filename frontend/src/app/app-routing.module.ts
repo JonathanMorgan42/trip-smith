@@ -9,6 +9,7 @@ import { TripDetailsComponent } from './components/trips/trip-details/trip-detai
 import { ErrorComponent } from './components/error/error.component';
 import { NotAuthGuard } from './guards/not-auth.guard';
 import { AuthComponent } from './components/auth/auth.component';
+import { InviteComponent } from './components/trips/invite/invite.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
@@ -23,6 +24,10 @@ const routes: Routes = [
       {
         path: 'create',
         component: TripCreateComponent,
+      },
+      {
+        path: 'invite/:token',
+        component: InviteComponent,
       },
       {
         path: ':id/details',

@@ -27,6 +27,7 @@ import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { UserManagementComponent } from '../invite/user-management/user-management.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -297,6 +298,16 @@ export class TripDetailsComponent implements OnInit {
         listFunction: () => this.documentsService.listDocumentsForTrip(this.trip.id),
         deleteFunction: (fileName: string) =>
           this.documentsService.deleteDocumentFromTrip(this.trip.id, fileName),
+      },
+    });
+  }
+
+  openUserManagementPopup() {
+    this.dialog.open(UserManagementComponent, {
+      width: '800px',
+      height: '300px',
+      data: {
+        trip: this.trip,
       },
     });
   }
