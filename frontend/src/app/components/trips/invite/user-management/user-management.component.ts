@@ -11,42 +11,39 @@ import { TripDto } from '../../../../dtos/TripDto';
 import { DatePipe, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
+import { TripTokenDto } from '../../../../dtos/TripTokenDto';
 
 @Component({
   selector: 'app-invite-control',
   imports: [MatDialogTitle, MatDialogContent, MatDialogClose, MatButtonModule, NgIf, DatePipe],
-  templateUrl: './invite-control.component.html',
-  styleUrl: './invite-control.component.scss',
+  templateUrl: './user-management.component.html',
+  styleUrl: './user-management.component.scss',
 })
-export class InviteControlComponent implements OnInit {
+export class UserManagementComponent implements OnInit {
   @Input() trip: TripDto;
-  loaded: boolean = true;
 
-  basePath: string = window.location.origin + '/#/trips/invite/';
+  readonly basePath: string = window.location.origin + '/#/trips/invite/';
   link: string;
   linkExists: boolean;
   expiration: Date;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { trip: TripDto },
-    private tripService: TripService,
-    private errorHandler: HttpErrorHandler,
-    private clipboard: Clipboard,
+    private readonly tripService: TripService,
+    private readonly errorHandler: HttpErrorHandler,
+    private readonly clipboard: Clipboard,
   ) {}
 
   ngOnInit() {
     this.trip = this.data.trip;
-    console.log(this.trip);
     this.tripService.getInviteToken(this.trip.id).subscribe({
-      next: data => {
-        this.link = this.basePath + data.token;
-        this.expiration = new Date(data.validUntil);
-        this.linkExists = !!data.token;
-        this.loaded = true;
-        console.log(this.expiration.toISOString());
-      },
+      next: data => this.passInviteData(data),
       error: err => {
-        this.errorHandler.handleError('Retrieval of link failed', err);
+        if (err.status === 404) {
+          this.passInviteData({ token: '', validUntil: null });
+        } else {
+          this.errorHandler.handleError('Retrieval of link failed', err);
+        }
       },
     });
   }
@@ -54,10 +51,7 @@ export class InviteControlComponent implements OnInit {
   generateLink() {
     this.tripService.createInviteToken(this.trip.id).subscribe({
       next: data => {
-        this.link = this.basePath + data.token;
-        this.expiration = data.validUntil;
-        this.linkExists = !!data.token;
-        this.loaded = true;
+        this.passInviteData(data);
       },
       error: err => {
         this.errorHandler.handleError('Creation of link failed', err);
@@ -69,5 +63,11 @@ export class InviteControlComponent implements OnInit {
     if (this.linkExists) {
       this.clipboard.copy(this.link);
     }
+  }
+
+  private passInviteData(data: TripTokenDto) {
+    this.link = this.basePath + data.token;
+    this.expiration = new Date(data.validUntil);
+    this.linkExists = !!data.token;
   }
 }

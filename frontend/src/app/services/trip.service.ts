@@ -61,27 +61,11 @@ export class TripService {
   }
 
   createInviteToken(id: number): Observable<TripTokenDto> {
-    return this.http.post<TripTokenDto>(`${this.apiUrl}/${id}/token`, {}).pipe(
-      catchError((error: HttpErrorResponse) => {
-        if (error.status === 404) {
-          //Catches valid 404 errors
-          return of({ token: '', validUntil: null });
-        }
-        return throwError(() => error);
-      }),
-    );
+    return this.http.post<TripTokenDto>(`${this.apiUrl}/${id}/token`, {});
   }
 
   getInviteToken(id: number): Observable<TripTokenDto> {
-    return this.http.get<TripTokenDto>(`${this.apiUrl}/${id}/token`).pipe(
-      catchError((error: HttpErrorResponse) => {
-        if (error.status === 404) {
-          //Catches valid 404 errors
-          return of({ token: '', validUntil: null });
-        }
-        return throwError(() => error);
-      }),
-    );
+    return this.http.get<TripTokenDto>(`${this.apiUrl}/${id}/token`);
   }
 
   processInviteToken(token: string): Observable<number> {
