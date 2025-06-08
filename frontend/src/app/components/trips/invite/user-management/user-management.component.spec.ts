@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { InviteControlComponent } from './invite-control.component';
+import { UserManagementComponent } from './user-management.component';
 
 describe('InviteControlComponent', () => {
-  let component: InviteControlComponent;
-  let fixture: ComponentFixture<InviteControlComponent>;
+  let component: UserManagementComponent;
+  let fixture: ComponentFixture<UserManagementComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InviteControlComponent],
+      imports: [UserManagementComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(InviteControlComponent);
+    fixture = TestBed.createComponent(UserManagementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

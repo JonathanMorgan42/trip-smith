@@ -27,7 +27,7 @@ import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
-import { InviteControlComponent } from '../invite/invite-control/invite-control.component';
+import { UserManagementComponent } from '../invite/user-management/user-management.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -303,7 +303,7 @@ export class TripDetailsComponent implements OnInit {
   }
 
   openUserManagementPopup() {
-    this.dialog.open(InviteControlComponent, {
+    this.dialog.open(UserManagementComponent, {
       width: '800px',
       height: '300px',
       data: {

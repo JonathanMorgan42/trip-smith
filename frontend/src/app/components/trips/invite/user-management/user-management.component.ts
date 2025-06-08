@@ -11,18 +11,15 @@ import { TripDto } from '../../../../dtos/TripDto';
 import { DatePipe, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
-import { catchError } from 'rxjs/operators';
-import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
 
 @Component({
   selector: 'app-invite-control',
   imports: [MatDialogTitle, MatDialogContent, MatDialogClose, MatButtonModule, NgIf, DatePipe],
-  templateUrl: './invite-control.component.html',
-  styleUrl: './invite-control.component.scss',
+  templateUrl: './user-management.component.html',
+  styleUrl: './user-management.component.scss',
 })
-export class InviteControlComponent implements OnInit {
+export class UserManagementComponent implements OnInit {
   @Input() trip: TripDto;
 
   readonly basePath: string = window.location.origin + '/#/trips/invite/';
