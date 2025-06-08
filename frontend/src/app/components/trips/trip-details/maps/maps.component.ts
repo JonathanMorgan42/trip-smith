@@ -1,18 +1,19 @@
 import {
+  ApplicationRef,
   Component,
+  ComponentFactoryResolver,
+  ComponentRef as AngularComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
+  Injector,
   Input,
+  NgZone,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
-  ApplicationRef,
-  ComponentFactoryResolver,
-  Injector,
-  ComponentRef as AngularComponentRef,
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -84,6 +85,7 @@ export class MapsComponent implements OnInit, OnChanges {
     private appRef: ApplicationRef,
     private injector: Injector,
     private resolver: ComponentFactoryResolver,
+    private zone: NgZone,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -200,19 +202,21 @@ export class MapsComponent implements OnInit, OnChanges {
 
     // poi case handling
     map.addListener('click', (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
-      if (this.isIconMouseEvent(event)) {
-        console.log('POI click detected for placeId:', event.placeId);
+      this.zone.run(() => {
+        if (this.isIconMouseEvent(event)) {
+          console.log('POI click detected for placeId:', event.placeId);
 
-        // Stop the default POI InfoWindow from showing
-        event.stop();
+          // Stop the default POI InfoWindow from showing
+          event.stop();
 
-        if (event.placeId) {
-          this.handlePoiClick(event, map);
+          if (event.placeId) {
+            this.handlePoiClick(event, map);
+          }
+        } else {
+          console.log('Regular map click detected');
+          this.onMapClick(event);
         }
-      } else {
-        console.log('Regular map click detected');
-        this.onMapClick(event);
-      }
+      });
     });
   }
 

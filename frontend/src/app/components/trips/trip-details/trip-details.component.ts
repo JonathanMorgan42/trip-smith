@@ -109,13 +109,8 @@ export class TripDetailsComponent implements OnInit {
   loadTripLocations() {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
-        try {
-          this.locations = locations;
-          this.placeLocations = this.extractPlaceLocations(locations);
-        } catch (error) {
-          console.error('Error creating markers:', error);
-          this.toastr.error('Failed to display locations on map');
-        }
+        this.locations = locations;
+        this.placeLocations = this.extractPlaceLocations(locations);
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
