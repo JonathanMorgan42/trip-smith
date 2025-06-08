@@ -20,7 +20,7 @@ import { HttpErrorHandler } from '../../../../shared/http-error-handler.service'
 })
 export class InviteControlComponent implements OnInit {
   @Input() trip: TripDto;
-  loaded: boolean = true;
+  loaded: boolean = false;
 
   basePath: string = window.location.origin + '/#/trips/invite/';
   link: string;

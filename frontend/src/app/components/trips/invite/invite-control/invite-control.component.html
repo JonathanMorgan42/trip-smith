@@ -4,17 +4,6 @@
 </div>
 <mat-dialog-content>
   <div class="spinner-border" role="status" *ngIf="!loaded"></div>
-  <div id="invite-container" *ngIf="!loaded">
-    <div class="inline-title">Invite-Link:</div>
-    <div *ngIf="!linkExists && loaded" class="text-muted">No invite link available</div>
-    <div *ngIf="linkExists && loaded">
-      {{ this.link }}
-    </div>
-    <div>
-      <button mat-raised-button color="accent">Copy</button>
-      <button mat-raised-button color="#ffffff" (click)="generateLink()">Generate</button>
-    </div>
-  </div>
   <div class="invite-section">
     <div class="label">Invite Link:</div>
     <div class="link-box">
