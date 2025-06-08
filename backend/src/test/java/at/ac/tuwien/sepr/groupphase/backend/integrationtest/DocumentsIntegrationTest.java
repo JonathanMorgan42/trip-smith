@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRe
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.IntegrationTestUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
