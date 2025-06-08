@@ -4,4 +4,5 @@ export interface TripDto {
   startDate: Date;
   endDate: Date;
   ownerName: string;
+  isOwner: boolean;
 }

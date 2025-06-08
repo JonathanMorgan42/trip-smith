@@ -60,6 +60,7 @@ export class TripDetailsComponent implements OnInit {
     startDate: new Date(),
     endDate: new Date(),
     ownerName: null,
+    isOwner: false,
   };
 
   openTripNote = false;

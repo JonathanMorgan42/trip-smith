@@ -183,7 +183,7 @@ public class TripServiceImpl implements TripService {
     @Override
     public TripInviteTokenDto getInviteToken(Long id) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
-        checkPrivilegedAccess(trip);
+        checkGeneralAccess(trip);
         TripInviteTokenDto tokenDto = tripMapper.toInviteTokenDtoFromTrip(trip);
         if (tokenDto.token() == null || tokenDto.validUntil().isBefore(LocalDateTime.now())) {
             throw new NotFoundException("Could not find valid invite token for this trip");

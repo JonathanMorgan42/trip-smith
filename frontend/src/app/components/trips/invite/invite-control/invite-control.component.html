@@ -25,7 +25,7 @@
     </div>
     <div class="button-row">
       <button mat-raised-button (click)="copyLink()" [disabled]="!linkExists">Copy</button>
-      <button mat-raised-button (click)="generateLink()">Generate</button>
+      <button mat-raised-button (click)="generateLink()" *ngIf="trip.isOwner">Generate</button>
     </div>
   </div>
 </mat-dialog-content>
