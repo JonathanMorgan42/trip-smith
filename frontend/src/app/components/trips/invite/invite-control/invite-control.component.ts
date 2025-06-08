@@ -21,27 +21,25 @@ import { HttpErrorHandler } from '../../../../shared/http-error-handler.service'
 export class InviteControlComponent implements OnInit {
   @Input() trip: TripDto;
 
-  basePath: string = window.location.origin + '/#/trips/invite/';
+  readonly basePath: string = window.location.origin + '/#/trips/invite/';
   link: string;
   linkExists: boolean;
   expiration: Date;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { trip: TripDto },
-    private tripService: TripService,
-    private errorHandler: HttpErrorHandler,
-    private clipboard: Clipboard,
+    private readonly tripService: TripService,
+    private readonly errorHandler: HttpErrorHandler,
+    private readonly clipboard: Clipboard,
   ) {}
 
   ngOnInit() {
     this.trip = this.data.trip;
-    console.log(this.trip);
     this.tripService.getInviteToken(this.trip.id).subscribe({
       next: data => {
         this.link = this.basePath + data.token;
         this.expiration = new Date(data.validUntil);
         this.linkExists = !!data.token;
-        console.log(this.expiration.toISOString());
       },
       error: err => {
         this.errorHandler.handleError('Retrieval of link failed', err);
