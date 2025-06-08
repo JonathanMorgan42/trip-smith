@@ -11,6 +11,10 @@ import { TripDto } from '../../../../dtos/TripDto';
 import { DatePipe, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
+import { catchError } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { TripTokenDto } from '../../../../dtos/TripTokenDto';
 
 @Component({
   selector: 'app-invite-control',
@@ -36,13 +40,13 @@ export class InviteControlComponent implements OnInit {
   ngOnInit() {
     this.trip = this.data.trip;
     this.tripService.getInviteToken(this.trip.id).subscribe({
-      next: data => {
-        this.link = this.basePath + data.token;
-        this.expiration = new Date(data.validUntil);
-        this.linkExists = !!data.token;
-      },
+      next: data => this.passInviteData(data),
       error: err => {
-        this.errorHandler.handleError('Retrieval of link failed', err);
+        if (err.status === 404) {
+          this.passInviteData({ token: '', validUntil: null });
+        } else {
+          this.errorHandler.handleError('Retrieval of link failed', err);
+        }
       },
     });
   }
@@ -50,9 +54,7 @@ export class InviteControlComponent implements OnInit {
   generateLink() {
     this.tripService.createInviteToken(this.trip.id).subscribe({
       next: data => {
-        this.link = this.basePath + data.token;
-        this.expiration = data.validUntil;
-        this.linkExists = !!data.token;
+        this.passInviteData(data);
       },
       error: err => {
         this.errorHandler.handleError('Creation of link failed', err);
@@ -64,5 +66,11 @@ export class InviteControlComponent implements OnInit {
     if (this.linkExists) {
       this.clipboard.copy(this.link);
     }
+  }
+
+  private passInviteData(data: TripTokenDto) {
+    this.link = this.basePath + data.token;
+    this.expiration = new Date(data.validUntil);
+    this.linkExists = !!data.token;
   }
 }
