@@ -7,6 +7,7 @@ public record TripDetailDto(
     String name,
     LocalDate startDate,
     LocalDate endDate,
-    String ownerName
+    String ownerName,
+    Boolean isOwner
 ) {
 }

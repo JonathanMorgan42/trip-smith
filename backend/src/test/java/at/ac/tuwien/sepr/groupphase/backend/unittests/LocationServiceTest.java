@@ -340,7 +340,7 @@ public class LocationServiceTest {
 
         Location dummylocation = new Location();
 
-        TripDetailDto trip = new TripDetailDto(tripId, "", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 3, 3), "");
+        TripDetailDto trip = new TripDetailDto(tripId, "", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 3, 3), "", true);
 
         Mockito.when(tripService.getTripById(tripId)).thenReturn(trip);
 

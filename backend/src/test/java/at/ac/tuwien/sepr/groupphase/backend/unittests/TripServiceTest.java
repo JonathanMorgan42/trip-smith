@@ -69,15 +69,19 @@ public class TripServiceTest {
         savedTrip.setName("Test Trip");
         savedTrip.setStartDate(startDate);
         savedTrip.setEndDate(endDate);
+        User user = new User("test", "test@test.test", "pw");
+        user.setId(1L);
+        savedTrip.setOwner(user);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Mockito.when(tripRepository.save(any(Trip.class))).thenReturn(savedTrip);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
 
         Mockito.when(tripMapper.tripCreateDtoToEntity(tripCreateDto)).thenReturn(savedTrip);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(1L, "Test Trip", startDate, endDate, "");
-        Mockito.when(tripMapper.entityToTripDetailDto(savedTrip)).thenReturn(tripDetailDto);
+        TripDetailDto tripDetailDto = new TripDetailDto(1L, "Test Trip", startDate, endDate, "", true);
+        Mockito.when(tripMapper.entityToTripDetailDto(savedTrip, true)).thenReturn(tripDetailDto);
 
         TripDetailDto result = tripService.createTrip(tripCreateDto);
 
@@ -116,12 +120,12 @@ public class TripServiceTest {
         user.setId(1L);
         trip.setOwner(user);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), "test");
+        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), "test", true);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
-        Mockito.when(tripMapper.entityToTripDetailDto(trip)).thenReturn(tripDetailDto);
+        Mockito.when(tripMapper.entityToTripDetailDto(trip, true)).thenReturn(tripDetailDto);
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
 
 
@@ -164,14 +168,14 @@ public class TripServiceTest {
         trip.setOwner(user);
         expectedTrip.setId(id);
         expectedTrip.setOwner(user);
-        TripDetailDto expectedDetailDto = new TripDetailDto(1L, "newTest", expectedStartDate, expectedEndDate, "test");
+        TripDetailDto expectedDetailDto = new TripDetailDto(1L, "newTest", expectedStartDate, expectedEndDate, "test", true);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(tripRepository.save(argThat(saveTrip -> Objects.equals(saveTrip.getId(), id)))).thenReturn(expectedTrip);
-        Mockito.when(tripMapper.entityToTripDetailDto(expectedTrip)).thenReturn(expectedDetailDto);
+        Mockito.when(tripMapper.entityToTripDetailDto(expectedTrip, true)).thenReturn(expectedDetailDto);
         Mockito.when(tripMapper.tripUpdateDtoToTrip(updateDto)).thenReturn(expectedTrip);
         TripDetailDto result = tripService.updateTrip(updateDto);
 
@@ -229,16 +233,16 @@ public class TripServiceTest {
         trip2.setId(2L);
         trip2.setOwner(user);
         List<Trip> savedTrips = List.of(trip1, trip2);
-        TripDetailDto expected1 = new TripDetailDto(1L, "1", startDate, endDate, user.getName());
-        TripDetailDto expected2 = new TripDetailDto(2L, "2", startDate, endDate, user.getName());
+        TripDetailDto expected1 = new TripDetailDto(1L, "1", startDate, endDate, user.getName(), true);
+        TripDetailDto expected2 = new TripDetailDto(2L, "2", startDate, endDate, user.getName(), true);
         List<TripDetailDto> expectedTrips = List.of(expected1, expected2);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(tripRepository.findByOwner(user)).thenReturn(savedTrips);
-        Mockito.when(tripMapper.entityToTripDetailDto(trip1)).thenReturn(expected1);
-        Mockito.when(tripMapper.entityToTripDetailDto(trip2)).thenReturn(expected2);
+        Mockito.when(tripMapper.entityToTripDetailDto(trip1, true)).thenReturn(expected1);
+        Mockito.when(tripMapper.entityToTripDetailDto(trip2, true)).thenReturn(expected2);
 
         List<TripDetailDto> result = tripService.getTripsForUser();
 

@@ -62,13 +62,14 @@ public class TripServiceImpl implements TripService {
         Trip tripToCreate = tripMapper.tripCreateDtoToEntity(createDto);
         tripToCreate.setOwner(currentUser);
 
-        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate));
+        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate), isOwner(tripToCreate));
     }
 
     @Override
     public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting trip with id {}", id);
-        return tripMapper.entityToTripDetailDto(getTripEntityById(id));
+        Trip trip = getTripEntityById(id);
+        return tripMapper.entityToTripDetailDto(trip, isOwner(trip));
     }
 
 
@@ -88,7 +89,8 @@ public class TripServiceImpl implements TripService {
         checkUpdateDateConflicts(newTrip);
         newTrip.setOwner(tripToUpdate.getOwner());
         newTrip.setNote(tripToUpdate.getNote());
-        return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
+        Trip result = tripRepository.save(newTrip);
+        return tripMapper.entityToTripDetailDto(result, isOwner(result));
     }
 
     @Transactional
@@ -100,7 +102,7 @@ public class TripServiceImpl implements TripService {
         trips.addAll(tripRepository.findByOwner(currentUser));
         trips.addAll(currentUser.getParticipatedTrips());
         return trips.stream()
-            .map(tripMapper::entityToTripDetailDto)
+            .map(trip -> tripMapper.entityToTripDetailDto(trip, isOwner(trip)))
             .collect(Collectors.toList());
     }
 
@@ -134,7 +136,7 @@ public class TripServiceImpl implements TripService {
     private void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         Long userId = userService.getCurrentUser().getId();
-        if (!userId.equals(trip.getOwner().getId())
+        if (!isOwner(trip)
             && trip.getParticipants().stream().noneMatch(user -> user.getId().equals(userId))) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
@@ -142,9 +144,13 @@ public class TripServiceImpl implements TripService {
 
     private void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
-        if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
+        if (!isOwner(trip)) {
             throw new AccessDeniedException("You do not have permission to access this action for this trip");
         }
+    }
+
+    private boolean isOwner(Trip trip) {
+        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
     }
 
     private void checkUpdateDateConflicts(Trip trip) {
