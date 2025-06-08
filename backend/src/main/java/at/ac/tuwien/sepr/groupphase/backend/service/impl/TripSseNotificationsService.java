@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -31,14 +32,13 @@ public class TripSseNotificationsService implements TripNotificationsService {
     }
 
     @Override
-    public SseEmitter subscribeToTrip(Long tripId) throws NotFoundException {
-        tripService.getTripById(tripId); // will throw not found if no trip is found
+    public SseEmitter subscribeToTrip(Long tripId) throws NotFoundException, AccessDeniedException {
+        tripService.checkGeneralAccess(tripId); // will throw not found if no trip is found or access denied when user is not in trip
         SseEmitter emitter = emitterFactory.get();
         List<SseEmitter> tripEmittersList = emitters.getOrDefault(tripId, new CopyOnWriteArrayList<>());
         tripEmittersList.add(emitter);
 
         emitter.onCompletion(() -> {
-            System.out.println("reached");
             tripEmittersList.remove(emitter);
         });
         emitter.onTimeout(() -> tripEmittersList.remove(emitter));

@@ -135,7 +135,6 @@
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
             <version>33.4.6-jre</version>
-            <!-- or, for Android: -->
         </dependency>
     </dependencies>
 
