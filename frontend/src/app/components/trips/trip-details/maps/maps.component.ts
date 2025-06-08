@@ -202,6 +202,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
     // poi case handling
     map.addListener('click', (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
+      //need to wrap this in zone, as the event happens outside angular context, so angular knows when the state changes and lifecycle is triggered properly
       this.zone.run(() => {
         if (this.isIconMouseEvent(event)) {
           console.log('POI click detected for placeId:', event.placeId);
