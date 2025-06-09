@@ -306,7 +306,7 @@ export class TripDetailsComponent implements OnInit {
   openUserManagementPopup() {
     this.dialog.open(UserManagementComponent, {
       width: '800px',
-      height: '300px',
+      height: '400px',
       data: {
         trip: this.trip,
       },

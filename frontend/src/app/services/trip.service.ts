@@ -8,6 +8,7 @@ import { Globals } from '../global/globals';
 import { NoteDto } from '../dtos/NoteDto';
 import { LocationDto } from '../dtos/LocationDto';
 import { TripTokenDto } from '../dtos/TripTokenDto';
+import { UserInfoDto } from '../dtos/UserInfoDto';
 
 @Injectable({
   providedIn: 'root',
@@ -70,5 +71,9 @@ export class TripService {
 
   processInviteToken(token: string): Observable<number> {
     return this.http.post<number>(`${this.apiUrl}/invite/${token}`, {});
+  }
+
+  getParticipantsOfTrip(id: number): Observable<UserInfoDto[]> {
+    return this.http.get<UserInfoDto[]>(`${this.apiUrl}/${id}/participants`);
   }
 }

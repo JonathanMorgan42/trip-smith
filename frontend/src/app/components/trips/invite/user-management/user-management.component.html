@@ -17,4 +17,16 @@
       <button mat-raised-button (click)="generateLink()" *ngIf="trip.isOwner">Generate</button>
     </div>
   </div>
+  <div class="user-section">
+    <div class="label">Owner:</div>
+    <div class="user-box">
+      <em>{{ trip.owner.name }}</em> - <span>{{ trip.owner.email }}</span>
+    </div>
+    <div class="label">Participants:</div>
+    <div class="participant-section">
+      <div *ngFor="let user of participants" class="user-box">
+        <em>{{ user.name }}</em> - <span>{{ user.email }}</span>
+      </div>
+    </div>
+  </div>
 </mat-dialog-content>

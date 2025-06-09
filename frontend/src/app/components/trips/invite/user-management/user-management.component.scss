@@ -53,3 +53,30 @@
   display: flex;
   gap: 8px;
 }
+
+.participant-section {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.user-section > .user-box {
+  display: inline-block;
+  margin-bottom: 5px;
+}
+
+.user-box > em {
+  font-style: normal;
+  font-weight: bold;
+}
+
+.user-box > span {
+  font-weight: lighter;
+}
+
+.user-box {
+  border: 1px solid black;
+  border-radius: 5px;
+  margin: 5px 5px 0;
+  padding: 0 5px;
+  flex-shrink: 0;
+}
