@@ -137,7 +137,10 @@ public class LocationServiceImpl implements LocationService {
         possibleCountry.ifPresentOrElse(
             country -> {
                 setParentAndChild(country, locationToCreate);
-                locationRepository.save(country);
+
+                if (locationToCreate.getCity() == null) {
+                    locationRepository.save(country);
+                }
             },
             () -> {
                 List<Location> possibleOverlappingCountries =
