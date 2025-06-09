@@ -49,11 +49,10 @@ export class UserManagementComponent implements OnInit {
     this.tripService.getInviteToken(this.trip.id).subscribe({
       next: data => this.passInviteData(data),
       error: err => {
-        if (err.status === 404) {
-          this.passInviteData({ token: '', validUntil: null });
-        } else {
+        if (err.status !== 404) {
           this.errorHandler.handleError('Retrieval of link failed', err);
         }
+        this.passInviteData({ token: '', validUntil: null });
       },
     });
     this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
