@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -38,6 +39,8 @@ public class TripInviteServiceTest {
     UserService userService;
     @Mock
     LocationService locationService;
+    @Mock
+    UserMapper userMapper;
 
     private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
 
@@ -47,7 +50,7 @@ public class TripInviteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper);
     }
 
     @Test
