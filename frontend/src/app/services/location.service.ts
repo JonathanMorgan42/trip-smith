@@ -118,29 +118,147 @@ export class LocationService {
   private determineLocationType(
     addressComponents: google.maps.GeocoderAddressComponent[],
   ): LocationType {
-    const types = [
-      'point_of_interest',
-      'establishment',
-      'tourist_attraction',
-      'museum',
-      'park',
-      'stadium',
-      'airport',
-      'natural_feature',
+    const allTypes = addressComponents.reduce(
+      (acc, comp) => [...acc, ...comp.types],
+      [] as string[],
+    );
+
+    const placeCharacteristics = [
+      // Street address components
       'street_number',
-      'formatted_address',
+      'route',
+      'intersection',
+      'premise',
+      'subpremise',
+      'street_address',
+
+      // Specific establishments and POIs
+      'establishment',
+      'point_of_interest',
+      'natural_feature',
+      'park',
+
+      // Transportation
+      'airport',
+      'train_station',
+      'transit_station',
+      'bus_station',
+      'subway_station',
+
+      // Specific venue types
+      'amusement_park',
+      'aquarium',
+      'art_gallery',
+      'bakery',
+      'bank',
+      'bar',
+      'beauty_salon',
+      'bicycle_store',
+      'book_store',
+      'bowling_alley',
+      'cafe',
+      'campground',
+      'car_dealer',
+      'car_rental',
+      'car_repair',
+      'car_wash',
+      'casino',
+      'cemetery',
+      'church',
+      'city_hall',
+      'clothing_store',
+      'convenience_store',
+      'courthouse',
+      'dentist',
+      'department_store',
+      'doctor',
+      'drugstore',
+      'electrician',
+      'electronics_store',
+      'embassy',
+      'fire_station',
+      'florist',
+      'funeral_home',
+      'furniture_store',
+      'gas_station',
+      'gym',
+      'hair_care',
+      'hardware_store',
+      'hindu_temple',
+      'home_goods_store',
+      'hospital',
+      'insurance_agency',
+      'jewelry_store',
+      'laundry',
+      'lawyer',
+      'library',
+      'light_rail_station',
+      'liquor_store',
+      'local_government_office',
+      'locksmith',
+      'lodging',
+      'meal_delivery',
+      'meal_takeaway',
+      'mosque',
+      'movie_rental',
+      'movie_theater',
+      'moving_company',
+      'museum',
+      'night_club',
+      'painter',
+      'pet_store',
+      'pharmacy',
+      'physiotherapist',
+      'plumber',
+      'police',
+      'post_office',
+      'primary_school',
+      'real_estate_agency',
+      'restaurant',
+      'roofing_contractor',
+      'rv_park',
+      'school',
+      'secondary_school',
+      'shoe_store',
+      'shopping_mall',
+      'spa',
+      'stadium',
+      'storage',
+      'store',
+      'supermarket',
+      'synagogue',
+      'taxi_stand',
+      'tourist_attraction',
+      'travel_agency',
+      'university',
+      'veterinary_care',
+      'zoo',
     ];
 
-    if (addressComponents.some(comp => types.some(type => comp.types.includes(type)))) {
-      return LocationType.PLACE;
-    }
+    const cityCharacteristics = [
+      'locality',
+      'sublocality',
+      'sublocality_level_1',
+      'sublocality_level_2',
+      'sublocality_level_3',
+      'sublocality_level_4',
+      'sublocality_level_5',
+      'administrative_area_level_3',
+      'administrative_area_level_4',
+      'administrative_area_level_5',
+      'postal_town',
+      'ward',
+    ];
 
-    if (addressComponents.some(comp => comp.types.includes('locality'))) {
-      return LocationType.CITY;
-    }
+    const hasPlaceCharacteristics = placeCharacteristics.some(type => allTypes.includes(type));
+    const hasCityCharacteristics = cityCharacteristics.some(type => allTypes.includes(type));
 
-    if (addressComponents.some(comp => comp.types.includes('country'))) {
+    if (!hasPlaceCharacteristics && !hasCityCharacteristics) {
       return LocationType.COUNTRY;
+    }
+
+    if (!hasPlaceCharacteristics) {
+      return LocationType.CITY;
     }
 
     return LocationType.PLACE;
