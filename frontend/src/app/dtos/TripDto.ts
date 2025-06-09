@@ -1,8 +1,10 @@
+import { UserInfoDto } from './UserInfoDto';
+
 export interface TripDto {
   id: number;
   name: string;
   startDate: Date;
   endDate: Date;
-  ownerName: string;
+  owner: UserInfoDto;
   isOwner: boolean;
 }

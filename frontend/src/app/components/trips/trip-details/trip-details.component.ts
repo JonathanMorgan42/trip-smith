@@ -59,7 +59,7 @@ export class TripDetailsComponent implements OnInit {
     name: '',
     startDate: new Date(),
     endDate: new Date(),
-    ownerName: null,
+    owner: { name: null, id: -1, email: null },
     isOwner: false,
   };
 
