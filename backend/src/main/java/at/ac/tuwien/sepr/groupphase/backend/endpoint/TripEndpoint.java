@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -137,6 +138,10 @@ public class TripEndpoint {
     @Secured("ROLE_USER")
     public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws NotFoundException {
         LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
-        return tripService.processInviteToken(inviteToken);
+        try {
+            return tripService.processInviteToken(inviteToken);
+        } catch (NotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 }
