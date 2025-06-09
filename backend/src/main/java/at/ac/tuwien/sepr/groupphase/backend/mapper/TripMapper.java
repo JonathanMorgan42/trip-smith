@@ -11,14 +11,14 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {UserMapper.class})
 public interface TripMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "owner", ignore = true)
     Trip tripCreateDtoToEntity(TripCreateDto tripCreateDto);
 
-    @Mapping(target = "ownerName", source = "trip.owner.name")
+    @Mapping(target = "owner", source = "trip.owner")
     TripDetailDto entityToTripDetailDto(Trip trip, Boolean isOwner);
 
     @Mapping(target = "id", source = "id")

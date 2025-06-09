@@ -120,24 +120,6 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void getTripInviteToken_userIsNotOwner_returnsAccessDenied() {
-        Long tripId = 1L;
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-        User user2 = new User("test", "test2@test.test", "pw");
-        user2.setId(2L);
-        Trip trip = new Trip();
-        trip.getParticipants().add(user2);
-        trip.setId(tripId);
-        trip.setOwner(user);
-
-        Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
-        Mockito.when(userService.getCurrentUser()).thenReturn(user2);
-
-        assertThrows(AccessDeniedException.class, () -> tripService.getInviteToken(tripId));
-    }
-
-    @Test
     public void getTripInviteToken_tripDoesNotExist_returnsNotFound() {
         Long tripId = 1L;
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.empty());

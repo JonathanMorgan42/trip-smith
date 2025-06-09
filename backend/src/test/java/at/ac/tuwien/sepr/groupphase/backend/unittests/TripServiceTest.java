@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static at.ac.tuwien.sepr.groupphase.backend.utils.UserBuilder.defaultUserInfoDtoBuilder;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -80,7 +82,7 @@ public class TripServiceTest {
 
         Mockito.when(tripMapper.tripCreateDtoToEntity(tripCreateDto)).thenReturn(savedTrip);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(1L, "Test Trip", startDate, endDate, "", true);
+        TripDetailDto tripDetailDto = new TripDetailDto(1L, "Test Trip", startDate, endDate, defaultUserInfoDtoBuilder().build(), true);
         Mockito.when(tripMapper.entityToTripDetailDto(savedTrip, true)).thenReturn(tripDetailDto);
 
         TripDetailDto result = tripService.createTrip(tripCreateDto);
@@ -120,7 +122,7 @@ public class TripServiceTest {
         user.setId(1L);
         trip.setOwner(user);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), "test", true);
+        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), defaultUserInfoDtoBuilder().build(), true);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -168,7 +170,7 @@ public class TripServiceTest {
         trip.setOwner(user);
         expectedTrip.setId(id);
         expectedTrip.setOwner(user);
-        TripDetailDto expectedDetailDto = new TripDetailDto(1L, "newTest", expectedStartDate, expectedEndDate, "test", true);
+        TripDetailDto expectedDetailDto = new TripDetailDto(1L, "newTest", expectedStartDate, expectedEndDate, defaultUserInfoDtoBuilder().build(), true);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -183,7 +185,7 @@ public class TripServiceTest {
         assertEquals("newTest", result.name());
         assertEquals(expectedStartDate, result.startDate());
         assertEquals(expectedEndDate, result.endDate());
-        assertEquals(user.getEmail(), result.ownerName());
+        assertEquals(user.getName(), result.owner().name());
     }
 
     @Test
@@ -233,8 +235,9 @@ public class TripServiceTest {
         trip2.setId(2L);
         trip2.setOwner(user);
         List<Trip> savedTrips = List.of(trip1, trip2);
-        TripDetailDto expected1 = new TripDetailDto(1L, "1", startDate, endDate, user.getName(), true);
-        TripDetailDto expected2 = new TripDetailDto(2L, "2", startDate, endDate, user.getName(), true);
+        UserInfoDto userInfoDto = defaultUserInfoDtoBuilder().name(user.getName()).build();
+        TripDetailDto expected1 = new TripDetailDto(1L, "1", startDate, endDate, userInfoDto, true);
+        TripDetailDto expected2 = new TripDetailDto(2L, "2", startDate, endDate, userInfoDto, true);
         List<TripDetailDto> expectedTrips = List.of(expected1, expected2);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
