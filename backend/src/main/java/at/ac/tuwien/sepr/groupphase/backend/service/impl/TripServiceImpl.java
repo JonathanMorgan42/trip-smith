@@ -238,5 +238,6 @@ public class TripServiceImpl implements TripService {
             .filter(participant -> !participant.getId().equals(userId))
             .collect(Collectors.toSet());
         trip.setParticipants(updatedParticipants);
+        tripRepository.save(trip);
     }
 }

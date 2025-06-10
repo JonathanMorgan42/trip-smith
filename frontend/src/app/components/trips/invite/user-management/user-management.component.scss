@@ -69,7 +69,7 @@
   font-weight: bold;
 }
 
-.user-box > span {
+.user-box > .mail {
   font-weight: lighter;
 }
 
@@ -79,4 +79,20 @@
   margin: 5px 5px 0;
   padding: 0 5px;
   flex-shrink: 0;
+}
+
+.participant-section mat-icon {
+  font-size: 12px;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+}
+
+.participant-section button {
+  display: inline;
+  background-color: transparent;
+  padding: 0;
+  height: 12px;
+  border: none;
+  align-self: end;
 }
