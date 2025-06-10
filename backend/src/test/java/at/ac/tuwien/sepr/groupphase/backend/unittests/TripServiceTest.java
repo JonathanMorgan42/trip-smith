@@ -370,13 +370,54 @@ public class TripServiceTest {
         Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
         User user = new User("test", "test", "test");
         User user1 = new User("user1", "user1@test.at", "test");
-        Set<User> participants = Set.of(user1);
+        trip.setId(id);
         user.setId(1L);
         user1.setId(2L);
+        user1.setParticipatedTrips(Set.of(trip));
         trip.setOwner(user);
-        trip.setParticipants(participants);
+        trip.setParticipants(Set.of(user1));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         assertDoesNotThrow(() -> tripService.deleteTripParticipant(id, user1.getId()));
+        assertTrue(trip.getParticipants().isEmpty());
+        assertTrue(user1.getParticipatedTrips().isEmpty());
+    }
+
+    @Test
+    public void leaveTripAsParticipant_success() {
+        Long id = 1L;
+        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
+        User user = new User("test", "test", "test");
+        User user1 = new User("user1", "user1@test.at", "test");
+        trip.setId(id);
+        user.setId(1L);
+        user1.setId(2L);
+        user1.setParticipatedTrips(Set.of(trip));
+        trip.setOwner(user);
+        trip.setParticipants(Set.of(user1));
+        Mockito.when(userService.getCurrentUser()).thenReturn(user1);
+        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
+        assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(id));
+        assertTrue(trip.getParticipants().isEmpty());
+        assertTrue(user1.getParticipatedTrips().isEmpty());
+    }
+
+    @Test
+    public void leaveTripAsParticipant_userIsNotParticipant_doesNotChangeEntities() {
+        Long id = 1L;
+        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
+        User user = new User("test", "test", "test");
+        User user1 = new User("user1", "user1@test.at", "test");
+        trip.setId(id);
+        user.setId(1L);
+        user1.setId(2L);
+        user1.setParticipatedTrips(Set.of());
+        trip.setOwner(user);
+        trip.setParticipants(Set.of());
+        Mockito.when(userService.getCurrentUser()).thenReturn(user1);
+        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
+        assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(id));
+        assertTrue(trip.getParticipants().isEmpty());
+        assertTrue(user1.getParticipatedTrips().isEmpty());
     }
 }

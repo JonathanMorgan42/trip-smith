@@ -143,4 +143,15 @@ public interface TripService {
      * @throws AccessDeniedException If the user is not owner of the trip
      */
     void deleteTripParticipant(@NotNull Long tripId, @NotNull Long userId) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Removes the current user as a participant of the trip with the given id.
+     * Ensures that the user is not participant of the trip afterward.
+     * This does not throw AccessDeniedException if user does not have access to trip,
+     * since this indicates that the user is not a participant of the trip.
+     *
+     * @param id ID of the trip from which to remove the user from
+     * @throws NotFoundException If the trip with the given id is not found
+     */
+    void leaveTripAsParticipant(@NotNull Long id) throws NotFoundException;
 }

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -230,10 +231,28 @@ public class TripServiceImpl implements TripService {
         LOGGER.trace("Removing user with id {} as participant from trip with id {}", userId, tripId);
         Trip trip = getTripEntityById(tripId);
         checkPrivilegedAccess(trip);
+        removeParticipantFromTrip(trip, userId);
+    }
+
+    @Override
+    public void leaveTripAsParticipant(Long id) throws NotFoundException {
+        LOGGER.trace("Removing current user as participant from trip with id {}", id);
+        try {
+            Trip trip = getTripEntityById(id);
+            User currentUser = userService.getCurrentUser();
+            removeParticipantFromTrip(trip, currentUser.getId());
+        } catch (AccessDeniedException e) {
+            LOGGER.info("User did not have access to the trip, therefore user was already not participant.");
+        }
+    }
+
+    private void removeParticipantFromTrip(Trip trip, Long userId) {
         Set<User> participants = trip.getParticipants();
-        participants.stream().filter(user -> user.getId().equals(userId)).findAny().ifPresent(participant ->
-            participant.getParticipatedTrips().remove(trip)
-        );
+        participants.stream()
+            .filter(user -> user.getId().equals(userId))
+            .forEach(participant ->
+                participant.setParticipatedTrips(participant.getParticipatedTrips().stream().filter(t -> !Objects.equals(t.getId(), trip.getId())).collect(Collectors.toSet()))
+            );
         Set<User> updatedParticipants = participants.stream()
             .filter(participant -> !participant.getId().equals(userId))
             .collect(Collectors.toSet());
