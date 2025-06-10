@@ -136,7 +136,7 @@ public class TripEndpoint {
     @PostMapping("invite/{inviteToken}")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
-    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws NotFoundException {
+    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws ResponseStatusException {
         LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
         try {
             return tripService.processInviteToken(inviteToken);
