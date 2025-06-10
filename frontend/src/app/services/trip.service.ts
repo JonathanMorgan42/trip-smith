@@ -80,4 +80,8 @@ export class TripService {
   deleteParticipantOfTrip(tripId: number, userId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${tripId}/participants/${userId}`);
   }
+
+  leaveTripAsParticipant(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/participants`);
+  }
 }
