@@ -172,6 +172,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public TripInviteTokenDto createInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Creating new valid invite token for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         checkPrivilegedAccess(trip);
         String token = UUID.randomUUID().toString();
@@ -185,6 +186,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public TripInviteTokenDto getInviteToken(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Retrieve currently valid invite token for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         checkGeneralAccess(trip);
         TripInviteTokenDto tokenDto = tripMapper.toInviteTokenDtoFromTrip(trip);
@@ -197,6 +199,7 @@ public class TripServiceImpl implements TripService {
     @Transactional
     @Override
     public Long processInviteToken(String inviteToken) throws NotFoundException {
+        LOGGER.trace("Processing invite token for trips");
         Optional<Trip> trip = tripRepository.findByToken(inviteToken);
         if (trip.isEmpty() || trip.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
             throw new NotFoundException("Could not find trip with this invite token");
@@ -217,7 +220,23 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Return participants of trip {}", id);
         Trip trip = getTripEntityById(id);
         return trip.getParticipants().stream().map(userMapper::entityToUserInfoDto).toList();
+    }
+
+    @Override
+    public void deleteTripParticipant(Long tripId, Long userId) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Removing user with id {} as participant from trip with id {}", userId, tripId);
+        Trip trip = getTripEntityById(tripId);
+        checkPrivilegedAccess(trip);
+        Set<User> participants = trip.getParticipants();
+        participants.stream().filter(user -> user.getId().equals(userId)).findAny().ifPresent(participant ->
+            participant.getParticipatedTrips().remove(trip)
+        );
+        Set<User> updatedParticipants = participants.stream()
+            .filter(participant -> !participant.getId().equals(userId))
+            .collect(Collectors.toSet());
+        trip.setParticipants(updatedParticipants);
     }
 }

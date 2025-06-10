@@ -128,8 +128,19 @@ public interface TripService {
      *
      * @param id ID of the trip for which the participants should be retrieved
      * @return List of UserInfoDtos of the participants
-     * @throws NotFoundException if the trip with the given id does not exist
+     * @throws NotFoundException     if the trip with the given id does not exist
      * @throws AccessDeniedException if the user has no general access to the trip
      */
     List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Removes the user with the userId from the trip with tripId if the user is participant.
+     * Ensures that the user is not in the participants of the trip afterward.
+     *
+     * @param tripId ID of the trip
+     * @param userId ID of the user to remove
+     * @throws NotFoundException     If the trip was not found
+     * @throws AccessDeniedException If the user is not owner of the trip
+     */
+    void deleteTripParticipant(@NotNull Long tripId, @NotNull Long userId) throws NotFoundException, AccessDeniedException;
 }

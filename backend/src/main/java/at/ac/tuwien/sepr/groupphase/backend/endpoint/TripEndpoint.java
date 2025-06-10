@@ -145,7 +145,15 @@ public class TripEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
     public List<UserInfoDto> getParticipants(@PathVariable("id") Long id) {
-        LOGGER.info("GET /api/v1/trips/{}/participants of trip {}", id, id);
+        LOGGER.info("GET /api/v1/trips/{}/participants Getting participants of trip {}", id, id);
         return tripService.getTripParticipants(id);
+    }
+
+    @DeleteMapping("{tripId}/participants/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Secured("ROLE_USER")
+    public void deleteParticipantFromTrip(@PathVariable("userId") Long userId, @PathVariable("tripId") Long tripId) {
+        LOGGER.info("DELETE /api/v1/trips/{}/participants/{} Deleting participant with ID {} from trip {}", tripId, userId, userId, tripId);
+        tripService.deleteTripParticipant(tripId, userId);
     }
 }
