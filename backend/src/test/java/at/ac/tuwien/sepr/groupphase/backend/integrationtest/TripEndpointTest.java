@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -177,7 +179,70 @@ public class TripEndpointTest {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         ObjectMapper objectMapper = new ObjectMapper();
-        List<UserInfoDto> users = objectMapper.readValue(response, new TypeReference<>() {});
+        List<UserInfoDto> users = objectMapper.readValue(response, new TypeReference<>() {
+        });
         assertTrue(users.contains(new UserInfoDto(-2L, "test2", "test2@test.test")));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteParticipantFromTrip_success() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
+            .andExpect(status().isOk())
+            .andReturn();
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        List<UserInfoDto> users = objectMapper.readValue(responseBody, new TypeReference<>() {
+        });
+        assertNotEquals(0, users.size());
+
+        mockMvc.perform(delete("/api/v1/trips/-2/participants/-2"))
+            .andExpect(status().isNoContent());
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        users = objectMapper.readValue(responseBody, new TypeReference<>() {
+        });
+        assertEquals(0, users.size());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void deleteParticipantFromTrip_notAsOwner_returnsForbidden() throws Exception {
+        mockMvc.perform(delete("/api/v1/trips/-2/participants/-2"))
+            .andExpect(status().isForbidden())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void deleteParticipantFromTrip_tripDoesNotExist_returnsNotFound() throws Exception {
+        mockMvc.perform(delete("/api/v1/trips/0/participants/-2"))
+            .andExpect(status().isNotFound())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteParticipantFromTrip_removeNonParticipatingUser_successWithoutChangingParticipants() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
+            .andExpect(status().isOk())
+            .andReturn();
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        List<UserInfoDto> users = objectMapper.readValue(responseBody, new TypeReference<>() {
+        });
+        assertEquals(1, users.size());
+
+        mockMvc.perform(delete("/api/v1/trips/-2/participants/-1"))
+            .andExpect(status().isNoContent());
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        users = objectMapper.readValue(responseBody, new TypeReference<>() {
+        });
+        assertEquals(1, users.size());
     }
 }

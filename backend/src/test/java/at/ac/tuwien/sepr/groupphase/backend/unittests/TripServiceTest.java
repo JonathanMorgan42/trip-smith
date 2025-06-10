@@ -363,4 +363,20 @@ public class TripServiceTest {
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         assertThrows(AccessDeniedException.class, () -> tripService.getTripParticipants(id));
     }
+
+    @Test
+    public void removeParticipantOfTrip_success() {
+        Long id = 1L;
+        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
+        User user = new User("test", "test", "test");
+        User user1 = new User("user1", "user1@test.at", "test");
+        Set<User> participants = Set.of(user1);
+        user.setId(1L);
+        user1.setId(2L);
+        trip.setOwner(user);
+        trip.setParticipants(participants);
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
+        assertDoesNotThrow(() -> tripService.deleteTripParticipant(id, user1.getId()));
+    }
 }
