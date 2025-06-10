@@ -14,6 +14,8 @@ import { HttpErrorHandler } from '../../../../shared/http-error-handler.service'
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
 import { UserInfoDto } from '../../../../dtos/UserInfoDto';
 import { MatIcon } from '@angular/material/icon';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-invite-control',
@@ -44,6 +46,7 @@ export class UserManagementComponent implements OnInit {
     private readonly tripService: TripService,
     private readonly errorHandler: HttpErrorHandler,
     private readonly clipboard: Clipboard,
+    private readonly modalService: NgbModal,
   ) {}
 
   ngOnInit() {
@@ -78,13 +81,22 @@ export class UserManagementComponent implements OnInit {
   }
 
   deleteParticipant(id: number) {
-    this.tripService.deleteParticipantOfTrip(this.trip.id, id).subscribe({
-      next: _ => {
-        this.retrieveParticipants();
-      },
-      error: err => {
-        this.errorHandler.handleError('Could not remove the participant', err);
-      },
+    const confirmDialog = this.modalService.open(DeleteConfirmationModalComponent);
+    confirmDialog.componentInstance.title = 'Remove participant';
+    confirmDialog.componentInstance.message =
+      'Are you sure you want to remove this participant from the trip?';
+    confirmDialog.componentInstance.actionButton = 'Remove';
+    confirmDialog.result.then(result => {
+      if (result === 'delete') {
+        this.tripService.deleteParticipantOfTrip(this.trip.id, id).subscribe({
+          next: _ => {
+            this.retrieveParticipants();
+          },
+          error: err => {
+            this.errorHandler.handleError('Could not remove the participant', err);
+          },
+        });
+      }
     });
   }
 
