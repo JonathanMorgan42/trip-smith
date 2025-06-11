@@ -98,7 +98,7 @@ export class LocationService {
       latitude: latLng.lat(),
       longitude: latLng.lng(),
       country: this.findAddressComponent(addressComponents, 'country'),
-      city: this.findAddressComponent(addressComponents, 'locality'),
+      city: this.findCityFromAddressComponents(addressComponents),
       postalCode: this.findAddressComponent(addressComponents, 'postal_code'),
       formattedAddress: geocodeResult.formatted_address,
       locationName,
@@ -106,6 +106,46 @@ export class LocationService {
       endDate,
       type: this.determineLocationType(addressComponents),
     };
+  }
+
+  private findCityFromAddressComponents(
+    components: google.maps.GeocoderAddressComponent[],
+  ): string | undefined {
+    // Priority order for city extraction - check most specific first
+    const cityTypes = [
+      'locality', // Standard city (most common globally)
+      'postal_town', // UK postal towns (like "London")
+      'sublocality_level_1', // Major subdivision of city
+      'sublocality', // General subdivision
+      'administrative_area_level_3', // Small administrative area (sometimes used for cities)
+      'administrative_area_level_4', // Even smaller administrative area
+      'administrative_area_level_5', // Smallest administrative area
+    ];
+
+    // Try each type in priority order
+    for (const cityType of cityTypes) {
+      const city = this.findAddressComponent(components, cityType);
+      if (city) {
+        return city;
+      }
+    }
+
+    // Fallback: look for any political division that might be a city
+    const fallbackCity = components.find(
+      comp =>
+        comp.types.includes('political') &&
+        !comp.types.includes('country') &&
+        !comp.types.includes('administrative_area_level_1') && // Not state/province
+        !comp.types.includes('administrative_area_level_2') && // Not county
+        comp.long_name &&
+        comp.long_name.length > 0,
+    );
+
+    if (fallbackCity) {
+      return fallbackCity.long_name;
+    }
+
+    return undefined;
   }
 
   private findAddressComponent(
@@ -118,10 +158,23 @@ export class LocationService {
   private determineLocationType(
     addressComponents: google.maps.GeocoderAddressComponent[],
   ): LocationType {
-    const allTypes = addressComponents.reduce(
-      (acc, comp) => [...acc, ...comp.types],
-      [] as string[],
-    );
+    // Handle null/undefined/empty address components
+    if (!addressComponents || addressComponents.length === 0) {
+      return LocationType.PLACE;
+    }
+
+    const allTypes = addressComponents.reduce((acc, comp) => {
+      // Handle cases where comp.types might be null/undefined
+      if (comp && comp.types && Array.isArray(comp.types)) {
+        return [...acc, ...comp.types];
+      }
+      return acc;
+    }, [] as string[]);
+
+    // If no types found at all, default to PLACE
+    if (allTypes.length === 0) {
+      return LocationType.PLACE;
+    }
 
     const placeCharacteristics = [
       // Street address components
@@ -250,15 +303,40 @@ export class LocationService {
       'ward',
     ];
 
+    const countryCharacteristics = [
+      'country',
+      'administrative_area_level_1', // State/Province level
+      'administrative_area_level_2', // County level
+    ];
+
     const hasPlaceCharacteristics = placeCharacteristics.some(type => allTypes.includes(type));
     const hasCityCharacteristics = cityCharacteristics.some(type => allTypes.includes(type));
+    const hasCountryCharacteristics = countryCharacteristics.some(type => allTypes.includes(type));
 
-    if (!hasPlaceCharacteristics && !hasCityCharacteristics) {
+    if (allTypes.includes('establishment') || allTypes.includes('point_of_interest')) {
+      return LocationType.PLACE;
+    }
+
+    if (hasPlaceCharacteristics) {
+      return LocationType.PLACE;
+    }
+
+    if (hasCityCharacteristics && !hasPlaceCharacteristics) {
+      return LocationType.CITY;
+    }
+
+    if (hasCountryCharacteristics && !hasCityCharacteristics && !hasPlaceCharacteristics) {
       return LocationType.COUNTRY;
     }
 
-    if (!hasPlaceCharacteristics) {
-      return LocationType.CITY;
+    // remote locations treated like places
+    const hasPlusCodeOnly = allTypes.every(type => ['plus_code', 'geocode'].includes(type));
+    if (hasPlusCodeOnly) {
+      return LocationType.PLACE;
+    }
+
+    if (hasCountryCharacteristics && !hasCityCharacteristics && !hasPlaceCharacteristics) {
+      return LocationType.COUNTRY;
     }
 
     return LocationType.PLACE;
