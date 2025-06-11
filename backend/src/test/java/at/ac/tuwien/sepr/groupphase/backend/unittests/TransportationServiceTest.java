@@ -13,6 +13,9 @@ import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TransportationServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,81 +46,52 @@ public class TransportationServiceTest {
     @InjectMocks
     private TransportationServiceImpl transportationService;
 
-    @Test
-    public void createTransportation_success() {
-        // Given
-        Long tripId = 1L;
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
-            "Vienna, Austria",
-            "Salzburg, Austria",
-            new BigDecimal("45.50"),
-            new BigDecimal("1.45"),
-            GasType.GASOLINE,
+    private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
+        return new TransportationCreateDto(
+            mode, "encodedPolylineData123", 15000, 1800,
+            "Vienna, Austria", "Salzburg, Austria", new BigDecimal("45.50"),
+            new BigDecimal("1.45"), GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0),
             LocalDateTime.of(2025, 6, 10, 11, 30),
-            false,
-            false,
-            false
+            false, false, false);
+    }
+
+    private TransportationDto createSampleTransportationDto(long id, long tripId, TransportationMode mode) {
+        return new TransportationDto(String.valueOf(id), String.valueOf(tripId),
+            mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
+            new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
+            false, false, false);
+    }
+
+    static Stream<Arguments> provideTransportationModes() {
+        return Stream.of(
+            Arguments.of(TransportationMode.DRIVE),
+            Arguments.of(TransportationMode.WALK),
+            Arguments.of(TransportationMode.TRANSIT),
+            Arguments.of(TransportationMode.FLIGHT),
+            Arguments.of(TransportationMode.BICYCLE)
         );
+    }
 
-        Trip trip = new Trip();
+    @ParameterizedTest
+    @MethodSource("provideTransportationModes")
+    public void createTransportation_withValidTransportationMode_returnsCreatedDto(TransportationMode mode) {
+        // Arrange
+        Long tripId = 1L;
+        TransportationCreateDto createDto = createSampleTransportationCreateDto(mode);
+
+        Trip trip = new Trip("Test Trip", LocalDate.of(2025, 6, 10), LocalDate.of(2025, 6, 15));
         trip.setId(tripId);
-        trip.setName("Test Trip");
-        trip.setStartDate(LocalDate.of(2025, 6, 10));
-        trip.setEndDate(LocalDate.of(2025, 6, 15));
 
-        Transportation transportationToCreate = new Transportation();
-        transportationToCreate.setTransportationMode(TransportationMode.DRIVE);
-        transportationToCreate.setEncodedPolyline("encodedPolylineData123");
-        transportationToCreate.setDistanceMeters(15000);
-        transportationToCreate.setDurationSeconds(1800);
-        transportationToCreate.setStartAddress("Vienna, Austria");
-        transportationToCreate.setEndAddress("Salzburg, Austria");
-        transportationToCreate.setEstimatedCost(new BigDecimal("45.50"));
-        transportationToCreate.setFuelPrice(new BigDecimal("1.45"));
-        transportationToCreate.setGasType(GasType.GASOLINE);
-        transportationToCreate.setDepartureTime(LocalDateTime.of(2025, 6, 10, 9, 0));
-        transportationToCreate.setArrivalTime(LocalDateTime.of(2025, 6, 10, 11, 30));
-
+        Transportation transportationToSave = new Transportation();
         Transportation savedTransportation = new Transportation();
         savedTransportation.setId(100L);
         savedTransportation.setTrip(trip);
-        savedTransportation.setTransportationMode(TransportationMode.DRIVE);
-        savedTransportation.setEncodedPolyline("encodedPolylineData123");
-        savedTransportation.setDistanceMeters(15000);
-        savedTransportation.setDurationSeconds(1800);
-        savedTransportation.setStartAddress("Vienna, Austria");
-        savedTransportation.setEndAddress("Salzburg, Austria");
-        savedTransportation.setEstimatedCost(new BigDecimal("45.50"));
-        savedTransportation.setFuelPrice(new BigDecimal("1.45"));
-        savedTransportation.setGasType(GasType.GASOLINE);
-        savedTransportation.setDepartureTime(LocalDateTime.of(2025, 6, 10, 9, 0));
-        savedTransportation.setArrivalTime(LocalDateTime.of(2025, 6, 10, 11, 30));
 
-        TransportationDto expectedDto = new TransportationDto(
-            "100",
-            "1",
-            TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
-            "Vienna, Austria",
-            "Salzburg, Austria",
-            new BigDecimal("45.50"),
-            new BigDecimal("1.45"),
-            GasType.GASOLINE,
-            LocalDateTime.of(2025, 6, 10, 9, 0),
-            LocalDateTime.of(2025, 6, 10, 11, 30),
-            false,
-            false,
-            false
-        );
+        TransportationDto expectedDto = createSampleTransportationDto(100L, tripId, mode);
 
-        when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
+        when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToSave);
         when(tripService.getTripEntityById(tripId)).thenReturn(trip);
         when(transportationRepository.save(any(Transportation.class))).thenReturn(savedTransportation);
         when(transportationMapper.entityToTransportationDto(savedTransportation)).thenReturn(expectedDto);
@@ -126,70 +101,25 @@ public class TransportationServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals("100", result.id());
-        assertEquals("1", result.tripId());
-        assertEquals(TransportationMode.DRIVE, result.transportationMode());
-        assertEquals("encodedPolylineData123", result.encodedPolyline());
-        assertEquals(15000, result.distanceMeters());
-        assertEquals(1800, result.durationSeconds());
-        assertEquals("Vienna, Austria", result.startAddress());
-        assertEquals("Salzburg, Austria", result.endAddress());
-        assertEquals(new BigDecimal("45.50"), result.estimatedCost());
-        assertEquals(new BigDecimal("1.45"), result.fuelPrice());
-        assertEquals(GasType.GASOLINE, result.gasType());
-        assertEquals(LocalDateTime.of(2025, 6, 10, 9, 0), result.departureTime());
-        assertEquals(LocalDateTime.of(2025, 6, 10, 11, 30), result.arrivalTime());
-        assertEquals(false, result.avoidTolls());
-        assertEquals(false, result.avoidHighways());
-        assertEquals(false, result.avoidFerries());
+        assertEquals(expectedDto, result);
     }
 
     @Test
-    public void createTransportation_nullTripId_throwsException() {
+    public void createTransportation_withoutTripId_throwsException() {
         // Given
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
-            "Vienna, Austria",
-            "Salzburg, Austria",
-            new BigDecimal("45.50"),
-            new BigDecimal("1.45"),
-            GasType.GASOLINE,
-            LocalDateTime.of(2025, 6, 10, 9, 0),
-            LocalDateTime.of(2025, 6, 10, 11, 30),
-            false,
-            false,
-            false
-        );
+        TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
         // When & Then
         assertThrows(Exception.class, () -> transportationService.createTransportation(null, createDto));
     }
 
     @Test
-    public void createTransportation_tripNotFound_throwsNotFoundException() {
+    public void createTransportation_whenTripNotFound_throwsNotFoundException() {
         // Given
         Long nonExistentTripId = 999L;
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
-            "Vienna, Austria",
-            "Salzburg, Austria",
-            new BigDecimal("45.50"),
-            new BigDecimal("1.45"),
-            GasType.GASOLINE,
-            LocalDateTime.of(2025, 6, 10, 9, 0),
-            LocalDateTime.of(2025, 6, 10, 11, 30),
-            false,
-            false,
-            false
-        );
-
+        TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
         Transportation transportationToCreate = new Transportation();
+
         when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
         when(tripService.getTripEntityById(nonExistentTripId)).thenThrow(new NotFoundException("Trip not found"));
 
@@ -198,30 +128,15 @@ public class TransportationServiceTest {
     }
 
     @Test
-    public void createTransportation_repositorySaveFails_throwsRuntimeException() {
+    public void createTransportation_whenRepositorySaveFails_throwsRuntimeException() {
         // Given
         Long tripId = 1L;
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
-            "Vienna, Austria",
-            "Salzburg, Austria",
-            new BigDecimal("45.50"),
-            new BigDecimal("1.45"),
-            GasType.GASOLINE,
-            LocalDateTime.of(2025, 6, 10, 9, 0),
-            LocalDateTime.of(2025, 6, 10, 11, 30),
-            false,
-            false,
-            false
-        );
+        TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
         Trip trip = new Trip();
         trip.setId(tripId);
-
         Transportation transportationToCreate = new Transportation();
+
         when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
         when(tripService.getTripEntityById(tripId)).thenReturn(trip);
         when(transportationRepository.save(any(Transportation.class))).thenThrow(new RuntimeException("Database error"));
@@ -230,131 +145,5 @@ public class TransportationServiceTest {
         RuntimeException exception = assertThrows(RuntimeException.class,
             () -> transportationService.createTransportation(tripId, createDto));
         assertEquals("Failed to create transportation", exception.getMessage());
-    }
-
-    @Test
-    public void createTransportation_withMinimalData_success() {
-        // Given
-        Long tripId = 1L;
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.WALK,
-            "minimalPolyline",
-            1000,
-            600,
-            "Start Point",
-            "End Point",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-        );
-
-        Trip trip = new Trip();
-        trip.setId(tripId);
-
-        Transportation transportationToCreate = new Transportation();
-        Transportation savedTransportation = new Transportation();
-        savedTransportation.setId(200L);
-        savedTransportation.setTrip(trip);
-
-        TransportationDto expectedDto = new TransportationDto(
-            "200",
-            "1",
-            TransportationMode.WALK,
-            "minimalPolyline",
-            1000,
-            600,
-            "Start Point",
-            "End Point",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
-        );
-
-        when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
-        when(tripService.getTripEntityById(tripId)).thenReturn(trip);
-        when(transportationRepository.save(any(Transportation.class))).thenReturn(savedTransportation);
-        when(transportationMapper.entityToTransportationDto(savedTransportation)).thenReturn(expectedDto);
-
-        // When
-        TransportationDto result = transportationService.createTransportation(tripId, createDto);
-
-        // Then
-        assertNotNull(result);
-        assertEquals("200", result.id());
-        assertEquals(TransportationMode.WALK, result.transportationMode());
-        assertEquals("minimalPolyline", result.encodedPolyline());
-    }
-
-    @Test
-    public void createTransportation_withTRANSIT_success() {
-        // Given
-        Long tripId = 1L;
-        TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.TRANSIT,
-            "publicTransportPolyline",
-            25000,
-            3600,
-            "Central Station",
-            "Airport Terminal",
-            new BigDecimal("12.80"),
-            null,
-            null,
-            LocalDateTime.of(2025, 6, 10, 14, 15),
-            LocalDateTime.of(2025, 6, 10, 15, 15),
-            null,
-            null,
-            null
-        );
-
-        Trip trip = new Trip();
-        trip.setId(tripId);
-
-        Transportation transportationToCreate = new Transportation();
-        Transportation savedTransportation = new Transportation();
-        savedTransportation.setId(300L);
-        savedTransportation.setTrip(trip);
-
-        TransportationDto expectedDto = new TransportationDto(
-            "300",
-            "1",
-            TransportationMode.TRANSIT,
-            "publicTransportPolyline",
-            25000,
-            3600,
-            "Central Station",
-            "Airport Terminal",
-            new BigDecimal("12.80"),
-            null,
-            null,
-            LocalDateTime.of(2025, 6, 10, 14, 15),
-            LocalDateTime.of(2025, 6, 10, 15, 15),
-            null,
-            null,
-            null
-        );
-
-        when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
-        when(tripService.getTripEntityById(tripId)).thenReturn(trip);
-        when(transportationRepository.save(any(Transportation.class))).thenReturn(savedTransportation);
-        when(transportationMapper.entityToTransportationDto(savedTransportation)).thenReturn(expectedDto);
-
-        // When
-        TransportationDto result = transportationService.createTransportation(tripId, createDto);
-
-        // Then
-        assertNotNull(result);
-        assertEquals("300", result.id());
-        assertEquals(TransportationMode.TRANSIT, result.transportationMode());
-        assertEquals(new BigDecimal("12.80"), result.estimatedCost());
     }
 }
