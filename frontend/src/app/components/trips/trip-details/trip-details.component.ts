@@ -27,6 +27,9 @@ import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import {
+  TransportationDisplayComponent
+} from './transportations/transportation-display/transportation-display.component';
 
 @Component({
   selector: 'app-trip-details',
@@ -39,6 +42,7 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
     NotePreviewComponent,
     MapsComponent,
     NgForOf,
+    TransportationDisplayComponent,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
