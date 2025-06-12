@@ -25,9 +25,11 @@
     <div class="label">Participants:</div>
     <div class="participant-section">
       <div *ngFor="let user of participants" class="user-box">
-        <em>{{ user.name }} </em> - <span class="mail"> {{ user.email }} </span>
-        <span *ngIf="trip.isOwner"
-          >-
+        <span class="limited-length">
+          <em>{{ user.name }} </em> - <span class="mail"> {{ user.email }} </span>
+        </span>
+        <span class="delete" *ngIf="trip.isOwner">
+          -
           <button (click)="deleteParticipant(user.id)">
             <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
               >delete</mat-icon
