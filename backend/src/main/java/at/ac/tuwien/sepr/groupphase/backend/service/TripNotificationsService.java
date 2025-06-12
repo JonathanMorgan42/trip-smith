@@ -1,12 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotification;
 
 public interface TripNotificationsService {
-    SseEmitter subscribeToTrip(Long tripId);
-
-    void sendUpdate(Long tripId);
-
-    void removeTrip(Long tripId);
+    void sendNotification(Long tripId, TripNotification notification);
 }
