@@ -10,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
@@ -196,10 +197,10 @@ public class TripServiceImpl implements TripService {
 
     @Transactional
     @Override
-    public Long processInviteToken(String inviteToken) throws NotFoundException {
+    public Long processInviteToken(String inviteToken) throws InvalidInviteTokenException {
         Optional<Trip> trip = tripRepository.findByToken(inviteToken);
         if (trip.isEmpty() || trip.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
-            throw new NotFoundException("Could not find trip with this invite token");
+            throw new InvalidInviteTokenException("There is no trip (currently) associated with this token");
         }
         Trip resultingTrip = trip.get();
         User currentUser = userService.getCurrentUser();
