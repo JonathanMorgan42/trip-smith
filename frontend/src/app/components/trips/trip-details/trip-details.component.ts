@@ -68,6 +68,7 @@ export class TripDetailsComponent implements OnInit {
   tripNotePreview = '';
   locations: LocationDto[];
   tripId: number;
+  shouldRecenter: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -83,7 +84,7 @@ export class TripDetailsComponent implements OnInit {
   ngOnInit() {
     this.tripId = this.route.snapshot.params['id'];
     this.fetchTrips();
-    this.loadTripLocations();
+    this.loadTripLocations(true);
     this.trips.receiveNote(this.tripId).subscribe({
       next: value => {
         this.tripNoteExists = value.content !== null;
@@ -107,11 +108,13 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
-  loadTripLocations() {
+  loadTripLocations(shouldRecenter: boolean) {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
         this.locations = locations;
+        this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
+        setTimeout(() => (this.shouldRecenter = true), 1000);
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -154,7 +157,7 @@ export class TripDetailsComponent implements OnInit {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.loadTripLocations();
+          this.loadTripLocations(true);
         },
         error: error => {
           this.errorHandler.handleError('Creating location failed', error);

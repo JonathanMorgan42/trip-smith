@@ -66,6 +66,9 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   trip: TripDto;
 
+  @Input()
+  private shouldRecenter = true;
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -128,7 +131,7 @@ export class MapsComponent implements OnInit, OnChanges {
     if (changes['placeLocations'] && this.isMapReady) {
       console.log('Place locations changed, updating markers');
       this.initDone.then(() => {
-        this.processAndDisplayMarkers();
+        this.processAndDisplayMarkers(this.shouldRecenter);
       });
     }
   }
@@ -147,7 +150,7 @@ export class MapsComponent implements OnInit, OnChanges {
     // Process any existing markers
     if (this.placeLocations.length > 0) {
       await this.initDone;
-      this.processAndDisplayMarkers();
+      this.processAndDisplayMarkers(this.shouldRecenter);
     }
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -516,7 +519,7 @@ export class MapsComponent implements OnInit, OnChanges {
     this.markers = [];
   }
 
-  private processAndDisplayMarkers() {
+  private processAndDisplayMarkers(shouldAdjustView: boolean) {
     this.clearPreviousMarkers();
 
     const { markers, bounds } = this.createMarkers(this.placeLocations);
@@ -524,7 +527,9 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      this.adjustMapView(this.placeLocations, bounds);
+      if (shouldAdjustView) {
+        this.adjustMapView(this.placeLocations, bounds);
+      }
     }
   }
 
