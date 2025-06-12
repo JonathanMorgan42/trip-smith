@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -118,7 +119,7 @@ public interface TripService {
      *
      * @param inviteToken token of the trip to associate the user with
      * @return the id of the trip, if the user is part of the trip associated with the token after this method
-     * @throws NotFoundException if there is no trip found to which this token belongs (or the token is expired)
+     * @throws InvalidInviteTokenException if the processing of the token does not lead to an associated trip
      */
-    Long processInviteToken(String inviteToken) throws NotFoundException;
+    Long processInviteToken(String inviteToken) throws InvalidInviteTokenException;
 }

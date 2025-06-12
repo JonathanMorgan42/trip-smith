@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
@@ -136,12 +137,8 @@ public class TripEndpoint {
     @PostMapping("invite/{inviteToken}")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
-    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws ResponseStatusException {
+    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws InvalidInviteTokenException {
         LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
-        try {
-            return tripService.processInviteToken(inviteToken);
-        } catch (NotFoundException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
+        return tripService.processInviteToken(inviteToken);
     }
 }
