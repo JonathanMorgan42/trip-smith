@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
@@ -190,7 +191,7 @@ public class TripInviteServiceTest {
 
         Mockito.when(tripRepository.findByToken(token)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> tripService.processInviteToken(token));
+        assertThrows(InvalidInviteTokenException.class, () -> tripService.processInviteToken(token));
     }
 
     @Test
@@ -252,6 +253,6 @@ public class TripInviteServiceTest {
 
         Mockito.when(tripRepository.findByToken(token)).thenReturn(Optional.of(trip));
 
-        assertThrows(NotFoundException.class, () -> tripService.processInviteToken(token));
+        assertThrows(InvalidInviteTokenException.class, () -> tripService.processInviteToken(token));
     }
 }

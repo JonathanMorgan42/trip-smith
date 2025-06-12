@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -138,5 +139,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleGenericException(Exception ex, WebRequest request) {
         LOGGER.error("An unexpected error occurred: {} {}", ex, ex.getMessage());
         return handleExceptionInternal(ex, createBodyForError("Internal Server Error", "An unexpected error occurred on the server."), new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    @ExceptionHandler(value = {InvalidInviteTokenException.class})
+    protected ResponseEntity<Object> handleInvalidInviteTokenException(InvalidInviteTokenException ex, WebRequest request) {
+        LOGGER.warn("Processing of invite token failed: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+        return handleExceptionInternal(ex, createBodyForError("Processing of invite token failed", ex.getMessage()), headers, HttpStatus.BAD_REQUEST, request);
     }
 }

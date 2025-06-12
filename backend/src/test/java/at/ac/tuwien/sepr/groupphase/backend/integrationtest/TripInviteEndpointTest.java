@@ -138,14 +138,14 @@ public class TripInviteEndpointTest {
     @WithMockUser(roles = "USER", username = "test3@test.test")
     public void processInviteToken_tokenIsExpired_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd0804g"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test3@test.test")
     public void processInviteToken_tokenDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd080ee"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isBadRequest());
     }
 
     @Test
