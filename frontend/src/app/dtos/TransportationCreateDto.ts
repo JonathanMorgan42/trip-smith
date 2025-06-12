@@ -4,9 +4,6 @@ import { GasType } from './GasType';
 
 export interface TransportationCreateDto {
   transportationMode: TransportationMode;
-  encodedPolyline: string;
-  distanceMeters: number;
-  durationSeconds: number;
   startAddress: string;
   endAddress: string;
   estimatedCost?: number;
