@@ -24,8 +24,6 @@ import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
-
 @ExtendWith(MockitoExtension.class)
 public class LocationNoteServiceTest {
 

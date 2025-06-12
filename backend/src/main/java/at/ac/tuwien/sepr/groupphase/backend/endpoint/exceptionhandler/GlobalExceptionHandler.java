@@ -77,13 +77,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             .stream()
             .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage())));
 
-        return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers,
+            HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
 
     @ExceptionHandler(value = {ConflictException.class})
     protected ResponseEntity<Object> handleConflict(ConflictException ex, WebRequest request) {
         LOGGER.warn("Conflict: {}", ex.getConflicts());
-        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", "Conflicts occurred while processing request", ex.getConflicts()), new HttpHeaders(), HttpStatus.CONFLICT, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", "Conflicts occurred while processing request", ex.getConflicts()),
+            new HttpHeaders(), HttpStatus.CONFLICT, request);
     }
 
     @ExceptionHandler(value = {BadCredentialsException.class})
@@ -116,7 +118,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ConstraintViolation::getMessage
             ));
 
-        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", "Validation errors occurred while processing request", map), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", "Validation errors occurred while processing request", map), headers,
+            HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
 
     @ExceptionHandler(value = {ValidationException.class})
@@ -128,7 +131,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status,
+                                                                          WebRequest request) {
         LOGGER.warn("File upload exceeded max size: {}", ex.getMessage());
         HttpHeaders newHeaders = new HttpHeaders(headers);
         newHeaders.set("Access-Control-Allow-Origin", clientOrigin);
@@ -138,7 +142,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {Exception.class})
     protected ResponseEntity<Object> handleGenericException(Exception ex, WebRequest request) {
         LOGGER.error("An unexpected error occurred: {} {}", ex, ex.getMessage());
-        return handleExceptionInternal(ex, createBodyForError("Internal Server Error", "An unexpected error occurred on the server."), new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        return handleExceptionInternal(ex, createBodyForError("Internal Server Error", "An unexpected error occurred on the server."), new HttpHeaders(),
+            HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 
     @ExceptionHandler(value = {InvalidInviteTokenException.class})

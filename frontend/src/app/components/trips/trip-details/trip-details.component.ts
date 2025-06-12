@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
+  OnDestroy,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -28,6 +29,8 @@ import { DeleteConfirmationModalComponent } from '../../delete-confirmation-moda
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { UserManagementComponent } from '../invite/user-management/user-management.component';
+import { WebSocketService } from '../../../services/websockets.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-trip-details',
@@ -46,11 +49,12 @@ import { UserManagementComponent } from '../invite/user-management/user-manageme
   styleUrl: './trip-details.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TripDetailsComponent implements OnInit {
+export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
+  subscription?: Subscription;
 
   readonly dialog = inject(MatDialog);
 
@@ -78,12 +82,24 @@ export class TripDetailsComponent implements OnInit {
     private modalService: NgbModal,
     private documentsService: DocumentsService,
     private errorHandler: HttpErrorHandler,
+    private readonly websocketService: WebSocketService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+    this.websocketService.disconnect();
+  }
 
   ngOnInit() {
     this.tripId = this.route.snapshot.params['id'];
     this.fetchTrips();
     this.loadTripLocations();
+    this.subscription = this.websocketService
+      .subscribe(`/topic/trip.${this.tripId}`)
+      .subscribe(message => {
+        console.log('Received trip update:', message);
+      });
+
     this.trips.receiveNote(this.tripId).subscribe({
       next: value => {
         this.tripNoteExists = value.content !== null;
