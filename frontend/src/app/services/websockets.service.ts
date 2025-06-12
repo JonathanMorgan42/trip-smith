@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 import { UserService } from './user.service';
-import { CsrfService } from './csrf.service';
 
 @Injectable({
   providedIn: 'root',
@@ -13,36 +12,30 @@ export class WebSocketService {
 
   private readonly WS_URL = 'ws://localhost:8080/ws'; // use ws:// instead of http://
 
-  constructor(
-    private readonly userService: UserService,
-    private readonly csrfService: CsrfService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   connect(): void {
-    this.csrfService.getCsrfToken().subscribe(resp => {
-      if (this.stompClient && this.stompClient.connected) return;
+    if (this.stompClient && this.stompClient.connected) return;
 
-      this.stompClient = new Client({
-        brokerURL: this.WS_URL,
-        reconnectDelay: 5000,
-        connectHeaders: {
-          Authorization: 'Bearer ' + this.userService.getToken(),
-          [resp?.headerName]: resp?.token ?? '',
-        },
-        onConnect: () => {
-          console.log('WebSocket connected');
-          this.messageSubjects.forEach((_, topic) => this.subscribeToTopic(topic));
-        },
-        onStompError: frame => {
-          console.error('STOMP error', frame);
-        },
-        onWebSocketError: event => {
-          console.error('WebSocket error', event);
-        },
-      });
-
-      this.stompClient.activate();
+    this.stompClient = new Client({
+      brokerURL: this.WS_URL,
+      reconnectDelay: 5000,
+      connectHeaders: {
+        Authorization: 'Bearer ' + this.userService.getToken(),
+      },
+      onConnect: () => {
+        console.log('WebSocket connected');
+        this.messageSubjects.forEach((_, topic) => this.subscribeToTopic(topic));
+      },
+      onStompError: frame => {
+        console.error('STOMP error', frame);
+      },
+      onWebSocketError: event => {
+        console.error('WebSocket error', event);
+      },
     });
+
+    this.stompClient.activate();
   }
 
   disconnect(): void {

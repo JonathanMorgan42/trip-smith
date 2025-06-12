@@ -25,9 +25,8 @@ public class SocketSecurityConfig {
 
     @Bean
     public ChannelInterceptor csrfChannelInterceptor() {
-        //disabling csrf
+        //disabling csrf check
         return new ChannelInterceptor() {
-
         };
     }
 }
