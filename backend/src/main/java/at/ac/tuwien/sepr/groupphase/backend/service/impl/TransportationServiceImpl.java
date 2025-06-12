@@ -33,6 +33,10 @@ public class TransportationServiceImpl implements TransportationService {
         Transportation transportationToCreate = transportationMapper.transportationCreateDtoToEntity(transportationCreateDto);
         Trip trip = tripService.getTripEntityById(tripId);
         transportationToCreate.setTrip(trip);
+        //TODO temporary that frontend works, google routes api logic has to be implemented here
+        transportationToCreate.setEncodedPolyline("test");
+        transportationToCreate.setDurationSeconds(12);
+        transportationToCreate.setDistanceMeters(12);
 
         try {
             Transportation saved = transportationRepository.save(transportationToCreate);
