@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -122,4 +123,14 @@ public interface TripService {
      * @throws InvalidInviteTokenException if the processing of the token does not lead to an associated trip
      */
     Long processInviteToken(String inviteToken) throws InvalidInviteTokenException;
+
+    /**
+     * Returns the participants of the trip with the given id as UserInfoDtos.
+     *
+     * @param id ID of the trip for which the participants should be retrieved
+     * @return List of UserInfoDtos of the participants
+     * @throws NotFoundException if the trip with the given id does not exist
+     * @throws AccessDeniedException if the user has no general access to the trip
+     */
+    List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException;
 }

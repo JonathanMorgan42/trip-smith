@@ -59,7 +59,8 @@ export class TripDetailsComponent implements OnInit {
     name: '',
     startDate: new Date(),
     endDate: new Date(),
-    ownerName: null,
+    owner: { name: null, id: -1, email: null },
+    isOwner: false,
   };
 
   openTripNote = false;
@@ -109,13 +110,8 @@ export class TripDetailsComponent implements OnInit {
   loadTripLocations() {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
-        try {
-          this.locations = locations;
-          this.placeLocations = this.extractPlaceLocations(locations);
-        } catch (error) {
-          console.error('Error creating markers:', error);
-          this.toastr.error('Failed to display locations on map');
-        }
+        this.locations = locations;
+        this.placeLocations = this.extractPlaceLocations(locations);
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -305,7 +301,7 @@ export class TripDetailsComponent implements OnInit {
   openUserManagementPopup() {
     this.dialog.open(UserManagementComponent, {
       width: '800px',
-      height: '300px',
+      height: '400px',
       data: {
         trip: this.trip,
       },
