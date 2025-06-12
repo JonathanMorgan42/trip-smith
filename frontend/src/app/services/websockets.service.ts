@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 import { UserService } from './user.service';
+import { Globals } from '../global/globals';
 
 @Injectable({
   providedIn: 'root',
@@ -10,9 +11,12 @@ export class WebSocketService {
   private stompClient: Client | null = null;
   private messageSubjects: Map<string, Subject<any>> = new Map();
 
-  private readonly WS_URL = 'ws://localhost:8080/ws'; // use ws:// instead of http://
+  private readonly WS_URL = `ws://${this.global.hostUri}/ws`;
 
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly global: Globals,
+  ) {}
 
   connect(): void {
     if (this.stompClient && this.stompClient.connected) return;

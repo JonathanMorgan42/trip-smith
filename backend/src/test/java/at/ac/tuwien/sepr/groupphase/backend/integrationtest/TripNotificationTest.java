@@ -76,7 +76,6 @@ class TripNotificationTest {
 
     @AfterEach
     void tearDown() {
-        System.out.println("teardown");
         if (stompClient != null) {
             stompClient.stop();
         }

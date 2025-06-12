@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 })
 export class Globals {
   readonly backendUri: string = this.findBackendUrl();
-  readonly hostUri: string = this.findHostUrl();
+  readonly hostUri: string = this.findHostUri();
 
   private findBackendUrl(): string {
     if (window.location.port === '4200') {
@@ -19,13 +19,13 @@ export class Globals {
     }
   }
 
-  private findHostUrl(): string {
+  private findHostUri(): string {
     if (window.location.port === '4200') {
       // local `ng serve`, backend at localhost:8080
-      return 'http://localhost:8080';
+      return 'localhost:8080';
     } else {
       // assume deployed somewhere and backend is available at same host/port as frontend
-      return window.location.protocol + '//' + window.location.host + window.location.pathname;
+      return window.location.host + window.location.pathname;
     }
   }
 }
