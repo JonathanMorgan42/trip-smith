@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -82,7 +85,7 @@ public class TripEndpointTest {
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
         assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
         assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
-        assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
+        assertTrue(responseBody.contains("\"name\":\"test1\""));
     }
 
     @Test
@@ -97,7 +100,7 @@ public class TripEndpointTest {
         assertTrue(responseBody.contains("\"name\":\"trip1\""));
         assertTrue(responseBody.contains("\"startDate\":\"2220-02-02\""));
         assertTrue(responseBody.contains("\"endDate\":\"2230-03-03\""));
-        assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
+        assertTrue(responseBody.contains("\"name\":\"test1\""));
     }
 
     @Test
@@ -128,10 +131,10 @@ public class TripEndpointTest {
 
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"name\":\"afterTest\""));
-        assertTrue(responseBody.contains("\"ownerName\":\"test1\""));
         assertTrue(responseBody.contains("\"startDate\":\"2200-01-01\""));
         assertTrue(responseBody.contains("\"endDate\":\"2300-12-31\""));
         assertTrue(responseBody.contains("\"id\":-1"));
+        assertTrue(responseBody.contains("\"name\":\"test1\""));
     }
 
     @Test
@@ -165,5 +168,16 @@ public class TripEndpointTest {
                 .content(objectMapper.writeValueAsString(tripUpdateDto)))
             .andExpect(status().isUnprocessableEntity())
             .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void getParticipantsOfTrip_asOwner_success() throws Exception {
+        String response = mockMvc.perform(get("/api/v1/trips/-2/participants"))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<UserInfoDto> users = objectMapper.readValue(response, new TypeReference<>() {});
+        assertTrue(users.contains(new UserInfoDto(-2L, "test2", "test2@test.test")));
     }
 }

@@ -89,13 +89,6 @@ public class TripInviteEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void getInviteToken_userIsNotOwner_returnsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/-2/token"))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER", username = "test2@test.test")
     public void getInviteToken_userIsParticipant_returnsForbidden() throws Exception {
         mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());

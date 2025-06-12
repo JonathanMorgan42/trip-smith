@@ -1,17 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
@@ -47,12 +48,14 @@ public class TripServiceImpl implements TripService {
     private final UserService userService;
     private final TripMapper tripMapper;
     private final LocationService locationService;
+    private final UserMapper userMapper;
 
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper, @Lazy LocationService locationService) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper, @Lazy LocationService locationService, UserMapper userMapper) {
         this.tripRepository = tripRepository;
         this.userService = userService;
         this.tripMapper = tripMapper;
         this.locationService = locationService;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -62,18 +65,19 @@ public class TripServiceImpl implements TripService {
         Trip tripToCreate = tripMapper.tripCreateDtoToEntity(createDto);
         tripToCreate.setOwner(currentUser);
 
-        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate));
+        return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate), isOwner(tripToCreate));
     }
 
     @Override
     public TripDetailDto getTripById(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting trip with id {}", id);
-        return tripMapper.entityToTripDetailDto(getTripEntityById(id));
+        Trip trip = getTripEntityById(id);
+        return tripMapper.entityToTripDetailDto(trip, isOwner(trip));
     }
 
 
     @Override
-    public Trip getTripEntityById(@NotNull Long id) throws NotFoundException {
+    public Trip getTripEntityById(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         Trip t = tripRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find trip with id " + id));
         checkGeneralAccess(t);
         return t;
@@ -88,7 +92,8 @@ public class TripServiceImpl implements TripService {
         checkUpdateDateConflicts(newTrip);
         newTrip.setOwner(tripToUpdate.getOwner());
         newTrip.setNote(tripToUpdate.getNote());
-        return tripMapper.entityToTripDetailDto(tripRepository.save(newTrip));
+        Trip result = tripRepository.save(newTrip);
+        return tripMapper.entityToTripDetailDto(result, isOwner(result));
     }
 
     @Transactional
@@ -100,7 +105,7 @@ public class TripServiceImpl implements TripService {
         trips.addAll(tripRepository.findByOwner(currentUser));
         trips.addAll(currentUser.getParticipatedTrips());
         return trips.stream()
-            .map(tripMapper::entityToTripDetailDto)
+            .map(trip -> tripMapper.entityToTripDetailDto(trip, isOwner(trip)))
             .collect(Collectors.toList());
     }
 
@@ -134,7 +139,7 @@ public class TripServiceImpl implements TripService {
     private void checkGeneralAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has general access to trip {}", trip.getId());
         Long userId = userService.getCurrentUser().getId();
-        if (!userId.equals(trip.getOwner().getId())
+        if (!isOwner(trip)
             && trip.getParticipants().stream().noneMatch(user -> user.getId().equals(userId))) {
             throw new AccessDeniedException("You do not have permission to access this trip");
         }
@@ -142,9 +147,13 @@ public class TripServiceImpl implements TripService {
 
     private void checkPrivilegedAccess(Trip trip) throws AccessDeniedException {
         LOGGER.trace("Checking if current user has privileged access to trip {}", trip.getId());
-        if (!userService.getCurrentUser().getId().equals(trip.getOwner().getId())) {
+        if (!isOwner(trip)) {
             throw new AccessDeniedException("You do not have permission to access this action for this trip");
         }
+    }
+
+    private boolean isOwner(Trip trip) {
+        return userService.getCurrentUser().getId().equals(trip.getOwner().getId());
     }
 
     private void checkUpdateDateConflicts(Trip trip) {
@@ -177,7 +186,7 @@ public class TripServiceImpl implements TripService {
     @Override
     public TripInviteTokenDto getInviteToken(Long id) throws NotFoundException, AccessDeniedException {
         Trip trip = getTripEntityById(id);
-        checkPrivilegedAccess(trip);
+        checkGeneralAccess(trip);
         TripInviteTokenDto tokenDto = tripMapper.toInviteTokenDtoFromTrip(trip);
         if (tokenDto.token() == null || tokenDto.validUntil().isBefore(LocalDateTime.now())) {
             throw new NotFoundException("Could not find valid invite token for this trip");
@@ -204,5 +213,11 @@ public class TripServiceImpl implements TripService {
         }
 
         return resultingTrip.getId();
+    }
+
+    @Override
+    public List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        Trip trip = getTripEntityById(id);
+        return trip.getParticipants().stream().map(userMapper::entityToUserInfoDto).toList();
     }
 }

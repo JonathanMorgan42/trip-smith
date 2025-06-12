@@ -59,7 +59,8 @@ export class TripDetailsComponent implements OnInit {
     name: '',
     startDate: new Date(),
     endDate: new Date(),
-    ownerName: null,
+    owner: { name: null, id: -1, email: null },
+    isOwner: false,
   };
 
   openTripNote = false;
@@ -300,7 +301,7 @@ export class TripDetailsComponent implements OnInit {
   openUserManagementPopup() {
     this.dialog.open(UserManagementComponent, {
       width: '800px',
-      height: '300px',
+      height: '400px',
       data: {
         trip: this.trip,
       },

@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -38,6 +39,8 @@ public class TripInviteServiceTest {
     UserService userService;
     @Mock
     LocationService locationService;
+    @Mock
+    UserMapper userMapper;
 
     private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
 
@@ -47,7 +50,7 @@ public class TripInviteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper);
     }
 
     @Test
@@ -117,24 +120,6 @@ public class TripInviteServiceTest {
         assertNotNull(result.validUntil());
         assertEquals(result.token(), trip.getToken());
         assertDoesNotThrow(() -> UUID.fromString(result.token()));
-    }
-
-    @Test
-    public void getTripInviteToken_userIsNotOwner_returnsAccessDenied() {
-        Long tripId = 1L;
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-        User user2 = new User("test", "test2@test.test", "pw");
-        user2.setId(2L);
-        Trip trip = new Trip();
-        trip.getParticipants().add(user2);
-        trip.setId(tripId);
-        trip.setOwner(user);
-
-        Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
-        Mockito.when(userService.getCurrentUser()).thenReturn(user2);
-
-        assertThrows(AccessDeniedException.class, () -> tripService.getInviteToken(tripId));
     }
 
     @Test
