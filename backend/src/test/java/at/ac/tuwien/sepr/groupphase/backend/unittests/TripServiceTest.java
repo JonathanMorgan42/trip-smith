@@ -288,50 +288,23 @@ public class TripServiceTest {
 
     @Test
     public void getParticipantsOfTrip_asOwnerOfTrip_success() {
-        Long id = 1L;
-        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
-        User user = new User("test", "test", "test");
-        User user1 = new User("user1", "user1@test.at", "test");
-        User user2 = new User("user2", "user2@test.at", "test");
-        User user3 = new User("user3", "user3@test.at", "test");
-        Set<User> participants = Set.of(user1, user2, user3);
-        user.setId(1L);
-        user1.setId(2L);
-        user2.setId(3L);
-        user3.setId(4L);
-        trip.setOwner(user);
-        trip.setParticipants(participants);
+        Trip trip = setupTripWithUsersForParticipantTests();
+        Set<User> participants = trip.getParticipants();
 
-        Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        List<UserInfoDto> result = tripService.getTripParticipants(id);
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user1)));
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user2)));
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user3)));
+        Mockito.when(userService.getCurrentUser()).thenReturn(trip.getOwner());
+        Mockito.when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        List<UserInfoDto> result = tripService.getTripParticipants(trip.getId());
+        participants.forEach(participant -> assertTrue(result.contains(userMapper.entityToUserInfoDto(participant))));
     }
 
     @Test
     public void getParticipantsOfTrip_asParticipantOfTrip_success() {
-        Long id = 1L;
-        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
-        User user = new User("test", "test", "test");
-        User user1 = new User("user1", "user1@test.at", "test");
-        User user2 = new User("user2", "user2@test.at", "test");
-        User user3 = new User("user3", "user3@test.at", "test");
-        Set<User> participants = Set.of(user1, user2, user3);
-        user.setId(1L);
-        user1.setId(2L);
-        user2.setId(3L);
-        user3.setId(4L);
-        trip.setOwner(user);
-        trip.setParticipants(participants);
-
-        Mockito.when(userService.getCurrentUser()).thenReturn(user1);
-        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        List<UserInfoDto> result = tripService.getTripParticipants(id);
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user1)));
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user2)));
-        assertTrue(result.contains(userMapper.entityToUserInfoDto(user3)));
+        Trip trip = setupTripWithUsersForParticipantTests();
+        Set<User> participants = trip.getParticipants();
+        Mockito.when(userService.getCurrentUser()).thenReturn(participants.stream().findFirst().get());
+        Mockito.when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        List<UserInfoDto> result = tripService.getTripParticipants(trip.getId());
+        participants.forEach(participant -> assertTrue(result.contains(userMapper.entityToUserInfoDto(participant))));
     }
 
     @Test
@@ -343,25 +316,30 @@ public class TripServiceTest {
 
     @Test
     public void getParticipantsOfTrip_userNotInTrip_throwsAccessDeniedException() {
-        Long id = 1L;
+        Trip trip = setupTripWithUsersForParticipantTests();
+        User user = new User("user4", "user4@test.at", "test");
+        user.setId(5L);
+
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+        Mockito.when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        assertThrows(AccessDeniedException.class, () -> tripService.getTripParticipants(trip.getId()));
+    }
+
+    private static Trip setupTripWithUsersForParticipantTests() {
         Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
         User user = new User("test", "test", "test");
         User user1 = new User("user1", "user1@test.at", "test");
         User user2 = new User("user2", "user2@test.at", "test");
         User user3 = new User("user3", "user3@test.at", "test");
-        User user4 = new User("user4", "user4@test.at", "test");
         Set<User> participants = Set.of(user1, user2, user3);
         user.setId(1L);
         user1.setId(2L);
         user2.setId(3L);
         user3.setId(4L);
-        user4.setId(5L);
         trip.setOwner(user);
         trip.setParticipants(participants);
-
-        Mockito.when(userService.getCurrentUser()).thenReturn(user4);
-        Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
-        assertThrows(AccessDeniedException.class, () -> tripService.getTripParticipants(id));
+        trip.setId(1L);
+        return trip;
     }
 
     @Test
