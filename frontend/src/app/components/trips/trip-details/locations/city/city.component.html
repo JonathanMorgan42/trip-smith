@@ -66,6 +66,7 @@
       [place]="place"
       [trip]="trip"
       (placeUpdated)="onPlaceUpdated()"
+      (centerLocation)="onCenterLocation($event)"
     ></app-place>
 
     <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">

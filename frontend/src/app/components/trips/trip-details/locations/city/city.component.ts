@@ -41,6 +41,7 @@ export class CityComponent implements OnInit {
   error: string | null = null;
 
   @Output() cityUpdated = new EventEmitter<any>();
+  @Output() centerLocations = new EventEmitter<LocationDto[]>();
 
   expanded: boolean = true;
   readonly dialog = inject(MatDialog);
@@ -206,4 +207,8 @@ export class CityComponent implements OnInit {
       }
     });
   };
+
+  onCenterLocation(location: LocationDto) {
+    this.centerLocations.emit([location]);
+  }
 }
