@@ -49,7 +49,8 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException, AccessDeniedException, NotFoundException {
+    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Saving document {} for trip {} and location {}", document.getOriginalFilename(), tripId, locationId);
         validateDocument(document);
@@ -64,7 +65,8 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException {
+    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
         return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId).toURI().toURL());
@@ -78,7 +80,8 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException {
+    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {} and location {}", filename, tripId, locationId);
         documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
