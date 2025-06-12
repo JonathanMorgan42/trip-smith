@@ -31,7 +31,6 @@
     "@googlemaps/markerclusterer": "^2.5.3",
     "@ng-bootstrap/ng-bootstrap": "18.0.0",
     "@popperjs/core": "2.11.8",
-    "@stomp/ng2-stompjs": "^8.0.0",
     "@stomp/stompjs": "^7.1.1",
     "@types/file-saver": "^2.0.7",
     "bootstrap": "5.3.5",
