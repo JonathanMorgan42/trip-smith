@@ -39,9 +39,6 @@ public class TripTransportationEndpointTest {
     public void createTransportation_success() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -72,9 +69,6 @@ public class TripTransportationEndpointTest {
     public void createTransportation_walk_success() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.WALK,
-            "walkingPolyline",
-            2000,
-            1200,
             "Hotel",
             "Museum",
             null,
@@ -95,7 +89,6 @@ public class TripTransportationEndpointTest {
 
         String responseBody = mvcResult.getResponse().getContentAsString();
         assertTrue(responseBody.contains("\"transportationMode\":\"WALK\""));
-        assertTrue(responseBody.contains("\"distanceMeters\":2000"));
     }
 
     @Test
@@ -103,9 +96,6 @@ public class TripTransportationEndpointTest {
     public void createTransportation_nullTransportationMode_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             null, // Invalid: null transportation mode
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -129,10 +119,7 @@ public class TripTransportationEndpointTest {
     public void createTransportation_emptyEncodedPolyline_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "", // Invalid: empty encoded polyline
-            15000,
-            1800,
-            "Vienna, Austria",
+            "",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
             new BigDecimal("1.45"),
@@ -155,11 +142,8 @@ public class TripTransportationEndpointTest {
     public void createTransportation_negativeDistance_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            -1000, // Invalid: negative distance
-            1800,
             "Vienna, Austria",
-            "Salzburg, Austria",
+            "",
             new BigDecimal("45.50"),
             new BigDecimal("1.45"),
             GasType.GASOLINE,
@@ -181,9 +165,6 @@ public class TripTransportationEndpointTest {
     public void createTransportation_invalidDateTimeRange_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -207,9 +188,6 @@ public class TripTransportationEndpointTest {
     public void createTransportation_tripNotFound_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
