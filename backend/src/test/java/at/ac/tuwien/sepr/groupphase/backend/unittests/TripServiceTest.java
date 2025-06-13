@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -11,8 +14,14 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotification;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationTarget;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationType;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.LocationBuilders;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TripBuilders;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Assertions;
@@ -20,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -43,36 +53,51 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class TripServiceTest {
 
+    private final UserMapper userMapper = Mappers.getMapper(UserMapper.class);
     @Mock
     private TripRepository tripRepository;
-
     @Mock
     private UserService userService;
-
     @Mock
     private Authentication authentication;
-
+    @Mock
+    private TripNotificationsService notificationsService;
     @InjectMocks
     private TripServiceImpl tripService;
-
     @Mock
     private TripMapper tripMapper;
-
-    private final UserMapper userMapper = Mappers.getMapper(UserMapper.class);
-
     @Mock
     private LocationService locationService;
+
+    private static Trip setupTripWithUsersForParticipantTests() {
+        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
+        User user = new User("test", "test", "test");
+        User user1 = new User("user1", "user1@test.at", "test");
+        User user2 = new User("user2", "user2@test.at", "test");
+        User user3 = new User("user3", "user3@test.at", "test");
+        Set<User> participants = Set.of(user1, user2, user3);
+        user.setId(1L);
+        user1.setId(2L);
+        user2.setId(3L);
+        user3.setId(4L);
+        trip.setOwner(user);
+        trip.setParticipants(participants);
+        trip.setId(1L);
+        return trip;
+    }
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper, notificationsService);
     }
-
 
     @Test
     public void createTrip_success() {
@@ -137,7 +162,8 @@ public class TripServiceTest {
         user.setId(1L);
         trip.setOwner(user);
 
-        TripDetailDto tripDetailDto = new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), defaultUserInfoDtoBuilder().build(), true);
+        TripDetailDto tripDetailDto =
+            new TripDetailDto(tripId, trip.getName(), trip.getStartDate(), trip.getEndDate(), defaultUserInfoDtoBuilder().build(), true);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -325,20 +351,34 @@ public class TripServiceTest {
         assertThrows(AccessDeniedException.class, () -> tripService.getTripParticipants(trip.getId()));
     }
 
-    private static Trip setupTripWithUsersForParticipantTests() {
-        Trip trip = new Trip("test", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 8));
-        User user = new User("test", "test", "test");
-        User user1 = new User("user1", "user1@test.at", "test");
-        User user2 = new User("user2", "user2@test.at", "test");
-        User user3 = new User("user3", "user3@test.at", "test");
-        Set<User> participants = Set.of(user1, user2, user3);
+    @Test
+    void updateTrip_shouldCallSendNotification() {
+        Long tripId = 42L;
+        User user = new User("test", "test@test.test", "pw");
         user.setId(1L);
-        user1.setId(2L);
-        user2.setId(3L);
-        user3.setId(4L);
+        Trip trip = TripBuilders.defaultTrip().build();
         trip.setOwner(user);
-        trip.setParticipants(participants);
-        trip.setId(1L);
-        return trip;
+        TripDetailDto tripDetailDto = TripBuilders.defaultTripDetailDto().build();
+        TripUpdateDto tripUpdateDto = TripBuilders.defaultTripUpdateDto().build();
+
+
+        Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+        Mockito.when(tripRepository.save(argThat(saveTrip -> Objects.equals(saveTrip.getId(), tripId)))).thenReturn(trip);
+        Mockito.when(tripMapper.entityToTripDetailDto(trip, true)).thenReturn(tripDetailDto);
+        Mockito.when(tripMapper.tripUpdateDtoToTrip(tripUpdateDto)).thenReturn(trip);
+        // Act
+        tripService.updateTrip(tripUpdateDto);
+
+        // Assert
+        verify(notificationsService, times(1))
+            .sendNotification(eq(trip.getId()), any(TripNotification.class));
+
+        ArgumentCaptor<TripNotification> captor = ArgumentCaptor.forClass(TripNotification.class);
+        verify(notificationsService).sendNotification(eq(trip.getId()), captor.capture());
+
+        TripNotification notification = captor.getValue();
+        assertEquals(TripNotificationType.UPDATE, notification.type());
+        assertEquals(TripNotificationTarget.TRIP, notification.target());
     }
 }

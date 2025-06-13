@@ -29,8 +29,13 @@ import { DeleteConfirmationModalComponent } from '../../delete-confirmation-moda
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { UserManagementComponent } from '../invite/user-management/user-management.component';
-import { WebSocketService } from '../../../services/websockets.service';
+import { TripNotificationService } from '../../../services/trip-notification.service';
 import { Subscription } from 'rxjs';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-trip-details',
@@ -82,7 +87,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     private modalService: NgbModal,
     private documentsService: DocumentsService,
     private errorHandler: HttpErrorHandler,
-    private readonly websocketService: WebSocketService,
+    private readonly websocketService: TripNotificationService,
   ) {}
 
   ngOnDestroy(): void {
@@ -95,9 +100,10 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     this.fetchTrips();
     this.loadTripLocations();
     this.subscription = this.websocketService
-      .subscribe(`/topic/trip.${this.tripId}`)
-      .subscribe(message => {
-        console.log('Received trip update:', message);
+      .subscribeToTrip(this.tripId)
+      .subscribe(notification => {
+        console.log(notification);
+        this.handleTripNotification(notification);
       });
 
     this.trips.receiveNote(this.tripId).subscribe({
@@ -322,5 +328,29 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         trip: this.trip,
       },
     });
+  }
+
+  private handleTripNotification(notification: TripNotification) {
+    console.log('Received trip update:', notification);
+    if (notification.target === TripNotificationTarget.TRIP) {
+      if (notification.type === TripNotificationType.UPDATE) {
+        this.fetchTrips();
+      }
+    }
+    console.log('target', notification.target);
+    console.log('target', typeof notification.target);
+    console.log('target bool', notification.target === TripNotificationTarget.LOCATION);
+    if (notification.target === TripNotificationTarget.LOCATION) {
+      console.log('reached 1');
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        console.log('reached 2');
+
+        this.loadTripLocations();
+      }
+    }
   }
 }

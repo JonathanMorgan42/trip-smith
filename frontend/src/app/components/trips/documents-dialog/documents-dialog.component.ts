@@ -1,13 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  ErrorHandler,
-  EventEmitter,
-  Inject,
-  Input,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -18,12 +9,14 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { NgForOf, NgIf } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { saveAs } from 'file-saver';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { TripNotificationService } from '../../../services/trip-notification.service';
+import { TripNotificationTarget, TripNotificationType } from '../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-documents-dialog',
@@ -41,7 +34,7 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
   styleUrl: './documents-dialog.component.scss',
   standalone: true,
 })
-export class DocumentsDialogComponent {
+export class DocumentsDialogComponent implements OnInit, OnDestroy {
   docs: string[] = null;
   loaded: boolean = false;
 
@@ -54,18 +47,41 @@ export class DocumentsDialogComponent {
   isDragOver = false;
   selectedFile: File | null = null;
   uploadProgress? = undefined;
+  notificationSubscription?: Subscription;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) data: any,
     private readonly toast: ToastrService,
-    private modalService: NgbModal,
-    private errorHandler: HttpErrorHandler,
+    private readonly modalService: NgbModal,
+    private readonly errorHandler: HttpErrorHandler,
+    private readonly notificationService: TripNotificationService,
   ) {
     this.uploadFunction = data.uploadFunction;
     this.downloadFunction = data.downloadFunction;
     this.listFunction = data.listFunction;
     this.deleteFunction = data.deleteFunction;
     this.listFiles();
+  }
+
+  ngOnDestroy(): void {
+    console.log('destroyed');
+    this.notificationSubscription?.unsubscribe();
+  }
+
+  ngOnInit(): void {
+    console.log('called');
+    this.notificationSubscription = this.notificationService
+      .notifications()
+      .subscribe(notification => {
+        if (notification.target === TripNotificationTarget.DOCUMENT) {
+          if (
+            notification.type === TripNotificationType.CREATE ||
+            notification.type === TripNotificationType.DELETE
+          ) {
+            this.listFiles();
+          }
+        }
+      });
   }
 
   onDragOver(event: DragEvent) {
