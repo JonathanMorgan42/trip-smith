@@ -66,6 +66,9 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   trip: TripDto;
 
+  @Input()
+  private shouldRecenter = true;
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -532,7 +535,10 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      this.adjustMapView(this.placeLocations, bounds);
+      if (this.shouldRecenter) {
+        this.adjustMapView(this.placeLocations, bounds);
+      }
+      this.shouldRecenter = false;
     }
   }
 

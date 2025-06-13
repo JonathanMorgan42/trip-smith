@@ -73,6 +73,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   tripNotePreview = '';
   locations: LocationDto[];
   tripId: number;
+  shouldRecenter: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -94,7 +95,8 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.tripId = this.route.snapshot.params['id'];
     this.fetchTrips();
-    this.loadTripLocations();
+    this.loadTripLocations(true);
+
     this.subscription = this.websocketService
       .subscribe(`/topic/trip.${this.tripId}`)
       .subscribe(message => {
@@ -124,10 +126,11 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadTripLocations() {
+  loadTripLocations(shouldRecenter: boolean) {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
         this.locations = locations;
+        this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
       },
       error: error => {
@@ -171,7 +174,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.loadTripLocations();
+          this.loadTripLocations(false);
         },
         error: error => {
           this.errorHandler.handleError('Creating location failed', error);
