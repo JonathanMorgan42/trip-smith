@@ -130,6 +130,7 @@ public class TripEndpoint {
     public TransportationDto createTransportation(@PathVariable("id") Long id, @RequestBody @Valid TransportationCreateDto transportationCreateDto) {
         LOGGER.info("POST /api/v1/trips/{}/transportation Creating transportation with {}", id, transportationCreateDto);
         return transportationService.createTransportation(id, transportationCreateDto);
+    }
 
     @PostMapping("{id}/token")
     @ResponseStatus(HttpStatus.OK)
