@@ -69,7 +69,8 @@
               <app-country
                 [country]="country"
                 [trip]="trip"
-                (countryChange)="loadTripLocations()"
+                (countryChange)="loadTripLocations(false)"
+                (centerLocations)="handleCenterLocations($event)"
               ></app-country>
             </div>
           </div>
@@ -86,11 +87,13 @@
 
   <div class="map-section">
     <app-maps
+      #mapsComponent
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
       [placeLocations]="placeLocations"
       [trip]="trip"
+      [shouldRecenter]="this.shouldRecenter"
     ></app-maps>
   </div>
 </div>

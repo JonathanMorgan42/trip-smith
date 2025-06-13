@@ -66,6 +66,9 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   trip: TripDto;
 
+  @Input()
+  private shouldRecenter = true;
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -401,6 +404,14 @@ export class MapsComponent implements OnInit, OnChanges {
     });
   }
 
+  moveToPlaces(places: LocationDto[]) {
+    const bounds = new google.maps.LatLngBounds();
+    for (let place of places) {
+      bounds.extend({ lat: place.latitude, lng: place.longitude });
+    }
+    this.adjustMapView(places, bounds);
+  }
+
   private async handlePoiClick(event: google.maps.IconMouseEvent, map: google.maps.Map) {
     if (!event.latLng || !event.placeId) return;
 
@@ -524,7 +535,10 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      this.adjustMapView(this.placeLocations, bounds);
+      if (this.shouldRecenter) {
+        this.adjustMapView(this.placeLocations, bounds);
+      }
+      this.shouldRecenter = false;
     }
   }
 

@@ -5,10 +5,12 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 
 import java.time.LocalDate;
 
 @ValidDateRange(startDate = "startDate", endDate = "endDate", message = "Start date must be before end date")
+@Builder
 public record TripUpdateDto(
     @NotNull(message = "ID cannot be null")
     Long id,

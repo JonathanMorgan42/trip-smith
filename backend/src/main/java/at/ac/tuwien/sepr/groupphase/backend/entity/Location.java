@@ -16,6 +16,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
@@ -30,6 +31,7 @@ import java.util.List;
 @Getter
 @Setter
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
+@Builder
 public class Location {
 
     @Id
@@ -76,6 +78,7 @@ public class Location {
     private Location parent;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @Builder.Default
     private List<Location> children = new ArrayList<>();
 
     @Lob

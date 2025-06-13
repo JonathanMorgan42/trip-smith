@@ -29,8 +29,13 @@ import { DeleteConfirmationModalComponent } from '../../delete-confirmation-moda
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { UserManagementComponent } from '../invite/user-management/user-management.component';
-import { WebSocketService } from '../../../services/websockets.service';
+import { TripNotificationService } from '../../../services/trip-notification.service';
 import { Subscription } from 'rxjs';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-trip-details',
@@ -51,6 +56,7 @@ import { Subscription } from 'rxjs';
 })
 export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  @ViewChild('mapsComponent') map!: MapsComponent;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
@@ -72,6 +78,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   tripNotePreview = '';
   locations: LocationDto[];
   tripId: number;
+  shouldRecenter: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -82,7 +89,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     private modalService: NgbModal,
     private documentsService: DocumentsService,
     private errorHandler: HttpErrorHandler,
-    private readonly websocketService: WebSocketService,
+    private readonly websocketService: TripNotificationService,
   ) {}
 
   ngOnDestroy(): void {
@@ -93,11 +100,12 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.tripId = this.route.snapshot.params['id'];
     this.fetchTrips();
-    this.loadTripLocations();
+    this.loadTripLocations(true);
+
     this.subscription = this.websocketService
-      .subscribe(`/topic/trip.${this.tripId}`)
-      .subscribe(message => {
-        console.log('Received trip update:', message);
+      .subscribeToTrip(this.tripId)
+      .subscribe(notification => {
+        this.handleTripNotification(notification);
       });
 
     this.trips.receiveNote(this.tripId).subscribe({
@@ -123,10 +131,11 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadTripLocations() {
+  loadTripLocations(shouldRecenter: boolean) {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
         this.locations = locations;
+        this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
       },
       error: error => {
@@ -170,7 +179,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.loadTripLocations();
+          this.loadTripLocations(false);
         },
         error: error => {
           this.errorHandler.handleError('Creating location failed', error);
@@ -322,5 +331,30 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         trip: this.trip,
       },
     });
+  }
+
+  handleCenterLocations(locations: LocationDto[]) {
+    this.map.moveToPlaces(locations);
+  }
+
+  private handleTripNotification(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.TRIP) {
+      if (notification.type === TripNotificationType.UPDATE) {
+        this.fetchTrips();
+      }
+      if (notification.type === TripNotificationType.DELETE) {
+        this.toastr.info('Trip was deleted by owner');
+        this.router.navigate(['/'], { replaceUrl: true });
+      }
+    }
+    if (notification.target === TripNotificationTarget.LOCATION) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.loadTripLocations(false);
+      }
+    }
   }
 }
