@@ -10,28 +10,29 @@ import java.time.LocalDate;
 
 public class LocationBuilders {
     public static LocationCreateDto.LocationCreateDtoBuilder defaultLocationCreateDto() {
-        return LocationCreateDto.builder().locationName("Constantinople").startDate(LocalDate.of(1453, 5, 29)).endDate(LocalDate.of(1453, 4, 6))
+        return LocationCreateDto.builder().locationName("Constantinople").startDate(LocalDate.of(1453, 4, 6)).endDate(LocalDate.of(1453, 5, 29))
             .longitude(41.03)
             .latitude(28.935).type(
                 LocationType.CITY);
     }
 
     public static LocationUpdateDto.LocationUpdateDtoBuilder defaultLocationUpdateDto() {
-        return LocationUpdateDto.builder().locationName("Constantinople").startDate(LocalDate.of(1453, 5, 29)).endDate(LocalDate.of(1453, 4, 6))
+        return LocationUpdateDto.builder().locationName("Constantinople").startDate(LocalDate.of(1453, 4, 6)).endDate(LocalDate.of(1453, 5, 29))
             .longitude(41.03)
             .latitude(28.935).type(
                 LocationType.CITY);
     }
 
     public static Location.LocationBuilder defaultLocation() {
-        return Location.builder().id(42L).locationName("Constantinople").startDate(LocalDate.of(1453, 5, 29)).endDate(LocalDate.of(1453, 4, 6)).longitude(41.03)
+        return Location.builder().id(42L).locationName("Constantinople").startDate(LocalDate.of(1453, 4, 6)).endDate(LocalDate.of(1453, 5, 29))
+            .longitude(41.03)
             .latitude(28.935)
             .type(LocationType.CITY)
             .trip(TripBuilders.defaultTrip().build());
     }
 
     public static LocationDto.LocationDtoBuilder defaultLocationDto() {
-        return LocationDto.builder().id(42L).locationName("Constantinople").startDate(LocalDate.of(1453, 5, 29)).endDate(LocalDate.of(1453, 4, 6))
+        return LocationDto.builder().id(42L).locationName("Constantinople").startDate(LocalDate.of(1453, 4, 6)).endDate(LocalDate.of(1453, 5, 29))
             .longitude(41.03)
             .latitude(28.935).type(
                 LocationType.CITY)

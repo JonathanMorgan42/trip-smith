@@ -381,4 +381,30 @@ public class TripServiceTest {
         assertEquals(TripNotificationType.UPDATE, notification.type());
         assertEquals(TripNotificationTarget.TRIP, notification.target());
     }
+
+    @Test
+    void deleteTrip_shouldCallSendNotification() {
+        Long tripId = 42L;
+        User user = new User("test", "test@test.test", "pw");
+        user.setId(1L);
+        Trip trip = TripBuilders.defaultTrip().build();
+        trip.setOwner(user);
+
+
+        Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
+        Mockito.when(userService.getCurrentUser()).thenReturn(user);
+        // Act
+        tripService.deleteTrip(tripId);
+
+        // Assert
+        verify(notificationsService, times(1))
+            .sendNotification(eq(trip.getId()), any(TripNotification.class));
+
+        ArgumentCaptor<TripNotification> captor = ArgumentCaptor.forClass(TripNotification.class);
+        verify(notificationsService).sendNotification(eq(trip.getId()), captor.capture());
+
+        TripNotification notification = captor.getValue();
+        assertEquals(TripNotificationType.DELETE, notification.type());
+        assertEquals(TripNotificationTarget.TRIP, notification.target());
+    }
 }

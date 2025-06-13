@@ -4,6 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { UserService } from './user.service';
 import { Globals } from '../global/globals';
 import { TripNotification } from '../dtos/TripNotification';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,7 @@ export class TripNotificationService {
   private readonly _notifications: Subject<TripNotification> = new Subject();
   private tripId?: number;
 
-  private readonly WS_URL = `ws://${this.global.hostUri}/ws`;
+  private readonly WS_URL = `${environment.wsProtocol}://${this.global.hostUri}/ws`;
 
   constructor(
     private readonly userService: UserService,
