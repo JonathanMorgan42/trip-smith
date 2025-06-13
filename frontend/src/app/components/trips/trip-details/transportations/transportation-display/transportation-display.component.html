@@ -5,9 +5,7 @@
   </div>
 
   <div *ngIf="!isLoading && !hasTransportation" class="empty-state">
-    <button
-      class="btn btn-primary btn-sm"
-      (click)="openCreateTransportation()">
+    <button class="btn btn-primary btn-sm" (click)="openCreateTransportation()">
       <span class="empty-icon">🚗</span>
       <span>Add Transportation</span>
     </button>
@@ -15,7 +13,9 @@
 
   <div *ngIf="!isLoading && hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
-      <span class="transport-icon">{{ getTransportationIcon(currentTransportation.transportationMode) }}</span>
+      <span class="transport-icon">{{
+        getTransportationIcon(currentTransportation.transportationMode)
+      }}</span>
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
@@ -30,7 +30,15 @@
       </div>
     </div>
 
-    <div class="transport-details" *ngIf="currentTransportation.departureTime || currentTransportation.arrivalTime || currentTransportation.distance || currentTransportation.duration">
+    <div
+      class="transport-details"
+      *ngIf="
+        currentTransportation.departureTime ||
+        currentTransportation.arrivalTime ||
+        currentTransportation.distance ||
+        currentTransportation.duration
+      "
+    >
       <div class="detail-item" *ngIf="currentTransportation.departureTime">
         <span class="detail-label">Departure:</span>
         <span class="detail-value">{{ formatDate(currentTransportation.departureTime) }}</span>

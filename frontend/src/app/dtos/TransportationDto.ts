@@ -1,7 +1,6 @@
 import { TransportationMode } from './TransportationMode';
 import { GasType } from './GasType';
 
-
 export interface TransportationDto {
   id: number;
   name: number;

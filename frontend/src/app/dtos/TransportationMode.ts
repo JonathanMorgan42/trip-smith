@@ -3,5 +3,5 @@ export enum TransportationMode {
   TRANSIT = 'TRANSIT',
   FLIGHT = 'FLIGHT',
   BICYCLE = 'BICYCLE',
-  WALK = 'WALK'
+  WALK = 'WALK',
 }
