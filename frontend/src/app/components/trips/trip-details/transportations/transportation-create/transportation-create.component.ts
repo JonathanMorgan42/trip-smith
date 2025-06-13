@@ -67,14 +67,13 @@ export class TransportationCreateComponent implements OnInit {
         ...(this.arrivalTime && { arrivalTime: this.arrivalTime }),
         ...(this.avoidTolls && { avoidTolls: this.avoidTolls }),
         ...(this.avoidHighways && { avoidHighways: this.avoidHighways }),
-        ...(this.avoidFerries && { avoidFerries: this.avoidFerries })
+        ...(this.avoidFerries && { avoidFerries: this.avoidFerries }),
       };
 
       const result = await firstValueFrom(
-        this.transportationService.createTransportation(this.tripId, transportationDto)
+        this.transportationService.createTransportation(this.tripId, transportationDto),
       );
       this.dialogRef.close(result);
-
     } catch (error) {
       console.error('Error creating transportation:', error);
       this.toastr.error('Failed to create transportation. Please try again.');

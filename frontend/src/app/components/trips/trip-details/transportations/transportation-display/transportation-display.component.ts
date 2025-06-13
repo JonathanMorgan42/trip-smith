@@ -22,7 +22,7 @@ interface TransportationDto {
   imports: [CommonModule],
   templateUrl: './transportation-display.component.html',
   styleUrl: './transportation-display.component.scss',
-  standalone: true
+  standalone: true,
 })
 export class TransportationDisplayComponent implements OnInit, OnChanges {
   @Input()
@@ -41,7 +41,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   constructor(
     private dialog: MatDialog,
     private transportationService: TransportationService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
   ) {}
 
   ngOnInit() {
@@ -64,16 +64,16 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
 
     this.isLoading = true;
     this.transportationService.getTransportationsByTripId(this.tripId).subscribe({
-      next: (transportations) => {
+      next: transportations => {
         this.allTransportations = transportations;
         this.setCurrentTransportation();
         this.isLoading = false;
       },
-      error: (error) => {
+      error: error => {
         console.error('Error loading transportations:', error);
         this.toastr.error('Failed to load transportations');
         this.isLoading = false;
-      }
+      },
     });
   }
 
@@ -93,7 +93,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
       width: '600px',
       height: 'auto',
       disableClose: false,
-      data: { tripId: this.tripId }
+      data: { tripId: this.tripId },
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -120,19 +120,25 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     };
     return new Intl.DateTimeFormat(locale, options).format(date);
   }
 
   getTransportationIcon(mode: string): string {
     switch (mode) {
-      case 'DRIVE': return '🚗';
-      case 'FLIGHT': return '✈️';
-      case 'TRANSIT': return '🚌';
-      case 'BICYCLE': return '🚲';
-      case 'WALK': return '🚶';
-      default: return '🚗';
+      case 'DRIVE':
+        return '🚗';
+      case 'FLIGHT':
+        return '✈️';
+      case 'TRANSIT':
+        return '🚌';
+      case 'BICYCLE':
+        return '🚲';
+      case 'WALK':
+        return '🚶';
+      default:
+        return '🚗';
     }
   }
 
@@ -140,7 +146,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
     if (!amount) return '';
     return new Intl.NumberFormat('de-AT', {
       style: 'currency',
-      currency: 'EUR'
+      currency: 'EUR',
     }).format(amount);
   }
 }

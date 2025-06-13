@@ -52,7 +52,7 @@
     cursor: pointer;
   }
 
-  input[type="number"].form-control {
+  input[type='number'].form-control {
     -moz-appearance: textfield;
 
     &::-webkit-outer-spin-button,
@@ -75,7 +75,7 @@
   align-items: center;
   gap: 8px;
 
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     width: 16px;
     height: 16px;
     accent-color: #007bff;

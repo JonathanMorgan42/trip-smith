@@ -9,7 +9,7 @@
           class="icon"
           *ngIf="!tripNoteExists"
           (click)="openNoteView()"
-        >note_add
+          >note_add
         </mat-icon>
         <mat-icon
           aria-hidden="false"
@@ -54,7 +54,10 @@
       <div class="location-section mt-4">
         <div class="countries-transportations-container">
           <div class="country-transportation-list" *ngIf="locations?.length > 0">
-            <div class="country-transportation-item mb-3" *ngFor="let country of locations; let i = index">
+            <div
+              class="country-transportation-item mb-3"
+              *ngFor="let country of locations; let i = index"
+            >
               <app-country
                 [country]="country"
                 [tripId]="tripId"

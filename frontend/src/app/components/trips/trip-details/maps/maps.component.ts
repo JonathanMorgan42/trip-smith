@@ -61,7 +61,6 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   placeLocations: LocationDto[] = [];
 
-
   polylines: google.maps.Polyline[] = [];
 
   @Input()
@@ -76,7 +75,6 @@ export class MapsComponent implements OnInit, OnChanges {
   addLocation = new EventEmitter<AddLocationEvent>();
 
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
-
 
   private initDone: Promise<void>;
   private isMapReady = false;
@@ -147,7 +145,6 @@ export class MapsComponent implements OnInit, OnChanges {
       await google.maps.importLibrary('marker');
       await google.maps.importLibrary('core');
       await google.maps.importLibrary('geometry'); // Add this line
-
     })();
   }
 
@@ -581,7 +578,7 @@ export class MapsComponent implements OnInit, OnChanges {
       strokeColor: '#4285F4',
       strokeOpacity: 0.8,
       strokeWeight: 4,
-      ...options
+      ...options,
     };
 
     const polyline = new google.maps.Polyline(polylineOptions);
@@ -611,7 +608,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
     this.activeInfoWindow = new google.maps.InfoWindow({
       content: content,
-      position: position
+      position: position,
     });
 
     this.activeInfoWindow.open(this.map.googleMap);
@@ -623,5 +620,4 @@ export class MapsComponent implements OnInit, OnChanges {
     });
     this.polylines = [];
   }
-
 }
