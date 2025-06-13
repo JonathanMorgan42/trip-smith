@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
@@ -29,6 +30,7 @@ public class DocumentServiceImpl implements DocumentsService {
 
     private final DocumentRepository documentRepository;
     private final TripService tripService;
+    private final TripNotificationsService notificationsService;
 
     private void validateDocument(MultipartFile document) throws ValidationException {
         if (document.isEmpty()) {
@@ -46,6 +48,7 @@ public class DocumentServiceImpl implements DocumentsService {
         LOGGER.debug("Saving document {} for trip {}", document.getOriginalFilename(), tripId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override
@@ -55,6 +58,7 @@ public class DocumentServiceImpl implements DocumentsService {
         LOGGER.debug("Saving document {} for trip {} and location {}", document.getOriginalFilename(), tripId, locationId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override
@@ -77,6 +81,8 @@ public class DocumentServiceImpl implements DocumentsService {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {}", filename, tripId);
         documentRepository.deleteFile(filename, "trips/" + tripId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.DOCUMENT));
+
     }
 
     @Override
@@ -85,6 +91,7 @@ public class DocumentServiceImpl implements DocumentsService {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {} and location {}", filename, tripId, locationId);
         documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override

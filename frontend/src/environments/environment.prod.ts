@@ -4,4 +4,5 @@ export const environment = {
   googleMapsMapId: 'dd066442c8184337c233ad9f',
   googleAuthUrl:
     'https://25ss-se-pr-qse-07-gzssayyp9ytxwbaxy8suc.apps.student.inso-w.at/oauth2/authorization/google',
+  wsProtocol: 'wss',
 };

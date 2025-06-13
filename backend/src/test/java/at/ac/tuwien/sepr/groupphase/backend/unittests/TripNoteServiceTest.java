@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import jakarta.validation.Validation;
@@ -38,6 +39,9 @@ public class TripNoteServiceTest {
     @Mock
     UserMapper userMapper;
 
+    @Mock
+    TripNotificationsService notificationsService;
+
     private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
 
     @InjectMocks
@@ -46,7 +50,7 @@ public class TripNoteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper, notificationsService);
     }
 
     @Test

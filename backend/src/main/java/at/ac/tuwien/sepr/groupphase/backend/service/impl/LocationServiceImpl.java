@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -41,6 +42,7 @@ public class LocationServiceImpl implements LocationService {
     private final LocationRepository locationRepository;
     private final LocationMapper locationMapper;
     private final TripService tripService;
+    private final TripNotificationsService notificationsService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
@@ -63,6 +65,7 @@ public class LocationServiceImpl implements LocationService {
             locationRepository.save(locationToCreate);
         }
 
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.LOCATION));
         return locationMapper.entityToLocationDto(locationToCreate);
     }
 
@@ -339,6 +342,8 @@ public class LocationServiceImpl implements LocationService {
         if (parent != null && parent.getChildren().isEmpty()) {
             locationRepository.delete(parent);
         }
+
+        notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.LOCATION));
     }
 
 
@@ -367,7 +372,10 @@ public class LocationServiceImpl implements LocationService {
                 locationRepository.save(parent.getParent());
             }
         }
-        return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+
+        LocationDto result = locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+        notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
+        return result;
     }
 
     private void updateParentDates(Location location) {

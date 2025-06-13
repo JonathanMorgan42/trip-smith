@@ -29,8 +29,13 @@ import { DeleteConfirmationModalComponent } from '../../delete-confirmation-moda
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { UserManagementComponent } from '../invite/user-management/user-management.component';
-import { WebSocketService } from '../../../services/websockets.service';
+import { TripNotificationService } from '../../../services/trip-notification.service';
 import { Subscription } from 'rxjs';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-trip-details',
@@ -84,7 +89,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     private modalService: NgbModal,
     private documentsService: DocumentsService,
     private errorHandler: HttpErrorHandler,
-    private readonly websocketService: WebSocketService,
+    private readonly websocketService: TripNotificationService,
   ) {}
 
   ngOnDestroy(): void {
@@ -98,9 +103,9 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     this.loadTripLocations(true);
 
     this.subscription = this.websocketService
-      .subscribe(`/topic/trip.${this.tripId}`)
-      .subscribe(message => {
-        console.log('Received trip update:', message);
+      .subscribeToTrip(this.tripId)
+      .subscribe(notification => {
+        this.handleTripNotification(notification);
       });
 
     this.trips.receiveNote(this.tripId).subscribe({
@@ -330,5 +335,26 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
 
   handleCenterLocations(locations: LocationDto[]) {
     this.map.moveToPlaces(locations);
+  }
+
+  private handleTripNotification(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.TRIP) {
+      if (notification.type === TripNotificationType.UPDATE) {
+        this.fetchTrips();
+      }
+      if (notification.type === TripNotificationType.DELETE) {
+        this.toastr.info('Trip was deleted by owner');
+        this.router.navigate(['/'], { replaceUrl: true });
+      }
+    }
+    if (notification.target === TripNotificationTarget.LOCATION) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.loadTripLocations();
+      }
+    }
   }
 }

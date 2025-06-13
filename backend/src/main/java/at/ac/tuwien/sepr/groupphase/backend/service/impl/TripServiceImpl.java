@@ -16,6 +16,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.transaction.Transactional;
@@ -50,13 +51,16 @@ public class TripServiceImpl implements TripService {
     private final TripMapper tripMapper;
     private final LocationService locationService;
     private final UserMapper userMapper;
+    private final TripNotificationsService notificationsService;
 
-    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper, @Lazy LocationService locationService, UserMapper userMapper) {
+    public TripServiceImpl(TripRepository tripRepository, UserService userService, TripMapper tripMapper, @Lazy LocationService locationService,
+                           UserMapper userMapper, TripNotificationsService notificationsService) {
         this.tripRepository = tripRepository;
         this.userService = userService;
         this.tripMapper = tripMapper;
         this.locationService = locationService;
         this.userMapper = userMapper;
+        this.notificationsService = notificationsService;
     }
 
     @Override
@@ -92,6 +96,7 @@ public class TripServiceImpl implements TripService {
         Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto, tripToUpdate);
         checkUpdateDateConflicts(newTrip);
         Trip result = tripRepository.save(newTrip);
+        notificationsService.sendNotification(result.getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.TRIP));
         return tripMapper.entityToTripDetailDto(result, isOwner(result));
     }
 
@@ -113,6 +118,7 @@ public class TripServiceImpl implements TripService {
         LOGGER.trace("Delete trip with id {}", id);
         this.checkPrivilegedAccess(getTripEntityById(id));
         tripRepository.deleteById(id);
+        notificationsService.sendNotification(id, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.TRIP));
     }
 
     @Override
