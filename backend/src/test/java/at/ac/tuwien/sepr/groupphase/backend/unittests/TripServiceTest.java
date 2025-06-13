@@ -362,7 +362,6 @@ public class TripServiceTest {
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         assertDoesNotThrow(() -> tripService.deleteTripParticipant(id, user1.getId()));
         assertTrue(trip.getParticipants().isEmpty());
-        assertTrue(user1.getParticipatedTrips().isEmpty());
     }
 
     @Test
@@ -381,7 +380,6 @@ public class TripServiceTest {
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(id));
         assertTrue(trip.getParticipants().isEmpty());
-        assertTrue(user1.getParticipatedTrips().isEmpty());
     }
 
     @Test
@@ -400,7 +398,6 @@ public class TripServiceTest {
         Mockito.when(tripRepository.findById(id)).thenReturn(Optional.of(trip));
         assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(id));
         assertTrue(trip.getParticipants().isEmpty());
-        assertTrue(user1.getParticipatedTrips().isEmpty());
     }
 
     @Test
@@ -415,13 +412,6 @@ public class TripServiceTest {
         assertDoesNotThrow(() -> tripService.deleteTripParticipant(trip.getId(), user1.getId()));
         assertEquals(resultingSet, trip.getParticipants());
         assertFalse(trip.getParticipants().isEmpty());
-        assertTrue(user1.getParticipatedTrips().isEmpty());
-        assertAll(
-            trip.getParticipants().stream()
-                .map(user -> (Executable) () ->
-                    assertTrue(user.getParticipatedTrips().contains(trip)))
-                .toList()
-        );
     }
 
     @Test
@@ -436,12 +426,5 @@ public class TripServiceTest {
         assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(trip.getId()));
         assertEquals(resultingSet, trip.getParticipants());
         assertFalse(trip.getParticipants().isEmpty());
-        assertTrue(user1.getParticipatedTrips().isEmpty());
-        assertAll(
-            trip.getParticipants().stream()
-                .map(user -> (Executable) () ->
-                    assertTrue(user.getParticipatedTrips().contains(trip)))
-                .toList()
-        );
     }
 }
