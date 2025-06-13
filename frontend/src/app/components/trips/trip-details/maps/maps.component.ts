@@ -401,6 +401,14 @@ export class MapsComponent implements OnInit, OnChanges {
     });
   }
 
+  moveToPlaces(places: LocationDto[]) {
+    const bounds = new google.maps.LatLngBounds();
+    for (let place of places) {
+      bounds.extend({ lat: place.latitude, lng: place.longitude });
+    }
+    this.adjustMapView(places, bounds);
+  }
+
   private async handlePoiClick(event: google.maps.IconMouseEvent, map: google.maps.Map) {
     if (!event.latLng || !event.placeId) return;
 

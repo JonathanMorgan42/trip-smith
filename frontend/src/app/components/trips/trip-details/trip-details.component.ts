@@ -51,6 +51,7 @@ import { Subscription } from 'rxjs';
 })
 export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  @ViewChild('mapsComponent') map!: MapsComponent;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
@@ -322,5 +323,9 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         trip: this.trip,
       },
     });
+  }
+
+  handleCenterLocations(locations: LocationDto[]) {
+    this.map.moveToPlaces(locations);
   }
 }
