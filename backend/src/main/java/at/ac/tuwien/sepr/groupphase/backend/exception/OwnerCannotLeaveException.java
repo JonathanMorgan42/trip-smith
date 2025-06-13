@@ -7,10 +7,8 @@ package at.ac.tuwien.sepr.groupphase.backend.exception;
 public class OwnerCannotLeaveException extends RuntimeException {
     /**
      * Constructor for the exception.
-     *
-     * @param message Message, detailing why the action is not allowed
      */
-    public OwnerCannotLeaveException(String message) {
-        super(message);
+    public OwnerCannotLeaveException() {
+        super("The owner of a trip cannot leave it since a trip always needs an owner and ownership cannot be passed to another user.");
     }
 }

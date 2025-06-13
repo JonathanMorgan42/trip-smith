@@ -246,7 +246,7 @@ public class TripServiceImpl implements TripService {
         try {
             Trip trip = getTripEntityById(id);
             if (isOwner(trip)) {
-                throw new OwnerCannotLeaveException("The owner of a trip cannot leave it since an owner is always necessary");
+                throw new OwnerCannotLeaveException();
             }
             User currentUser = userService.getCurrentUser();
             removeParticipantFromTrip(trip, currentUser.getId());

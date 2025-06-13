@@ -202,8 +202,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = {OwnerCannotLeaveException.class})
     protected ResponseEntity<Object> handleOwnerCannotLeaveException(OwnerCannotLeaveException ex, WebRequest request) {
-        LOGGER.warn("Leaving of trip by the owner failed: {}", ex.getMessage());
+        LOGGER.warn("Owner is not allowed to leave his/her trips: {}", ex.getMessage());
         HttpHeaders headers = new HttpHeaders();
-        return handleExceptionInternal(ex, createBodyForError("Leaving of trip by the owner failed", ex.getMessage()), headers, HttpStatus.FORBIDDEN, request);
+        return handleExceptionInternal(ex, createBodyForError("Owner is not allowed to leave his/her trips", ex.getMessage()), headers, HttpStatus.FORBIDDEN, request);
     }
 }
