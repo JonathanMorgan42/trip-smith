@@ -114,7 +114,6 @@ export class TripDetailsComponent implements OnInit {
         this.locations = locations;
         this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
-        setTimeout(() => (this.shouldRecenter = true), 1000);
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -157,7 +156,7 @@ export class TripDetailsComponent implements OnInit {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.loadTripLocations(true);
+          this.loadTripLocations(false);
         },
         error: error => {
           this.errorHandler.handleError('Creating location failed', error);

@@ -15,7 +15,7 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { environment } from '../../../../../environments/environment';
+import { environment } from '../../../../../environments/environment.local';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
@@ -131,7 +131,7 @@ export class MapsComponent implements OnInit, OnChanges {
     if (changes['placeLocations'] && this.isMapReady) {
       console.log('Place locations changed, updating markers');
       this.initDone.then(() => {
-        this.processAndDisplayMarkers(this.shouldRecenter);
+        this.processAndDisplayMarkers();
       });
     }
   }
@@ -150,7 +150,7 @@ export class MapsComponent implements OnInit, OnChanges {
     // Process any existing markers
     if (this.placeLocations.length > 0) {
       await this.initDone;
-      this.processAndDisplayMarkers(this.shouldRecenter);
+      this.processAndDisplayMarkers();
     }
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -519,7 +519,7 @@ export class MapsComponent implements OnInit, OnChanges {
     this.markers = [];
   }
 
-  private processAndDisplayMarkers(shouldAdjustView: boolean) {
+  private processAndDisplayMarkers() {
     this.clearPreviousMarkers();
 
     const { markers, bounds } = this.createMarkers(this.placeLocations);
@@ -527,9 +527,10 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      if (shouldAdjustView) {
+      if (this.shouldRecenter) {
         this.adjustMapView(this.placeLocations, bounds);
       }
+      this.shouldRecenter = false;
     }
   }
 
