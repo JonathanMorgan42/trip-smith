@@ -344,7 +344,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, ValidationException, AccessDeniedException {
+    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
         tripService.checkGeneralAccess(toUpdate.getTrip().getId());
@@ -354,29 +354,6 @@ public class LocationServiceImpl implements LocationService {
         newLocation.setParent(toUpdate.getParent());
         newLocation.setChildren(toUpdate.getChildren());
         checkTripDateConstraint(newLocation.getTrip(), newLocation);
-
-        for (Location child : newLocation.getChildren()) {
-            if (!datesWithinRange(child.getStartDate(), child.getEndDate(), newLocation.getStartDate(), newLocation.getEndDate())) {
-                throw new ValidationException(String.format(
-                    "Child location (ID: %d) has date range [%s - %s] outside of parent range [%s - %s]",
-                    child.getId(),
-                    child.getStartDate(), child.getEndDate(),
-                    newLocation.getStartDate(), newLocation.getEndDate()
-                ));
-            }
-            if (newLocation.getType() == LocationType.COUNTRY) {
-                for (Location place : child.getChildren()) {
-                    if (!datesWithinRange(place.getStartDate(), place.getEndDate(), newLocation.getStartDate(), newLocation.getEndDate())) {
-                        throw new ValidationException(String.format(
-                            "Child location (ID: %d) has date range [%s - %s] outside of parent range [%s - %s]",
-                            place.getId(),
-                            place.getStartDate(), place.getEndDate(),
-                            newLocation.getStartDate(), newLocation.getEndDate()
-                        ));
-                    }
-                }
-            }
-        }
 
         Location parent = toUpdate.getParent();
         if (parent != null && !datesWithinRange(newLocation.getStartDate(), newLocation.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
