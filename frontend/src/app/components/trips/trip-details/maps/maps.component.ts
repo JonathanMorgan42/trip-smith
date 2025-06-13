@@ -15,7 +15,7 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { environment } from '../../../../../environments/environment.local';
+import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
