@@ -29,11 +29,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -89,10 +89,8 @@ public class TripServiceImpl implements TripService {
         LOGGER.trace("Updating trip {}", updateDto);
         Trip tripToUpdate = getTripEntityById(updateDto.id());
         checkPrivilegedAccess(tripToUpdate);
-        Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto);
+        Trip newTrip = tripMapper.tripUpdateDtoToTrip(updateDto, tripToUpdate);
         checkUpdateDateConflicts(newTrip);
-        newTrip.setOwner(tripToUpdate.getOwner());
-        newTrip.setNote(tripToUpdate.getNote());
         Trip result = tripRepository.save(newTrip);
         return tripMapper.entityToTripDetailDto(result, isOwner(result));
     }

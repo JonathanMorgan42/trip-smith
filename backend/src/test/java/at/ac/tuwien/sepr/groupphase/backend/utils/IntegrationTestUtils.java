@@ -22,8 +22,6 @@ public class IntegrationTestUtils {
             "name", "test"
         );
 
-        System.out.println(counter);
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
