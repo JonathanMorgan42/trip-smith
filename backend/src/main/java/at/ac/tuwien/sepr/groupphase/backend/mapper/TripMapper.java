@@ -24,7 +24,7 @@ public interface TripMapper {
     @Mapping(target = "id", source = "id")
     TripUpdateDto tripUpdateRestDtoToTripUpdateDto(TripUpdateRestDto tripUpdateRestDto, Long id);
 
-    Trip tripUpdateDtoToTrip(TripUpdateDto updateDto);
+    Trip tripUpdateDtoToTrip(TripUpdateDto updateDto, @MappingTarget Trip trip);
 
     @Mapping(target = "note", source = "content")
     void updateTripWithNote(NoteDto noteCreateDto, @MappingTarget Trip trip);
