@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable,  } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
 
 import { TransportationCreateDto } from '../dtos/TransportationCreateDto';
@@ -24,6 +24,16 @@ export class TransportationService {
         catchError(error => {
           console.error('Transportation creation error:', error);
           console.log('Payload sent:', transportationCreate);
+          throw error;
+        })
+      );
+  }
+
+  getTransportationsByTripId(tripId: number): Observable<TransportationDto[]> {
+    return this.http.get<TransportationDto[]>(`${this.globals.backendUri}/trips/${tripId}/transportations`)
+      .pipe(
+        catchError(error => {
+          console.error('Error fetching transportations:', error);
           throw error;
         })
       );
