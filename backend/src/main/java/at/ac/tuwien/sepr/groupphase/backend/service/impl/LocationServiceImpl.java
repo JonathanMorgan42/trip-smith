@@ -201,6 +201,17 @@ public class LocationServiceImpl implements LocationService {
         setParentAndChild(countryToCreate, cityToCreate);
         setParentAndChild(cityToCreate, locationToCreate);
 
+        String mergedCityNotes = mergeNotesByType(overlappingLocations, LocationType.CITY);
+        String mergedCountryNotes = mergeNotesByType(
+            overlappingLocations.stream()
+                .map(Location::getParent)
+                .filter(Objects::nonNull)
+                .toList(),
+            LocationType.COUNTRY);
+
+        cityToCreate.setNote(mergedCityNotes);
+        countryToCreate.setNote(mergedCountryNotes);
+
         locationRepository.save(countryToCreate);
         locationRepository.save(cityToCreate);
 
@@ -239,6 +250,9 @@ public class LocationServiceImpl implements LocationService {
 
         setParentAndChild(countryToCreate, locationToCreate);
 
+        String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
+        countryToCreate.setNote(mergedCountryNotes);
+
         locationRepository.save(countryToCreate);
 
         overlappingLocations.forEach(
@@ -259,6 +273,13 @@ public class LocationServiceImpl implements LocationService {
         );
 
         locationRepository.deleteAll(overlappingLocations);
+    }
+
+    private String mergeNotesByType(List<Location> locations, LocationType type) {
+        return locations.stream()
+            .filter(loc -> loc.getType() == type && loc.getNote() != null && !loc.getNote().isBlank())
+            .map(Location::getNote)
+            .collect(Collectors.joining("\n---\n"));
     }
 
     private void setParentAndChildren(Location parent, List<Location> children) {

@@ -388,6 +388,19 @@ public class TripLocationEndpointTest {
         assertEquals(mergedEndDate, response[0].getEndDate());
         assertEquals(mergedStartDate, response[0].getChildren().getFirst().getStartDate());
         assertEquals(mergedEndDate, response[0].getChildren().getFirst().getEndDate());
+
+        // Assert notes have been merged correctly
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This country note should be merged 2\\n---\\nThis country note should be merged 1\""));
+
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getChildren().getFirst().getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This city note should be merged 2\\n---\\nThis city note should be merged 1\""));
     }
 
     @Test
