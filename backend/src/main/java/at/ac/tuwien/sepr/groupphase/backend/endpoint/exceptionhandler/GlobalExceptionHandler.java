@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
@@ -151,5 +152,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         LOGGER.warn("Processing of invite token failed: {}", ex.getMessage());
         HttpHeaders headers = new HttpHeaders();
         return handleExceptionInternal(ex, createBodyForError("Processing of invite token failed", ex.getMessage()), headers, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(value = {OwnerCannotLeaveException.class})
+    protected ResponseEntity<Object> handleOwnerCannotLeaveException(OwnerCannotLeaveException ex, WebRequest request) {
+        LOGGER.warn("Leaving of trip by the owner failed: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+        return handleExceptionInternal(ex, createBodyForError("Leaving of trip by the owner failed", ex.getMessage()), headers, HttpStatus.FORBIDDEN, request);
     }
 }

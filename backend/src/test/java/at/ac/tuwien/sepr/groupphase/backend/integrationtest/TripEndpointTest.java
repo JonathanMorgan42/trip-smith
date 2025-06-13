@@ -274,24 +274,8 @@ public class TripEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void leaveTripAsParticipant_leaveAsOwner_doesNotChangeEntities() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
-            .andExpect(status().isOk())
-            .andReturn();
-        String responseBody = mvcResult.getResponse().getContentAsString();
-        List<UserInfoDto> users = objectMapper.readValue(responseBody, new TypeReference<>() {
-        });
-        assertEquals(1, users.size());
-
+    public void leaveTripAsParticipant_leaveAsOwner_returnsForbidden() throws Exception {
         mockMvc.perform(delete("/api/v1/trips/-2/participants"))
-            .andExpect(status().isNoContent());
-
-        mvcResult = mockMvc.perform(get("/api/v1/trips/-2/participants"))
-            .andExpect(status().isOk())
-            .andReturn();
-        responseBody = mvcResult.getResponse().getContentAsString();
-        users = objectMapper.readValue(responseBody, new TypeReference<>() {
-        });
-        assertEquals(1, users.size());
+            .andExpect(status().isForbidden());
     }
 }

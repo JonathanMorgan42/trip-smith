@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
@@ -236,10 +237,13 @@ public class TripServiceImpl implements TripService {
     }
 
     @Override
-    public void leaveTripAsParticipant(Long id) throws NotFoundException {
+    public void leaveTripAsParticipant(Long id) throws NotFoundException, OwnerCannotLeaveException {
         LOGGER.trace("Removing current user as participant from trip with id {}", id);
         try {
             Trip trip = getTripEntityById(id);
+            if (isOwner(trip)) {
+                throw new OwnerCannotLeaveException("The owner of a trip cannot leave it since an owner is always necessary");
+            }
             User currentUser = userService.getCurrentUser();
             removeParticipantFromTrip(trip, currentUser.getId());
         } catch (AccessDeniedException e) {

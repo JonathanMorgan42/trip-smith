@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
@@ -152,7 +153,8 @@ public interface TripService {
      * since this indicates that the user is not a participant of the trip.
      *
      * @param id ID of the trip from which to remove the user from
-     * @throws NotFoundException If the trip with the given id is not found
+     * @throws NotFoundException         If the trip with the given id is not found
+     * @throws OwnerCannotLeaveException If the owner tries to leave the trip
      */
-    void leaveTripAsParticipant(@NotNull Long id) throws NotFoundException;
+    void leaveTripAsParticipant(@NotNull Long id) throws NotFoundException, OwnerCannotLeaveException;
 }
