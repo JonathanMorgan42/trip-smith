@@ -45,6 +45,7 @@ export class CountryComponent implements OnChanges {
 
   @Output()
   countryChange = new EventEmitter<void>();
+  @Output() centerLocations = new EventEmitter<LocationDto[]>();
 
   constructor(
     private toastr: ToastrService,
@@ -156,5 +157,9 @@ export class CountryComponent implements OnChanges {
 
   onCityUpdated() {
     this.countryChange.emit();
+  }
+
+  onCenterLocations(locations: LocationDto[]) {
+    this.centerLocations.emit(locations);
   }
 }

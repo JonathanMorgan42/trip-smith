@@ -219,7 +219,7 @@ public class TripServiceTest {
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
         Mockito.when(tripRepository.save(argThat(saveTrip -> Objects.equals(saveTrip.getId(), id)))).thenReturn(expectedTrip);
         Mockito.when(tripMapper.entityToTripDetailDto(expectedTrip, true)).thenReturn(expectedDetailDto);
-        Mockito.when(tripMapper.tripUpdateDtoToTrip(updateDto)).thenReturn(expectedTrip);
+        Mockito.when(tripMapper.tripUpdateDtoToTrip(updateDto, trip)).thenReturn(expectedTrip);
         TripDetailDto result = tripService.updateTrip(updateDto);
 
         assertEquals(id, result.id());
