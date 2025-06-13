@@ -69,7 +69,6 @@ export class TripNotificationService {
   private subscribeToTopic(tripId: number): void {
     this.stompClient?.subscribe(`/topic/trip.${tripId}`, message => {
       const payload = JSON.parse(message.body);
-      console.log(payload);
       this._notifications?.next(payload);
     });
   }

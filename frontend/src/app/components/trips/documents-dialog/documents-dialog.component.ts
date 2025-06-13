@@ -64,12 +64,10 @@ export class DocumentsDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log('destroyed');
     this.notificationSubscription?.unsubscribe();
   }
 
   ngOnInit(): void {
-    console.log('called');
     this.notificationSubscription = this.notificationService
       .notifications()
       .subscribe(notification => {

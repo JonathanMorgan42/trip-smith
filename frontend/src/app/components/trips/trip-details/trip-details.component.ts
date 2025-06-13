@@ -103,7 +103,6 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     this.subscription = this.websocketService
       .subscribeToTrip(this.tripId)
       .subscribe(notification => {
-        console.log(notification);
         this.handleTripNotification(notification);
       });
 
@@ -336,24 +335,17 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   }
 
   private handleTripNotification(notification: TripNotification) {
-    console.log('Received trip update:', notification);
     if (notification.target === TripNotificationTarget.TRIP) {
       if (notification.type === TripNotificationType.UPDATE) {
         this.fetchTrips();
       }
     }
-    console.log('target', notification.target);
-    console.log('target', typeof notification.target);
-    console.log('target bool', notification.target === TripNotificationTarget.LOCATION);
     if (notification.target === TripNotificationTarget.LOCATION) {
-      console.log('reached 1');
       if (
         notification.type === TripNotificationType.UPDATE ||
         notification.type === TripNotificationType.CREATE ||
         notification.type === TripNotificationType.DELETE
       ) {
-        console.log('reached 2');
-
         this.loadTripLocations();
       }
     }
