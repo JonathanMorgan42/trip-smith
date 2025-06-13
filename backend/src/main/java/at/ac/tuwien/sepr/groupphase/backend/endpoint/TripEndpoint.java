@@ -163,4 +163,12 @@ public class TripEndpoint {
         LOGGER.info("GET /api/v1/trips/{}/participants of trip {}", id, id);
         return tripService.getTripParticipants(id);
     }
+
+    @GetMapping("/{id}/transportations")
+    @Secured("ROLE_USER")
+    public List<TransportationDto> getTransportationsByTripId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/transportations", id);
+        return transportationService.getTransportationsByTripId(id);
+    }
+
 }

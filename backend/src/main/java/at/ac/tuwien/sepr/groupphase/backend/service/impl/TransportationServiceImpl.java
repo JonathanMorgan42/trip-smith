@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @Service
 @Validated
@@ -33,7 +34,7 @@ public class TransportationServiceImpl implements TransportationService {
         Transportation transportationToCreate = transportationMapper.transportationCreateDtoToEntity(transportationCreateDto);
         Trip trip = tripService.getTripEntityById(tripId);
         transportationToCreate.setTrip(trip);
-        //TODO temporary that frontend works, google routes api logic has to be implemented here
+        //TODO temporary that frontend works,
         transportationToCreate.setEncodedPolyline("test");
         transportationToCreate.setDurationSeconds(12);
         transportationToCreate.setDistanceMeters(12);
@@ -47,4 +48,25 @@ public class TransportationServiceImpl implements TransportationService {
             throw new RuntimeException("Failed to create transportation", e);
         }
     }
+
+    @Override
+    public TransportationDto getTransportationById(Long transportationId) {
+        LOGGER.trace("Getting transportation by id {}", transportationId);
+        Transportation transportation = transportationRepository.findById(transportationId)
+            .orElseThrow(() -> new RuntimeException("Transportation not found with id: " + transportationId));
+        return transportationMapper.entityToTransportationDto(transportation);
+
+    }
+
+    @Override
+    public List<TransportationDto> getTransportationsByTripId(Long tripId) {
+        LOGGER.trace("Getting transportations for trip {}", tripId);
+        tripService.getTripEntityById(tripId);
+
+        List<Transportation> transportations = transportationRepository.findByTripId(tripId);
+        return transportations.stream()
+            .map(transportationMapper::entityToTransportationDto)
+            .toList();
+    }
+
 }
