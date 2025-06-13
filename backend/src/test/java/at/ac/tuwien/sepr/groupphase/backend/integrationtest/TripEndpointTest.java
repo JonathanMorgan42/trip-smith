@@ -193,7 +193,7 @@ public class TripEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         List<UserInfoDto> users = objectMapper.readValue(responseBody, new TypeReference<>() {
         });
-        assertNotEquals(0, users.size());
+        assertEquals(1, users.size());
 
         mockMvc.perform(delete("/api/v1/trips/-2/participants/-2"))
             .andExpect(status().isNoContent());

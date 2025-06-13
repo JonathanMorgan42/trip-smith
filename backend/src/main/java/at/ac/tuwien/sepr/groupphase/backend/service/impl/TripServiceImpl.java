@@ -252,7 +252,11 @@ public class TripServiceImpl implements TripService {
         participants.stream()
             .filter(user -> user.getId().equals(userId))
             .forEach(participant ->
-                participant.setParticipatedTrips(participant.getParticipatedTrips().stream().filter(t -> !Objects.equals(t.getId(), trip.getId())).collect(Collectors.toSet()))
+                participant.setParticipatedTrips(
+                    participant.getParticipatedTrips().stream().filter(t ->
+                        !Objects.equals(t.getId(), trip.getId())).collect(Collectors.toSet()
+                    )
+                )
             );
         Set<User> updatedParticipants = participants.stream()
             .filter(participant -> !participant.getId().equals(userId))

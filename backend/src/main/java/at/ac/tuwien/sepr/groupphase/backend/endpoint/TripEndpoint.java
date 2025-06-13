@@ -159,10 +159,10 @@ public class TripEndpoint {
         tripService.deleteTripParticipant(tripId, userId);
     }
 
-    @DeleteMapping("{id}/participants")
+    @DeleteMapping("{tripId}/participants")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Secured("ROLE_USER")
-    public void leaveTripAsParticipant(@PathVariable("id") Long id) throws NotFoundException {
+    public void leaveTripAsParticipant(@PathVariable("tripId") Long id) throws NotFoundException {
         LOGGER.info("DELETE /api/v1/trips/{}/participants Leaving trip with ID {} as participant", id, id);
         tripService.leaveTripAsParticipant(id);
     }

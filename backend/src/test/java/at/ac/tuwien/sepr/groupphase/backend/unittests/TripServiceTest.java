@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -34,10 +35,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static at.ac.tuwien.sepr.groupphase.backend.utils.UserBuilder.defaultUserInfoDtoBuilder;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -397,5 +401,47 @@ public class TripServiceTest {
         assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(id));
         assertTrue(trip.getParticipants().isEmpty());
         assertTrue(user1.getParticipatedTrips().isEmpty());
+    }
+
+    @Test
+    public void removeParticipantOfTrip_tripHasMultipleParticipants_success() {
+        Trip trip = setupTripWithUsersForParticipantTests();
+        User user1 = trip.getParticipants().stream().findFirst().get();
+        Set<User> resultingSet = trip.getParticipants().stream()
+            .filter(participant -> !participant.getId().equals(user1.getId())).collect(Collectors.toSet());
+        trip.getParticipants().forEach(participant -> participant.setParticipatedTrips(Set.of(trip)));
+        Mockito.when(userService.getCurrentUser()).thenReturn(trip.getOwner());
+        Mockito.when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        assertDoesNotThrow(() -> tripService.deleteTripParticipant(trip.getId(), user1.getId()));
+        assertEquals(resultingSet, trip.getParticipants());
+        assertFalse(trip.getParticipants().isEmpty());
+        assertTrue(user1.getParticipatedTrips().isEmpty());
+        assertAll(
+            trip.getParticipants().stream()
+                .map(user -> (Executable) () ->
+                    assertTrue(user.getParticipatedTrips().contains(trip)))
+                .toList()
+        );
+    }
+
+    @Test
+    public void leaveTripAsParticipant_tripHasMultipleParticipants_success() {
+        Trip trip = setupTripWithUsersForParticipantTests();
+        User user1 = trip.getParticipants().stream().findFirst().get();
+        Set<User> resultingSet = trip.getParticipants().stream()
+            .filter(participant -> !participant.getId().equals(user1.getId())).collect(Collectors.toSet());
+        trip.getParticipants().forEach(participant -> participant.setParticipatedTrips(Set.of(trip)));
+        Mockito.when(userService.getCurrentUser()).thenReturn(user1);
+        Mockito.when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        assertDoesNotThrow(() -> tripService.leaveTripAsParticipant(trip.getId()));
+        assertEquals(resultingSet, trip.getParticipants());
+        assertFalse(trip.getParticipants().isEmpty());
+        assertTrue(user1.getParticipatedTrips().isEmpty());
+        assertAll(
+            trip.getParticipants().stream()
+                .map(user -> (Executable) () ->
+                    assertTrue(user.getParticipatedTrips().contains(trip)))
+                .toList()
+        );
     }
 }
