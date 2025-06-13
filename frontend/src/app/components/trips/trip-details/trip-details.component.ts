@@ -339,6 +339,10 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       if (notification.type === TripNotificationType.UPDATE) {
         this.fetchTrips();
       }
+      if (notification.type === TripNotificationType.DELETE) {
+        this.toastr.info('Trip was deleted by owner');
+        this.router.navigate(['/'], { replaceUrl: true });
+      }
     }
     if (notification.target === TripNotificationTarget.LOCATION) {
       if (
