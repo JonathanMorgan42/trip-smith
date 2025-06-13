@@ -6,6 +6,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 
 public interface TransportationService {
 
@@ -32,4 +34,8 @@ public interface TransportationService {
      * @throws NotFoundException if the specified trip ID does not exist
      */
     TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto);
+
+    TransportationDto getTransportationById(@NotNull Long transportationId);
+
+    List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId);
 }
