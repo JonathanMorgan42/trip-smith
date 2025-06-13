@@ -353,7 +353,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         notification.type === TripNotificationType.CREATE ||
         notification.type === TripNotificationType.DELETE
       ) {
-        this.loadTripLocations();
+        this.loadTripLocations(false);
       }
     }
   }
