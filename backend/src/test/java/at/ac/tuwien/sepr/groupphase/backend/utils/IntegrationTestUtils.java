@@ -1,11 +1,13 @@
-package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+package at.ac.tuwien.sepr.groupphase.backend.utils;
 
+import net.minidev.json.JSONValue;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import java.util.HashMap;
 import java.util.Map;
 
 
@@ -20,8 +22,6 @@ public class IntegrationTestUtils {
             "name", "test"
         );
 
-        System.out.println(counter);
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -32,6 +32,10 @@ public class IntegrationTestUtils {
             request,
             String.class
         );
-        return response.getBody();
+
+        Map<String, String> map = new HashMap<>();
+        JSONValue.parse(response.getBody(), map);
+
+        return map.get("token");
     }
 }

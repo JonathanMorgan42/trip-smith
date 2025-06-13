@@ -60,7 +60,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(2)
+    @Order(1)
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
         return http
             .securityMatcher("/**")

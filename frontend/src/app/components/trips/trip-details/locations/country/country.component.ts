@@ -24,6 +24,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { TripDto } from '../../../../../dtos/TripDto';
 
 @Component({
   selector: 'app-country',
@@ -36,7 +37,7 @@ export class CountryComponent implements OnChanges {
   @Input()
   country: LocationDto = undefined;
   @Input()
-  tripId: number;
+  trip: TripDto;
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
@@ -44,6 +45,7 @@ export class CountryComponent implements OnChanges {
 
   @Output()
   countryChange = new EventEmitter<void>();
+  @Output() centerLocations = new EventEmitter<LocationDto[]>();
 
   constructor(
     private toastr: ToastrService,
@@ -76,13 +78,13 @@ export class CountryComponent implements OnChanges {
       height: '600px',
       data: {
         uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, this.country.id, file),
+          this.documentsService.uploadDocumentForLocation(this.trip.id, this.country.id, file),
         downloadFunction: (file: string) =>
-          this.documentsService.downloadDocumentFromLocation(this.tripId, this.country.id, file),
+          this.documentsService.downloadDocumentFromLocation(this.trip.id, this.country.id, file),
         listFunction: () =>
-          this.documentsService.listDocumentsForLocation(this.tripId, this.country.id),
+          this.documentsService.listDocumentsForLocation(this.trip.id, this.country.id),
         deleteFunction: (fileName: string) =>
-          this.documentsService.deleteDocumentFromLocation(this.tripId, this.country.id, fileName),
+          this.documentsService.deleteDocumentFromLocation(this.trip.id, this.country.id, fileName),
       },
     });
   }
@@ -155,5 +157,9 @@ export class CountryComponent implements OnChanges {
 
   onCityUpdated() {
     this.countryChange.emit();
+  }
+
+  onCenterLocations(locations: LocationDto[]) {
+    this.centerLocations.emit(locations);
   }
 }

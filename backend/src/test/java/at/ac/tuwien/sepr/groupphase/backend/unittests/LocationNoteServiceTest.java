@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import org.junit.jupiter.api.Assertions;
@@ -24,8 +25,6 @@ import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
-
 @ExtendWith(MockitoExtension.class)
 public class LocationNoteServiceTest {
 
@@ -34,6 +33,9 @@ public class LocationNoteServiceTest {
 
     @Mock
     private TripServiceImpl tripService;
+
+    @Mock
+    private TripNotificationsService notificationsService;
 
     @InjectMocks
     private LocationServiceImpl locationService;
@@ -44,7 +46,7 @@ public class LocationNoteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService);
+        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService, notificationsService);
     }
 
     @Test
@@ -63,7 +65,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
-        Mockito.doNothing().when(tripService).checkGeneralAccess(any(Trip.class));
+        Mockito.doNothing().when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
         Mockito.when(locationRepository.save(loc)).thenReturn(loc);
 
@@ -89,7 +91,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
-        Mockito.doThrow(new AccessDeniedException("")).when(tripService).checkGeneralAccess(any(Trip.class));
+        Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
 
         Assertions.assertThrows(AccessDeniedException.class, () -> locationService.setNoteOfLocation(1L, note));
@@ -98,19 +100,6 @@ public class LocationNoteServiceTest {
     @Test
     public void setNoteOfLocation_locationNotFound_failure() {
         NoteDto note = new NoteDto("This is a test-note");
-        Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
-        trip.setId(1L);
-        double sampleLatitude = 1.337;
-        double sampleLongitude = 420.69;
-        Location loc = new Location();
-        loc.setId(1L);
-        loc.setCountry("test");
-        loc.setCity("test");
-        loc.setType(LocationType.PLACE);
-        loc.setLatitude(sampleLatitude);
-        loc.setLongitude(sampleLongitude);
-        loc.setPostalCode("test");
-        loc.setTrip(trip);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.empty());
         Assertions.assertThrows(NotFoundException.class, () -> locationService.setNoteOfLocation(1L, note));
     }
@@ -132,7 +121,7 @@ public class LocationNoteServiceTest {
         loc.setPostalCode("test");
         loc.setTrip(trip);
         loc.setNote(note.content());
-        Mockito.doNothing().when(tripService).checkGeneralAccess(any(Trip.class));
+        Mockito.doNothing().when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
 
         NoteDto result = locationService.getNoteOfLocation(1L);
@@ -158,7 +147,7 @@ public class LocationNoteServiceTest {
         loc.setPostalCode("test");
         loc.setTrip(trip);
         loc.setNote(note.content());
-        Mockito.doThrow(new AccessDeniedException("")).when(tripService).checkGeneralAccess(any(Trip.class));
+        Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
 
         Assertions.assertThrows(AccessDeniedException.class, () -> locationService.getNoteOfLocation(1L));
@@ -167,20 +156,6 @@ public class LocationNoteServiceTest {
     @Test
     public void getNoteOfLocation_locationNotFound_failure() {
         NoteDto note = new NoteDto("This is a test-note");
-        Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
-        trip.setId(1L);
-        double sampleLatitude = 1.337;
-        double sampleLongitude = 420.69;
-        Location loc = new Location();
-        loc.setId(1L);
-        loc.setCountry("test");
-        loc.setCity("test");
-        loc.setType(LocationType.PLACE);
-        loc.setLatitude(sampleLatitude);
-        loc.setLongitude(sampleLongitude);
-        loc.setPostalCode("test");
-        loc.setTrip(trip);
-        loc.setNote(note.content());
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.empty());
         Assertions.assertThrows(NotFoundException.class, () -> locationService.getNoteOfLocation(1L));
     }

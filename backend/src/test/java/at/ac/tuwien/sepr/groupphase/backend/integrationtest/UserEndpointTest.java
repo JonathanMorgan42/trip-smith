@@ -25,7 +25,6 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,7 +55,7 @@ public class UserEndpointTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userLoginDto)))
             .andExpect(status().isOk())
-            .andExpect(content().string("mockGeneratedToken"));
+            .andExpect(content().string("{\"token\":\"mockGeneratedToken\"}"));
     }
 
     @Test
@@ -77,7 +76,7 @@ public class UserEndpointTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(userRegisterDto)))
             .andExpect(status().isOk())
-            .andExpect(content().string("mockGeneratedTokenForRegister"));
+            .andExpect(content().string("{\"token\":\"mockGeneratedTokenForRegister\"}"));
     }
 
     @Test

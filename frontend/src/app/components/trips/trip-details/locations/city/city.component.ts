@@ -25,6 +25,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { TripDto } from '../../../../../dtos/TripDto';
 
 @Component({
   selector: 'app-city',
@@ -36,10 +37,11 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
-  @Input() tripId: number;
+  @Input() trip: TripDto;
   error: string | null = null;
 
   @Output() cityUpdated = new EventEmitter<any>();
+  @Output() centerLocations = new EventEmitter<LocationDto[]>();
 
   expanded: boolean = true;
   readonly dialog = inject(MatDialog);
@@ -82,13 +84,13 @@ export class CityComponent implements OnInit {
       height: '600px',
       data: {
         uploadFunction: (file: File) =>
-          this.documentsService.uploadDocumentForLocation(this.tripId, this.city.id, file),
+          this.documentsService.uploadDocumentForLocation(this.trip.id, this.city.id, file),
         downloadFunction: (file: string) =>
-          this.documentsService.downloadDocumentFromLocation(this.tripId, this.city.id, file),
+          this.documentsService.downloadDocumentFromLocation(this.trip.id, this.city.id, file),
         listFunction: () =>
-          this.documentsService.listDocumentsForLocation(this.tripId, this.city.id),
+          this.documentsService.listDocumentsForLocation(this.trip.id, this.city.id),
         deleteFunction: (fileName: string) =>
-          this.documentsService.deleteDocumentFromLocation(this.tripId, this.city.id, fileName),
+          this.documentsService.deleteDocumentFromLocation(this.trip.id, this.city.id, fileName),
       },
     });
   }
@@ -105,6 +107,7 @@ export class CityComponent implements OnInit {
       this.modalRef = this.container.createComponent(LocationUpdateComponent);
       this.modalRef.instance.close?.subscribe(() => this.toggleModal());
       this.modalRef.instance.title = this.city.city;
+      this.modalRef.instance.trip = this.trip;
       this.modalRef.instance.location = this.city;
       this.modalRef.instance.updateLocation?.subscribe(() => {
         this.cityUpdated.emit();
@@ -204,4 +207,8 @@ export class CityComponent implements OnInit {
       }
     });
   };
+
+  onCenterLocation(location: LocationDto) {
+    this.centerLocations.emit([location]);
+  }
 }

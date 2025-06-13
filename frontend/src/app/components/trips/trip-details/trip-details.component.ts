@@ -3,6 +3,7 @@ import {
   ComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
+  OnDestroy,
   OnInit,
   ViewChild,
   ViewContainerRef,
@@ -27,6 +28,14 @@ import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { UserManagementComponent } from '../invite/user-management/user-management.component';
+import { TripNotificationService } from '../../../services/trip-notification.service';
+import { Subscription } from 'rxjs';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-trip-details',
@@ -45,11 +54,13 @@ import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
   styleUrl: './trip-details.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TripDetailsComponent implements OnInit {
+export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+  @ViewChild('mapsComponent') map!: MapsComponent;
   modalRef: ComponentRef<TripUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
+  subscription?: Subscription;
 
   readonly dialog = inject(MatDialog);
 
@@ -58,7 +69,8 @@ export class TripDetailsComponent implements OnInit {
     name: '',
     startDate: new Date(),
     endDate: new Date(),
-    ownerName: null,
+    owner: { name: null, id: -1, email: null },
+    isOwner: false,
   };
 
   openTripNote = false;
@@ -66,6 +78,7 @@ export class TripDetailsComponent implements OnInit {
   tripNotePreview = '';
   locations: LocationDto[];
   tripId: number;
+  shouldRecenter: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -76,12 +89,25 @@ export class TripDetailsComponent implements OnInit {
     private modalService: NgbModal,
     private documentsService: DocumentsService,
     private errorHandler: HttpErrorHandler,
+    private readonly websocketService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+    this.websocketService.disconnect();
+  }
 
   ngOnInit() {
     this.tripId = this.route.snapshot.params['id'];
     this.fetchTrips();
-    this.loadTripLocations();
+    this.loadTripLocations(true);
+
+    this.subscription = this.websocketService
+      .subscribeToTrip(this.tripId)
+      .subscribe(notification => {
+        this.handleTripNotification(notification);
+      });
+
     this.trips.receiveNote(this.tripId).subscribe({
       next: value => {
         this.tripNoteExists = value.content !== null;
@@ -105,16 +131,12 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
-  loadTripLocations() {
+  loadTripLocations(shouldRecenter: boolean) {
     this.trips.getLocations(this.tripId).subscribe({
       next: locations => {
-        try {
-          this.locations = locations;
-          this.placeLocations = this.extractPlaceLocations(locations);
-        } catch (error) {
-          console.error('Error creating markers:', error);
-          this.toastr.error('Failed to display locations on map');
-        }
+        this.locations = locations;
+        this.shouldRecenter = shouldRecenter;
+        this.placeLocations = this.extractPlaceLocations(locations);
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -157,10 +179,10 @@ export class TripDetailsComponent implements OnInit {
     if (locationObservable) {
       locationObservable.subscribe({
         next: location => {
-          this.loadTripLocations();
+          this.loadTripLocations(false);
         },
         error: error => {
-          this.errorHandler.handleError('Updating note failed', error);
+          this.errorHandler.handleError('Creating location failed', error);
           console.error('Error creating location:', error);
         },
       });
@@ -299,5 +321,40 @@ export class TripDetailsComponent implements OnInit {
           this.documentsService.deleteDocumentFromTrip(this.trip.id, fileName),
       },
     });
+  }
+
+  openUserManagementPopup() {
+    this.dialog.open(UserManagementComponent, {
+      width: '800px',
+      height: '400px',
+      data: {
+        trip: this.trip,
+      },
+    });
+  }
+
+  handleCenterLocations(locations: LocationDto[]) {
+    this.map.moveToPlaces(locations);
+  }
+
+  private handleTripNotification(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.TRIP) {
+      if (notification.type === TripNotificationType.UPDATE) {
+        this.fetchTrips();
+      }
+      if (notification.type === TripNotificationType.DELETE) {
+        this.toastr.info('Trip was deleted by owner');
+        this.router.navigate(['/'], { replaceUrl: true });
+      }
+    }
+    if (notification.target === TripNotificationTarget.LOCATION) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.loadTripLocations(false);
+      }
+    }
   }
 }

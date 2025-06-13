@@ -3,7 +3,12 @@
     <div class="sidebar-fixed" *ngIf="trip.id !== 0">
       <div class="trip-infos" id="trip-note-add">
         <h2>{{ trip.name }}</h2>
-        <mat-icon fontIcon="edit" class="icon" (click)="toggleModal()"></mat-icon>
+        <mat-icon
+          fontIcon="edit"
+          class="icon"
+          (click)="toggleModal()"
+          *ngIf="trip.isOwner"
+        ></mat-icon>
         <mat-icon
           fontSet="material-symbols-outlined"
           class="icon"
@@ -16,6 +21,12 @@
           fontIcon="folder_open"
           class="icon"
           (click)="openDocumentsPopup()"
+        ></mat-icon>
+        <mat-icon
+          aria-hidden="false"
+          fontIcon="person"
+          class="icon"
+          (click)="openUserManagementPopup()"
         ></mat-icon>
       </div>
       <div class="trip-dates">
@@ -57,8 +68,9 @@
             <div class="country-item mb-3" *ngFor="let country of locations">
               <app-country
                 [country]="country"
-                [tripId]="tripId"
-                (countryChange)="loadTripLocations()"
+                [trip]="trip"
+                (countryChange)="loadTripLocations(false)"
+                (centerLocations)="handleCenterLocations($event)"
               ></app-country>
             </div>
           </div>
@@ -75,10 +87,13 @@
 
   <div class="map-section">
     <app-maps
+      #mapsComponent
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
       [placeLocations]="placeLocations"
+      [trip]="trip"
+      [shouldRecenter]="this.shouldRecenter"
     ></app-maps>
   </div>
 </div>

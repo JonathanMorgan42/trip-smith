@@ -18,9 +18,12 @@
             id="singleDateConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="startDate"
-            [min]="minDate"
+            [min]="minDateConstraint"
+            [max]="maxDateConstraint"
             [class.is-invalid]="
-              isInvalid('startDate', 'required') || isInvalid('startDate', 'startInPast')
+              isInvalid('startDate', 'required') ||
+              isInvalid('startDate', 'startInPast') ||
+              isInvalid('startDate', 'startOutOfTripBounds')
             "
           />
           <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'required')">
@@ -28,6 +31,9 @@
           </div>
           <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'startInPast')">
             Date must be today or in the future.
+          </div>
+          <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'startOutOfTripBounds')">
+            Start date cannot be outside of trip start- and end-date.
           </div>
         </div>
         <button type="button" class="toggle-button" (click)="toggleDateMode()">
@@ -57,10 +63,13 @@
             id="startDateRangeConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="startDate"
-            [min]="minDate"
+            [min]="minDateConstraint"
+            [max]="maxDateConstraint"
             (change)="onStartDateChange()"
             [class.is-invalid]="
-              isInvalid('startDate', 'required') || isInvalid('startDate', 'startInPast')
+              isInvalid('startDate', 'required') ||
+              isInvalid('startDate', 'startInPast') ||
+              isInvalid('startDate', 'startOutOfTripBounds')
             "
           />
           <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'required')">
@@ -68,6 +77,9 @@
           </div>
           <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'startInPast')">
             Start date must be today or in the future.
+          </div>
+          <div class="invalid-feedback" *ngIf="isInvalid('startDate', 'startOutOfTripBounds')">
+            Start date cannot be outside of trip start- and end-date.
           </div>
         </div>
 
@@ -79,15 +91,20 @@
             id="endDateRangeConfirm"
             placeholder="dd/mm/yyyy"
             formControlName="endDate"
-            [min]="locationForm.get('startDate')?.value || minDate"
+            [min]="locationForm.get('startDate')?.value || minDateConstraint"
+            [max]="maxDateConstraint"
             [class.is-invalid]="
               isInvalid('endDate', 'required') ||
               isInvalid('endDate', 'dateInvalid') ||
+              isInvalid('endDate', 'endOutOfTripBounds') ||
               (isFormGroupError('dateRangeInvalid') && locationForm.get('endDate')?.touched)
             "
           />
           <div class="invalid-feedback" *ngIf="isInvalid('endDate', 'required')">
             End date is required.
+          </div>
+          <div class="invalid-feedback" *ngIf="isInvalid('endDate', 'endOutOfTripBounds')">
+            End date cannot be outside of trip start- and end-date.
           </div>
           <div
             class="invalid-feedback"

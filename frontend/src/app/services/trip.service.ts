@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
-import { map, Observable, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
 import { NoteDto } from '../dtos/NoteDto';
 import { LocationDto } from '../dtos/LocationDto';
+import { TripTokenDto } from '../dtos/TripTokenDto';
+import { UserInfoDto } from '../dtos/UserInfoDto';
 
 @Injectable({
   providedIn: 'root',
@@ -57,5 +59,21 @@ export class TripService {
 
   receiveNote(id: number): Observable<NoteDto> {
     return this.http.get<NoteDto>(`${this.apiUrl}/${id}/note`);
+  }
+
+  createInviteToken(id: number): Observable<TripTokenDto> {
+    return this.http.post<TripTokenDto>(`${this.apiUrl}/${id}/token`, {});
+  }
+
+  getInviteToken(id: number): Observable<TripTokenDto> {
+    return this.http.get<TripTokenDto>(`${this.apiUrl}/${id}/token`);
+  }
+
+  processInviteToken(token: string): Observable<number> {
+    return this.http.post<number>(`${this.apiUrl}/invite/${token}`, {});
+  }
+
+  getParticipantsOfTrip(id: number): Observable<UserInfoDto[]> {
+    return this.http.get<UserInfoDto[]>(`${this.apiUrl}/${id}/participants`);
   }
 }

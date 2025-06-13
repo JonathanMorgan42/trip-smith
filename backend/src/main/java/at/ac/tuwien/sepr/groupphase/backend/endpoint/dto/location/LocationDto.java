@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 
 import java.time.LocalDate;
 
@@ -21,6 +22,7 @@ import java.time.LocalDate;
  * @param endDate          the end date
  * @param type             the type of location (COUNTRY, CITY, ADDRESS)
  */
+@Builder
 public record LocationDto(
     Long id,
     @NotNull

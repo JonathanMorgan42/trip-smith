@@ -1,0 +1,88 @@
+.btn {
+  color: white;
+  background-color: #1d493f;
+  font-weight: 600;
+  line-height: 1.75;
+  border: none;
+}
+
+.btn:hover {
+  background-color: #215448;
+}
+
+.btn:active {
+  color: #ddd;
+  border: none;
+  background-color: #173a33;
+}
+
+input:focus,
+.btn:focus {
+  box-shadow: 0 0 0 0.25rem rgba(2, 86, 212, 0.5);
+}
+
+.btn.disabled,
+.btn:disabled {
+  color: #aaa;
+  opacity: 0.65;
+}
+
+input,
+input:focus {
+  background: #fffd;
+  backdrop-filter: blur(40px);
+  border-color: transparent;
+  color: black;
+}
+
+.invalid-input {
+  font-weight: 550;
+  color: #aa0000;
+}
+
+.link {
+  color: black;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.container {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  transition:
+    opacity 0.75s ease,
+    transform 0.6s ease;
+}
+
+.shake {
+  animation: shake 0.2s;
+  animation-iteration-count: 2;
+}
+
+@keyframes shake {
+  0%,
+  50%,
+  100% {
+    transform: translate(calc(-50% + 0px), -50%);
+  }
+  25% {
+    transform: translate(calc(-50% + 15px), -50%);
+  }
+  75% {
+    transform: translate(calc(-50% - 15px), -50%);
+  }
+}
+
+@starting-style {
+  .container {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 50px));
+  }
+}
