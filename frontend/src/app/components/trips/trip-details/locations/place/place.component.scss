@@ -1,4 +1,4 @@
-.place-card {
+/*.place-card {
   background-color: #ffffff;
   border-radius: 12px;
   margin: 8px;
@@ -50,22 +50,9 @@
 
 .place-actions {
   display: flex;
-  gap: 2px;
   margin-top: 4px;
   margin-left: 2px;
   flex: 1;
-}
-
-.action-button {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 2px;
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
-  }
 }
 
 .close-button {
@@ -107,3 +94,4 @@
     'opsz' 20;
   font-size: 20px;
 }
+*/

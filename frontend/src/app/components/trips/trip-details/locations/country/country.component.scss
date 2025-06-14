@@ -1,4 +1,4 @@
-.countries-container {
+/*.countries-container {
   padding: 1rem 0;
   height: 100%;
   overflow-y: auto;
@@ -18,20 +18,7 @@
 
 .country-actions {
   display: flex;
-  gap: 8px;
   margin-top: 4px;
-}
-
-.action-button {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 2px;
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
-  }
 }
 
 .no-countries {
@@ -46,3 +33,4 @@
   font-size: 0.85rem;
   padding: 0.5rem 0;
 }
+*/

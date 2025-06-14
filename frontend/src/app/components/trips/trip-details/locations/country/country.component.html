@@ -5,14 +5,14 @@
 
   <div class="country-actions">
     <button
-      class="action-button document-icon"
+      class="icon-button"
       (click)="$event.stopPropagation(); handleDocumentClick()"
       *ngIf="!countryNoteExists && country.id !== null"
     >
       <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
     </button>
     <button
-      class="action-button folder-icon"
+      class="icon-button"
       (click)="$event.stopPropagation(); handleFolderClick()"
     >
       <mat-icon class="icon">folder_open</mat-icon>
