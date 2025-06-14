@@ -313,7 +313,8 @@ export class LocationService {
     const hasCityCharacteristics = cityCharacteristics.some(type => allTypes.includes(type));
     const hasCountryCharacteristics = countryCharacteristics.some(type => allTypes.includes(type));
 
-    if (allTypes.includes('establishment') || allTypes.includes('point_of_interest')) {
+    const hasPlusCodeOnly = allTypes.every(type => ['plus_code', 'geocode'].includes(type));
+    if (hasPlusCodeOnly) {
       return LocationType.PLACE;
     }
 
@@ -323,16 +324,6 @@ export class LocationService {
 
     if (hasCityCharacteristics && !hasPlaceCharacteristics) {
       return LocationType.CITY;
-    }
-
-    if (hasCountryCharacteristics && !hasCityCharacteristics && !hasPlaceCharacteristics) {
-      return LocationType.COUNTRY;
-    }
-
-    // remote locations treated like places
-    const hasPlusCodeOnly = allTypes.every(type => ['plus_code', 'geocode'].includes(type));
-    if (hasPlusCodeOnly) {
-      return LocationType.PLACE;
     }
 
     if (hasCountryCharacteristics && !hasCityCharacteristics && !hasPlaceCharacteristics) {
