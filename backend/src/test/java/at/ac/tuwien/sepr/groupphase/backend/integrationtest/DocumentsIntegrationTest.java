@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.utils.IntegrationTestUtils;
@@ -395,8 +396,8 @@ public class DocumentsIntegrationTest {
     static class TestConfig {
         @Bean
         @Primary
-        DocumentsService documentsService(TripService tripService) throws IOException {
-            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot), tripService);
+        DocumentsService documentsService(TripService tripService, TripNotificationsService notificationsService) throws IOException {
+            return new DocumentServiceImpl(new FileSystemDocumentRepository(storageRoot), tripService, notificationsService);
         }
     }
 }

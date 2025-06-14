@@ -4,14 +4,20 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountr
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
@@ -27,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -40,6 +47,7 @@ public class TripEndpoint {
     private final TripService tripService;
     private final LocationService locationService;
     private final TripMapper tripMapper;
+    private final TransportationService transportationService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -116,6 +124,14 @@ public class TripEndpoint {
         return locationService.createLocation(id, locationCreateDto);
     }
 
+    @PostMapping("/{id}/transportations")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Secured("ROLE_USER")
+    public TransportationDto createTransportation(@PathVariable("id") Long id, @RequestBody @Valid TransportationCreateDto transportationCreateDto) {
+        LOGGER.info("POST /api/v1/trips/{}/transportation Creating transportation with {}", id, transportationCreateDto);
+        return transportationService.createTransportation(id, transportationCreateDto);
+    }
+
     @PostMapping("{id}/token")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
@@ -135,8 +151,16 @@ public class TripEndpoint {
     @PostMapping("invite/{inviteToken}")
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
-    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws NotFoundException {
+    public Long processInviteToken(@PathVariable("inviteToken") String inviteToken) throws InvalidInviteTokenException {
         LOGGER.info("POST /api/v1/trips/invite/{} Processing invite token to join trip", inviteToken);
         return tripService.processInviteToken(inviteToken);
+    }
+
+    @GetMapping("{id}/participants")
+    @ResponseStatus(HttpStatus.OK)
+    @Secured("ROLE_USER")
+    public List<UserInfoDto> getParticipants(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/participants of trip {}", id, id);
+        return tripService.getTripParticipants(id);
     }
 }

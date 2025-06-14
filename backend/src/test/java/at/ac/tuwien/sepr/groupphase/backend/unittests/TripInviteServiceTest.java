@@ -3,10 +3,13 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +41,10 @@ public class TripInviteServiceTest {
     UserService userService;
     @Mock
     LocationService locationService;
+    @Mock
+    UserMapper userMapper;
+    @Mock
+    TripNotificationsService notificationsService;
 
     private final TripMapper tripMapper = Mappers.getMapper(TripMapper.class);
 
@@ -47,7 +54,7 @@ public class TripInviteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService);
+        tripService = new TripServiceImpl(tripRepository, userService, tripMapper, locationService, userMapper, notificationsService);
     }
 
     @Test
@@ -120,24 +127,6 @@ public class TripInviteServiceTest {
     }
 
     @Test
-    public void getTripInviteToken_userIsNotOwner_returnsAccessDenied() {
-        Long tripId = 1L;
-        User user = new User("test", "test@test.test", "pw");
-        user.setId(1L);
-        User user2 = new User("test", "test2@test.test", "pw");
-        user2.setId(2L);
-        Trip trip = new Trip();
-        trip.getParticipants().add(user2);
-        trip.setId(tripId);
-        trip.setOwner(user);
-
-        Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.of(trip));
-        Mockito.when(userService.getCurrentUser()).thenReturn(user2);
-
-        assertThrows(AccessDeniedException.class, () -> tripService.getInviteToken(tripId));
-    }
-
-    @Test
     public void getTripInviteToken_tripDoesNotExist_returnsNotFound() {
         Long tripId = 1L;
         Mockito.when(tripRepository.findById(tripId)).thenReturn(Optional.empty());
@@ -205,7 +194,7 @@ public class TripInviteServiceTest {
 
         Mockito.when(tripRepository.findByToken(token)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> tripService.processInviteToken(token));
+        assertThrows(InvalidInviteTokenException.class, () -> tripService.processInviteToken(token));
     }
 
     @Test
@@ -267,6 +256,6 @@ public class TripInviteServiceTest {
 
         Mockito.when(tripRepository.findByToken(token)).thenReturn(Optional.of(trip));
 
-        assertThrows(NotFoundException.class, () -> tripService.processInviteToken(token));
+        assertThrows(InvalidInviteTokenException.class, () -> tripService.processInviteToken(token));
     }
 }

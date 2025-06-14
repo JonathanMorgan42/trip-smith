@@ -4,9 +4,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
+@Builder
 public record LocationCreateDto(
     @NotNull(message = "Latitude must not be null")
     double latitude,

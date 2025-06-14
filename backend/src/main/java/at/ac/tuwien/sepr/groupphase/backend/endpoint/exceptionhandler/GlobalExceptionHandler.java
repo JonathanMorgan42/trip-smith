@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
@@ -14,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
@@ -25,6 +28,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.lang.invoke.MethodHandles;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -76,13 +80,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             .stream()
             .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage())));
 
-        return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers,
+            HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
 
     @ExceptionHandler(value = {ConflictException.class})
     protected ResponseEntity<Object> handleConflict(ConflictException ex, WebRequest request) {
         LOGGER.warn("Conflict: {}", ex.getConflicts());
-        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", "Conflicts occurred while processing request", ex.getConflicts()), new HttpHeaders(), HttpStatus.CONFLICT, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Conflict error", "Conflicts occurred while processing request", ex.getConflicts()),
+            new HttpHeaders(), HttpStatus.CONFLICT, request);
     }
 
     @ExceptionHandler(value = {BadCredentialsException.class})
@@ -115,7 +121,51 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ConstraintViolation::getMessage
             ));
 
-        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", "Validation errors occurred while processing request", map), headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
+        return handleExceptionInternal(ex, createBodyForErrors("Validation failed", "Validation errors occurred while processing request", map), headers,
+            HttpStatus.UNPROCESSABLE_ENTITY, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException ex,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        LOGGER.warn("Invalid request body: {}", ex.getMessage());
+
+        // Check for specific case: Enum parsing error
+        if (ex.getCause() instanceof InvalidFormatException ife && ife.getTargetType().isEnum()) {
+            String fieldName = ife.getPath().isEmpty()
+                ? "field"
+                : ife.getPath().getLast().getFieldName();
+
+            String invalidValue = String.valueOf(ife.getValue());
+            String validValues = Arrays.stream(ife.getTargetType().getEnumConstants())
+                .map(Object::toString)
+                .collect(Collectors.joining(", "));
+
+            Map<String, String> errors = Map.of(
+                fieldName, String.format("Invalid value '%s'. Valid values are: %s", invalidValue, validValues)
+            );
+
+            return handleExceptionInternal(
+                ex,
+                createBodyForErrors("Invalid request body", "Invalid enum value provided", errors),
+                headers,
+                HttpStatus.BAD_REQUEST,
+                request
+            );
+        }
+
+        // Generic fallback for other parse errors
+        return handleExceptionInternal(
+            ex,
+            createBodyForError("Invalid request body", "The request body contains invalid data"),
+            headers,
+            HttpStatus.BAD_REQUEST,
+            request
+        );
     }
 
     @ExceptionHandler(value = {ValidationException.class})
@@ -127,7 +177,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status,
+                                                                          WebRequest request) {
         LOGGER.warn("File upload exceeded max size: {}", ex.getMessage());
         HttpHeaders newHeaders = new HttpHeaders(headers);
         newHeaders.set("Access-Control-Allow-Origin", clientOrigin);
@@ -137,6 +188,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {Exception.class})
     protected ResponseEntity<Object> handleGenericException(Exception ex, WebRequest request) {
         LOGGER.error("An unexpected error occurred: {} {}", ex, ex.getMessage());
-        return handleExceptionInternal(ex, createBodyForError("Internal Server Error", "An unexpected error occurred on the server."), new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        return handleExceptionInternal(ex, createBodyForError("Internal Server Error", "An unexpected error occurred on the server."), new HttpHeaders(),
+            HttpStatus.INTERNAL_SERVER_ERROR, request);
+    }
+
+    @ExceptionHandler(value = {InvalidInviteTokenException.class})
+    protected ResponseEntity<Object> handleInvalidInviteTokenException(InvalidInviteTokenException ex, WebRequest request) {
+        LOGGER.warn("Processing of invite token failed: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+        return handleExceptionInternal(ex, createBodyForError("Processing of invite token failed", ex.getMessage()), headers, HttpStatus.BAD_REQUEST, request);
     }
 }

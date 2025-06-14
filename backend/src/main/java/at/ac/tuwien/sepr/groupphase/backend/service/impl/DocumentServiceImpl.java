@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.DocumentRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotBlank;
@@ -29,6 +30,7 @@ public class DocumentServiceImpl implements DocumentsService {
 
     private final DocumentRepository documentRepository;
     private final TripService tripService;
+    private final TripNotificationsService notificationsService;
 
     private void validateDocument(MultipartFile document) throws ValidationException {
         if (document.isEmpty()) {
@@ -46,14 +48,17 @@ public class DocumentServiceImpl implements DocumentsService {
         LOGGER.debug("Saving document {} for trip {}", document.getOriginalFilename(), tripId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override
-    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId) throws IOException, AccessDeniedException, NotFoundException {
+    public void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Saving document {} for trip {} and location {}", document.getOriginalFilename(), tripId, locationId);
         validateDocument(document);
         documentRepository.saveFile(document, "trips/" + tripId + "/locations/" + locationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override
@@ -64,7 +69,8 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
-    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException {
+    public Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
         return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId).toURI().toURL());
@@ -75,13 +81,17 @@ public class DocumentServiceImpl implements DocumentsService {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {}", filename, tripId);
         documentRepository.deleteFile(filename, "trips/" + tripId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.DOCUMENT));
+
     }
 
     @Override
-    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException {
+    public void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename)
+        throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Deleting document {} for trip {} and location {}", filename, tripId, locationId);
         documentRepository.deleteFile(filename, "trips/" + tripId + "/locations/" + locationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.DOCUMENT));
     }
 
     @Override

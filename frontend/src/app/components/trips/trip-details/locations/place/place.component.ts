@@ -39,6 +39,7 @@ export class PlaceComponent implements OnInit {
   error: string | null = null;
 
   @Output() placeUpdated = new EventEmitter<any>();
+  @Output() centerLocation = new EventEmitter<LocationDto>();
 
   readonly dialog = inject(MatDialog);
 
@@ -201,4 +202,8 @@ export class PlaceComponent implements OnInit {
       }
     });
   };
+
+  recenter() {
+    this.centerLocation.emit(this.place);
+  }
 }

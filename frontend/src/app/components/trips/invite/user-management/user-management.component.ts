@@ -8,14 +8,23 @@ import {
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { TripDto } from '../../../../dtos/TripDto';
-import { DatePipe, NgIf } from '@angular/common';
+import { DatePipe, NgForOf, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
+import { UserInfoDto } from '../../../../dtos/UserInfoDto';
 
 @Component({
   selector: 'app-invite-control',
-  imports: [MatDialogTitle, MatDialogContent, MatDialogClose, MatButtonModule, NgIf, DatePipe],
+  imports: [
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogClose,
+    MatButtonModule,
+    NgIf,
+    DatePipe,
+    NgForOf,
+  ],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss',
 })
@@ -26,6 +35,7 @@ export class UserManagementComponent implements OnInit {
   link: string;
   linkExists: boolean;
   expiration: Date;
+  participants: UserInfoDto[];
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { trip: TripDto },
@@ -39,12 +49,15 @@ export class UserManagementComponent implements OnInit {
     this.tripService.getInviteToken(this.trip.id).subscribe({
       next: data => this.passInviteData(data),
       error: err => {
-        if (err.status === 404) {
-          this.passInviteData({ token: '', validUntil: null });
-        } else {
+        if (err.status !== 404) {
           this.errorHandler.handleError('Retrieval of link failed', err);
         }
+        this.passInviteData({ token: '', validUntil: null });
       },
+    });
+    this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
+      next: data => (this.participants = data),
+      error: err => this.errorHandler.handleError('Retrieval of link failed', err),
     });
   }
 

@@ -60,8 +60,10 @@ public class DocumentEndpoint {
     @GetMapping("/trips/{trip_id}/{location_id}/{file_name}/download")
     @Secured("ROLE_USER")
     @ResponseBody
-    public Resource downloadDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId, @PathVariable("file_name") String filename) throws IOException {
-        LOGGER.info("GET /api/v1/documents/trips/{}/{}/{} Download file from location with id {} with name {}", tripId, locationId, filename, locationId, filename);
+    public Resource downloadDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId,
+                                                 @PathVariable("file_name") String filename) throws IOException {
+        LOGGER.info("GET /api/v1/documents/trips/{}/{}/{} Download file from location with id {} with name {}", tripId, locationId, filename, locationId,
+            filename);
         return documentsService.getLocationDocumentByName(tripId, locationId, filename);
     }
 
@@ -76,7 +78,8 @@ public class DocumentEndpoint {
     @DeleteMapping(path = "/trips/{trip_id}/{location_id}/{file_name}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId, @PathVariable("file_name") String fileName) throws IOException {
+    public void deleteDocumentFromLocation(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId,
+                                           @PathVariable("file_name") String fileName) throws IOException {
         LOGGER.info("PUT /api/v1/documents/trips/{}/{}/{}/delete Delete file with name {} from location with id {}", tripId, locationId,
             fileName, fileName, locationId);
         documentsService.deleteLocationDocumentByName(tripId, locationId, fileName);

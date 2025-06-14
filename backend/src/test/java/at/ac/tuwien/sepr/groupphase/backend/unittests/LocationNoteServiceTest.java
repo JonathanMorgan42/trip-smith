@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import org.junit.jupiter.api.Assertions;
@@ -24,8 +25,6 @@ import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
-
 @ExtendWith(MockitoExtension.class)
 public class LocationNoteServiceTest {
 
@@ -34,6 +33,9 @@ public class LocationNoteServiceTest {
 
     @Mock
     private TripServiceImpl tripService;
+
+    @Mock
+    private TripNotificationsService notificationsService;
 
     @InjectMocks
     private LocationServiceImpl locationService;
@@ -44,7 +46,7 @@ public class LocationNoteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService);
+        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService, notificationsService);
     }
 
     @Test

@@ -1,18 +1,19 @@
 import {
+  ApplicationRef,
   Component,
+  ComponentFactoryResolver,
+  ComponentRef as AngularComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
+  Injector,
   Input,
+  NgZone,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
-  ApplicationRef,
-  ComponentFactoryResolver,
-  Injector,
-  ComponentRef as AngularComponentRef,
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -65,6 +66,9 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   trip: TripDto;
 
+  @Input()
+  private shouldRecenter = true;
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -84,6 +88,7 @@ export class MapsComponent implements OnInit, OnChanges {
     private appRef: ApplicationRef,
     private injector: Injector,
     private resolver: ComponentFactoryResolver,
+    private zone: NgZone,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -200,19 +205,22 @@ export class MapsComponent implements OnInit, OnChanges {
 
     // poi case handling
     map.addListener('click', (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
-      if (this.isIconMouseEvent(event)) {
-        console.log('POI click detected for placeId:', event.placeId);
+      //need to wrap this in zone, as the event happens outside angular context, so angular knows when the state changes and lifecycle is triggered properly
+      this.zone.run(() => {
+        if (this.isIconMouseEvent(event)) {
+          console.log('POI click detected for placeId:', event.placeId);
 
-        // Stop the default POI InfoWindow from showing
-        event.stop();
+          // Stop the default POI InfoWindow from showing
+          event.stop();
 
-        if (event.placeId) {
-          this.handlePoiClick(event, map);
+          if (event.placeId) {
+            this.handlePoiClick(event, map);
+          }
+        } else {
+          console.log('Regular map click detected');
+          this.onMapClick(event);
         }
-      } else {
-        console.log('Regular map click detected');
-        this.onMapClick(event);
-      }
+      });
     });
   }
 
@@ -396,6 +404,14 @@ export class MapsComponent implements OnInit, OnChanges {
     });
   }
 
+  moveToPlaces(places: LocationDto[]) {
+    const bounds = new google.maps.LatLngBounds();
+    for (let place of places) {
+      bounds.extend({ lat: place.latitude, lng: place.longitude });
+    }
+    this.adjustMapView(places, bounds);
+  }
+
   private async handlePoiClick(event: google.maps.IconMouseEvent, map: google.maps.Map) {
     if (!event.latLng || !event.placeId) return;
 
@@ -519,7 +535,10 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      this.adjustMapView(this.placeLocations, bounds);
+      if (this.shouldRecenter) {
+        this.adjustMapView(this.placeLocations, bounds);
+      }
+      this.shouldRecenter = false;
     }
   }
 

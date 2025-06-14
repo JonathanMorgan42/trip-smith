@@ -2,16 +2,16 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.transaction.annotation.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -89,13 +89,6 @@ public class TripInviteEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test2@test.test")
-    public void getInviteToken_userIsNotOwner_returnsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/trips/-2/token"))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER", username = "test2@test.test")
     public void getInviteToken_userIsParticipant_returnsForbidden() throws Exception {
         mockMvc.perform(post("/api/v1/trips/-1/token"))
             .andExpect(status().isForbidden());
@@ -145,14 +138,14 @@ public class TripInviteEndpointTest {
     @WithMockUser(roles = "USER", username = "test3@test.test")
     public void processInviteToken_tokenIsExpired_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd0804g"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser(roles = "USER", username = "test3@test.test")
     public void processInviteToken_tokenDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(post("/api/v1/trips/invite/9f2edc38-0a58-4e67-86c1-21c29bd080ee"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isBadRequest());
     }
 
     @Test
