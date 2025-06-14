@@ -33,7 +33,10 @@ export class TransportationCreateComponent implements OnInit {
     this.transportationForm = this.fb.group(
       {
         transportationMode: [TransportationMode.DRIVE, [Validators.required]],
-        startAddress: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(500)]],
+        startAddress: [
+          '',
+          [Validators.required, Validators.minLength(1), Validators.maxLength(500)],
+        ],
         endAddress: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(500)]],
         estimatedCost: [null, [Validators.min(0), Validators.max(999999.99)]],
         fuelPrice: [null, [Validators.min(0), Validators.max(99.999)]],
@@ -44,7 +47,7 @@ export class TransportationCreateComponent implements OnInit {
         avoidHighways: [false],
         avoidFerries: [false],
       },
-      { validators: this.dateTimeRangeValidator }
+      { validators: this.dateTimeRangeValidator },
     );
   }
 
