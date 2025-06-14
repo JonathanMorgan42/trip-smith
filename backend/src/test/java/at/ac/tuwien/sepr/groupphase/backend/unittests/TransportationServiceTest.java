@@ -48,9 +48,6 @@ public class TransportationServiceTest {
         Long tripId = 1L;
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -98,8 +95,8 @@ public class TransportationServiceTest {
         savedTransportation.setArrivalTime(LocalDateTime.of(2025, 6, 10, 11, 30));
 
         TransportationDto expectedDto = new TransportationDto(
-            "100",
-            "1",
+            100L,
+            1L,
             TransportationMode.DRIVE,
             "encodedPolylineData123",
             15000,
@@ -126,8 +123,8 @@ public class TransportationServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals("100", result.id());
-        assertEquals("1", result.tripId());
+        assertEquals(100L, result.id());
+        assertEquals(1L, result.tripId());
         assertEquals(TransportationMode.DRIVE, result.transportationMode());
         assertEquals("encodedPolylineData123", result.encodedPolyline());
         assertEquals(15000, result.distanceMeters());
@@ -149,9 +146,6 @@ public class TransportationServiceTest {
         // Given
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -174,9 +168,6 @@ public class TransportationServiceTest {
         Long nonExistentTripId = 999L;
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -203,9 +194,6 @@ public class TransportationServiceTest {
         Long tripId = 1L;
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
-            "encodedPolylineData123",
-            15000,
-            1800,
             "Vienna, Austria",
             "Salzburg, Austria",
             new BigDecimal("45.50"),
@@ -238,9 +226,6 @@ public class TransportationServiceTest {
         Long tripId = 1L;
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.WALK,
-            "minimalPolyline",
-            1000,
-            600,
             "Start Point",
             "End Point",
             null,
@@ -262,8 +247,8 @@ public class TransportationServiceTest {
         savedTransportation.setTrip(trip);
 
         TransportationDto expectedDto = new TransportationDto(
-            "200",
-            "1",
+            200L,
+            1L,
             TransportationMode.WALK,
             "minimalPolyline",
             1000,
@@ -290,7 +275,7 @@ public class TransportationServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals("200", result.id());
+        assertEquals(200L, result.id());
         assertEquals(TransportationMode.WALK, result.transportationMode());
         assertEquals("minimalPolyline", result.encodedPolyline());
     }
@@ -301,9 +286,6 @@ public class TransportationServiceTest {
         Long tripId = 1L;
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.TRANSIT,
-            "publicTransportPolyline",
-            25000,
-            3600,
             "Central Station",
             "Airport Terminal",
             new BigDecimal("12.80"),
@@ -325,8 +307,8 @@ public class TransportationServiceTest {
         savedTransportation.setTrip(trip);
 
         TransportationDto expectedDto = new TransportationDto(
-            "300",
-            "1",
+            300L,
+            1L,
             TransportationMode.TRANSIT,
             "publicTransportPolyline",
             25000,
@@ -353,8 +335,95 @@ public class TransportationServiceTest {
 
         // Then
         assertNotNull(result);
-        assertEquals("300", result.id());
+        assertEquals(300L, result.id());
         assertEquals(TransportationMode.TRANSIT, result.transportationMode());
         assertEquals(new BigDecimal("12.80"), result.estimatedCost());
+    }
+
+    @Test
+    public void getTransportationById_success() {
+        Long transportationId = 100L;
+        Transportation transportation = new Transportation();
+        transportation.setId(transportationId);
+        transportation.setTransportationMode(TransportationMode.DRIVE);
+        transportation.setStartAddress("Vienna, Austria");
+        transportation.setEndAddress("Salzburg, Austria");
+
+        TransportationDto expectedDto = new TransportationDto(
+            100L,
+            1L,
+            TransportationMode.DRIVE,
+            "encodedPolylineData123",
+            15000,
+            1800,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0),
+            LocalDateTime.of(2025, 6, 10, 11, 30),
+            false,
+            false,
+            false
+        );
+
+        when(transportationRepository.findById(transportationId)).thenReturn(java.util.Optional.of(transportation));
+        when(transportationMapper.entityToTransportationDto(transportation)).thenReturn(expectedDto);
+
+        TransportationDto result = transportationService.getTransportationById(transportationId);
+
+        assertNotNull(result);
+        assertEquals(100L, result.id());
+        assertEquals(TransportationMode.DRIVE, result.transportationMode());
+        assertEquals("Vienna, Austria", result.startAddress());
+        assertEquals("Salzburg, Austria", result.endAddress());
+    }
+
+    @Test
+    public void getTransportationById_notFound_throwsRuntimeException() {
+        Long nonExistentId = 999L;
+        when(transportationRepository.findById(nonExistentId)).thenReturn(java.util.Optional.empty());
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+            () -> transportationService.getTransportationById(nonExistentId));
+        assertEquals("Transportation not found with id: " + nonExistentId, exception.getMessage());
+    }
+
+    @Test
+    public void getTransportationsByTripId_success() {
+        Long tripId = 1L;
+        Trip trip = new Trip();
+        trip.setId(tripId);
+
+        Transportation transportation1 = new Transportation();
+        transportation1.setId(100L);
+        transportation1.setTransportationMode(TransportationMode.DRIVE);
+
+        Transportation transportation2 = new Transportation();
+        transportation2.setId(200L);
+        transportation2.setTransportationMode(TransportationMode.WALK);
+
+        java.util.List<Transportation> transportations = java.util.List.of(transportation1, transportation2);
+
+        TransportationDto dto1 = new TransportationDto(100L, 1L, TransportationMode.DRIVE, null, null, null,
+            "Start1", "End1", null, null, null, null, null, null, null, null);
+        TransportationDto dto2 = new TransportationDto(200L, 1L, TransportationMode.WALK, null, null, null,
+            "Start2", "End2", null, null, null, null, null, null, null, null);
+
+        when(tripService.getTripEntityById(tripId)).thenReturn(trip);
+        when(transportationRepository.findByTripId(tripId)).thenReturn(transportations);
+        when(transportationMapper.entityToTransportationDto(transportation1)).thenReturn(dto1);
+        when(transportationMapper.entityToTransportationDto(transportation2)).thenReturn(dto2);
+
+
+        java.util.List<TransportationDto> result = transportationService.getTransportationsByTripId(tripId);
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(100L, result.get(0).id());
+        assertEquals(TransportationMode.DRIVE, result.get(0).transportationMode());
+        assertEquals(200L, result.get(1).id());
+        assertEquals(TransportationMode.WALK, result.get(1).transportationMode());
     }
 }
