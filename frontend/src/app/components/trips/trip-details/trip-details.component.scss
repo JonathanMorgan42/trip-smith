@@ -1,13 +1,37 @@
 .search-input {
   box-sizing: border-box;
-  border: 1px solid #d9d9d9;
+  border: 1px solid #d1d5db;
   border-radius: 4px;
-  width: 240px;
-  height: 40px;
+  width: 280px;
+  height: 44px;
   font-size: 14px;
   outline: none;
-  background: #fff;
+  background: white;
   z-index: 5;
+}
+
+::ng-deep gmp-place-autocomplete {
+  border: 1px solid #d1d5db !important;
+  border-radius: 4px !important;
+  background: white !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+  overflow: visible !important;
+  z-index: 1000 !important;
+  margin: 12px 0 0 12px !important;
+}
+
+::ng-deep gmp-place-autocomplete input {
+  border: none !important;
+  border-radius: 4px !important;
+  background: white !important;
+  padding: 12px 16px !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  font-size: 14px !important;
+  outline: none !important;
+  color: #374151 !important;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif !important;
+  transition: all 0.2s ease !important;
 }
 
 .map-container {
@@ -28,6 +52,7 @@
 .map-section {
   width: 75%;
   height: 100%;
+  position: relative;
 }
 
 h2 {
