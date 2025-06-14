@@ -3,16 +3,17 @@
 
   <form
     (ngSubmit)="createTransportation()"
-    #transportationForm="ngForm"
+    [formGroup]="transportationForm"
     class="transportation-form"
   >
+    <div *ngIf="isDateTimeInvalid" class="error-message">
+      Arrival time must be after departure time
+    </div>
     <div class="form-group">
       <label for="transportationMode">Transportation Mode *</label>
       <select
         id="transportationMode"
-        name="transportationMode"
-        [(ngModel)]="transportationMode"
-        required
+        formControlName="transportationMode"
         class="form-control"
       >
         <option [value]="TransportationMode.DRIVE">Drive</option>
@@ -28,9 +29,7 @@
       <input
         type="text"
         id="startAddress"
-        name="startAddress"
-        [(ngModel)]="startAddress"
-        required
+        formControlName="startAddress"
         placeholder="Enter starting address"
         class="form-control"
       />
@@ -41,9 +40,7 @@
       <input
         type="text"
         id="endAddress"
-        name="endAddress"
-        [(ngModel)]="endAddress"
-        required
+        formControlName="endAddress"
         placeholder="Enter destination address"
         class="form-control"
       />
@@ -54,8 +51,7 @@
       <input
         type="datetime-local"
         id="departureTime"
-        name="departureTime"
-        [(ngModel)]="departureTime"
+        formControlName="departureTime"
         class="form-control"
       />
     </div>
@@ -65,8 +61,7 @@
       <input
         type="datetime-local"
         id="arrivalTime"
-        name="arrivalTime"
-        [(ngModel)]="arrivalTime"
+        formControlName="arrivalTime"
         class="form-control"
       />
     </div>
@@ -76,10 +71,10 @@
       <input
         type="number"
         id="estimatedCost"
-        name="estimatedCost"
-        [(ngModel)]="estimatedCost"
+        formControlName="estimatedCost"
         step="0.01"
         min="0"
+        max="999999.99"
         placeholder="0.00"
         class="form-control"
       />
@@ -90,18 +85,18 @@
       <input
         type="number"
         id="fuelPrice"
-        name="fuelPrice"
-        [(ngModel)]="fuelPrice"
+        formControlName="fuelPrice"
         step="0.01"
         min="0"
+        max="99.999"
         placeholder="0.00"
         class="form-control"
       />
     </div>
 
-    <div class="form-group" *ngIf="fuelPrice">
+    <div class="form-group" *ngIf="transportationForm.get('fuelPrice')?.value">
       <label for="gasType">Gas Type</label>
-      <select id="gasType" name="gasType" [(ngModel)]="gasType" class="form-control">
+      <select id="gasType" formControlName="gasType" class="form-control">
         <option value="">Select gas type...</option>
         <option [value]="GasType.DIESEL">Diesel</option>
         <option [value]="GasType.GASOLINE">Gasoline</option>
@@ -114,38 +109,47 @@
       <label>Route Preferences</label>
       <div class="checkbox-group">
         <div class="checkbox-item">
-          <input type="checkbox" id="avoidTolls" name="avoidTolls" [(ngModel)]="avoidTolls" />
+          <input type="checkbox" id="avoidTolls" formControlName="avoidTolls" />
           <label for="avoidTolls">Avoid Tolls</label>
         </div>
 
         <div class="checkbox-item">
-          <input
-            type="checkbox"
-            id="avoidHighways"
-            name="avoidHighways"
-            [(ngModel)]="avoidHighways"
-          />
+          <input type="checkbox" id="avoidHighways" formControlName="avoidHighways" />
           <label for="avoidHighways">Avoid Highways</label>
         </div>
 
         <div class="checkbox-item">
-          <input type="checkbox" id="avoidFerries" name="avoidFerries" [(ngModel)]="avoidFerries" />
+          <input type="checkbox" id="avoidFerries" formControlName="avoidFerries" />
           <label for="avoidFerries">Avoid Ferries</label>
         </div>
       </div>
     </div>
 
     <div class="form-actions">
-      <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn-primary">
+      <button
+        type="submit"
+        [disabled]="!transportationForm.valid || isLoading"
+        class="btn-primary"
+      >
         <span *ngIf="isLoading">Creating...</span>
         <span *ngIf="!isLoading">Create Transportation</span>
       </button>
 
-      <button type="button" (click)="resetForm()" [disabled]="isLoading" class="btn-secondary">
+      <button
+        type="button"
+        (click)="resetForm()"
+        [disabled]="isLoading"
+        class="btn-secondary"
+      >
         Reset
       </button>
 
-      <button type="button" (click)="cancel()" [disabled]="isLoading" class="btn-secondary">
+      <button
+        type="button"
+        (click)="cancel()"
+        [disabled]="isLoading"
+        class="btn-secondary"
+      >
         Cancel
       </button>
     </div>
