@@ -11,27 +11,27 @@
 }
 
 ::ng-deep gmp-place-autocomplete {
-  border: 1px solid #d1d5db !important;
-  border-radius: 4px !important;
-  background: white !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-  overflow: visible !important;
-  z-index: 1000 !important;
-  margin: 12px 0 0 12px !important;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: visible;
+  z-index: 1000;
+  margin: 12px 0 0 12px;
 }
 
 ::ng-deep gmp-place-autocomplete input {
-  border: none !important;
-  border-radius: 4px !important;
-  background: white !important;
-  padding: 12px 16px !important;
-  box-shadow: none !important;
-  width: 100% !important;
-  font-size: 14px !important;
-  outline: none !important;
-  color: #374151 !important;
-  font-family: 'Roboto', 'Helvetica Neue', sans-serif !important;
-  transition: all 0.2s ease !important;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  padding: 12px 16px;
+  box-shadow: none;
+  width: 100%;
+  font-size: 14px;
+  outline: none;
+  color: #374151;
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  transition: all 0.2s ease;
 }
 
 .map-container {
