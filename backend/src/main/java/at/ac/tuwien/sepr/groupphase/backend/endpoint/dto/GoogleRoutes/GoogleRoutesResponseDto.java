@@ -14,7 +14,7 @@ public record GoogleRoutesResponseDto(
         @JsonProperty("distanceMeters") Integer distanceMeters,
         @JsonProperty("duration") String duration,
         @JsonProperty("polyline") Polyline polyline,
-        @JsonProperty("travelAdvisory") TravelAdvisory travelAdvisory
+        @JsonProperty("travelAdvisory") FuelConsumption fuelConsumption
     ) {
     }
 
@@ -25,7 +25,7 @@ public record GoogleRoutesResponseDto(
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record TravelAdvisory(
+    public record FuelConsumption(
         @JsonProperty("fuelConsumptionMicroliters") Long fuelConsumptionMicroliters
     ) {
     }

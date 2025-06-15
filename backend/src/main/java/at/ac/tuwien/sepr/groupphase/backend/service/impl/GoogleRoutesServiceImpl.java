@@ -4,7 +4,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.GoogleRoutes.GoogleRout
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.GoogleRoutes.GoogleRoutesRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
-import at.ac.tuwien.sepr.groupphase.backend.mapper.GoogleRoutesMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,11 +30,9 @@ public class GoogleRoutesServiceImpl implements GoogleRoutesService {
     private String apiKey;
 
     private final RestTemplate restTemplate;
-    private final GoogleRoutesMapper googleRoutesMapper;
 
-    public GoogleRoutesServiceImpl(RestTemplate restTemplate, GoogleRoutesMapper googleRoutesMapper) {
+    public GoogleRoutesServiceImpl(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
-        this.googleRoutesMapper = googleRoutesMapper;
     }
 
     @Override
@@ -82,7 +79,7 @@ public class GoogleRoutesServiceImpl implements GoogleRoutesService {
 
         GoogleRoutesRequestDto.VehicleInfo vehicleInfo = null;
         if (gasType != null) {
-            vehicleInfo = new GoogleRoutesRequestDto.VehicleInfo(googleRoutesMapper.mapGasTypeToEmissionType(gasType));
+            vehicleInfo = new GoogleRoutesRequestDto.VehicleInfo(gasType.name());
         }
 
         GoogleRoutesRequestDto.RouteModifiers routeModifiers = new GoogleRoutesRequestDto.RouteModifiers(
@@ -115,7 +112,7 @@ public class GoogleRoutesServiceImpl implements GoogleRoutesService {
         return new GoogleRoutesRequestDto(
             new GoogleRoutesRequestDto.Origin(startAddress),
             new GoogleRoutesRequestDto.Destination(endAddress),
-            googleRoutesMapper.mapTransportationMode(transportationMode),
+            transportationMode.name(),
             null,
             false,
             null,
@@ -171,8 +168,8 @@ public class GoogleRoutesServiceImpl implements GoogleRoutesService {
     public Long getFuelConsumptionMicroliters(GoogleRoutesResponseDto response) {
         if (response != null && response.routes() != null && !response.routes().isEmpty()) {
             GoogleRoutesResponseDto.Route route = response.routes().getFirst();
-            if (route.travelAdvisory() != null) {
-                return route.travelAdvisory().fuelConsumptionMicroliters();
+            if (route.fuelConsumption() != null) {
+                return route.fuelConsumption().fuelConsumptionMicroliters();
             }
         }
         return null;
