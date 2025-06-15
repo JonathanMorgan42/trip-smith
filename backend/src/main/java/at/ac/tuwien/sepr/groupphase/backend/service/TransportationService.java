@@ -35,7 +35,22 @@ public interface TransportationService {
      */
     TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto);
 
+    /**
+     * Retrieves a transportation entry by its unique identifier.
+     *
+     * @param transportationId the unique identifier of the transportation to retrieve. Must not be null
+     * @return the transportation data transfer object containing all transportation details
+     * @throws NotFoundException if no transportation exists with the specified ID
+     */
     TransportationDto getTransportationById(@NotNull Long transportationId);
 
+    /**
+     * Retrieves all transportation entries associated with a specific trip.
+     *
+     * @param tripId the unique identifier of the trip. Must not be null
+     * @return a list of transportation data transfer objects for the specified trip.
+     *         Returns an empty list if no transportations exist for the trip
+     * @throws NotFoundException if the specified trip ID does not exist
+     */
     List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId);
 }

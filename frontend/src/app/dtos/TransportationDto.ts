@@ -3,7 +3,7 @@ import { GasType } from './GasType';
 
 export interface TransportationDto {
   id: number;
-  name: number;
+  tripId: number;
   transportationMode: TransportationMode;
   encodedPolyline: string;
   distanceMeters: number;

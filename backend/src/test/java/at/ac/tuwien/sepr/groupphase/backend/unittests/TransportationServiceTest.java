@@ -381,11 +381,11 @@ public class TransportationServiceTest {
     }
 
     @Test
-    public void getTransportationById_notFound_throwsRuntimeException() {
+    public void getTransportationById_notFound_throwsNotFoundException() {
         Long nonExistentId = 999L;
         when(transportationRepository.findById(nonExistentId)).thenReturn(java.util.Optional.empty());
 
-        RuntimeException exception = assertThrows(RuntimeException.class,
+        NotFoundException exception = assertThrows(NotFoundException.class,
             () -> transportationService.getTransportationById(nonExistentId));
         assertEquals("Transportation not found with id: " + nonExistentId, exception.getMessage());
     }

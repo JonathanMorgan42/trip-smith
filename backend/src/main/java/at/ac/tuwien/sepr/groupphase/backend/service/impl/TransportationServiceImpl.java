@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
@@ -53,7 +54,7 @@ public class TransportationServiceImpl implements TransportationService {
     public TransportationDto getTransportationById(Long transportationId) {
         LOGGER.trace("Getting transportation by id {}", transportationId);
         Transportation transportation = transportationRepository.findById(transportationId)
-            .orElseThrow(() -> new RuntimeException("Transportation not found with id: " + transportationId));
+            .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
         return transportationMapper.entityToTransportationDto(transportation);
 
     }

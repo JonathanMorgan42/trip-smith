@@ -117,7 +117,7 @@ public class TripTransportationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void createTransportation_emptyEncodedPolyline_fails() throws Exception {
+    public void createTransportation_emptyStartingAddress_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
             "",
@@ -140,7 +140,7 @@ public class TripTransportationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void createTransportation_negativeDistance_fails() throws Exception {
+    public void createTransportation_emptyEndingAddress_fails() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
             "Vienna, Austria",
@@ -246,7 +246,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationById_notFound_fails() throws Exception {
         mockMvc.perform(get("/api/v1/transportations/99999"))
-            .andExpect(status().isInternalServerError());
+            .andExpect(status().isNotFound());
     }
 
     @Test
