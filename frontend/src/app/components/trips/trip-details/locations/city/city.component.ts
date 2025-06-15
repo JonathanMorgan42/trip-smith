@@ -26,6 +26,7 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 
 @Component({
   selector: 'app-city',
@@ -42,6 +43,7 @@ export class CityComponent implements OnInit {
 
   @Output() cityUpdated = new EventEmitter<any>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
+  @Output() placesVisibilities = new EventEmitter<LocationVisibilityDto[]>();
 
   expanded: boolean = true;
   readonly dialog = inject(MatDialog);
@@ -71,6 +73,7 @@ export class CityComponent implements OnInit {
 
   toggleExpanded(): void {
     this.expanded = !this.expanded;
+    this.onExpansionToggle();
   }
 
   handleNoteClick() {
@@ -210,5 +213,17 @@ export class CityComponent implements OnInit {
 
   onCenterLocation(location: LocationDto) {
     this.centerLocations.emit([location]);
+  }
+
+  onExpansionToggle() {
+    let childVisibilities: LocationVisibilityDto[] = [];
+    for (let place of this.city.children) {
+      childVisibilities.push({ location: place, visibility: this.expanded });
+    }
+    this.placesVisibilities.emit(childVisibilities);
+  }
+
+  onChildVisibilityChange(place: LocationVisibilityDto) {
+    this.placesVisibilities.emit([place]);
   }
 }

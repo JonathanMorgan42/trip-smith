@@ -25,6 +25,7 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 
 @Component({
   selector: 'app-place',
@@ -37,9 +38,11 @@ export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
   @Input() trip: TripDto;
   error: string | null = null;
+  isVisible: boolean = true;
 
   @Output() placeUpdated = new EventEmitter<any>();
   @Output() centerLocation = new EventEmitter<LocationDto>();
+  @Output() placeVisibility = new EventEmitter<LocationVisibilityDto>();
 
   readonly dialog = inject(MatDialog);
 
@@ -205,5 +208,10 @@ export class PlaceComponent implements OnInit {
 
   recenter() {
     this.centerLocation.emit(this.place);
+  }
+
+  toggleVisibility() {
+    this.isVisible = !this.isVisible;
+    this.placeVisibility.emit({ visibility: this.isVisible, location: this.place });
   }
 }

@@ -36,6 +36,7 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../dtos/TripNotification';
+import { LocationVisibilityDto } from '../../../dtos/LocationVisibilityDto';
 
 @Component({
   selector: 'app-trip-details',
@@ -79,6 +80,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   locations: LocationDto[];
   tripId: number;
   shouldRecenter: boolean = true;
+  placeVisibilityStates: { [id: number]: LocationVisibilityDto } = {};
 
   constructor(
     private route: ActivatedRoute,
@@ -137,6 +139,8 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.locations = locations;
         this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
+        console.error(this.placeVisibilityStates);
+        this.updatePlaceLocationsByVisibility();
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -356,5 +360,36 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.loadTripLocations(false);
       }
     }
+  }
+
+  onVisibilityChange(places: LocationVisibilityDto[]) {
+    for (let place of places) {
+      console.log(place);
+      this.placeVisibilityStates[place.location.id] = place;
+    }
+    this.updatePlaceLocationsByVisibility();
+  }
+
+  private updatePlaceLocationsByVisibility() {
+    for (let placeId in this.placeVisibilityStates) {
+      let place = this.placeVisibilityStates[placeId];
+      if (place.visibility) {
+        if (!this.placeLocations.find(location => location.id === place.location.id)) {
+          //Used to trigger update in map component
+          this.placeLocations = this.placeLocations.concat([place.location]);
+        }
+      } else {
+        if (this.placeLocations.find(location => location.id === place.location.id)) {
+          this.placeLocations.splice(
+            this.placeLocations.findIndex(location => location.id === place.location.id),
+            1,
+          );
+          //Used to trigger update in map component
+          this.placeLocations = [...this.placeLocations];
+        }
+      }
+    }
+
+    console.error(this.placeLocations);
   }
 }

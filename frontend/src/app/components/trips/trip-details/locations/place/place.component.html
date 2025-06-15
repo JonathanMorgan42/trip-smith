@@ -23,6 +23,12 @@
           >
             <mat-icon class="icon">folder_open</mat-icon>
           </button>
+          <button
+            class="action-button folder-icon"
+            (click)="$event.stopPropagation(); toggleVisibility()"
+          >
+            <mat-icon class="icon">visibility{{this.isVisible?"":"_off"}}</mat-icon>
+          </button>
         </div>
         <div class="place-address">
           <div class="street">{{ place.formattedAddress }}</div>
