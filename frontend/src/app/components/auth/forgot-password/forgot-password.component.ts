@@ -59,7 +59,6 @@ export class ForgotPasswordComponent {
           this.playShakeAnimation = true;
         } else {
           // For security reasons, we still show success even on server errors
-          // This prevents email enumeration attacks
           this.requestSent = true;
         }
       },
