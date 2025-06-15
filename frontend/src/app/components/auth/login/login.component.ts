@@ -78,7 +78,7 @@ export class LoginComponent implements OnInit {
   }
 
   forgotPassword() {
-    alert("Then you should've remembered it.");
+    this.router.navigate(['/forgot-password']);
   }
 
   onRegister() {

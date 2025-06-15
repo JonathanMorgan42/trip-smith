@@ -108,6 +108,19 @@ export class AuthValidation {
     });
   }
 
+  public createForgotPassword(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+    return formBuilder.group({
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(this.requirements.EMAIL_PATTERN),
+          Validators.maxLength(this.requirements.EMAIL_MAX_LENGTH),
+        ],
+      ],
+    });
+  }
+
   private passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.value;
 
