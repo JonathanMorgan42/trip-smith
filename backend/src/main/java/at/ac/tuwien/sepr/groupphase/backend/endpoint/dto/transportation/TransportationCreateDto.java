@@ -52,4 +52,5 @@ public record TransportationCreateDto(
     Boolean avoidTolls,
     Boolean avoidHighways,
     Boolean avoidFerries
-) {}
+) {
+}

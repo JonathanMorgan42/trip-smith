@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
-import { map, Observable, of, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
