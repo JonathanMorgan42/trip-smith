@@ -11,6 +11,15 @@
   padding: 8px;
 }
 
+.header-content-title {
+  width: 100%;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: bold;
+}
+
 .icon-button-collapse {
   background: transparent;
   border: none;
@@ -50,4 +59,8 @@
     overflow: hidden;
     min-height: 0;
   }
+}
+
+.header-end {
+  margin-left: auto;
 }

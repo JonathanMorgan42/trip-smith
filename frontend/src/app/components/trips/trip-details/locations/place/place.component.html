@@ -1,44 +1,44 @@
 <div class="place-card" [id]="'place-' + this.place.id" (click)="recenter()">
   <div class="header">
     <div class="header-content">
-      <span class="name" (click)="$event.stopPropagation(); handleEditClick()">
-        {{ place.locationName }}
-        <mat-icon fontIcon="edit" class="icon"></mat-icon>
-      </span>
-
-      <div class="actions">
-        <button
-          class="icon-button"
-          (click)="$event.stopPropagation(); handleDocumentClick()"
-        >
-          <mat-icon class="icon">folder_open</mat-icon>
-        </button>
-        <button
-          class="icon-button"
-          (click)="$event.stopPropagation(); handleNoteClick()"
-          [class.disabled]="placeNoteExists"
-        >
-          <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-        </button>
-      </div>
-    </div>
-    <div class="header-end">
-      <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
-        <button
-          class="icon-button"
-        >
+      <div class="header-content-title">
+        <span class="name" (click)="$event.stopPropagation(); handleEditClick()">
+          {{ place.locationName }}
           <mat-icon fontIcon="edit" class="icon"></mat-icon>
-        </button>
-        <div>
-          {{ DateFormat.formatDateRange(place.startDate, place.endDate) }}
+        </span>
+
+        <div class="actions">
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); handleDocumentClick()"
+          >
+            <mat-icon class="icon">folder_open</mat-icon>
+          </button>
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); handleNoteClick()"
+            [class.disabled]="placeNoteExists"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+          </button>
         </div>
       </div>
-      <div class="address">{{ place.formattedAddress }}</div>
+
+      <div>
+        <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
+          <div>
+            {{ DateFormat.formatDateRange(place.startDate, place.endDate) }}
+          </div>
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </div>
+      </div>
     </div>
 
-    <button class="close-button" (click)="$event.stopPropagation(); deletePlace()">
-      <mat-icon>close</mat-icon>
-    </button>
+    <div class="header-end">
+      <button class="close-button" (click)="$event.stopPropagation(); deletePlace()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
   </div>
 
   <ng-container #placeNoteContainer></ng-container>

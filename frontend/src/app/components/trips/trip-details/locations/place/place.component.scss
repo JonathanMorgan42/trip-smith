@@ -10,30 +10,32 @@
 }
 
 .header {
-  display: flex;
-  align-items: stretch;
+  padding: 8px;
+}
+
+.header-content-title {
+  width: 100%;
 }
 
 .name {
-  transition: background-color 0.3s ease;
+  font-size: 15px;
+  font-weight: bold;
   cursor: pointer;
-  border-radius: 4px;
-  padding-left: 4px;
+  transition: background 0.3s ease;
 
   > mat-icon {
-    font-size: 1.3rem;
-    height: auto;
+    font-size: 1rem;
     width: auto;
-    translate: 0 20%;
-    color: #0004;
+    height: auto;
     transition: color 0.3s ease;
+    color: #0004;
   }
 
   &:hover {
     background-color: rgba(0, 0, 0, 0.05);
 
     > mat-icon {
-      color: #000d;
+      color: #000f;
     }
   }
 
@@ -41,26 +43,11 @@
     background-color: rgba(0, 0, 0, 0.1);
 
     > mat-icon {
-      color: #000f;
+      color: #000d;
     }
   }
 }
 
-.close-button {
-  align-self: flex-start;
-}
-
 .header-end {
-  display: flex;
-  flex-direction: column;
-  align-content: flex-start;
-  text-align: right;
-  justify-content: space-between;
-}
-
-.date {
-  text-align: right;
-  justify-content: right;
-  width: auto;
-  align-content: stretch;
+  margin-left: auto;
 }

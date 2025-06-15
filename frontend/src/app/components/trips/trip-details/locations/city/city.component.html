@@ -21,38 +21,41 @@
     </div>
 
     <div class="header-content">
-      <span class="name">{{ city.city }}</span>
+      <div class="header-content-title">
+        <span class="name">{{ city.city }}</span>
 
-      <div class="actions">
-        <button
-          class="icon-button"
-          (click)="$event.stopPropagation(); handleDocumentClick()"
-        >
-          <mat-icon class="icon">folder_open</mat-icon>
-        </button>
-        <button
-          class="icon-button"
-          (click)="$event.stopPropagation(); handleNoteClick()"
-          [class.disabled]="cityNoteExists"
-        >
-          <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-        </button>
+        <div class="actions">
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); handleDocumentClick()"
+          >
+            <mat-icon class="icon">folder_open</mat-icon>
+          </button>
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); handleNoteClick()"
+            [class.disabled]="cityNoteExists"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
-      <button
-        class="icon-button"
-      >
-        <mat-icon fontIcon="edit" class="icon"></mat-icon>
-      </button>
+
       <div>
-        {{ DateFormat.formatDateRange(city.startDate, city.endDate) }}
+        <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
+          <div>
+            {{ DateFormat.formatDateRange(city.startDate, city.endDate) }}
+          </div>
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </div>
       </div>
     </div>
 
-    <button class="close-button" (click)="$event.stopPropagation(); deleteCity()">
-      <mat-icon>close</mat-icon>
-    </button>
+    <div class="header-end">
+      <button class="close-button" (click)="$event.stopPropagation(); deleteCity()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
   </div>
 
   <ng-container #cityNoteContainer></ng-container>
