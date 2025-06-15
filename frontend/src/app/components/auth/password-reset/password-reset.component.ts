@@ -6,6 +6,7 @@ import { UserPasswordResetDto } from '../../../dtos/UserPasswordResetDto';
 import { AuthValidation } from '../auth.validation';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { HttpStatusCode } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-password-reset',
@@ -17,7 +18,6 @@ export class PasswordResetComponent implements OnInit {
   resetPasswordForm: UntypedFormGroup;
   token: string | null = null;
   resetFailed = false;
-  resetSuccess = false;
   playShakeAnimation = false;
   submitted = false;
 
@@ -27,6 +27,7 @@ export class PasswordResetComponent implements OnInit {
     private router: Router,
     private userService: UserService,
     private readonly errorHandler: HttpErrorHandler,
+    private toastr: ToastrService,
     readonly authValidation: AuthValidation,
   ) {
     this.resetPasswordForm = authValidation.createPasswordReset(this.formBuilder);
@@ -63,7 +64,13 @@ export class PasswordResetComponent implements OnInit {
     this.userService.resetPassword(resetDto).subscribe({
       next: () => {
         console.log('Successfully reset password');
-        this.resetSuccess = true;
+        this.toastr.success(
+          'Your password has been successfully reset. You can now log in with your new password.',
+          'Password Reset Successful!',
+        );
+        setTimeout(() => {
+          this.router.navigate(['/login'], { replaceUrl: true });
+        }, 0);
       },
       error: error => {
         if (
@@ -115,9 +122,5 @@ export class PasswordResetComponent implements OnInit {
 
   backToLogin() {
     this.router.navigate(['/login']);
-  }
-
-  goToLogin() {
-    this.router.navigate(['/login'], { replaceUrl: true });
   }
 }
