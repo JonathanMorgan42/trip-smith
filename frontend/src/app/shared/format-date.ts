@@ -11,7 +11,10 @@ export class DateFormat {
     return new Intl.DateTimeFormat(locale, options).format(date);
   }
 
-  public static formatDateRange(dateInput1: Date | string, dateInput2: Date | string | null | undefined): string {
+  public static formatDateRange(
+    dateInput1: Date | string,
+    dateInput2: Date | string | null | undefined,
+  ): string {
     const date1 = new Date(dateInput1);
     const date2 = new Date(dateInput2);
 

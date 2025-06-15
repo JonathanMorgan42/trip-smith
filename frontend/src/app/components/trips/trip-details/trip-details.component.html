@@ -5,11 +5,7 @@
         <div class="header" (click)="toggleModal()">
           <div class="title">
             <div class="name">{{ trip.name }}</div>
-            <mat-icon
-              fontIcon="edit"
-              class="icon"
-              *ngIf="trip.isOwner"
-            ></mat-icon>
+            <mat-icon fontIcon="edit" class="icon" *ngIf="trip.isOwner"></mat-icon>
           </div>
           <div class="date">
             {{ DateFormat.formatDateRange(trip.startDate, trip.endDate) }}
@@ -17,25 +13,11 @@
         </div>
 
         <div class="actions">
-          <button
-            class="icon-button"
-            (click)="openDocumentsPopup()"
-          >
-            <mat-icon
-              aria-hidden="false"
-              fontIcon="folder_open"
-              class="icon"
-            ></mat-icon>
+          <button class="icon-button" (click)="openDocumentsPopup()">
+            <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon>
           </button>
-          <button
-            class="icon-button"
-            (click)="openUserManagementPopup()"
-          >
-            <mat-icon
-              aria-hidden="false"
-              fontIcon="person"
-              class="icon"
-            ></mat-icon>
+          <button class="icon-button" (click)="openUserManagementPopup()">
+            <mat-icon aria-hidden="false" fontIcon="person" class="icon"></mat-icon>
           </button>
         </div>
       </div>
