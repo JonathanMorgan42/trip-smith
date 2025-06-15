@@ -8,5 +8,5 @@ public record UserPasswordResetDto(
     String token,
     @Password
     String password
-){
+) {
 }

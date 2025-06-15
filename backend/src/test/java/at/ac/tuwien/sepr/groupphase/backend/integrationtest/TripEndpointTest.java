@@ -177,7 +177,8 @@ public class TripEndpointTest {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         ObjectMapper objectMapper = new ObjectMapper();
-        List<UserInfoDto> users = objectMapper.readValue(response, new TypeReference<>() {});
+        List<UserInfoDto> users = objectMapper.readValue(response, new TypeReference<>() {
+        });
         assertTrue(users.contains(new UserInfoDto(-2L, "test2", "test2@test.test")));
     }
 }

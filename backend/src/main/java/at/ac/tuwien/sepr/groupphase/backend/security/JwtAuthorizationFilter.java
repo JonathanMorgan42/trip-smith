@@ -91,5 +91,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.equals("/api/v1/user/register") || path.equals("/api/v1/user/login") || path.equals("/api/v1/user/password-reset-request")  || path.equals("/api/v1/user/password-reset");    }
+        return path.equals("/api/v1/user/register") || path.equals("/api/v1/user/login") || path.equals("/api/v1/user/password-reset-request") || path.equals("/api/v1/user/password-reset");
+    }
 }

@@ -65,7 +65,7 @@ public interface UserService {
      *
      * @param userPasswordResetDto the DTO containing the reset token and new password
      * @throws org.springframework.security.authentication.BadCredentialsException if token is invalid or expired
-     * @throws jakarta.validation.ValidationException if password doesn't meet requirements
+     * @throws jakarta.validation.ValidationException                              if password doesn't meet requirements
      */
     void resetPassword(@Valid UserPasswordResetDto userPasswordResetDto);
 }
