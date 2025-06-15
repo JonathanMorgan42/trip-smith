@@ -139,7 +139,7 @@ public class UserServiceImpl implements UserService {
             user.setTokenExpiration(LocalDateTime.now().plusMinutes(EMAIL_RESET_TOKEN_EXPIRATION_TIME));
             userRepository.save(user);
 
-            String resetUrl = frontendBaseUrl + "/reset-password?token=" + token;
+            String resetUrl = frontendBaseUrl + "/#/reset-password?token=" + token;
             LOGGER.info("Generated password reset URL: {}", resetUrl);
             // TODO: send email
         } catch (NotFoundException e) {

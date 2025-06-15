@@ -121,6 +121,25 @@ export class AuthValidation {
     });
   }
 
+  public createPasswordReset(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+    return formBuilder.group(
+      {
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(this.requirements.PASSWORD_MIN_LENGTH),
+            Validators.maxLength(this.requirements.PASSWORD_MAX_LENGTH),
+            Validators.pattern(this.requirements.PASSWORD_PATTERN),
+            (control: AbstractControl) => this.passwordStrengthValidator(control),
+          ],
+        ],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: (control: AbstractControl) => this.passwordMatchValidator(control) },
+    );
+  }
+
   private passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.value;
 

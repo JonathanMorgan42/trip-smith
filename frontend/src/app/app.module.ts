@@ -16,6 +16,7 @@ import { TripCreateComponent } from './components/trips/trip-create/trip-create.
 import { CommonModule } from '@angular/common';
 import { GoogleLoginComponent } from './components/auth/login/google-login/google-login.component';
 import { AuthComponent } from './components/auth/auth.component';
+import { PasswordResetComponent } from './components/auth/password-reset/password-reset.component';
 
 @NgModule({
   declarations: [
@@ -25,6 +26,7 @@ import { AuthComponent } from './components/auth/auth.component';
     RegisterComponent,
     TripCreateComponent,
     AuthComponent,
+    PasswordResetComponent,
   ],
   bootstrap: [AppComponent],
   imports: [

@@ -22,6 +22,11 @@ const routes: Routes = [
     component: ForgotPasswordComponent,
     canActivate: mapToCanActivate([NotAuthGuard]),
   },
+  {
+    path: 'reset-password',
+    component: PasswordResetComponent,
+    canActivate: mapToCanActivate([NotAuthGuard]),
+  },
   { path: 'error/:code', component: ErrorComponent },
   { path: 'login/oauth2/success', component: OAuthCallbackComponent },
   {
