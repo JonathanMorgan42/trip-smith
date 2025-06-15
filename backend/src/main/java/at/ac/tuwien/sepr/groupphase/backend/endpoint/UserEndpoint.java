@@ -72,7 +72,7 @@ public class UserEndpoint {
         return json;
     }
 
-    @PostMapping
+    @PostMapping(path = "/password-reset")
     @PermitAll
     public JSONObject resetPassword(@RequestBody UserPasswordResetDto userPasswordResetDto) {
         LOGGER.info("POST /api/v1/user/password-reset");

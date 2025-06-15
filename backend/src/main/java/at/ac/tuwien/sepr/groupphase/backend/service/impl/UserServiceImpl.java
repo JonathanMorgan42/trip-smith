@@ -133,9 +133,10 @@ public class UserServiceImpl implements UserService {
             }
             user.setToken(token);
             user.setTokenExpiration(LocalDateTime.now().plusMinutes(EMAIL_RESET_TOKEN_EXPIRATION_TIME));
+            userRepository.save(user);
             // TODO: send email
-        } catch (NotFoundException e) { // TODO: catching exception for security?
-            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        } catch (NotFoundException e) {
+            LOGGER.debug("Password reset requested for non-existent email: {}", email);
         }
     }
 
@@ -154,6 +155,7 @@ public class UserServiceImpl implements UserService {
         resultingUser.setPasswordHash(passwordEncoder.encode(userPasswordResetDto.password()));
         resultingUser.setToken(null);
         resultingUser.setTokenExpiration(null);
+        userRepository.save(resultingUser);
     }
 
     @Override
