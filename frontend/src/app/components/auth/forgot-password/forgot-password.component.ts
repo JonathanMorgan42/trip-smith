@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { UserService } from '../../../services/user.service';
 import { Router } from '@angular/router';
-import { Location, CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { AuthValidation } from '../auth.validation';
 import { UserPasswordResetRequestDto } from '../../../dtos/UserPasswordResetRequestDto';
-import { HttpStatusCode } from '@angular/common/http';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
