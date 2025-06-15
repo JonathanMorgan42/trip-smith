@@ -16,6 +16,9 @@ public interface TransportationMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "trip", ignore = true)
+    @Mapping(target = "encodedPolyline", ignore = true)
+    @Mapping(target = "distanceMeters", ignore = true)
+    @Mapping(target = "durationSeconds", ignore = true)
     Transportation transportationCreateDtoToEntity(TransportationCreateDto transportationCreateDto);
 
 }

@@ -31,15 +31,24 @@
     </div>
     <div class="sidebar-scroll">
       <div class="location-section mt-4">
-        <div class="countries-container">
-          <div class="country-list" *ngIf="locations?.length > 0">
-            <div class="country-item mb-3" *ngFor="let country of locations">
+        <div class="countries-transportations-container">
+          <div class="country-transportation-list" *ngIf="locations?.length > 0">
+            <div
+              class="country-transportation-item mb-3"
+              *ngFor="let country of locations; let i = index"
+            >
               <app-country
                 [country]="country"
                 [trip]="trip"
                 (countryChange)="loadTripLocations(false)"
                 (centerLocations)="handleCenterLocations($event)"
               ></app-country>
+
+              <app-transportation-display
+                [tripId]="tripId"
+                [countryIndex]="i"
+                [isLastCountry]="i === locations.length - 1"
+              ></app-transportation-display>
             </div>
           </div>
 
@@ -59,6 +68,7 @@
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
+      [encodedPolyline]="polylineString"
       [placeLocations]="placeLocations"
       [trip]="trip"
       [shouldRecenter]="this.shouldRecenter"

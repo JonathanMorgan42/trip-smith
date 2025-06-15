@@ -48,16 +48,22 @@ public class TransportationServiceTest {
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
-            mode, "encodedPolylineData123", 15000, 1800,
-            "Vienna, Austria", "Salzburg, Austria", new BigDecimal("45.50"),
-            new BigDecimal("1.45"), GasType.GASOLINE,
+            mode,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0),
             LocalDateTime.of(2025, 6, 10, 11, 30),
-            false, false, false);
+            false,
+            false,
+            false
+        );
     }
 
     private TransportationDto createSampleTransportationDto(long id, long tripId, TransportationMode mode) {
-        return new TransportationDto(String.valueOf(id), String.valueOf(tripId),
+        return new TransportationDto(id, tripId,
             mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
             new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
