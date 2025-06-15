@@ -7,8 +7,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record TransportationDto(
-    String id,
-    String tripId,
+    Long id,
+    Long tripId,
     TransportationMode transportationMode,
     String encodedPolyline,
     Integer distanceMeters,

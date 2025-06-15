@@ -51,7 +51,7 @@ public class TripEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
-    public TripDetailDto createTrip(@RequestBody TripCreateDto tripCreateDto) {
+    public TripDetailDto createTrip(@RequestBody @Valid TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
         return tripService.createTrip(tripCreateDto);
     }
@@ -162,4 +162,12 @@ public class TripEndpoint {
         LOGGER.info("GET /api/v1/trips/{}/participants of trip {}", id, id);
         return tripService.getTripParticipants(id);
     }
+
+    @GetMapping("/{id}/transportations")
+    @Secured("ROLE_USER")
+    public List<TransportationDto> getTransportationsByTripId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/transportations", id);
+        return transportationService.getTransportationsByTripId(id);
+    }
+
 }
