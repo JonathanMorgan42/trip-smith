@@ -25,6 +25,7 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-country',
@@ -162,4 +163,6 @@ export class CountryComponent implements OnChanges {
   onCenterLocations(locations: LocationDto[]) {
     this.centerLocations.emit(locations);
   }
+
+  protected readonly DateFormat = DateFormat;
 }

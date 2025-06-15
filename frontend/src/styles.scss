@@ -89,3 +89,9 @@ body {
   }
 }
 
+.icon-button.disabled {
+  opacity: 0.2;
+  background-color: transparent;
+  cursor: default;
+}
+

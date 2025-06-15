@@ -64,10 +64,10 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
         </div>
-        <div class="date-value">{{ formatDate(trip.startDate) }}</div>
+        <div class="date-value">{{ DateFormat.formatDate(trip.startDate) }}</div>
         <br />
         <div class="date-separator">-</div>
-        <div class="date-value">{{ formatDate(trip.endDate) }}</div>
+        <div class="date-value">{{ DateFormat.formatDate(trip.endDate) }}</div>
       </div>
       <div *ngIf="tripNoteExists" class="ms-3 mb-3">
         <app-note-preview
