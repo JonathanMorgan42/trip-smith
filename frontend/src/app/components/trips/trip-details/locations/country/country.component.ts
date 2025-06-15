@@ -32,7 +32,7 @@ import { DateFormat } from '../../../../../shared/format-date';
   standalone: true,
   imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
   templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss'],
+  styleUrls: ['./country.component.scss', '../header.scss'],
 })
 export class CountryComponent implements OnChanges {
   @Input()

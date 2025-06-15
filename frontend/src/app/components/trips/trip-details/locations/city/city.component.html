@@ -1,6 +1,6 @@
 <div class="city-container" [id]="'city-' + this.city.id">
-  <div class="city-header">
-    <div class="city-header-title align-items-center">
+  <div class="header">
+    <div class="header-collapse">
       <button class="icon-button-collapse">
         <i class="chevron-icon down" [class.expanded]="expanded" (click)="toggleExpanded()">
           <svg
@@ -18,10 +18,18 @@
           </svg>
         </i>
       </button>
+    </div>
 
-      <span class="city-name">{{ city.city }}</span>
+    <div class="header-content">
+      <span class="name">{{ city.city }}</span>
 
-      <div class="city-actions">
+      <div class="actions">
+        <button
+          class="icon-button"
+          (click)="$event.stopPropagation(); handleDocumentClick()"
+        >
+          <mat-icon class="icon">folder_open</mat-icon>
+        </button>
         <button
           class="icon-button"
           (click)="$event.stopPropagation(); handleNoteClick()"
@@ -29,18 +37,11 @@
         >
           <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
         </button>
-        <button
-          class="icon-button"
-          (click)="$event.stopPropagation(); handleDocumentClick()"
-        >
-          <mat-icon class="icon">folder_open</mat-icon>
-        </button>
       </div>
     </div>
-    <div class="city-date align-content-center align-items-center">
+    <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
       <button
         class="icon-button"
-        (click)="$event.stopPropagation(); handleEditClick()"
       >
         <mat-icon fontIcon="edit" class="icon"></mat-icon>
       </button>
@@ -49,9 +50,9 @@
       </div>
     </div>
 
-    <!--div class="close-button" (click)="$event.stopPropagation(); deleteCity()">
+    <button class="close-button" (click)="$event.stopPropagation(); deleteCity()">
       <mat-icon>close</mat-icon>
-    </div-->
+    </button>
   </div>
 
   <ng-container #cityNoteContainer></ng-container>

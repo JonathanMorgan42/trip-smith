@@ -25,13 +25,14 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-place',
   standalone: true,
   imports: [CommonModule, NotePreviewComponent, MatIcon],
   templateUrl: './place.component.html',
-  styleUrls: ['./place.component.scss'],
+  styleUrls: ['./place.component.scss', '../header.scss'],
 })
 export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
@@ -206,4 +207,6 @@ export class PlaceComponent implements OnInit {
   recenter() {
     this.centerLocation.emit(this.place);
   }
+
+  protected readonly DateFormat = DateFormat;
 }

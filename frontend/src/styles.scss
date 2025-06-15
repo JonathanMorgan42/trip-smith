@@ -95,3 +95,20 @@ body {
   cursor: default;
 }
 
+.close-button {
+  padding: 1px;
+  background: transparent;
+  border: none;
+  color: #0008;
+  transition: color 0.1s ease;
+
+  &:hover {
+    color: #000d
+  }
+
+  &:active {
+    color: #000
+  }
+}
+
+

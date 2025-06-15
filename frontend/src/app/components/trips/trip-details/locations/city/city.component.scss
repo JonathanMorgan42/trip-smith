@@ -7,43 +7,8 @@
   border: 0.5px solid black;
 }
 
-.city-header {
-  display: flex;
-  width: 100%;
+.header {
   padding: 8px;
-}
-
-.city-header-title {
-  display: flex;
-  flex-grow: 1;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.city-name {
-  font-size: 18px;
-}
-
-.icon-button > mat-icon {
-  width: auto;
-  height: auto;
-  font-size: 1.2rem;
-}
-
-.city-actions {
-  display: flex;
-}
-
-.city-date {
-  color: #000a;
-  font-size: 15px;
-  display: flex;
-}
-
-.city-date > .icon-button > mat-icon {
-  color: #000a;
-  font-size: 1rem;
-  display: flex;
 }
 
 .icon-button-collapse {

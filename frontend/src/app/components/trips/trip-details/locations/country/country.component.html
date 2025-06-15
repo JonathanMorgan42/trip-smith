@@ -1,26 +1,35 @@
 <div class="country-header py-2" id="country-{{ country.id }}">
-  <div class="country-header-title">
-    <div class="d-flex align-items-center country-name">
-      <span class="fw-bold">{{ country.country }}</span>
-    </div>
+  <div class="header">
+    <div class="header-content">
+      <span class="name">{{ country.country }}</span>
 
-    <div class="country-actions">
+      <div class="actions">
+        <button
+          class="icon-button"
+          (click)="$event.stopPropagation(); handleFolderClick()"
+        >
+          <mat-icon class="icon">folder_open</mat-icon>
+        </button>
+        <button
+          class="icon-button"
+          (click)="$event.stopPropagation(); handleDocumentClick()"
+          [class.disabled]="countryNoteExists"
+        >
+          <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+        </button>
+      </div>
+    </div>
+    <div class="date" (click)="$event.stopPropagation();">
       <button
         class="icon-button"
-        (click)="$event.stopPropagation(); handleFolderClick()"
       >
-        <mat-icon class="icon">folder_open</mat-icon>
+        <mat-icon fontIcon="edit" class="icon"></mat-icon>
       </button>
-      <button
-        class="icon-button"
-        (click)="$event.stopPropagation(); handleDocumentClick()"
-        [class.disabled]="countryNoteExists"
-      >
-        <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-      </button>
+      <div>
+        {{ DateFormat.formatDateRange(country.startDate, country.endDate) }}
+      </div>
     </div>
   </div>
-  <div class="country-date align-content-center"> {{ DateFormat.formatDateRange(country.startDate, country.endDate) }}</div>
 </div>
 <ng-container #countryNoteContainer></ng-container>
 <div *ngIf="countryNoteExists" class="ms-3 mb-3">

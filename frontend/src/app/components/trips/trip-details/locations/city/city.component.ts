@@ -33,7 +33,7 @@ import { DateFormat } from '../../../../../shared/format-date';
   standalone: true,
   imports: [CommonModule, PlaceComponent, NotePreviewComponent, MatIcon],
   templateUrl: './city.component.html',
-  styleUrls: ['./city.component.scss'],
+  styleUrls: ['./city.component.scss', '../header.scss'],
 })
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
