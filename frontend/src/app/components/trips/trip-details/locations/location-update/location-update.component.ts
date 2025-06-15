@@ -120,6 +120,10 @@ export class LocationUpdateComponent implements OnInit {
     return null;
   }
 
+  private stripTime(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
   onSubmit(): void {
     if (this.locationForm.valid && !this.isSubmitting) {
       this.isSubmitting = true;
@@ -200,5 +204,27 @@ export class LocationUpdateComponent implements OnInit {
     }
     const end = new Date(this.trip.endDate);
     return end.toISOString().split('T')[0];
+  }
+
+  get startDateExcludesChildren(): boolean {
+    if (!this.location || !this.location.children?.length) return false;
+
+    const proposedStart = this.stripTime(new Date(this.locationForm.get('startDate')?.value));
+    const childStarts = this.location.children.map(child =>
+      this.stripTime(new Date(child.startDate)),
+    );
+    const earliestChildStart = new Date(Math.min(...childStarts.map(d => d.getTime())));
+
+    return proposedStart > earliestChildStart;
+  }
+
+  get endDateExcludesChildren(): boolean {
+    if (!this.location || !this.location.children?.length) return false;
+
+    const proposedEnd = this.stripTime(new Date(this.locationForm.get('endDate')?.value));
+    const childEnds = this.location.children.map(child => this.stripTime(new Date(child.endDate)));
+    const latestChildEnd = new Date(Math.max(...childEnds.map(d => d.getTime())));
+
+    return proposedEnd < latestChildEnd;
   }
 }
