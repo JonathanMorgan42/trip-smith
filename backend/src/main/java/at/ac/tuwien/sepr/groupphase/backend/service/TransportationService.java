@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
@@ -33,7 +34,7 @@ public interface TransportationService {
      * @throws IllegalArgumentException if the transportationDto is null or contains invalid data
      * @throws NotFoundException if the specified trip ID does not exist
      */
-    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto);
+    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)throws AccessDeniedException;
 
     /**
      * Retrieves a transportation entry by its unique identifier.
@@ -42,7 +43,7 @@ public interface TransportationService {
      * @return the transportation data transfer object containing all transportation details
      * @throws NotFoundException if no transportation exists with the specified ID
      */
-    TransportationDto getTransportationById(@NotNull Long transportationId);
+    TransportationDto getTransportationById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Retrieves all transportation entries associated with a specific trip.
@@ -52,5 +53,5 @@ public interface TransportationService {
      *         Returns an empty list if no transportations exist for the trip
      * @throws NotFoundException if the specified trip ID does not exist
      */
-    List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId);
+    List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
 }
