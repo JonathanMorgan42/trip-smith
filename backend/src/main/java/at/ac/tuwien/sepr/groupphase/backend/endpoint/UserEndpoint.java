@@ -66,9 +66,13 @@ public class UserEndpoint {
     @PermitAll
     public JSONObject passwordResetRequest(@RequestBody UserPasswordResetRequestDto userPasswordResetRequestDto) {
         LOGGER.info("POST /api/v1/user/password-reset-request body: {}", userPasswordResetRequestDto);
-        userService.initiatePasswordReset(userPasswordResetRequestDto);
         var json = new JSONObject();
         json.put("message", "If an account with that email exists, a password reset link has been sent.");
+        try {
+            userService.initiatePasswordReset(userPasswordResetRequestDto);
+        } catch (Exception e) {
+            LOGGER.info("Password reset request processing failed for email: {}", userPasswordResetRequestDto.email());
+        }
         return json;
     }
 

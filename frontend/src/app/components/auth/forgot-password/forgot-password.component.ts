@@ -53,14 +53,7 @@ export class ForgotPasswordComponent {
         this.requestSent = true;
       },
       error: error => {
-        if (error.status === HttpStatusCode.BadRequest) {
-          console.error('Could not send reset request due to invalid email');
-          this.requestFailed = true;
-          this.playShakeAnimation = true;
-        } else {
-          // For security reasons, we still show success even on server errors
-          this.requestSent = true;
-        }
+        this.errorHandler.handleError('Password reset request failed', error);
       },
     });
   }
