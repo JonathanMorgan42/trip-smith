@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.GoogleRoutes.GoogleRoutesResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 
@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * Service interface for interacting with Google Routes API.
  * Provides methods to retrieve route information, extract route details,
  * and calculate cost estimates based on fuel consumption.
-*/
+ */
 public interface GoogleRoutesService {
 
     /**
@@ -18,16 +18,13 @@ public interface GoogleRoutesService {
      * This method queries the Google Routes API to get the optimal route between two addresses
      * considering transportation mode, route preferences, and fuel type.
      *
-     * Note: Input validation is performed at the controller layer via Bean Validation annotations.
-     * This method assumes all required parameters have been validated and are not null.
-     *
-     * @param startAddress the starting address for the route (validated as non-null at controller layer)
-     * @param endAddress the destination address for the route (validated as non-null at controller layer)
+     * @param startAddress       the starting address for the route (validated as non-null at controller layer)
+     * @param endAddress         the destination address for the route (validated as non-null at controller layer)
      * @param transportationMode the mode of transportation (e.g., DRIVING, WALKING, TRANSIT, BICYCLE)
-     * @param avoidTolls whether to avoid toll roads in the route calculation
-     * @param avoidHighways whether to avoid highways in the route calculation
-     * @param avoidFerries whether to avoid ferry crossings in the route calculation
-     * @param gasType the type of fuel/gas used by the vehicle for consumption calculations
+     * @param avoidTolls         whether to avoid toll roads in the route calculation
+     * @param avoidHighways      whether to avoid highways in the route calculation
+     * @param avoidFerries       whether to avoid ferry crossings in the route calculation
+     * @param gasType            the type of fuel/gas used by the vehicle for consumption calculations
      * @return GoogleRoutesResponseDto containing the complete route information from Google Routes API
      */
     GoogleRoutesResponseDto getRoute(String startAddress, String endAddress,
@@ -74,7 +71,7 @@ public interface GoogleRoutesService {
     /**
      * Calculates the estimated cost of the trip based on fuel consumption and current fuel price.
      *
-     * @param response the Google Routes API response containing fuel consumption information (validated as non-null)
+     * @param response          the Google Routes API response containing fuel consumption information (validated as non-null)
      * @param fuelPricePerLiter the current price of fuel per liter
      * @return the estimated cost of the trip as a BigDecimal with appropriate precision,
      */

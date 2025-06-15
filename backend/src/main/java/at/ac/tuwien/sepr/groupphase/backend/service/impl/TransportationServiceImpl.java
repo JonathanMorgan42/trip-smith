@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.GoogleRoutes.GoogleRoutesResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
@@ -83,7 +83,7 @@ public class TransportationServiceImpl implements TransportationService {
             if (calculatedCost != null) {
                 transportation.setEstimatedCost(calculatedCost);
                 return;
-                }
+            }
         }
         if (dto.estimatedCost() != null) {
             transportation.setEstimatedCost(dto.estimatedCost());

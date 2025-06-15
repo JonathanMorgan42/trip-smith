@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.GoogleRoutes;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
