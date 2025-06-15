@@ -51,3 +51,18 @@
 .header-end {
   margin-left: auto;
 }
+
+.subheader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.date {
+  flex: 0 0 auto;
+}
+
+.address {
+  text-align: right;
+  margin-left: auto;
+}

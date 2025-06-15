@@ -24,13 +24,15 @@
         </div>
       </div>
 
-      <div>
+      <div class="subheader">
         <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
           <div>
             {{ DateFormat.formatDateRange(place.startDate, place.endDate) }}
           </div>
           <mat-icon fontIcon="edit" class="icon"></mat-icon>
         </div>
+
+        <div class="address">{{ place.formattedAddress }}</div>
       </div>
     </div>
 
