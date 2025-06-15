@@ -27,7 +27,7 @@
             class="action-button folder-icon"
             (click)="$event.stopPropagation(); toggleVisibility()"
           >
-            <mat-icon class="icon">visibility{{this.isVisible?"":"_off"}}</mat-icon>
+            <mat-icon class="icon">visibility{{ this.isVisible ? '' : '_off' }}</mat-icon>
           </button>
         </div>
         <div class="place-address">
