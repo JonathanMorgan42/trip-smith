@@ -69,9 +69,10 @@
               <app-country
                 [country]="country"
                 [trip]="trip"
+                [invisibleLocations]="invisibleLocations"
                 (countryChange)="loadTripLocations(false)"
                 (centerLocations)="handleCenterLocations($event)"
-                (placesVisibilities)="onVisibilityChange($event)"
+                (visibilityChange)="onVisibilityChange()"
               ></app-country>
             </div>
           </div>

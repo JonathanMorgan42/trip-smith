@@ -39,11 +39,12 @@ export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
   @Input() trip: TripDto;
+  @Input() invisibleLocations: LocationVisibilityDto[];
   error: string | null = null;
 
   @Output() cityUpdated = new EventEmitter<any>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
-  @Output() placesVisibilities = new EventEmitter<LocationVisibilityDto[]>();
+  @Output() visibilityChange = new EventEmitter<void>();
 
   expanded: boolean = true;
   readonly dialog = inject(MatDialog);
@@ -64,6 +65,10 @@ export class CityComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.expanded = !this.invisibleLocations.find(
+      visibilityElement =>
+        visibilityElement.location.id === this.city.id && !visibilityElement.visibility,
+    );
     this.locationService.receiveNote(this.city.id).subscribe({
       next: value => {
         this.passCityNotePreview(value.content !== null, value.content);
@@ -216,14 +221,23 @@ export class CityComponent implements OnInit {
   }
 
   onExpansionToggle() {
-    let childVisibilities: LocationVisibilityDto[] = [];
-    for (let place of this.city.children) {
-      childVisibilities.push({ location: place, visibility: this.expanded });
+    if (
+      this.invisibleLocations.find(
+        locationVisibility => this.city.id === locationVisibility.location.id,
+      )
+    ) {
+      this.invisibleLocations[
+        this.invisibleLocations.findIndex(
+          locationVisibility => this.city.id === locationVisibility.location.id,
+        )
+      ] = { visibility: this.expanded, location: this.city };
+    } else {
+      this.invisibleLocations.push({ visibility: this.expanded, location: this.city });
     }
-    this.placesVisibilities.emit(childVisibilities);
+    this.visibilityChange.emit();
   }
 
-  onChildVisibilityChange(place: LocationVisibilityDto) {
-    this.placesVisibilities.emit([place]);
+  onChildVisibilityChange() {
+    this.visibilityChange.emit();
   }
 }

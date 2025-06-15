@@ -65,9 +65,10 @@
       *ngFor="let place of places"
       [place]="place"
       [trip]="trip"
+      [invisibleLocations]="invisibleLocations"
       (placeUpdated)="onPlaceUpdated()"
       (centerLocation)="onCenterLocation($event)"
-      (placeVisibility)="onChildVisibilityChange($event)"
+      (visibilityUpdate)="onChildVisibilityChange()"
     ></app-place>
 
     <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">

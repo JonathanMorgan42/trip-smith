@@ -26,6 +26,7 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
+import { PlaceComponent } from '../place/place.component';
 
 @Component({
   selector: 'app-country',
@@ -39,6 +40,7 @@ export class CountryComponent implements OnChanges {
   country: LocationDto = undefined;
   @Input()
   trip: TripDto;
+  @Input() invisibleLocations: LocationVisibilityDto[];
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
@@ -47,7 +49,7 @@ export class CountryComponent implements OnChanges {
   @Output()
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
-  @Output() placesVisibilities = new EventEmitter<LocationVisibilityDto[]>();
+  @Output() visibilityChange = new EventEmitter<void>();
 
   constructor(
     private toastr: ToastrService,
@@ -165,7 +167,7 @@ export class CountryComponent implements OnChanges {
     this.centerLocations.emit(locations);
   }
 
-  onChildVisibilityChange(place: LocationVisibilityDto[]) {
-    this.placesVisibilities.emit(place);
+  onChildVisibilityChange() {
+    this.visibilityChange.emit();
   }
 }
