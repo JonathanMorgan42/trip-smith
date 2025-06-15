@@ -1,12 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -20,7 +17,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotification;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationTarget;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationType;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
-import at.ac.tuwien.sepr.groupphase.backend.utils.LocationBuilders;
 import at.ac.tuwien.sepr.groupphase.backend.utils.TripBuilders;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;

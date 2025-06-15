@@ -14,7 +14,7 @@ export class TripNotificationService {
   private readonly _notifications: Subject<TripNotification> = new Subject();
   private tripId?: number;
 
-  private readonly WS_URL = `${environment.wsProtocol}://${this.global.hostUri}/ws`;
+  private readonly WS_URL = `${environment.wsProtocol}://${this.global.hostUri}ws`;
 
   constructor(
     private readonly userService: UserService,

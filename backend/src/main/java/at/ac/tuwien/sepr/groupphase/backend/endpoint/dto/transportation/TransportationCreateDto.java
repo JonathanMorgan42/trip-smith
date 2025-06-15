@@ -18,18 +18,6 @@ public record TransportationCreateDto(
     @NotNull(message = "Transport mode is required")
     TransportationMode transportationMode,
 
-    @NotNull(message = "Encoded polyline is required")
-    @Size(min = 1, message = "Encoded polyline cannot be empty")
-    String encodedPolyline,
-
-    @Positive(message = "Distance must be positive")
-    @Max(value = 50000000, message = "Distance cannot exceed 50,000 km")
-    Integer distanceMeters,
-
-    @Positive(message = "Duration must be positive")
-    @Max(value = 2592000, message = "Duration cannot exceed 30 days") // 30 days in seconds
-    Integer durationSeconds,
-
     @NotNull(message = "Start address is required")
     @Size(min = 1, max = 500, message = "Start address must be between 1 and 500 characters")
     String startAddress,
@@ -52,4 +40,5 @@ public record TransportationCreateDto(
     Boolean avoidTolls,
     Boolean avoidHighways,
     Boolean avoidFerries
-) {}
+) {
+}

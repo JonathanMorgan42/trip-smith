@@ -21,6 +21,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,7 +30,10 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -76,10 +80,27 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status, WebRequest request) {
         LOGGER.warn("Invalid method argument: {}", ex.getMessage());
+
         Map<String, String> errors = ex.getBindingResult()
             .getFieldErrors()
             .stream()
             .collect(Collectors.toMap(FieldError::getField, field -> String.valueOf(field.getDefaultMessage())));
+
+        Map<String, List<String>> globalErrorMap = new HashMap<>();
+
+        for (ObjectError globalError : ex.getBindingResult().getGlobalErrors()) {
+            String errorKey = globalError.getCodes() != null && globalError.getCodes().length > 0
+                ? globalError.getCodes()[0]
+                : "classValidation";
+
+            globalErrorMap.computeIfAbsent(errorKey, k -> new ArrayList<>())
+                .add(String.valueOf(globalError.getDefaultMessage()));
+        }
+
+        globalErrorMap.forEach((key, messages) -> {
+            String combinedMessage = String.join("; ", messages);
+            errors.put(key, combinedMessage);
+        });
 
         return handleExceptionInternal(ex, createBodyForErrors("Invalid argument", "Invalid arguments passed to server", errors), headers,
             HttpStatus.UNPROCESSABLE_ENTITY, request);

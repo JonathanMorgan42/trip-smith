@@ -10,8 +10,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
@@ -33,7 +33,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -52,7 +51,7 @@ public class TripEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Secured("ROLE_USER")
-    public TripDetailDto createTrip(@RequestBody TripCreateDto tripCreateDto) {
+    public TripDetailDto createTrip(@RequestBody @Valid TripCreateDto tripCreateDto) {
         LOGGER.info("POST /api/v1/trips/ Creating trip with {}", tripCreateDto);
         return tripService.createTrip(tripCreateDto);
     }
@@ -163,7 +162,7 @@ public class TripEndpoint {
         LOGGER.info("GET /api/v1/trips/{}/participants Getting participants of trip {}", id, id);
         return tripService.getTripParticipants(id);
     }
-
+    
     @DeleteMapping("{tripId}/participants/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Secured("ROLE_USER")
@@ -178,5 +177,12 @@ public class TripEndpoint {
     public void leaveTripAsParticipant(@PathVariable("tripId") Long id) throws NotFoundException {
         LOGGER.info("DELETE /api/v1/trips/{}/participants Leaving trip with ID {} as participant", id, id);
         tripService.leaveTripAsParticipant(id);
+    }
+
+    @GetMapping("/{id}/transportations")
+    @Secured("ROLE_USER")
+    public List<TransportationDto> getTransportationsByTripId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/trips/{}/transportations", id);
+        return transportationService.getTransportationsByTripId(id);
     }
 }

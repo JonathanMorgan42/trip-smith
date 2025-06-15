@@ -1,14 +1,12 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoginRequest } from '../../../dtos/login-request';
 import { AuthValidation } from '../auth.validation';
 import { HttpStatusCode } from '@angular/common/http';
-import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
-import { ToastrService } from 'ngx-toastr';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
-import { CommonModule, Location } from '@angular/common';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-login',
@@ -78,7 +76,7 @@ export class LoginComponent implements OnInit {
   }
 
   forgotPassword() {
-    alert("Then you should've remembered it.");
+    this.router.navigate(['/forgot-password']);
   }
 
   onRegister() {
