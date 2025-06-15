@@ -159,8 +159,24 @@ public class TripEndpoint {
     @ResponseStatus(HttpStatus.OK)
     @Secured("ROLE_USER")
     public List<UserInfoDto> getParticipants(@PathVariable("id") Long id) {
-        LOGGER.info("GET /api/v1/trips/{}/participants of trip {}", id, id);
+        LOGGER.info("GET /api/v1/trips/{}/participants Getting participants of trip {}", id, id);
         return tripService.getTripParticipants(id);
+    }
+    
+    @DeleteMapping("{tripId}/participants/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Secured("ROLE_USER")
+    public void deleteParticipantFromTrip(@PathVariable("userId") Long userId, @PathVariable("tripId") Long tripId) {
+        LOGGER.info("DELETE /api/v1/trips/{}/participants/{} Deleting participant with ID {} from trip {}", tripId, userId, userId, tripId);
+        tripService.deleteTripParticipant(tripId, userId);
+    }
+
+    @DeleteMapping("{tripId}/participants")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Secured("ROLE_USER")
+    public void leaveTripAsParticipant(@PathVariable("tripId") Long id) throws NotFoundException {
+        LOGGER.info("DELETE /api/v1/trips/{}/participants Leaving trip with ID {} as participant", id, id);
+        tripService.leaveTripAsParticipant(id);
     }
 
     @GetMapping("/{id}/transportations")
@@ -169,5 +185,4 @@ public class TripEndpoint {
         LOGGER.info("GET /api/v1/trips/{}/transportations", id);
         return transportationService.getTransportationsByTripId(id);
     }
-
 }
