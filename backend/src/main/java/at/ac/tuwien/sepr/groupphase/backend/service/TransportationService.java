@@ -32,7 +32,7 @@ public interface TransportationService {
      * @return the created transportation with generated ID and any computed values such as
      *         estimated costs or route optimizations
      * @throws IllegalArgumentException if the transportationDto is null or contains invalid data
-     * @throws NotFoundException if the specified trip ID does not exist
+     * @throws AccessDeniedException If the user is not allowed to create a Transportation
      */
     TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)throws AccessDeniedException;
 
@@ -41,7 +41,7 @@ public interface TransportationService {
      *
      * @param transportationId the unique identifier of the transportation to retrieve. Must not be null
      * @return the transportation data transfer object containing all transportation details
-     * @throws NotFoundException if no transportation exists with the specified ID
+     * @throws AccessDeniedException If the user is not allowed to access the transportation
      */
     TransportationDto getTransportationById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
 
@@ -52,6 +52,7 @@ public interface TransportationService {
      * @return a list of transportation data transfer objects for the specified trip.
      *         Returns an empty list if no transportations exist for the trip
      * @throws NotFoundException if the specified trip ID does not exist
+     * @throws AccessDeniedException if the user does not have the rights to get the transportations
      */
     List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
 }
