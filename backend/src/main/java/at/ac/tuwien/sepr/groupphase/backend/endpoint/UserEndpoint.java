@@ -64,9 +64,9 @@ public class UserEndpoint {
 
     @PostMapping(path = "/password-reset-request")
     @PermitAll
-    public JSONObject passwordResetRequest(@RequestBody UserPasswordResetRequestDto request) {
-        LOGGER.info("POST /api/v1/user/password-reset-request body: {}", request);
-        userService.initiatePasswordReset(request.email());
+    public JSONObject passwordResetRequest(@RequestBody UserPasswordResetRequestDto userPasswordResetRequestDto) {
+        LOGGER.info("POST /api/v1/user/password-reset-request body: {}", userPasswordResetRequestDto);
+        userService.initiatePasswordReset(userPasswordResetRequestDto);
         var json = new JSONObject();
         json.put("message", "If an account with that email exists, a password reset link has been sent.");
         return json;
@@ -74,14 +74,11 @@ public class UserEndpoint {
 
     @PostMapping
     @PermitAll
-    public JSONObject resetPassword(@RequestBody UserPasswordResetDto request) {
+    public JSONObject resetPassword(@RequestBody UserPasswordResetDto userPasswordResetDto) {
         LOGGER.info("POST /api/v1/user/password-reset");
-
-        userService.resetPassword(request.token(), request.password());
-
+        userService.resetPassword(userPasswordResetDto);
         var json = new JSONObject();
         json.put("message", "Password has been reset successfully.");
         return json;
     }
-
 }

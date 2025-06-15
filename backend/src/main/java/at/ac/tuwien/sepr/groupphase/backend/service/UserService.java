@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -47,4 +49,23 @@ public interface UserService {
      */
     void createOauthUser(User userToCreate);
 
+    /**
+     * Initiates a password reset process for the given email address.
+     * Generates a reset token and sends it to the user's email if the account exists.
+     * This method will not throw an exception if the email doesn't exist (for security reasons).
+     *
+     * @param userPasswordResetRequestDto the DTO containing the email address for password reset
+     * @throws jakarta.validation.ValidationException if email format is invalid
+     */
+    void initiatePasswordReset(@Valid UserPasswordResetRequestDto userPasswordResetRequestDto);
+
+    /**
+     * Resets a user's password using a valid reset token.
+     * Validates the token, checks expiration, and updates the user's password.
+     *
+     * @param userPasswordResetDto the DTO containing the reset token and new password
+     * @throws org.springframework.security.authentication.BadCredentialsException if token is invalid or expired
+     * @throws jakarta.validation.ValidationException if password doesn't meet requirements
+     */
+    void resetPassword(@Valid UserPasswordResetDto userPasswordResetDto);
 }

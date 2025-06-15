@@ -1,15 +1,21 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,15 +32,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Validated
 public class UserServiceImpl implements UserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-
+    private static final long EMAIL_RESET_TOKEN_EXPIRATION_TIME = 60;
     private final UserRepository userRepository;
     private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
@@ -111,9 +120,47 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
+    public void initiatePasswordReset(@Valid UserPasswordResetRequestDto userPasswordResetRequestDto) {
+        LOGGER.trace("initiatePasswordReset({})", userPasswordResetRequestDto);
+        String email = userPasswordResetRequestDto.email();
+
+        try {
+            User user = getUserByEmail(email);
+            String token = UUID.randomUUID().toString();
+            while (userRepository.existsByToken(token)) {
+                token = UUID.randomUUID().toString();
+            }
+            user.setToken(token);
+            user.setTokenExpiration(LocalDateTime.now().plusMinutes(EMAIL_RESET_TOKEN_EXPIRATION_TIME));
+            // TODO: send email
+        } catch (NotFoundException e) { // TODO: catching exception for security?
+            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        }
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(@Valid UserPasswordResetDto userPasswordResetDto) {
+        LOGGER.trace("resetPassword()");
+        String token = userPasswordResetDto.token();
+
+        Optional<User> user = userRepository.findByToken(token);
+        if (user.isEmpty() || user.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
+            throw new InvalidInviteTokenException("There is no user (currently) associated with this token");
+        }
+
+        User resultingUser = user.get();
+        resultingUser.setPasswordHash(passwordEncoder.encode(userPasswordResetDto.password()));
+        resultingUser.setToken(null);
+        resultingUser.setTokenExpiration(null);
+    }
+
+    @Override
     public User getCurrentUser() {
         LOGGER.trace("getCurrentUser()");
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.getByEmail(email);
     }
+
 }
