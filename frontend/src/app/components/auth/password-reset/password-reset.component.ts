@@ -47,7 +47,7 @@ export class PasswordResetComponent implements OnInit {
     if (this.resetPasswordForm.valid && this.token) {
       const resetDto: UserPasswordResetDto = {
         token: this.token,
-        newPassword: this.resetPasswordForm.controls.password.value,
+        password: this.resetPasswordForm.controls.password.value,
       };
       this.sendPasswordResetRequest(resetDto);
     } else {
