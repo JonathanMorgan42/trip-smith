@@ -55,7 +55,7 @@ public class TransportationServiceImpl implements TransportationService {
     }
 
     @Override
-    public TransportationDto getTransportationById(Long transportationId) throws NotFoundException, AccessDeniedException{
+    public TransportationDto getTransportationById(Long transportationId) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting transportation by id {}", transportationId);
         Transportation transportation = transportationRepository.findById(transportationId)
             .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
@@ -65,7 +65,7 @@ public class TransportationServiceImpl implements TransportationService {
     }
 
     @Override
-    public List<TransportationDto> getTransportationsByTripId(Long tripId) throws NotFoundException, AccessDeniedException{
+    public List<TransportationDto> getTransportationsByTripId(Long tripId) throws NotFoundException, AccessDeniedException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.trace("Getting transportations for trip {}", tripId);
 
