@@ -19,6 +19,7 @@ export class PasswordResetComponent implements OnInit {
   resetFailed = false;
   resetSuccess = false;
   playShakeAnimation = false;
+  submitted = false;
 
   constructor(
     private formBuilder: UntypedFormBuilder,
@@ -44,6 +45,7 @@ export class PasswordResetComponent implements OnInit {
    * Form validation will start after the method is called, additionally a password reset request will be sent
    */
   resetPassword() {
+    this.submitted = true;
     if (this.resetPasswordForm.valid && this.token) {
       const resetDto: UserPasswordResetDto = {
         token: this.token,
@@ -78,19 +80,37 @@ export class PasswordResetComponent implements OnInit {
     });
   }
 
-  get validPassword() {
-    return (
-      !this.resetPasswordForm.get('password')?.touched ||
-      this.resetPasswordForm.get('password')?.valid
-    );
+  getErrorMessage(field: string) {
+    let error = Object.entries(this.resetPasswordForm.get(field)?.errors ?? {}).find(
+      ([k, v]) => v,
+    )?.[0];
+
+    if (error === undefined) {
+      if (field == 'confirmPassword' && this.resetPasswordForm.errors?.['passwordMismatch']) {
+        error = 'passwordMismatch';
+      } else {
+        return '';
+      }
+    }
+
+    return this.authValidation.getErrorMessage(field, error);
   }
 
-  get validConfirmPassword() {
-    return (
-      !this.resetPasswordForm.get('confirmPassword')?.touched ||
-      (this.resetPasswordForm.get('confirmPassword')?.valid &&
-        !this.resetPasswordForm.hasError('passwordMismatch'))
-    );
+  validInput(field: string) {
+    if (field == 'confirmPassword' && this.resetPasswordForm.errors?.['passwordMismatch']) {
+      return false;
+    }
+
+    if (this.resetPasswordForm.get(field)?.untouched) {
+      return true;
+    }
+
+    let errors = this.resetPasswordForm.get(field)?.errors;
+    if (errors && Object.keys(errors).length !== 0) {
+      return false;
+    }
+
+    return true;
   }
 
   backToLogin() {
