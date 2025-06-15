@@ -65,7 +65,7 @@ export class TripUpdateComponent implements OnInit {
           name: trip.name,
           startDate: trip.startDate,
           endDate: trip.endDate,
-          owner: trip.ownerName,
+          owner: trip.owner.name,
         });
         this.tripForm.get('owner')?.disable();
         this.trip = trip;

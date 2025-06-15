@@ -55,12 +55,14 @@ public class TransportationServiceImpl implements TransportationService {
         LOGGER.trace("Getting transportation by id {}", transportationId);
         Transportation transportation = transportationRepository.findById(transportationId)
             .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
+        tripService.checkGeneralAccess(transportation.getTrip().getId());
         return transportationMapper.entityToTransportationDto(transportation);
 
     }
 
     @Override
     public List<TransportationDto> getTransportationsByTripId(Long tripId) {
+        tripService.checkGeneralAccess(tripId);
         LOGGER.trace("Getting transportations for trip {}", tripId);
         tripService.getTripEntityById(tripId);
 

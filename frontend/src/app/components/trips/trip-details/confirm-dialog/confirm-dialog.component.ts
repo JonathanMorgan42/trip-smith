@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output, Optional } from '@angul
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TripDto } from '../../../../dtos/TripDto';
 
 export interface ConfirmDialogOutput {
   startDate: Date;
@@ -18,13 +19,14 @@ export interface ConfirmDialogOutput {
 })
 export class ConfirmDialogComponent implements OnInit {
   @Input() placeName: string = '';
+  @Input() trip: TripDto;
 
   @Output() confirmed = new EventEmitter<ConfirmDialogOutput>();
   @Output() cancelled = new EventEmitter<void>();
 
   locationForm: FormGroup;
   isRangeMode: boolean = false;
-  minDate: string = new Date().toISOString().split('T')[0];
+  minDate: Date = new Date();
 
   constructor(
     private fb: FormBuilder,
@@ -32,7 +34,14 @@ export class ConfirmDialogComponent implements OnInit {
   ) {
     this.locationForm = this.fb.group(
       {
-        startDate: ['', [Validators.required, this.startDateNotInPastValidator.bind(this)]],
+        startDate: [
+          '',
+          [
+            Validators.required,
+            this.startDateNotInPastValidator.bind(this),
+            this.locationToTripStartDateValidator.bind(this),
+          ],
+        ],
         endDate: [''],
       },
       { validators: this.dateRangeValidator.bind(this) },
@@ -46,7 +55,10 @@ export class ConfirmDialogComponent implements OnInit {
   private updateEndDateValidators(): void {
     const endDateControl = this.locationForm.get('endDate');
     if (this.isRangeMode) {
-      endDateControl?.setValidators([Validators.required]);
+      endDateControl?.setValidators([
+        Validators.required,
+        this.locationToTripEndDateValidator.bind(this),
+      ]);
     } else {
       endDateControl?.clearValidators();
     }
@@ -109,6 +121,7 @@ export class ConfirmDialogComponent implements OnInit {
       if (endDateErrors && (endDateErrors['required'] || endDateErrors['dateInvalid'])) {
         delete endDateErrors['required'];
         delete endDateErrors['dateInvalid'];
+        delete endDateErrors['endOutOfTripBounds'];
         if (Object.keys(endDateErrors).length === 0) {
           this.locationForm.get('endDate')?.setErrors(null);
         } else {
@@ -155,5 +168,50 @@ export class ConfirmDialogComponent implements OnInit {
       }
     }
     return null;
+  }
+
+  private locationToTripStartDateValidator(control: any): { [key: string]: boolean } | null {
+    const startDate = control?.value;
+    if (startDate && startDate !== '') {
+      const start = new Date(startDate);
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && start < tripStart) || (tripEnd && start > tripEnd)) {
+        return { startOutOfTripBounds: true };
+      }
+    }
+    return null;
+  }
+
+  private locationToTripEndDateValidator(control: any): { [key: string]: boolean } | null {
+    const endDate = control?.value;
+    if (endDate && endDate !== '') {
+      const end = new Date(endDate);
+      const tripStart = new Date(this.trip.startDate);
+      const tripEnd = new Date(this.trip.endDate);
+      if ((tripStart && end < tripStart) || (tripEnd && end > tripEnd)) {
+        return { endOutOfTripBounds: true };
+      }
+    }
+    return null;
+  }
+
+  get minDateConstraint(): string {
+    let result: Date;
+    if (!this.trip || !this.trip.startDate) {
+      result = this.minDate;
+    } else {
+      const start = new Date(this.trip.startDate);
+      result = this.minDate > start ? this.minDate : start;
+    }
+    return result.toISOString().split('T')[0];
+  }
+
+  get maxDateConstraint(): string | null {
+    if (!this.trip || !this.trip.endDate) {
+      return null;
+    }
+    const end = new Date(this.trip.endDate);
+    return end.toISOString().split('T')[0];
   }
 }

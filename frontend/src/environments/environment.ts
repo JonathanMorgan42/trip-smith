@@ -4,6 +4,7 @@ export const environment = {
   googleAuthUrl: 'http://localhost:8080/oauth2/authorization/google',
   googleMapsApiKey: 'PLACEHOLDER', //replace with your local development key
   googleMapsMapId: 'PLACEHOLDER', // replace with your local maps id,
+  wsProtocol: 'ws',
 };
 
 /*

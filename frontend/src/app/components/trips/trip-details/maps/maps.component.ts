@@ -1,18 +1,19 @@
 import {
+  ApplicationRef,
   Component,
+  ComponentFactoryResolver,
+  ComponentRef as AngularComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
+  Injector,
   Input,
+  NgZone,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
-  ApplicationRef,
-  ComponentFactoryResolver,
-  Injector,
-  ComponentRef as AngularComponentRef,
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -21,6 +22,7 @@ import { GoogleMap, GoogleMapsModule } from '@angular/google-maps';
 import { ToastrService } from 'ngx-toastr';
 import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markerclusterer';
 import { LocationDto } from '../../../../dtos/LocationDto';
+import { TripDto } from '../../../../dtos/TripDto';
 
 export interface AddLocationEvent {
   mouseEvent: google.maps.MapMouseEvent;
@@ -61,10 +63,16 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   placeLocations: LocationDto[] = [];
 
+  @Input()
+  trip: TripDto;
+
+  @Input()
+  private shouldRecenter = true;
+
   polylines: google.maps.Polyline[] = [];
 
   @Input()
-  encodedPolyline?: string; // Add this input to receive the encoded polyline
+  encodedPolyline?: string;
 
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
@@ -85,6 +93,7 @@ export class MapsComponent implements OnInit, OnChanges {
     private appRef: ApplicationRef,
     private injector: Injector,
     private resolver: ComponentFactoryResolver,
+    private zone: NgZone,
   ) {
     //this loads the google maps api and allows for dynamic library import at runtime
     //has been copied 1 to 1 from maps api docs
@@ -173,6 +182,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
       const modalRef = this.modalService.open(ConfirmDialogComponent);
       modalRef.componentInstance.placeName = place.displayName;
+      modalRef.componentInstance.trip = this.trip;
 
       try {
         const confirmed = await modalRef.result;
@@ -213,19 +223,22 @@ export class MapsComponent implements OnInit, OnChanges {
 
     // poi case handling
     map.addListener('click', (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
-      if (this.isIconMouseEvent(event)) {
-        console.log('POI click detected for placeId:', event.placeId);
+      //need to wrap this in zone, as the event happens outside angular context, so angular knows when the state changes and lifecycle is triggered properly
+      this.zone.run(() => {
+        if (this.isIconMouseEvent(event)) {
+          console.log('POI click detected for placeId:', event.placeId);
 
-        // Stop the default POI InfoWindow from showing
-        event.stop();
+          // Stop the default POI InfoWindow from showing
+          event.stop();
 
-        if (event.placeId) {
-          this.handlePoiClick(event, map);
+          if (event.placeId) {
+            this.handlePoiClick(event, map);
+          }
+        } else {
+          console.log('Regular map click detected');
+          this.onMapClick(event);
         }
-      } else {
-        console.log('Regular map click detected');
-        this.onMapClick(event);
-      }
+      });
     });
   }
 
@@ -345,6 +358,7 @@ export class MapsComponent implements OnInit, OnChanges {
         this.activeComponentRef = componentRef;
 
         componentRef.instance.placeName = placeName;
+        componentRef.instance.trip = this.trip;
 
         const subscriptions = [
           componentRef.instance.confirmed.subscribe((data: { startDate: Date; endDate: Date }) => {
@@ -406,6 +420,14 @@ export class MapsComponent implements OnInit, OnChanges {
         reject(error);
       }
     });
+  }
+
+  moveToPlaces(places: LocationDto[]) {
+    const bounds = new google.maps.LatLngBounds();
+    for (let place of places) {
+      bounds.extend({ lat: place.latitude, lng: place.longitude });
+    }
+    this.adjustMapView(places, bounds);
   }
 
   private async handlePoiClick(event: google.maps.IconMouseEvent, map: google.maps.Map) {
@@ -531,7 +553,10 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.map.googleMap) {
       this.configureMarkerClustering(markers);
-      this.adjustMapView(this.placeLocations, bounds);
+      if (this.shouldRecenter) {
+        this.adjustMapView(this.placeLocations, bounds);
+      }
+      this.shouldRecenter = false;
     }
   }
 
@@ -596,6 +621,7 @@ export class MapsComponent implements OnInit, OnChanges {
       this.activeInfoWindow.close();
     }
 
+    //TODO currently just Proof of concept
     const content = `
     <div style="padding: 8px; min-width: 120px;">
       <div style="font-weight: bold; color: #333; margin-bottom: 4px;">Route Info</div>

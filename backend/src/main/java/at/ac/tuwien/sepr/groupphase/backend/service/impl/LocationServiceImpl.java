@@ -13,14 +13,15 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -41,12 +42,14 @@ public class LocationServiceImpl implements LocationService {
     private final LocationRepository locationRepository;
     private final LocationMapper locationMapper;
     private final TripService tripService;
+    private final TripNotificationsService notificationsService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
         LOGGER.trace("Creating location {}", createDto);
         Location locationToCreate = locationMapper.locationCreateDtoToEntity(createDto);
         Trip trip = tripService.getTripEntityById(tripId);
+        checkTripDateConstraint(trip, locationToCreate);
         locationToCreate.setTrip(trip);
 
         if (locationToCreate.getType() == LocationType.PLACE) {
@@ -62,6 +65,7 @@ public class LocationServiceImpl implements LocationService {
             locationRepository.save(locationToCreate);
         }
 
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.LOCATION));
         return locationMapper.entityToLocationDto(locationToCreate);
     }
 
@@ -69,10 +73,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto getNoteOfLocation(Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-
-        tripService.checkGeneralAccess(trip);
-
+        tripService.checkGeneralAccess(location.getTrip().getId());
         return locationMapper.toNoteDtoFromLocation(location);
     }
 
@@ -80,10 +81,7 @@ public class LocationServiceImpl implements LocationService {
     public NoteDto setNoteOfLocation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
-        Trip trip = location.getTrip();
-
-        tripService.checkGeneralAccess(trip);
-
+        tripService.checkGeneralAccess(location.getTrip().getId());
         locationMapper.updateLocationWithNote(setNoteDto, location);
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }
@@ -142,7 +140,10 @@ public class LocationServiceImpl implements LocationService {
         possibleCountry.ifPresentOrElse(
             country -> {
                 setParentAndChild(country, locationToCreate);
-                locationRepository.save(country);
+
+                if (locationToCreate.getCity() == null) {
+                    locationRepository.save(country);
+                }
             },
             () -> {
                 List<Location> possibleOverlappingCountries =
@@ -288,7 +289,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException {
+    public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException {
         LOGGER.info("Retrieving locations by trip id {}", tripId);
         TripDetailDto trip = tripService.getTripById(tripId);
         if (trip == null) {
@@ -325,24 +326,24 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional
-    public void deleteLocation(@NotNull Long id) throws NotFoundException, DataIntegrityViolationException {
+    public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
+        tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;
-        if (type == LocationType.CITY || type == LocationType.PLACE) {
-            parent = location.getParent();
-            if (parent != null) {
-                parent.getChildren().remove(location);
-                location.setParent(null);
-            }
-            locationRepository.deleteById(id);
-        } else {
-            throw new DataIntegrityViolationException("Location of type " + type + " cannot be manually deleted");
+        parent = location.getParent();
+        if (parent != null) {
+            parent.getChildren().remove(location);
+            location.setParent(null);
         }
+        locationRepository.deleteById(id);
+
         if (parent != null && parent.getChildren().isEmpty()) {
             locationRepository.delete(parent);
         }
+
+        notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.LOCATION));
     }
 
 
@@ -351,14 +352,16 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException {
+    public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
+        tripService.checkGeneralAccess(toUpdate.getTrip().getId());
         Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
         newLocation.setId(id);
         newLocation.setTrip(toUpdate.getTrip());
         newLocation.setParent(toUpdate.getParent());
         newLocation.setChildren(toUpdate.getChildren());
+        checkTripDateConstraint(newLocation.getTrip(), newLocation);
 
         Location parent = toUpdate.getParent();
         if (parent != null && !datesWithinRange(newLocation.getStartDate(), newLocation.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
@@ -369,7 +372,10 @@ public class LocationServiceImpl implements LocationService {
                 locationRepository.save(parent.getParent());
             }
         }
-        return locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+
+        LocationDto result = locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+        notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
+        return result;
     }
 
     private void updateParentDates(Location location) {
@@ -390,6 +396,12 @@ public class LocationServiceImpl implements LocationService {
         if (!newStart.equals(parent.getStartDate()) || !newEnd.equals(parent.getEndDate())) {
             parent.setStartDate(newStart);
             parent.setEndDate(newEnd);
+        }
+    }
+
+    private void checkTripDateConstraint(Trip trip, Location location) throws ValidationException {
+        if (!datesWithinRange(location.getStartDate(), location.getEndDate(), trip.getStartDate(), trip.getEndDate())) {
+            throw new ValidationException("Start- and end-date of the location must be within the bounds of the trip");
         }
     }
 }
