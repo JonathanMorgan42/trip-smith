@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidPasswordResetTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -155,7 +156,7 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> user = userRepository.findByToken(token);
         if (user.isEmpty() || user.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
-            throw new InvalidInviteTokenException("There is no user (currently) associated with this token");
+            throw new InvalidPasswordResetTokenException("There is no user (currently) associated with this token");
         }
 
         User resultingUser = user.get();
