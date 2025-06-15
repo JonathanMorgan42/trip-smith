@@ -129,7 +129,7 @@ public interface TripService {
      *
      * @param id ID of the trip for which the participants should be retrieved
      * @return List of UserInfoDtos of the participants
-     * @throws NotFoundException if the trip with the given id does not exist
+     * @throws NotFoundException     if the trip with the given id does not exist
      * @throws AccessDeniedException if the user has no general access to the trip
      */
     List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException;

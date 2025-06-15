@@ -41,9 +41,30 @@ public class TripTransportationEndpointTest {
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
-            mode, "encodedPolylineData123", 15000, 1800,
-            "Vienna, Austria", "Salzburg, Austria", new BigDecimal("45.50"),
-            new BigDecimal("1.45"), GasType.GASOLINE,
+            mode,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0),
+            LocalDateTime.of(2025, 6, 10, 11, 30),
+            false,
+            false,
+            false
+        );
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void createTransportation_success() throws Exception {
+        TransportationCreateDto createDto = new TransportationCreateDto(
+            TransportationMode.DRIVE,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0),
             LocalDateTime.of(2025, 6, 10, 11, 30),
             false, false, false);
@@ -82,9 +103,12 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withNullTransportationMode_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
-            null, "encodedPolylineData123", 15000, 1800,
-            "Vienna, Austria", "Salzburg, Austria", new BigDecimal("45.50"),
-            new BigDecimal("1.45"), GasType.GASOLINE,
+            null,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0),
             LocalDateTime.of(2025, 6, 10, 11, 30),
             false, false, false);
@@ -99,9 +123,12 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withInvalidDateTimeRange_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
-            TransportationMode.DRIVE, "encodedPolylineData123", 15000, 1800,
-            "Vienna, Austria", "Salzburg, Austria", new BigDecimal("45.50"),
-            new BigDecimal("1.45"), GasType.GASOLINE,
+            TransportationMode.DRIVE,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 11, 30), // departure after arrival
             LocalDateTime.of(2025, 6, 10, 9, 0),
             false, false, false);
@@ -162,7 +189,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationById_notFound_fails() throws Exception {
         mockMvc.perform(get("/api/v1/transportations/99999"))
-            .andExpect(status().isInternalServerError());
+            .andExpect(status().isNotFound());
     }
 
     @Test

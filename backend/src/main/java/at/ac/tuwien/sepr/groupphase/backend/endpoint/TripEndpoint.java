@@ -10,8 +10,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateRestDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
@@ -33,7 +33,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;

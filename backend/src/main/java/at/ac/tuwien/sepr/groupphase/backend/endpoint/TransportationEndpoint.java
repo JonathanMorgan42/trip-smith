@@ -24,7 +24,7 @@ public class TransportationEndpoint {
     @GetMapping("/transportations/{id}")
     @Secured("ROLE_USER")
     public TransportationDto getTransportationById(@PathVariable("id") Long id) {
-        LOGGER.info("GET /api/v1/trips/transportations/{}", id);
+        LOGGER.info("GET /api/v1/transportations/{}", id);
         return transportationService.getTransportationById(id);
     }
 }

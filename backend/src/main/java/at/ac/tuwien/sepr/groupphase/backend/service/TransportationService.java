@@ -32,38 +32,27 @@ public interface TransportationService {
      * @return the created transportation with generated ID and any computed values such as
      *         estimated costs or route optimizations
      * @throws IllegalArgumentException if the transportationDto is null or contains invalid data
+     * @throws AccessDeniedException If the user is not allowed to create a Transportation
      */
-    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto) throws AccessDeniedException;
+    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)throws AccessDeniedException;
 
     /**
      * Retrieves a transportation entry by its unique identifier.
-     * <br>
-     * <br>
-     * This method fetches a specific transportation record from the database using the provided
-     * transportation ID. The returned transportation includes all route information, cost calculations,
-     * and associated trip details.
      *
      * @param transportationId the unique identifier of the transportation to retrieve. Must not be null
-     * @return the transportation with the specified ID, including all route and cost information
-     * @throws NotFoundException if no transportation exists with the specified ID
-     * @throws AccessDeniedException if the user does not have permission to access the transportation
+     * @return the transportation data transfer object containing all transportation details
+     * @throws AccessDeniedException If the user is not allowed to access the transportation
      */
-    TransportationDto getTransportationById(@NotNull Long transportationId)
-        throws NotFoundException, AccessDeniedException;
+    TransportationDto getTransportationById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Retrieves all transportation entries associated with a specific trip.
-     * <br>
-     * <br>
-     * This method fetches all transportation records that belong to the specified trip ID.
-     * The returned list includes all route information, cost calculations, and transportation
-     * modes for each entry. If no transportation entries exist for the trip, an empty list is returned.
      *
-     * @param tripId the unique identifier of the trip whose transportation entries should be retrieved. Must not be null
-     * @return a list of all transportation entries for the specified trip, or an empty list if none exist
+     * @param tripId the unique identifier of the trip. Must not be null
+     * @return a list of transportation data transfer objects for the specified trip.
+     *         Returns an empty list if no transportations exist for the trip
      * @throws NotFoundException if the specified trip ID does not exist
-     * @throws AccessDeniedException if the user does not have permission to access the trip's transportation data
+     * @throws AccessDeniedException if the user does not have the rights to get the transportations
      */
-    List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId)
-        throws NotFoundException, AccessDeniedException;
+    List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
 }

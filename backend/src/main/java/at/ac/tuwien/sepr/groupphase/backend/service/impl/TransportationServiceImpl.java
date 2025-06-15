@@ -63,6 +63,29 @@ public class TransportationServiceImpl implements TransportationService {
         }
     }
 
+    @Override
+    public TransportationDto getTransportationById(Long transportationId) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Getting transportation by id {}", transportationId);
+        Transportation transportation = transportationRepository.findById(transportationId)
+            .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
+        tripService.checkGeneralAccess(transportation.getTrip().getId());
+        return transportationMapper.entityToTransportationDto(transportation);
+
+    }
+
+    @Override
+    public List<TransportationDto> getTransportationsByTripId(Long tripId) throws NotFoundException, AccessDeniedException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.trace("Getting transportations for trip {}", tripId);
+
+        List<Transportation> transportations = transportationRepository.findByTripId(tripId);
+        return transportations.stream()
+            .map(transportationMapper::entityToTransportationDto)
+            .toList();
+    }
+
+
+
     private void populateRouteDataFromGoogleMaps(Transportation transportation, TransportationCreateDto dto) {
         GoogleRoutesResponseDto routeResponse = googleRoutesService.getRoute(
             dto.startAddress(),
@@ -101,23 +124,5 @@ public class TransportationServiceImpl implements TransportationService {
         transportation.setDistanceMeters(null);
     }
 
-    @Override
-    public TransportationDto getTransportationById(Long transportationId) throws NotFoundException, AccessDeniedException {
-        LOGGER.trace("Getting transportation by id {}", transportationId);
-        Transportation transportation = transportationRepository.findById(transportationId)
-            .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
-        tripService.checkGeneralAccess(transportation.getTrip().getId());
-        return transportationMapper.entityToTransportationDto(transportation);
-    }
 
-    @Override
-    public List<TransportationDto> getTransportationsByTripId(Long tripId) throws NotFoundException, AccessDeniedException {
-        tripService.checkGeneralAccess(tripId);
-        LOGGER.trace("Getting transportations for trip {}", tripId);
-
-        List<Transportation> transportations = transportationRepository.findByTripId(tripId);
-        return transportations.stream()
-            .map(transportationMapper::entityToTransportationDto)
-            .toList();
-    }
 }

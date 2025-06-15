@@ -1,8 +1,12 @@
 import {
+  ApplicationRef,
   Component,
+  ComponentFactoryResolver,
+  ComponentRef as AngularComponentRef,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   EventEmitter,
+  Injector,
   Input,
   NgZone,
   OnChanges,
@@ -10,10 +14,6 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
-  ApplicationRef,
-  ComponentFactoryResolver,
-  Injector,
-  ComponentRef as AngularComponentRef,
 } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
@@ -69,11 +69,10 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   private shouldRecenter = true;
 
-
   polylines: google.maps.Polyline[] = [];
 
   @Input()
-  encodedPolyline?: string; // Add this input to receive the encoded polyline
+  encodedPolyline?: string;
 
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
@@ -84,7 +83,6 @@ export class MapsComponent implements OnInit, OnChanges {
   addLocation = new EventEmitter<AddLocationEvent>();
 
   markers: google.maps.marker.AdvancedMarkerElement[] = [];
-
 
   private initDone: Promise<void>;
   private isMapReady = false;
@@ -142,7 +140,6 @@ export class MapsComponent implements OnInit, OnChanges {
       });
     }
 
-    // ADD THIS BLOCK:
     if (changes['encodedPolyline'] && this.isMapReady && this.encodedPolyline) {
       this.initDone.then(() => {
         this.displayEncodedPolyline(this.encodedPolyline!);
@@ -156,7 +153,6 @@ export class MapsComponent implements OnInit, OnChanges {
       await google.maps.importLibrary('marker');
       await google.maps.importLibrary('core');
       await google.maps.importLibrary('geometry'); // Add this line
-
     })();
   }
 
@@ -606,7 +602,7 @@ export class MapsComponent implements OnInit, OnChanges {
       strokeColor: '#4285F4',
       strokeOpacity: 0.8,
       strokeWeight: 4,
-      ...options
+      ...options,
     };
 
     const polyline = new google.maps.Polyline(polylineOptions);
@@ -624,6 +620,7 @@ export class MapsComponent implements OnInit, OnChanges {
       this.activeInfoWindow.close();
     }
 
+    //TODO currently just Proof of concept
     const content = `
     <div style="padding: 8px; min-width: 120px;">
       <div style="font-weight: bold; color: #333; margin-bottom: 4px;">Route Info</div>
@@ -636,7 +633,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
     this.activeInfoWindow = new google.maps.InfoWindow({
       content: content,
-      position: position
+      position: position,
     });
 
     this.activeInfoWindow.open(this.map.googleMap);
@@ -648,5 +645,4 @@ export class MapsComponent implements OnInit, OnChanges {
     });
     this.polylines = [];
   }
-
 }

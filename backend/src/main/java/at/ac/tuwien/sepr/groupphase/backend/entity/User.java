@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -42,6 +43,12 @@ public class User {
 
     @ManyToMany(mappedBy = "participants", fetch = FetchType.EAGER)
     private Set<Trip> participatedTrips;
+
+    @Column(name = "token", unique = true)
+    private String token;
+
+    @Column(name = "token_expiration")
+    private LocalDateTime tokenExpiration;
 
     public User() {
     }

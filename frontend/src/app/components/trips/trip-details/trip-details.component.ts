@@ -28,6 +28,7 @@ import { DocumentsService } from '../../../services/documents.service';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { MapsComponent } from './maps/maps.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { TransportationDisplayComponent } from './transportations/transportation-display/transportation-display.component';
 import { UserManagementComponent } from '../invite/user-management/user-management.component';
 import { TripNotificationService } from '../../../services/trip-notification.service';
 import { Subscription } from 'rxjs';
@@ -48,6 +49,7 @@ import {
     NotePreviewComponent,
     MapsComponent,
     NgForOf,
+    TransportationDisplayComponent,
   ],
   templateUrl: './trip-details.component.html',
   standalone: true,
