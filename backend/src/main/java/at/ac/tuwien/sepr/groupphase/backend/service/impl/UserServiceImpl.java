@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -43,13 +44,16 @@ import java.util.UUID;
 @Validated
 public class UserServiceImpl implements UserService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final long EMAIL_RESET_TOKEN_EXPIRATION_TIME = 60;
+    private static final long EMAIL_RESET_TOKEN_EXPIRATION_TIME = 15;
     private final UserRepository userRepository;
     private final UserDetailsService userDetailsService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
+
+    @Value("${security.client.origin}")
+    private String frontendBaseUrl;
 
     @Override
     public User getUserByEmail(String email) throws NotFoundException {
@@ -134,6 +138,9 @@ public class UserServiceImpl implements UserService {
             user.setToken(token);
             user.setTokenExpiration(LocalDateTime.now().plusMinutes(EMAIL_RESET_TOKEN_EXPIRATION_TIME));
             userRepository.save(user);
+
+            String resetUrl = frontendBaseUrl + "/reset-password?token=" + token;
+            LOGGER.info("Generated password reset URL: {}", resetUrl);
             // TODO: send email
         } catch (NotFoundException e) {
             LOGGER.debug("Password reset requested for non-existent email: {}", email);
