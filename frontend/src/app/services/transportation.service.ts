@@ -20,28 +20,10 @@ export class TransportationService {
     tripId: number,
     transportationCreate: TransportationCreateDto,
   ): Observable<TransportationDto> {
-    return this.http
-      .post<TransportationDto>(
-        `${this.globals.backendUri}/trips/${tripId}/transportations`,
-        transportationCreate,
-      )
-      .pipe(
-        catchError(error => {
-          console.error('Transportation creation error:', error);
-          console.log('Payload sent:', transportationCreate);
-          throw error;
-        }),
-      );
+    return this.http.post<TransportationDto>(`${this.globals.backendUri}/trips/${tripId}/transportations`, transportationCreate)
   }
 
   getTransportationsByTripId(tripId: number): Observable<TransportationDto[]> {
-    return this.http
-      .get<TransportationDto[]>(`${this.globals.backendUri}/trips/${tripId}/transportations`)
-      .pipe(
-        catchError(error => {
-          console.error('Error fetching transportations:', error);
-          throw error;
-        }),
-      );
+    return this.http.get<TransportationDto[]>(`${this.globals.backendUri}/trips/${tripId}/transportations`)
   }
 }
