@@ -1,4 +1,4 @@
-/*.city-container {
+.city-container {
   background-color: rgba(148, 183, 243, 0.71);
   border-radius: 8px;
   margin-bottom: 16px;
@@ -9,87 +9,80 @@
 
 .city-header {
   display: flex;
-  flex-direction: column;
-  padding: 8px 16px;
-  position: relative;
+  width: 100%;
+  padding: 8px;
 }
 
-.city-info {
-  cursor: pointer;
-  flex: 1;
-}
-
-.city-title {
+.city-header-title {
   display: flex;
-  align-items: center;
+  flex-grow: 1;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chevron-icon {
-  display: inline-flex;
-  margin-right: 8px;
-  transition: transform 0.2s;
-
-  &.down svg {
-    transform: rotate(90deg);
-  }
+  gap: 10px;
 }
 
 .city-name {
   font-size: 18px;
-  font-weight: 500;
-  margin-right: 8px;
 }
 
-.city-date {
-  font-size: 16px;
-  font-weight: 500;
-  margin-left: auto;
-  padding-right: 16px;
-  white-space: nowrap;
+.icon-button > mat-icon {
+  width: auto;
+  height: auto;
+  font-size: 1.2rem;
 }
 
 .city-actions {
   display: flex;
-  margin-top: 4px;
-  margin-left: 32px;
-  width: 100%;
 }
 
-.close-button {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  overflow: visible;
-  cursor: pointer;
-  border-radius: 50%;
-  background: #13397c;
-  color: white;
-  width: 20px;
-  height: 20px;
+.city-date {
+  color: #000a;
+  font-size: 15px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+}
 
-  > mat-icon {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
+.city-date > .icon-button > mat-icon {
+  color: #000a;
+  font-size: 1rem;
+  display: flex;
+}
+
+.icon-button-collapse {
+  background: transparent;
+  border: none;
+  color: #000a;
+
+  :hover {
+    color: #000
+  }
+
+  :active {
+    color: #000c
+  }
+
+  i.expanded > svg {
+    transform: rotate(90deg);
+  }
+
+  i > svg {
+    transition: transform 0.3s ease;
   }
 }
 
 .places-container {
-  padding: 0 0 4px;
-}
+  min-height: 0;
+  display: grid;
+  transition: grid-template-rows 0.3s ease;
 
-.no-places {
-  padding: 12px;
-  text-align: center;
-  font-size: 14px;
-}
+  &.expanded {
+    grid-template-rows: 1fr; // Auto-fits to content
+  }
 
-.icon {
-  font-size: 22px;
+  &.collapsed {
+    grid-template-rows: 0fr; // Collapses to zero
+  }
+
+  > * {
+    overflow: hidden;
+    min-height: 0;
+  }
 }
-*/

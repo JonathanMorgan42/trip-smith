@@ -31,7 +31,7 @@
   ></app-note-preview>
 </div>
 
-<div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
+<div class="city-list ms-1 mt-2" *ngIf="country.children?.length > 0">
   <app-city
     *ngFor="let city of country.children"
     [city]="city"

@@ -1,8 +1,8 @@
 <div class="city-container" [id]="'city-' + this.city.id">
   <div class="city-header">
-    <div class="city-info" (click)="toggleExpanded()">
-      <div class="city-title">
-        <i class="chevron-icon" [ngClass]="expanded ? 'down' : 'right'">
+    <div class="city-header-title align-items-center">
+      <button class="icon-button-collapse">
+        <i class="chevron-icon down" [class.expanded]="expanded" (click)="toggleExpanded()">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -17,23 +17,15 @@
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </i>
-        <span class="city-name">{{ city.city }}</span>
-        <div class="city-date">
-          {{ city.startDate | date: 'dd/MM/yy' }} - {{ city.endDate | date: 'dd/MM/yy' }}
-        </div>
-      </div>
+      </button>
+
+      <span class="city-name">{{ city.city }}</span>
 
       <div class="city-actions">
         <button
           class="icon-button"
-          (click)="$event.stopPropagation(); handleEditClick()"
-        >
-          <mat-icon fontIcon="edit" class="icon"></mat-icon>
-        </button>
-        <button
-          class="icon-button"
           (click)="$event.stopPropagation(); handleNoteClick()"
-          *ngIf="!cityNoteExists"
+          [class.disabled]="cityNoteExists"
         >
           <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
         </button>
@@ -45,10 +37,21 @@
         </button>
       </div>
     </div>
-
-    <div class="close-button" (click)="$event.stopPropagation(); deleteCity()">
-      <mat-icon>close</mat-icon>
+    <div class="city-date align-content-center align-items-center">
+      <button
+        class="icon-button"
+        (click)="$event.stopPropagation(); handleEditClick()"
+      >
+        <mat-icon fontIcon="edit" class="icon"></mat-icon>
+      </button>
+      <div>
+        {{ DateFormat.formatDateRange(city.startDate, city.endDate) }}
+      </div>
     </div>
+
+    <!--div class="close-button" (click)="$event.stopPropagation(); deleteCity()">
+      <mat-icon>close</mat-icon>
+    </div-->
   </div>
 
   <ng-container #cityNoteContainer></ng-container>
@@ -60,17 +63,19 @@
     ></app-note-preview>
   </div>
 
-  <div class="places-container" *ngIf="expanded">
-    <app-place
-      *ngFor="let place of places"
-      [place]="place"
-      [trip]="trip"
-      (placeUpdated)="onPlaceUpdated()"
-      (centerLocation)="onCenterLocation($event)"
-    ></app-place>
+  <div class="places-container" [class.expanded]="expanded" [class.collapsed]="!expanded">
+    <div>
+      <app-place
+        *ngFor="let place of places"
+        [place]="place"
+        [trip]="trip"
+        (placeUpdated)="onPlaceUpdated()"
+        (centerLocation)="onCenterLocation($event)"
+      ></app-place>
 
-    <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">
-      No places added to this city.
+      <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">
+        No places added to this city.
+      </div>
     </div>
   </div>
 </div>

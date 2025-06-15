@@ -15,7 +15,7 @@ export class DateFormat {
     const date1 = new Date(dateInput1);
     const date2 = new Date(dateInput2);
 
-    if (date2 === null || date2 === undefined || date1.getDate() === date2.getDate()) {
+    if (date2 === null || date2 === undefined || date1.getTime() === date2.getTime()) {
       return DateFormat.formatDate(date1);
     }
 
