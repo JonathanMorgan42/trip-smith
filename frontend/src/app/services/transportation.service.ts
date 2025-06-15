@@ -20,10 +20,15 @@ export class TransportationService {
     tripId: number,
     transportationCreate: TransportationCreateDto,
   ): Observable<TransportationDto> {
-    return this.http.post<TransportationDto>(`${this.globals.backendUri}/trips/${tripId}/transportations`, transportationCreate)
+    return this.http.post<TransportationDto>(
+      `${this.globals.backendUri}/trips/${tripId}/transportations`,
+      transportationCreate,
+    );
   }
 
   getTransportationsByTripId(tripId: number): Observable<TransportationDto[]> {
-    return this.http.get<TransportationDto[]>(`${this.globals.backendUri}/trips/${tripId}/transportations`)
+    return this.http.get<TransportationDto[]>(
+      `${this.globals.backendUri}/trips/${tripId}/transportations`,
+    );
   }
 }
