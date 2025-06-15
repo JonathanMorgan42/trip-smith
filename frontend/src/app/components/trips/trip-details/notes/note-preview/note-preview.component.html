@@ -1,27 +1,22 @@
-<div class="trip-note border rounded shadow-sm p-1" id="trip-note">
-  <div class="trip-note-content">
-    <div class="icon">
-      <mat-icon fontSet="material-symbols-outlined" class="preview-icons">description</mat-icon>
+<div class="trip-note border rounded shadow-sm p-2" id="trip-note">
+  <div class="header">
+    <div class="title">Note</div>
+
+    <div class="note-interaction-buttons">
+      <button class="icon-button" (click)="openNoteView(true, true)">
+        <mat-icon>edit</mat-icon>
+      </button>
+
+      <button class="icon-button" (click)="deleteNote()" [class.disabled]="!notePreview">
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
-    <div class="text preview fst-italic ps-1">Note: {{ notePreview }}</div>
   </div>
-  <div class="note-interaction-buttons">
-    <div class="btn-group">
-      <button class="btn btn-outline-primary p-2 note-button" (click)="openNoteView(true, false)">
-        <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
-          >info</mat-icon
-        >
-      </button>
-      <button class="btn btn-outline-warning p-2 note-button" (click)="openNoteView(true, true)">
-        <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
-          >edit</mat-icon
-        >
-      </button>
-      <button class="btn btn-outline-danger p-2 note-button" (click)="deleteNote()">
-        <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
-          >delete</mat-icon
-        >
-      </button>
-    </div>
+
+  <div class="trip-note-content">
+    <p class="clamped-text">
+      {{ notePreview }}
+    </p>
+    <div *ngIf="notePreview" class="read-more-link" (click)="openNoteView(true, false)">Read more</div>
   </div>
 </div>

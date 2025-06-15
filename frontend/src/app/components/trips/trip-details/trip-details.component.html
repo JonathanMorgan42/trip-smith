@@ -69,7 +69,7 @@
         <div class="date-separator">-</div>
         <div class="date-value">{{ DateFormat.formatDate(trip.endDate) }}</div>
       </div>
-      <div *ngIf="tripNoteExists" class="ms-3 mb-3">
+      <div class="ms-3 mb-3">
         <app-note-preview
           [notePreview]="tripNotePreview"
           [openNoteView]="openNoteView"
