@@ -3,15 +3,18 @@ import { Client } from '@stomp/stompjs';
 import { Observable, Subject } from 'rxjs';
 import { UserService } from './user.service';
 import { Globals } from '../global/globals';
+import { TripNotification } from '../dtos/TripNotification';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class WebSocketService {
+export class TripNotificationService {
   private stompClient: Client | null = null;
-  private messageSubjects: Map<string, Subject<any>> = new Map();
+  private readonly _notifications: Subject<TripNotification> = new Subject();
+  private tripId?: number;
 
-  private readonly WS_URL = `ws://${this.global.hostUri}/ws`;
+  private readonly WS_URL = `${environment.wsProtocol}://${this.global.hostUri}ws`;
 
   constructor(
     private readonly userService: UserService,
@@ -29,7 +32,7 @@ export class WebSocketService {
       },
       onConnect: () => {
         console.log('WebSocket connected');
-        this.messageSubjects.forEach((_, topic) => this.subscribeToTopic(topic));
+        this.subscribeToTopic(this.tripId);
       },
       onStompError: frame => {
         console.error('STOMP error', frame);
@@ -44,29 +47,30 @@ export class WebSocketService {
 
   disconnect(): void {
     this.stompClient?.deactivate();
+    this._notifications.next(null);
+    this.tripId = undefined;
   }
 
-  subscribe<T = any>(topic: string): Observable<T> {
+  subscribeToTrip(tripId: number): Observable<TripNotification> {
+    this.tripId = tripId;
+    if (this.stompClient?.connected) {
+      this.subscribeToTopic(tripId);
+    }
     if (!this.stompClient) {
       this.connect();
     }
 
-    if (!this.messageSubjects.has(topic)) {
-      const subject = new Subject<T>();
-      this.messageSubjects.set(topic, subject);
-      if (this.stompClient?.connected) {
-        this.subscribeToTopic(topic);
-      }
-    }
-
-    return this.messageSubjects.get(topic)!.asObservable();
+    return this._notifications.asObservable();
   }
 
-  private subscribeToTopic(topic: string): void {
-    this.stompClient?.subscribe(topic, message => {
+  notifications(): Observable<TripNotification> {
+    return this._notifications.asObservable();
+  }
+
+  private subscribeToTopic(tripId: number): void {
+    this.stompClient?.subscribe(`/topic/trip.${tripId}`, message => {
       const payload = JSON.parse(message.body);
-      const subject = this.messageSubjects.get(topic);
-      subject?.next(payload);
+      this._notifications?.next(payload);
     });
   }
 }

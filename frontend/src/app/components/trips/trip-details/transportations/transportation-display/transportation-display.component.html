@@ -1,0 +1,63 @@
+<div class="transportation-display" *ngIf="shouldShowTransportation">
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading...</span>
+  </div>
+
+  <div *ngIf="!isLoading && !hasTransportation" class="empty-state">
+    <button class="btn btn-primary btn-sm" (click)="openCreateTransportation()">
+      <span class="empty-icon">🚗</span>
+      <span>Add Transportation</span>
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && hasTransportation && currentTransportation" class="transportation-item">
+    <div class="transport-header">
+      <span class="transport-icon">{{
+        getTransportationIcon(currentTransportation.transportationMode)
+      }}</span>
+      <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
+      <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
+        {{ formatCurrency(currentTransportation.estimatedCost) }}
+      </span>
+    </div>
+
+    <div class="transport-route">
+      <div class="route-addresses">
+        <div class="address start">{{ currentTransportation.startAddress }}</div>
+        <div class="arrow">→</div>
+        <div class="address end">{{ currentTransportation.endAddress }}</div>
+      </div>
+    </div>
+
+    <div
+      class="transport-details"
+      *ngIf="
+        currentTransportation.departureTime ||
+        currentTransportation.arrivalTime ||
+        currentTransportation.distance ||
+        currentTransportation.duration
+      "
+    >
+      <div class="detail-item" *ngIf="currentTransportation.departureTime">
+        <span class="detail-label">Departure:</span>
+        <span class="detail-value">{{ formatDate(currentTransportation.departureTime) }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="currentTransportation.arrivalTime">
+        <span class="detail-label">Arrival:</span>
+        <span class="detail-value">{{ formatDate(currentTransportation.arrivalTime) }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="currentTransportation.distance">
+        <span class="detail-label">Distance:</span>
+        <span class="detail-value">{{ currentTransportation.distance }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="currentTransportation.duration">
+        <span class="detail-label">Duration:</span>
+        <span class="detail-value">{{ currentTransportation.duration }}</span>
+      </div>
+    </div>
+  </div>
+</div>

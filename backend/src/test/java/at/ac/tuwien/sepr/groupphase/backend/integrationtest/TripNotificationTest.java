@@ -12,6 +12,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -109,9 +110,10 @@ class TripNotificationTest {
         return future.get(3, TimeUnit.SECONDS);
     }
 
-    @Test
+    @RepeatedTest(100)
     void websocketConnectionWithAuthorization_receivesMessage() throws Exception {
         StompSession session = connectWithJwt();
+        TripNotification notification = new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION);
 
         BlockingQueue<TripNotification> blockingQueue = new LinkedBlockingQueue<>();
 
@@ -127,7 +129,9 @@ class TripNotificationTest {
             }
         });
 
-        TripNotification notification = new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION);
+        // there is no other way to wait for the subscription to be finished, as with simple messaging broker no receipts are send,
+        // so the subscription itself does not know when the connection is established
+        Thread.sleep(250);
         notificationsService.sendNotification(1L, notification);
 
         TripNotification message = blockingQueue.poll(5, TimeUnit.SECONDS);

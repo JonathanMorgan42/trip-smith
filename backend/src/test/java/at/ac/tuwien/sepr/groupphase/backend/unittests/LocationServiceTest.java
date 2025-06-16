@@ -14,16 +14,24 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotification;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationTarget;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripNotificationType;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.LocationBuilders;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TripBuilders;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,15 +41,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 public class LocationServiceTest {
 
     @Mock
     private LocationRepository locationRepository;
-
-    @InjectMocks
-    private LocationServiceImpl locationService;
 
     @Mock
     private LocationMapper locationMapper;
@@ -51,6 +59,12 @@ public class LocationServiceTest {
 
     @Mock
     private TripServiceImpl tripService;
+
+    @Mock
+    private TripNotificationsService notificationsService;
+
+    @InjectMocks
+    private LocationServiceImpl locationService;
 
     @Test
     public void createLocationPlace_success() {
@@ -102,6 +116,7 @@ public class LocationServiceTest {
         cityLocation.setCity(sampleCity);
         cityLocation.setPostalCode(samplePostalCode);
         cityLocation.setType(LocationType.CITY);
+        cityLocation.setChildren(new ArrayList<>());
         Mockito.when(locationMapper.locationToCityLocation(any(Location.class))).thenReturn(cityLocation);
 
         Location countryLocation = new Location();
@@ -111,6 +126,7 @@ public class LocationServiceTest {
         countryLocation.setLongitude(sampleLongitude);
         countryLocation.setCountry(sampleCountry);
         countryLocation.setType(LocationType.COUNTRY);
+        countryLocation.setChildren(new ArrayList<>());
         Mockito.when(locationMapper.locationToCountryLocation(any(Location.class))).thenReturn(countryLocation);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
@@ -175,6 +191,7 @@ public class LocationServiceTest {
         countryLocation.setLongitude(sampleLongitude);
         countryLocation.setCountry(sampleCountry);
         countryLocation.setType(LocationType.COUNTRY);
+        countryLocation.setChildren(new ArrayList<>());
         Mockito.when(locationMapper.locationToCountryLocation(any(Location.class))).thenReturn(countryLocation);
 
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
@@ -443,5 +460,83 @@ public class LocationServiceTest {
         Mockito.when(locationRepository.findById(any(Long.class))).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> locationService.updateLocation(0L, locationUpdateDto));
+    }
+
+    @Test
+    void createLocation_shouldCallSendNotification() {
+        Long tripId = 42L;
+        LocationCreateDto locationCreateDto = LocationBuilders.defaultLocationCreateDto().build();
+        Location savedLocation = LocationBuilders.defaultLocation().build();
+        LocationDto locationDto = LocationBuilders.defaultLocationDto().build();
+        Trip trip = TripBuilders.defaultTrip().build();
+
+        Mockito.when(locationMapper.locationCreateDtoToEntity(locationCreateDto)).thenReturn(savedLocation);
+
+        Mockito.when(tripService.getTripEntityById(tripId)).thenReturn(trip);
+
+        Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+        // Act
+        locationService.createLocation(tripId, locationCreateDto);
+
+        // Assert
+        verify(notificationsService, times(1))
+            .sendNotification(eq(tripId), any(TripNotification.class));
+
+        ArgumentCaptor<TripNotification> captor = ArgumentCaptor.forClass(TripNotification.class);
+        verify(notificationsService).sendNotification(eq(tripId), captor.capture());
+
+        TripNotification notification = captor.getValue();
+        assertEquals(TripNotificationType.CREATE, notification.type());
+        assertEquals(TripNotificationTarget.LOCATION, notification.target());
+    }
+
+    @Test
+    void updateLocation_shouldCallSendNotification() {
+        Long locationId = 42L;
+        LocationUpdateDto locationUpdateDto = LocationBuilders.defaultLocationUpdateDto().build();
+        Location savedLocation = LocationBuilders.defaultLocation().build();
+        LocationDto locationDto = LocationBuilders.defaultLocationDto().build();
+        Trip trip = TripBuilders.defaultTrip().build();
+
+        Mockito.when(locationMapper.updateDtoToLocation(locationUpdateDto)).thenReturn(savedLocation);
+        Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
+        Mockito.when(locationRepository.findById(locationId)).thenReturn(Optional.of(savedLocation));
+        Mockito.when(locationRepository.save(savedLocation)).thenReturn(savedLocation);
+        // Act
+        locationService.updateLocation(locationId, locationUpdateDto);
+
+        // Assert
+        verify(notificationsService, times(1))
+            .sendNotification(eq(trip.getId()), any(TripNotification.class));
+
+        ArgumentCaptor<TripNotification> captor = ArgumentCaptor.forClass(TripNotification.class);
+        verify(notificationsService).sendNotification(eq(trip.getId()), captor.capture());
+
+        TripNotification notification = captor.getValue();
+        assertEquals(TripNotificationType.UPDATE, notification.type());
+        assertEquals(TripNotificationTarget.LOCATION, notification.target());
+    }
+
+
+    @Test
+    void deleteLocation_shouldCallSendNotification() {
+        Long locationId = 42L;
+        Location savedLocation = LocationBuilders.defaultLocation().build();
+        Trip trip = TripBuilders.defaultTrip().build();
+
+        Mockito.when(locationRepository.findById(locationId)).thenReturn(Optional.of(savedLocation));
+        // Act
+        locationService.deleteLocation(locationId);
+
+        // Assert
+        verify(notificationsService, times(1))
+            .sendNotification(eq(trip.getId()), any(TripNotification.class));
+
+        ArgumentCaptor<TripNotification> captor = ArgumentCaptor.forClass(TripNotification.class);
+        verify(notificationsService).sendNotification(eq(trip.getId()), captor.capture());
+
+        TripNotification notification = captor.getValue();
+        assertEquals(TripNotificationType.DELETE, notification.type());
+        assertEquals(TripNotificationTarget.LOCATION, notification.target());
     }
 }

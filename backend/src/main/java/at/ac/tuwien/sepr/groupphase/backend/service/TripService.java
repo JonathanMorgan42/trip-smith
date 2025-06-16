@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.AccessDeniedException;
@@ -129,8 +130,31 @@ public interface TripService {
      *
      * @param id ID of the trip for which the participants should be retrieved
      * @return List of UserInfoDtos of the participants
-     * @throws NotFoundException if the trip with the given id does not exist
+     * @throws NotFoundException     if the trip with the given id does not exist
      * @throws AccessDeniedException if the user has no general access to the trip
      */
     List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Removes the user with the userId from the trip with tripId if the user is participant.
+     * Ensures that the user is not in the participants of the trip afterward.
+     *
+     * @param tripId ID of the trip
+     * @param userId ID of the user to remove
+     * @throws NotFoundException     If the trip was not found
+     * @throws AccessDeniedException If the user is not owner of the trip
+     */
+    void deleteTripParticipant(@NotNull Long tripId, @NotNull Long userId) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Removes the current user as a participant of the trip with the given id.
+     * Ensures that the user is not participant of the trip afterward.
+     * This does not throw AccessDeniedException if user does not have access to trip,
+     * since this indicates that the user is not a participant of the trip.
+     *
+     * @param id ID of the trip from which to remove the user from
+     * @throws NotFoundException         If the trip with the given id is not found
+     * @throws OwnerCannotLeaveException If the owner tries to leave the trip
+     */
+    void leaveTripAsParticipant(@NotNull Long id) throws NotFoundException, OwnerCannotLeaveException;
 }

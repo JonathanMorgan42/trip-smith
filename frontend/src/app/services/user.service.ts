@@ -6,6 +6,8 @@ import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
 import { LoginRequest } from '../dtos/login-request';
 import { RegistrationRequest } from '../dtos/registration-request';
+import { UserPasswordResetRequestDto } from '../dtos/UserPasswordResetRequestDto';
+import { UserPasswordResetDto } from '../dtos/UserPasswordResetDto';
 
 @Injectable({
   providedIn: 'root',
@@ -89,5 +91,15 @@ export class UserService {
           return data == '1';
         }),
       );
+  }
+
+  requestPasswordReset(resetRequest: UserPasswordResetRequestDto): Observable<any> {
+    console.log('Requesting password reset for email: ' + resetRequest.email);
+    return this.httpClient.post(`${this.userBaseUri}/password-reset-request`, resetRequest);
+  }
+
+  resetPassword(resetDto: UserPasswordResetDto): Observable<any> {
+    console.log('Resetting password with token');
+    return this.httpClient.post(`${this.userBaseUri}/password-reset`, resetDto);
   }
 }
