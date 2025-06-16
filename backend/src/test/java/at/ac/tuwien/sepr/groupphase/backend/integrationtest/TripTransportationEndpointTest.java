@@ -49,6 +49,7 @@ public class TripTransportationEndpointTest {
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
+             -2L,
             mode,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -86,6 +87,7 @@ public class TripTransportationEndpointTest {
         setupGoogleRoutesMocking(TransportationMode.DRIVE);
 
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -136,6 +138,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withNullTransportationMode_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             null,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -156,6 +159,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withInvalidDateTimeRange_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -189,10 +193,32 @@ public class TripTransportationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void createTransportation_withoutCityId_returnsUnprocessableEntity() throws Exception {
+        TransportationCreateDto createDto = new TransportationCreateDto(
+            null,
+            TransportationMode.DRIVE,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0),
+            LocalDateTime.of(2025, 6, 10, 11, 30),
+            false, false, false);
+
+        mockMvc.perform(post("/api/v1/trips/-1/transportations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createDto)))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationById_success() throws Exception {
         setupGoogleRoutesMocking(TransportationMode.DRIVE);
 
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -243,6 +269,7 @@ public class TripTransportationEndpointTest {
         when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
 
         TransportationCreateDto createDto1 = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -257,6 +284,7 @@ public class TripTransportationEndpointTest {
         );
 
         TransportationCreateDto createDto2 = new TransportationCreateDto(
+             -2L,
             TransportationMode.WALK,
             "Hotel",
             "Museum",
