@@ -317,7 +317,7 @@ public class LocationServiceImpl implements LocationService {
         return locations.stream()
             .filter(loc -> loc.getType() == type && loc.getNote() != null && !loc.getNote().isBlank())
             .map(Location::getNote)
-            .collect(Collectors.joining("\n---\n"));
+            .collect(Collectors.joining("\n---\n")); // When changing this line you also have to change the DELIMITER in TripLocationEndpointTest
     }
 
     private void setParentAndChildren(Location parent, List<Location> children) {

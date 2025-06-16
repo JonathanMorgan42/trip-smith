@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import org.junit.jupiter.api.Assertions;
@@ -33,6 +34,9 @@ public class LocationNoteServiceTest {
     @Mock
     private TripServiceImpl tripService;
 
+    @Mock
+    private DocumentServiceImpl documentService;
+
     @InjectMocks
     private LocationServiceImpl locationService;
 
@@ -42,7 +46,7 @@ public class LocationNoteServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService);
+        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService, documentService);
     }
 
     @Test
