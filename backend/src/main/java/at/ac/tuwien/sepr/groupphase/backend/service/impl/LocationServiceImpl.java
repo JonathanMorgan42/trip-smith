@@ -187,25 +187,25 @@ public class LocationServiceImpl implements LocationService {
         return new LocalDate[] {minStart, maxEnd};
     }
 
-    private void mergeLocations(Location locationToCreate, List<Location> overlappingLocations, Trip trip) {
-        LOGGER.trace("Merging locations {} of trip {} because of {}", overlappingLocations, trip, locationToCreate);
-        LocalDate[] dates = findMinStartAndMaxEndDates(locationToCreate, overlappingLocations);
+    private void mergeLocations(Location newLocation, List<Location> overlappingLocations, Trip trip) {
+        LOGGER.trace("Merging locations {} of trip {} because of {}", overlappingLocations, trip.getId(), newLocation);
+        LocalDate[] dates = findMinStartAndMaxEndDates(newLocation, overlappingLocations);
         LocalDate newStart = dates[0];
         LocalDate newEnd = dates[1];
 
         if (overlappingLocations.getFirst().getType().equals(LocationType.CITY)) {
-            mergePlaces(locationToCreate, overlappingLocations, newStart, newEnd);
+            mergePlaces(newLocation, overlappingLocations, newStart, newEnd);
         } else if (overlappingLocations.getFirst().getType().equals(LocationType.COUNTRY)) {
-            mergeCities(locationToCreate, overlappingLocations, newStart, newEnd);
+            mergeCities(newLocation, overlappingLocations, newStart, newEnd);
         }
     }
 
-    private void mergePlaces(Location locationToCreate, List<Location> overlappingLocations, LocalDate newStart, LocalDate newEnd) {
-        Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
-        Location cityToCreate = locationMapper.locationToCustomCityLocation(locationToCreate, newStart, newEnd);
+    private void mergePlaces(Location newLocation, List<Location> overlappingLocations, LocalDate newStart, LocalDate newEnd) {
+        Location countryToCreate = locationMapper.locationToCustomCountryLocation(newLocation, newStart, newEnd);
+        Location cityToCreate = locationMapper.locationToCustomCityLocation(newLocation, newStart, newEnd);
 
         setParentAndChild(countryToCreate, cityToCreate);
-        setParentAndChild(cityToCreate, locationToCreate);
+        setParentAndChild(cityToCreate, newLocation);
 
         String mergedCityNotes = mergeNotesByType(overlappingLocations, LocationType.CITY);
         String mergedCountryNotes = mergeNotesByType(
@@ -275,10 +275,10 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.deleteAll(parentLocations);
     }
 
-    private void mergeCities(Location locationToCreate, List<Location> overlappingLocations, LocalDate newStart, LocalDate newEnd) {
-        Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
+    private void mergeCities(Location newLocation, List<Location> overlappingLocations, LocalDate newStart, LocalDate newEnd) {
+        Location countryToCreate = locationMapper.locationToCustomCountryLocation(newLocation, newStart, newEnd);
 
-        setParentAndChild(countryToCreate, locationToCreate);
+        setParentAndChild(countryToCreate, newLocation);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
@@ -337,10 +337,6 @@ public class LocationServiceImpl implements LocationService {
     private void setParentAndChild(Location parentLocation, Location childLocation) {
         childLocation.setParent(parentLocation);
         parentLocation.getChildren().add(childLocation);
-    }
-
-    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
-        return !start1.isAfter(end2) && !start2.isAfter(end1) || start1.isEqual(end2) || start2.isEqual(end1);
     }
 
     private boolean datesWithinRange(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
@@ -414,17 +410,14 @@ public class LocationServiceImpl implements LocationService {
     public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
-        tripService.checkGeneralAccess(toUpdate.getTrip().getId());
-        Location newLocation = locationMapper.updateDtoToLocation(locationUpdateDto);
-        newLocation.setId(id);
-        newLocation.setTrip(toUpdate.getTrip());
-        newLocation.setParent(toUpdate.getParent());
-        newLocation.setChildren(toUpdate.getChildren());
-        checkTripDateConstraint(newLocation.getTrip(), newLocation);
+        Trip trip = toUpdate.getTrip();
+        tripService.checkGeneralAccess(trip.getId());
+        locationMapper.updateLocationFromUpdateDto(locationUpdateDto, toUpdate);
+        checkTripDateConstraint(trip, toUpdate);
 
         Location parent = toUpdate.getParent();
-        if (parent != null && !datesWithinRange(newLocation.getStartDate(), newLocation.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
-            updateParentDates(newLocation);
+        if (parent != null && !datesWithinRange(toUpdate.getStartDate(), toUpdate.getEndDate(), parent.getStartDate(), parent.getEndDate())) {
+            updateParentDates(toUpdate);
             updateParentDates(parent);
             locationRepository.save(parent);
             if (parent.getParent() != null) {
@@ -432,7 +425,25 @@ public class LocationServiceImpl implements LocationService {
             }
         }
 
-        LocationDto result = locationMapper.entityToLocationDto(locationRepository.save(newLocation));
+        if (parent != null) {
+            if (parent.getType() == LocationType.CITY) {
+                List<Location> possibleOverlappingCities =
+                    locationRepository.findOverlappingCities(toUpdate.getCity(), trip.getId(), toUpdate.getStartDate(), toUpdate.getEndDate());
+
+                if (possibleOverlappingCities.size() >= 2) {
+                    mergeLocations(toUpdate, possibleOverlappingCities, trip);
+                }
+            } else if (parent.getType() == LocationType.COUNTRY) {
+                List<Location> possibleOverlappingCountries =
+                    locationRepository.findOverlappingCountries(toUpdate.getCountry(), trip.getId(), toUpdate.getStartDate(), toUpdate.getEndDate());
+
+                if (possibleOverlappingCountries.size() >= 2) {
+                    mergeLocations(toUpdate, possibleOverlappingCountries, trip);
+                }
+            }
+        }
+
+        LocationDto result = locationMapper.entityToLocationDto(locationRepository.save(toUpdate));
         notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
         return result;
     }
