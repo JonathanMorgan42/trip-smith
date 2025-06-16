@@ -346,8 +346,8 @@ public class LocationServiceImpl implements LocationService {
         notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.LOCATION));
     }
 
-
-    private Location getLocationEntityById(Long id) throws NotFoundException {
+    @Override
+    public Location getLocationEntityById(Long id) throws NotFoundException {
         return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
     }
 
