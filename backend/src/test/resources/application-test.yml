@@ -20,7 +20,7 @@ security:
 
 google:
   api:
-    key: ${ENV_GOOGLE_MAPS_API_KEY}
+    key: "testKeyForTesting"
 
 
 server:

@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
+import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,15 +16,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -38,6 +44,9 @@ public class TripTransportationEndpointTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private GoogleRoutesService googleRoutesService;
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
@@ -55,9 +64,39 @@ public class TripTransportationEndpointTest {
         );
     }
 
+    private GoogleRoutesResponseDto createMockGoogleRoutesResponse() {
+        return new GoogleRoutesResponseDto(
+            List.of(new GoogleRoutesResponseDto.Route(
+                15000,
+                "1800s",
+                new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
+                new GoogleRoutesResponseDto.FuelConsumption(2500000L)
+            ))
+        );
+    }
+
+    private GoogleRoutesResponseDto createMockGoogleRoutesResponseNonDrive() {
+        return new GoogleRoutesResponseDto(
+            List.of(new GoogleRoutesResponseDto.Route(
+                15000,
+                "1800s",
+                new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
+                null
+            ))
+        );
+    }
+
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_success() throws Exception {
+        GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
             "Vienna, Austria",
@@ -68,6 +107,11 @@ public class TripTransportationEndpointTest {
             LocalDateTime.of(2025, 6, 10, 9, 0),
             LocalDateTime.of(2025, 6, 10, 11, 30),
             false, false, false);
+
+        mockMvc.perform(post("/api/v1/trips/-1/transportations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createDto)))
+            .andExpect(status().isCreated());
     }
 
     static Stream<Arguments> provideTransportationModes() {
@@ -77,7 +121,6 @@ public class TripTransportationEndpointTest {
             Arguments.of(TransportationMode.TRANSIT, "TRANSIT"),
             Arguments.of(TransportationMode.FLIGHT, "FLIGHT"),
             Arguments.of(TransportationMode.BICYCLE, "BICYCLE")
-
         );
     }
 
@@ -85,6 +128,23 @@ public class TripTransportationEndpointTest {
     @MethodSource("provideTransportationModes")
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withValidTransportationMode_returnsCreated(TransportationMode mode, String modeString) throws Exception {
+        if (mode == TransportationMode.DRIVE) {
+            GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
+            when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(mockResponse);
+            when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+            when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+            when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+            when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+        } else if (mode.supportsGoogleRoutes()) {
+            GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponseNonDrive();
+            when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(mockResponse);
+            when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+            when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+            when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        }
+
         TransportationCreateDto createDto = createSampleTransportationCreateDto(mode);
 
         MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/transportations")
@@ -133,6 +193,14 @@ public class TripTransportationEndpointTest {
             LocalDateTime.of(2025, 6, 10, 9, 0),
             false, false, false);
 
+        GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+
         mockMvc.perform(post("/api/v1/trips/-1/transportations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(createDto)))
@@ -142,6 +210,14 @@ public class TripTransportationEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withNonExistentTrip_returnsNotFound() throws Exception {
+        GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+
         TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
         mockMvc.perform(post("/api/v1/trips/99999/transportations")
@@ -153,6 +229,14 @@ public class TripTransportationEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationById_success() throws Exception {
+        GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+
         TransportationCreateDto createDto = new TransportationCreateDto(
             TransportationMode.DRIVE,
             "Vienna, Austria",
@@ -195,6 +279,17 @@ public class TripTransportationEndpointTest {
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationsByTripId_success() throws Exception {
+        GoogleRoutesResponseDto mockDriveResponse = createMockGoogleRoutesResponse();
+        GoogleRoutesResponseDto mockWalkResponse = createMockGoogleRoutesResponseNonDrive();
+
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any()))
+            .thenReturn(mockDriveResponse)
+            .thenReturn(mockWalkResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800).thenReturn(1200);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000).thenReturn(2000);
+        when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+
         TransportationCreateDto createDto1 = new TransportationCreateDto(
             TransportationMode.DRIVE,
             "Vienna, Austria",
