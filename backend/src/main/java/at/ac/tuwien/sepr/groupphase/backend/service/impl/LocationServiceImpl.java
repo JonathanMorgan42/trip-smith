@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.transaction.Transactional;
@@ -25,6 +26,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -41,6 +43,7 @@ public class LocationServiceImpl implements LocationService {
     private final LocationRepository locationRepository;
     private final LocationMapper locationMapper;
     private final TripService tripService;
+    private final DocumentsService documentsService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
@@ -209,8 +212,12 @@ public class LocationServiceImpl implements LocationService {
                 .toList(),
             LocationType.COUNTRY);
 
-        cityToCreate.setNote(mergedCityNotes);
-        countryToCreate.setNote(mergedCountryNotes);
+        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
+            cityToCreate.setNote(mergedCityNotes);
+        }
+        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
+            countryToCreate.setNote(mergedCountryNotes);
+        }
 
         locationRepository.save(countryToCreate);
         locationRepository.save(cityToCreate);
@@ -219,6 +226,16 @@ public class LocationServiceImpl implements LocationService {
             location -> {
                 if (location.getChildren() != null) {
                     setParentAndChildren(cityToCreate, location.getChildren());
+                }
+
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        cityToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
                 }
             }
         );
@@ -239,6 +256,16 @@ public class LocationServiceImpl implements LocationService {
                         }
                     );
                 }
+
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        countryToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
+                }
             }
         );
 
@@ -251,7 +278,9 @@ public class LocationServiceImpl implements LocationService {
         setParentAndChild(countryToCreate, locationToCreate);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
-        countryToCreate.setNote(mergedCountryNotes);
+        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
+            countryToCreate.setNote(mergedCountryNotes);
+        }
 
         locationRepository.save(countryToCreate);
 
@@ -269,6 +298,15 @@ public class LocationServiceImpl implements LocationService {
         overlappingLocations.forEach(
             location -> {
                 location.setChildren(null);
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        countryToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
+                }
             }
         );
 

@@ -99,4 +99,24 @@ public class FileSystemDocumentRepository implements DocumentRepository {
             .map(File::getName)
             .collect(Collectors.toSet());
     }
+
+    @Override
+    public void moveFiles(String fromPath, String toPath) throws IOException {
+        Path sourceDir = rootLocation.resolve(fromPath).normalize();
+        Path targetDir = rootLocation.resolve(toPath).normalize();
+
+        Files.createDirectories(targetDir);
+
+        File[] files = sourceDir.toFile().listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            if (file.isFile()) {
+                Path targetFile = targetDir.resolve(file.getName()).normalize();
+                Files.copy(file.toPath(), targetFile, StandardCopyOption.REPLACE_EXISTING);
+                Files.delete(file.toPath());
+            }
+        }
+    }
 }
