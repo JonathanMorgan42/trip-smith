@@ -44,8 +44,10 @@
     [city]="city"
     [trip]="trip"
     [places]="city.children"
+    [invisibleLocations]="invisibleLocations"
     (cityUpdated)="onCityUpdated()"
     (centerLocations)="onCenterLocations($event)"
+    (visibilityChange)="onChildVisibilityChange()"
   >
   </app-city>
 </div>
