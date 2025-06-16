@@ -75,4 +75,5 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
 
     List<Location> findByTripIdAndTypeAndParentIsNull(Long tripId, LocationType type);
 
+    Iterable<? extends Location> parent(Location parent);
 }
