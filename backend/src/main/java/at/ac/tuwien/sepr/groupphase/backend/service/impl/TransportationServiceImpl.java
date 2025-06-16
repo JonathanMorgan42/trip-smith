@@ -49,8 +49,6 @@ public class TransportationServiceImpl implements TransportationService {
         try {
             if (transportationCreateDto.transportationMode().supportsGoogleRoutes()) {
                 populateRouteDataFromGoogleMaps(transportationToCreate, transportationCreateDto);
-            } else {
-                setDefaultRouteData(transportationToCreate);
             }
 
             Transportation saved = transportationRepository.save(transportationToCreate);
@@ -116,13 +114,5 @@ public class TransportationServiceImpl implements TransportationService {
             transportation.setEstimatedCost(dto.estimatedCost());
         }
     }
-
-    private void setDefaultRouteData(Transportation transportation) {
-        LOGGER.debug("Setting default route data for unsupported transportation mode");
-        transportation.setEncodedPolyline(null);
-        transportation.setDurationSeconds(null);
-        transportation.setDistanceMeters(null);
-    }
-
 
 }
