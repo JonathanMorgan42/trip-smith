@@ -27,13 +27,14 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { PlaceComponent } from '../place/place.component';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-country',
   standalone: true,
   imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
   templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss'],
+  styleUrls: ['./country.component.scss', '../header.scss'],
 })
 export class CountryComponent implements OnChanges {
   @Input()
@@ -170,4 +171,6 @@ export class CountryComponent implements OnChanges {
   onChildVisibilityChange() {
     this.visibilityChange.emit();
   }
+
+  protected readonly DateFormat = DateFormat;
 }

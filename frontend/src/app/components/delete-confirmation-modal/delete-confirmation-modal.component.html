@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <h4 class="modal-title">Confirm Delete</h4>
+  <h4 class="modal-title">{{ title }}</h4>
   <button
     type="button"
     class="btn-close"
@@ -12,5 +12,7 @@
 </div>
 <div class="modal-footer">
   <button type="button" class="btn btn-secondary" (click)="modal.dismiss('cancel')">Cancel</button>
-  <button type="button" class="btn btn-danger" (click)="modal.close('delete')">Delete</button>
+  <button type="button" class="btn btn-danger" (click)="modal.close('delete')">
+    {{ actionButton }}
+  </button>
 </div>

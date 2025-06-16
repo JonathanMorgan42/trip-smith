@@ -27,13 +27,14 @@ import { LocationUpdateComponent } from '../location-update/location-update.comp
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-city',
   standalone: true,
   imports: [CommonModule, PlaceComponent, NotePreviewComponent, MatIcon],
   templateUrl: './city.component.html',
-  styleUrls: ['./city.component.scss'],
+  styleUrls: ['./city.component.scss', '../header.scss'],
 })
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
@@ -240,4 +241,6 @@ export class CityComponent implements OnInit {
   onChildVisibilityChange() {
     this.visibilityChange.emit();
   }
+
+  protected readonly DateFormat = DateFormat;
 }

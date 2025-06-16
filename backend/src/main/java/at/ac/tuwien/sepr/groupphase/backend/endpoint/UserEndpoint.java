@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserPasswordResetRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -58,5 +60,29 @@ public class UserEndpoint {
     public String getName() {
         LOGGER.info("GET /api/v1/user/me");
         return userService.getCurrentUser().getName();
+    }
+
+    @PostMapping(path = "/password-reset-request")
+    @PermitAll
+    public JSONObject passwordResetRequest(@RequestBody UserPasswordResetRequestDto userPasswordResetRequestDto) {
+        LOGGER.info("POST /api/v1/user/password-reset-request body: {}", userPasswordResetRequestDto);
+        try {
+            userService.initiatePasswordReset(userPasswordResetRequestDto);
+        } catch (Exception e) {
+            LOGGER.info("Password reset request processing failed for email: {}", userPasswordResetRequestDto.email());
+        }
+        var json = new JSONObject();
+        json.put("message", "If an account with that email exists, a password reset link has been sent.");
+        return json;
+    }
+
+    @PostMapping(path = "/password-reset")
+    @PermitAll
+    public JSONObject resetPassword(@RequestBody UserPasswordResetDto userPasswordResetDto) {
+        LOGGER.info("POST /api/v1/user/password-reset");
+        userService.resetPassword(userPasswordResetDto);
+        var json = new JSONObject();
+        json.put("message", "Password has been reset successfully.");
+        return json;
     }
 }

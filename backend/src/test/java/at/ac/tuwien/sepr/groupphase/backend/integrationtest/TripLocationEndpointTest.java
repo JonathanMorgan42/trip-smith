@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -36,6 +37,8 @@ public class TripLocationEndpointTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    private static final String DELIMITER = "\\n---\\n";
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
@@ -349,17 +352,19 @@ public class TripLocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1"));
-        assertTrue(responseBody.contains("\"longitude\":1"));
-        assertTrue(responseBody.contains("\"country\":\"merge\""));
-        assertTrue(responseBody.contains("\"city\":\"merge\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1\""));
-        assertTrue(responseBody.contains("\"formattedAddress\":\"merged\""));
-        assertTrue(responseBody.contains("\"locationName\":\"merged\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2221-06-06\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2223-05-05\""));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+        Location responseLocation = objectMapper.readValue(responseBody, Location.class);
+        assertAll("JSON content",
+            () -> assertEquals(1, responseLocation.getLatitude()),
+            () -> assertEquals(1, responseLocation.getLongitude()),
+            () -> assertEquals("merge", responseLocation.getCountry()),
+            () -> assertEquals("merge", responseLocation.getCity()),
+            () -> assertEquals("1", responseLocation.getPostalCode()),
+            () -> assertEquals("merged", responseLocation.getFormattedAddress()),
+            () -> assertEquals("merged", responseLocation.getLocationName()),
+            () -> assertEquals(startDate, responseLocation.getStartDate()),
+            () -> assertEquals(endDate, responseLocation.getEndDate()),
+            () -> assertEquals(LocationType.PLACE, responseLocation.getType())
+        );
 
         mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
             .andExpect(status().isOk())
@@ -368,26 +373,43 @@ public class TripLocationEndpointTest {
         responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(3, response[0].getChildren().getFirst().getChildren().size());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
+        assertAll("Tree structure",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(3, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType())
+        );
 
-        // Assert merging works correct
-        assertEquals("merge", response[0].getCountry());
-        assertEquals("merge", response[0].getChildren().getFirst().getCity());
-        assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
-        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress())
+        );
 
-        // Assert dates are correct
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
         LocalDate mergedEndDate = LocalDate.of(2224, 4, 4);
-        assertEquals(mergedStartDate, response[0].getStartDate());
-        assertEquals(mergedEndDate, response[0].getEndDate());
-        assertEquals(mergedStartDate, response[0].getChildren().getFirst().getStartDate());
-        assertEquals(mergedEndDate, response[0].getChildren().getFirst().getEndDate());
+
+        assertAll("Dates",
+            () -> assertEquals(mergedStartDate, response[0].getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getEndDate()),
+            () -> assertEquals(mergedStartDate, response[0].getChildren().getFirst().getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getChildren().getFirst().getEndDate())
+        );
+
+        // Assert notes have been merged correctly
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This country note should be merged 2" + DELIMITER + "This country note should be merged 1\""));
+
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getChildren().getFirst().getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This city note should be merged 2" + DELIMITER + "This city note should be merged 1\""));
     }
 
     @Test

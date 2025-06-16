@@ -85,5 +85,6 @@ public interface LocationService {
      * @throws NotFoundException     if the location with given id is not found
      * @throws AccessDeniedException if the user does not have the rights to update this location
      */
-    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException;
+    LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto)
+        throws NotFoundException, AccessDeniedException;
 }

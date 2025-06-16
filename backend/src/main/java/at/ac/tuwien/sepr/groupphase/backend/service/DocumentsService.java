@@ -29,4 +29,6 @@ public interface DocumentsService {
     List<String> listTripDocuments(@NotNull Long tripId) throws AccessDeniedException, NotFoundException;
 
     List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) throws AccessDeniedException, NotFoundException;
+
+    void moveLocationDocuments(@NotNull Long tripId, @NotNull Long locationId, @NotNull Long tripDocumentId) throws AccessDeniedException, IOException;
 }

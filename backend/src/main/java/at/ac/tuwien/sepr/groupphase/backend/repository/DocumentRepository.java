@@ -15,4 +15,6 @@ public interface DocumentRepository {
     void deleteFile(String file, String directory) throws IOException;
 
     Collection<String> listFiles(String directory);
+
+    void moveFiles(String fromPath, String toPath) throws IOException;
 }

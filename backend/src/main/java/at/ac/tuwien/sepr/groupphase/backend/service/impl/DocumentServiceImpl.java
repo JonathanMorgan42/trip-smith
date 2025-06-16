@@ -113,4 +113,15 @@ public class DocumentServiceImpl implements DocumentsService {
             .sorted()
             .toList();
     }
+
+    @Override
+    public void moveLocationDocuments(@NotNull Long tripId, @NotNull Long fromLocationId, @NotNull Long toLocationId)
+        throws AccessDeniedException, IOException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.debug("Moving document from location {} to location {} for trip {}", fromLocationId, toLocationId, tripId);
+        String fromPath = "trips/" + tripId + "/locations/" + fromLocationId;
+        String toPath = "trips/" + tripId + "/locations/" + toLocationId;
+
+        documentRepository.moveFiles(fromPath, toPath);
+    }
 }
