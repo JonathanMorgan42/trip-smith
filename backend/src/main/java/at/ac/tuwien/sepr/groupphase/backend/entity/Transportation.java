@@ -34,6 +34,10 @@ public class Transportation {
     @NotNull
     private Trip trip;
 
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    private Location city;
+
     @Enumerated(EnumType.STRING)
     @NotNull
     @Column(name = "transportation_mode")

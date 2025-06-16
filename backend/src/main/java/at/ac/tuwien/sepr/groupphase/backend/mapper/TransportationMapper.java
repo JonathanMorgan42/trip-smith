@@ -11,6 +11,7 @@ import org.mapstruct.Mapping;
 public interface TransportationMapper {
 
     @Mapping(target = "tripId", source = "trip.id")
+    @Mapping(target = "cityId", source = "city.id")
     TransportationDto entityToTransportationDto(Transportation transportation);
 
 
