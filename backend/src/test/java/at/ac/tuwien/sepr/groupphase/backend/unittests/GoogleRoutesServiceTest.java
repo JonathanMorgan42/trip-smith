@@ -38,10 +38,7 @@ public class GoogleRoutesServiceTest {
     @InjectMocks
     private GoogleRoutesServiceImpl googleRoutesService;
 
-    @BeforeEach
-    void setUp() {
-        ReflectionTestUtils.setField(googleRoutesService, "apiKey", "test-api-key");
-    }
+
 
 
     @Test
