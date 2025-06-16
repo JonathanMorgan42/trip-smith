@@ -25,13 +25,14 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-country',
   standalone: true,
   imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
   templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss'],
+  styleUrls: ['./country.component.scss', '../header.scss'],
 })
 export class CountryComponent implements OnChanges {
   @Input()
@@ -162,4 +163,6 @@ export class CountryComponent implements OnChanges {
   onCenterLocations(locations: LocationDto[]) {
     this.centerLocations.emit(locations);
   }
+
+  protected readonly DateFormat = DateFormat;
 }

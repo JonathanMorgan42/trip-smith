@@ -26,13 +26,14 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-city',
   standalone: true,
   imports: [CommonModule, PlaceComponent, NotePreviewComponent, MatIcon],
   templateUrl: './city.component.html',
-  styleUrls: ['./city.component.scss'],
+  styleUrls: ['./city.component.scss', '../header.scss'],
 })
 export class CityComponent implements OnInit {
   @Input() city!: LocationDto;
@@ -211,4 +212,6 @@ export class CityComponent implements OnInit {
   onCenterLocation(location: LocationDto) {
     this.centerLocations.emit([location]);
   }
+
+  protected readonly DateFormat = DateFormat;
 }

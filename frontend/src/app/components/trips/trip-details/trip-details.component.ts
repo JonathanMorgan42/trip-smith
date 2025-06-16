@@ -37,6 +37,7 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../dtos/TripNotification';
+import { DateFormat } from '../../../shared/format-date';
 
 @Component({
   selector: 'app-trip-details',
@@ -191,17 +192,6 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         },
       });
     }
-  }
-
-  formatDate(dateInput: Date): string {
-    const date = new Date(dateInput);
-    const locale: string = 'de-at';
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    };
-    return new Intl.DateTimeFormat(locale, options).format(date);
   }
 
   toggleModal() {
@@ -361,4 +351,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  protected readonly DateFormat = DateFormat;
+  protected readonly Date = Date;
 }
