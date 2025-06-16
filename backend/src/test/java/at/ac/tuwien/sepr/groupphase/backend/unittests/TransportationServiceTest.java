@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TransportationServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,7 +27,6 @@ import org.springframework.test.context.ActiveProfiles;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -78,15 +78,23 @@ public class TransportationServiceTest {
             false, false, false);
     }
 
-    private GoogleRoutesResponseDto createMockGoogleRoutesResponse() {
-        return new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
-                new GoogleRoutesResponseDto.FuelConsumption(2500000L)
-            ))
-        );
+    private void setupGoogleRoutesMocking(TransportationMode mode) {
+        GoogleRoutesResponseDto mockResponse;
+
+        if (mode == TransportationMode.DRIVE) {
+            mockResponse = TransportationBuilders.defaultGoogleRoutesResponseDrive().build();
+        } else {
+            mockResponse = TransportationBuilders.defaultGoogleRoutesResponseNonDrive().build();
+        }
+
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any())).thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+
+        if (mode == TransportationMode.DRIVE) {
+            when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+        }
     }
 
     static Stream<Arguments> provideTransportationModes() {
@@ -120,26 +128,9 @@ public class TransportationServiceTest {
         when(transportationRepository.save(any(Transportation.class))).thenReturn(savedTransportation);
         when(transportationMapper.entityToTransportationDto(savedTransportation)).thenReturn(expectedDto);
 
-        if (mode == TransportationMode.DRIVE) {
-            GoogleRoutesResponseDto mockResponse = createMockGoogleRoutesResponse();
-            when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any())).thenReturn(mockResponse);
-            when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
-            when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
-            when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
-            when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
-        } else if (mode == TransportationMode.WALK || mode == TransportationMode.TRANSIT || mode == TransportationMode.BICYCLE) {
-            GoogleRoutesResponseDto mockResponse = new GoogleRoutesResponseDto(
-                List.of(new GoogleRoutesResponseDto.Route(
-                    15000,
-                    "1800s",
-                    new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
-                    null
-                ))
-            );
-            when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any())).thenReturn(mockResponse);
-            when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
-            when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
-            when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+        if (mode == TransportationMode.DRIVE || mode == TransportationMode.WALK ||
+            mode == TransportationMode.TRANSIT || mode == TransportationMode.BICYCLE) {
+            setupGoogleRoutesMocking(mode);
         }
 
         TransportationDto result = transportationService.createTransportation(tripId, createDto);

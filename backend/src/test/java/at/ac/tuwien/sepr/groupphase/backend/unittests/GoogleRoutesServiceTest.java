@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRout
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.GoogleRoutesServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +19,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,6 +43,7 @@ public class GoogleRoutesServiceTest {
         ReflectionTestUtils.setField(googleRoutesService, "apiKey", "test-api-key");
     }
 
+
     @Test
     public void getRoute_driveMode_success() {
         String startAddress = "Vienna, Austria";
@@ -53,14 +54,7 @@ public class GoogleRoutesServiceTest {
         Boolean avoidFerries = true;
         GasType gasType = GasType.GASOLINE;
 
-        GoogleRoutesResponseDto expectedResponse = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
-                new GoogleRoutesResponseDto.FuelConsumption(2500000L)
-            ))
-        );
+        GoogleRoutesResponseDto expectedResponse = TransportationBuilders.defaultGoogleRoutesResponseDrive().build();
 
         when(restTemplate.exchange(
             eq("https://routes.googleapis.com/directions/v2:computeRoutes"),
@@ -86,14 +80,18 @@ public class GoogleRoutesServiceTest {
         String endAddress = "Station B";
         TransportationMode transportationMode = TransportationMode.WALK;
 
-        GoogleRoutesResponseDto expectedResponse = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                2000,
-                "1200s",
-                new GoogleRoutesResponseDto.Polyline("walkPolylineData"),
-                null
-            ))
-        );
+        GoogleRoutesResponseDto expectedResponse = TransportationBuilders.defaultGoogleRoutesResponseNonDrive()
+                .routes(java.util.List.of(
+                        TransportationBuilders.defaultRoute()
+                                .distanceMeters(2000)
+                                .duration("1200s")
+                                .polyline(TransportationBuilders.defaultPolyline()
+                                        .encodedPolyline("walkPolylineData")
+                                        .build())
+                                .fuelConsumption(null)
+                                .build()
+                ))
+                .build();
 
         when(restTemplate.exchange(
             eq("https://routes.googleapis.com/directions/v2:computeRoutes"),
@@ -134,70 +132,35 @@ public class GoogleRoutesServiceTest {
 
     @Test
     public void getDurationSeconds_validResponse_returnsSeconds() {
-        GoogleRoutesResponseDto response = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                null,
-                null
-            ))
-        );
+        GoogleRoutesResponseDto response = TransportationBuilders.defaultGoogleRoutesResponse().build();
         Integer result = googleRoutesService.getDurationSeconds(response);
         assertEquals(1800, result);
     }
 
     @Test
     public void getDistanceMeters_validResponse_returnsDistance() {
-        GoogleRoutesResponseDto response = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                null,
-                null
-            ))
-        );
+        GoogleRoutesResponseDto response = TransportationBuilders.defaultGoogleRoutesResponse().build();
         Integer result = googleRoutesService.getDistanceMeters(response);
         assertEquals(15000, result);
     }
 
     @Test
     public void getEncodedPolyline_validResponse_returnsPolyline() {
-        GoogleRoutesResponseDto response = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                new GoogleRoutesResponseDto.Polyline("encodedPolylineData123"),
-                null
-            ))
-        );
+        GoogleRoutesResponseDto response = TransportationBuilders.defaultGoogleRoutesResponse().build();
         String result = googleRoutesService.getEncodedPolyline(response);
         assertEquals("encodedPolylineData123", result);
     }
 
     @Test
     public void getFuelConsumptionMicroliters_validResponse_returnsFuelConsumption() {
-        GoogleRoutesResponseDto response = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                null,
-                new GoogleRoutesResponseDto.FuelConsumption(2500000L)
-            ))
-        );
+        GoogleRoutesResponseDto response = TransportationBuilders.defaultGoogleRoutesResponseDrive().build();
         Long result = googleRoutesService.getFuelConsumptionMicroliters(response);
         assertEquals(2500000L, result);
     }
 
     @Test
     public void calculateEstimatedCost_validData_returnsCalculatedCost() {
-        GoogleRoutesResponseDto response = new GoogleRoutesResponseDto(
-            List.of(new GoogleRoutesResponseDto.Route(
-                15000,
-                "1800s",
-                null,
-                new GoogleRoutesResponseDto.FuelConsumption(2500000L)
-            ))
-        );
+        GoogleRoutesResponseDto response = TransportationBuilders.defaultGoogleRoutesResponseDrive().build();
         BigDecimal fuelPricePerLiter = new BigDecimal("1.45");
         BigDecimal result = googleRoutesService.calculateEstimatedCost(response, fuelPricePerLiter);
         assertNotNull(result);
