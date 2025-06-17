@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 
 interface TransportationDto {
   id: number;
+  cityId: number;
   transportationMode: string;
   startAddress: string;
   endAddress: string;
@@ -29,10 +30,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   tripId: number;
 
   @Input()
-  countryIndex: number;
-
-  @Input()
-  isLastCountry: boolean = false;
+  cityId: number;
 
   allTransportations: TransportationDto[] = [];
   currentTransportation: TransportationDto | null = null;
@@ -45,22 +43,20 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    if (this.tripId) {
+    if (this.tripId && this.cityId) {
       this.loadTransportations();
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['tripId'] && changes['tripId'].currentValue) {
+    if ((changes['tripId'] && changes['tripId'].currentValue) ||
+      (changes['cityId'] && changes['cityId'].currentValue)) {
       this.loadTransportations();
-    }
-    if (changes['countryIndex']) {
-      this.setCurrentTransportation();
     }
   }
 
   loadTransportations() {
-    if (!this.tripId) return;
+    if (!this.tripId || !this.cityId) return;
 
     this.isLoading = true;
     this.transportationService.getTransportationsByTripId(this.tripId).subscribe({
@@ -78,14 +74,9 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   }
 
   private setCurrentTransportation() {
-    // currently transportation is shown as index numbering, this is a very basic approach that will be changed by the weekend,
-    // but is done this way for now so Johanna can start her feature earlier
-
-    if (this.allTransportations && this.allTransportations.length > this.countryIndex) {
-      this.currentTransportation = this.allTransportations[this.countryIndex];
-    } else {
-      this.currentTransportation = null;
-    }
+    this.currentTransportation = this.allTransportations.find(
+      transportation => transportation.cityId === this.cityId
+    ) || null;
   }
 
   openCreateTransportation(): void {
@@ -93,7 +84,10 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
       width: '600px',
       height: 'auto',
       disableClose: false,
-      data: { tripId: this.tripId },
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId
+      },
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -106,10 +100,6 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
 
   get hasTransportation(): boolean {
     return this.currentTransportation !== null;
-  }
-
-  get shouldShowTransportation(): boolean {
-    return !this.isLastCountry;
   }
 
   formatDate(dateInput: Date | string): string {

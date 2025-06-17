@@ -23,6 +23,7 @@ export class TransportationCreateComponent implements OnInit {
   private toastr = inject(ToastrService);
 
   tripId: number;
+  cityId: number;
   public transportationForm: FormGroup;
   isLoading = false;
 
@@ -53,6 +54,7 @@ export class TransportationCreateComponent implements OnInit {
 
   ngOnInit() {
     this.tripId = this.data.tripId;
+    this.cityId = this.data.cityId;
   }
 
   private dateTimeRangeValidator(group: FormGroup): { [key: string]: any } | null {
@@ -72,6 +74,7 @@ export class TransportationCreateComponent implements OnInit {
       try {
         const formValue = this.transportationForm.value;
         const transportationDto: TransportationCreateDto = {
+          cityId: this.cityId,
           transportationMode: formValue.transportationMode,
           startAddress: formValue.startAddress,
           endAddress: formValue.endAddress,
