@@ -29,12 +29,8 @@
 </div>
 
 <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-  <div *ngFor="let city of country.children; let i = index;">
-
-    <app-transportation-display
-      [tripId]="trip.id"
-      [cityId]="city.id"
-    ></app-transportation-display>
+  <div *ngFor="let city of country.children; let i = index">
+    <app-transportation-display [tripId]="trip.id" [cityId]="city.id"></app-transportation-display>
 
     <app-city
       [city]="city"

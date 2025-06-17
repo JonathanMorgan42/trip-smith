@@ -49,8 +49,10 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if ((changes['tripId'] && changes['tripId'].currentValue) ||
-      (changes['cityId'] && changes['cityId'].currentValue)) {
+    if (
+      (changes['tripId'] && changes['tripId'].currentValue) ||
+      (changes['cityId'] && changes['cityId'].currentValue)
+    ) {
       this.loadTransportations();
     }
   }
@@ -74,9 +76,8 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   }
 
   private setCurrentTransportation() {
-    this.currentTransportation = this.allTransportations.find(
-      transportation => transportation.cityId === this.cityId
-    ) || null;
+    this.currentTransportation =
+      this.allTransportations.find(transportation => transportation.cityId === this.cityId) || null;
   }
 
   openCreateTransportation(): void {
@@ -86,7 +87,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
       disableClose: false,
       data: {
         tripId: this.tripId,
-        cityId: this.cityId
+        cityId: this.cityId,
       },
     });
 

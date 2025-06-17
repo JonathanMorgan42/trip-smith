@@ -30,7 +30,13 @@ import { TransportationDisplayComponent } from '../../transportations/transporta
 @Component({
   selector: 'app-country',
   standalone: true,
-  imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon, TransportationDisplayComponent],
+  imports: [
+    CommonModule,
+    CityComponent,
+    NotePreviewComponent,
+    MatIcon,
+    TransportationDisplayComponent,
+  ],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss'],
 })
