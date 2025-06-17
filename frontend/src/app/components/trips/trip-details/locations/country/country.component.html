@@ -40,27 +40,25 @@
 
 <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
   <div *ngFor="let city of country.children; let i = index">
-    <app-transportation-display
-      [tripId]="trip.id"
-      [cityId]="city.id"
-    ></app-transportation-display>
+    <app-transportation-display [tripId]="trip.id" [cityId]="city.id"></app-transportation-display>
 
-  <app-city
-    *ngFor="let city of country.children"
-    [city]="city"
-    [trip]="trip"
-    [places]="city.children"
-    [invisibleLocations]="invisibleLocations"
-    (cityUpdated)="onCityUpdated()"
-    (centerLocations)="onCenterLocations($event)"
-    (visibilityChange)="onChildVisibilityChange()"
+    <app-city
+      *ngFor="let city of country.children"
+      [city]="city"
+      [trip]="trip"
+      [places]="city.children"
+      [invisibleLocations]="invisibleLocations"
+      (cityUpdated)="onCityUpdated()"
+      (centerLocations)="onCenterLocations($event)"
+      (visibilityChange)="onChildVisibilityChange()"
+    >
+    </app-city>
+  </div>
+
+  <div
+    class="no-cities ms-3 fst-italic text-muted"
+    *ngIf="!country.children || country.children.length === 0"
   >
-  </app-city>
-</div>
-
-<div
-  class="no-cities ms-3 fst-italic text-muted"
-  *ngIf="!country.children || country.children.length === 0"
->
-  No cities added to this country.
+    No cities added to this country.
+  </div>
 </div>
