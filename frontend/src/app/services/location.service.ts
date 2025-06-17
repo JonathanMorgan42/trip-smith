@@ -156,7 +156,6 @@ export class LocationService {
       'administrative_area_level_5', // Smallest administrative area
     ];
 
-    // Try each type in priority order
     for (const cityType of cityTypes) {
       const city = this.findAddressComponent(components, cityType);
       if (city) {
