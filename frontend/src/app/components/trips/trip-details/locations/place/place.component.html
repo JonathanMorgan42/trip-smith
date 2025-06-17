@@ -1,51 +1,48 @@
 <div class="place-card" [id]="'place-' + this.place.id" (click)="recenter()">
-  <div class="place-header">
-    <div class="place-info">
-      <div class="place-title">
-        <span class="place-name">{{ place.locationName }}</span>
-        <span class="place-date"
-          >{{ place.startDate | date: 'dd/MM/yy' }} - {{ place.endDate | date: 'dd/MM/yy' }}</span
-        >
-      </div>
+  <div class="header">
+    <div class="header-content">
+      <div class="header-content-title">
+        <span class="name" (click)="$event.stopPropagation(); handleEditClick()">
+          {{ place.locationName }}
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </span>
 
-      <div class="place-content">
-        <div class="place-actions">
+        <div class="actions">
+          <button class="icon-button" (click)="$event.stopPropagation(); handleDocumentClick()">
+            <mat-icon class="icon">folder_open</mat-icon>
+          </button>
           <button
-            class="action-button document-icon"
+            class="icon-button"
             (click)="$event.stopPropagation(); handleNoteClick()"
-            *ngIf="!placeNoteExists"
+            [class.disabled]="placeNoteExists"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
-          <button
-            class="action-button folder-icon"
-            (click)="$event.stopPropagation(); handleDocumentClick()"
-          >
-            <mat-icon class="icon">folder_open</mat-icon>
+          <button class="icon-button" (click)="$event.stopPropagation(); toggleVisibility()">
+            <mat-icon class="icon">visibility{{ this.isVisible ? '' : '_off' }}</mat-icon>
           </button>
         </div>
-        <div class="place-address">
-          <div class="street">{{ place.formattedAddress }}</div>
+      </div>
+
+      <div class="subheader">
+        <div class="date" (click)="$event.stopPropagation(); handleEditClick()">
+          <div>
+            {{ DateFormat.formatDateRange(place.startDate, place.endDate) }}
+          </div>
+          <mat-icon fontIcon="edit" class="icon"></mat-icon>
         </div>
+
+        <div class="address">{{ place.formattedAddress }}</div>
       </div>
     </div>
 
-    <div class="close-button" (click)="$event.stopPropagation(); deletePlace()">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M6 6 L18 18 M6 18 L18 6" />
-      </svg>
+    <div class="header-end">
+      <button class="close-button" (click)="$event.stopPropagation(); deletePlace()">
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   </div>
+
   <ng-container #placeNoteContainer></ng-container>
   <div *ngIf="placeNoteExists" class="ms-3 mb-3">
     <app-note-preview

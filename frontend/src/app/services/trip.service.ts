@@ -75,4 +75,12 @@ export class TripService {
   getParticipantsOfTrip(id: number): Observable<UserInfoDto[]> {
     return this.http.get<UserInfoDto[]>(`${this.apiUrl}/${id}/participants`);
   }
+
+  deleteParticipantOfTrip(tripId: number, userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${tripId}/participants/${userId}`);
+  }
+
+  leaveTripAsParticipant(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/participants`);
+  }
 }

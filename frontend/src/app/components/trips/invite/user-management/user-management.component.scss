@@ -64,23 +64,52 @@
   margin-bottom: 5px;
 }
 
-.user-box > em {
+.user-box em {
   font-style: normal;
   font-weight: bold;
 }
 
-.user-box > span {
+.user-box .mail {
   font-weight: lighter;
 }
 
 .user-box {
+  display: flex;
   border: 1px solid black;
   border-radius: 5px;
   margin: 5px 5px 0;
   padding: 0 5px;
   flex-shrink: 0;
-  text-overflow: ellipsis;
-  overflow: hidden;
   max-width: 100%;
   text-wrap: nowrap;
+}
+
+.user-box .limited-length {
+  display: inline-block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-right: 5px;
+  max-width: 100%;
+  text-wrap: nowrap;
+}
+
+.participant-section mat-icon {
+  font-size: 12px;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+}
+
+.delete {
+  vertical-align: top;
+  flex-shrink: 0;
+}
+
+.participant-section button {
+  display: inline;
+  background-color: transparent;
+  padding: 0;
+  height: 12px;
+  border: none;
+  align-self: end;
 }

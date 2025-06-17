@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
@@ -26,6 +27,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -43,6 +45,7 @@ public class LocationServiceImpl implements LocationService {
     private final LocationMapper locationMapper;
     private final TripService tripService;
     private final TripNotificationsService notificationsService;
+    private final DocumentsService documentsService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
@@ -204,6 +207,21 @@ public class LocationServiceImpl implements LocationService {
         setParentAndChild(countryToCreate, cityToCreate);
         setParentAndChild(cityToCreate, locationToCreate);
 
+        String mergedCityNotes = mergeNotesByType(overlappingLocations, LocationType.CITY);
+        String mergedCountryNotes = mergeNotesByType(
+            overlappingLocations.stream()
+                .map(Location::getParent)
+                .filter(Objects::nonNull)
+                .toList(),
+            LocationType.COUNTRY);
+
+        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
+            cityToCreate.setNote(mergedCityNotes);
+        }
+        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
+            countryToCreate.setNote(mergedCountryNotes);
+        }
+
         locationRepository.save(countryToCreate);
         locationRepository.save(cityToCreate);
 
@@ -211,6 +229,16 @@ public class LocationServiceImpl implements LocationService {
             location -> {
                 if (location.getChildren() != null) {
                     setParentAndChildren(cityToCreate, location.getChildren());
+                }
+
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        cityToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
                 }
             }
         );
@@ -231,6 +259,16 @@ public class LocationServiceImpl implements LocationService {
                         }
                     );
                 }
+
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        countryToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
+                }
             }
         );
 
@@ -241,6 +279,11 @@ public class LocationServiceImpl implements LocationService {
         Location countryToCreate = locationMapper.locationToCustomCountryLocation(locationToCreate, newStart, newEnd);
 
         setParentAndChild(countryToCreate, locationToCreate);
+
+        String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
+        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
+            countryToCreate.setNote(mergedCountryNotes);
+        }
 
         locationRepository.save(countryToCreate);
 
@@ -258,10 +301,26 @@ public class LocationServiceImpl implements LocationService {
         overlappingLocations.forEach(
             location -> {
                 location.setChildren(null);
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        countryToCreate.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), countryToCreate.getId(), e);
+                }
             }
         );
 
         locationRepository.deleteAll(overlappingLocations);
+    }
+
+    private String mergeNotesByType(List<Location> locations, LocationType type) {
+        return locations.stream()
+            .filter(loc -> loc.getType() == type && loc.getNote() != null && !loc.getNote().isBlank())
+            .map(Location::getNote)
+            .collect(Collectors.joining("\n---\n")); // When changing this line you also have to change the DELIMITER in TripLocationEndpointTest
     }
 
     private void setParentAndChildren(Location parent, List<Location> children) {

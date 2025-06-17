@@ -76,6 +76,18 @@ VALUES (-12, 'merge', 'merge', 'merge2', 1, 1, '1', 'PLACE', -11, -4, '2223-03-0
 UPDATE Location
 SET note = 'This is a note for testing purposes'
 WHERE id = -1;
+UPDATE Location
+SET note = 'This country note should be merged 1'
+WHERE id = -7;
+UPDATE Location
+SET note = 'This country note should be merged 2'
+WHERE id = -10;
+UPDATE Location
+SET note = 'This city note should be merged 1'
+WHERE id = -8;
+UPDATE Location
+SET note = 'This city note should be merged 2'
+WHERE id = -11;
 
 INSERT INTO trip_participants(trip_id, user_id)
 VALUES (-2, -2);

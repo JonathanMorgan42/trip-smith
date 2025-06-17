@@ -13,6 +13,9 @@ import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
 import { UserInfoDto } from '../../../../dtos/UserInfoDto';
+import { MatIcon } from '@angular/material/icon';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-modal/delete-confirmation-modal.component';
 
 @Component({
   selector: 'app-invite-control',
@@ -24,6 +27,7 @@ import { UserInfoDto } from '../../../../dtos/UserInfoDto';
     NgIf,
     DatePipe,
     NgForOf,
+    MatIcon,
   ],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss',
@@ -42,6 +46,7 @@ export class UserManagementComponent implements OnInit {
     private readonly tripService: TripService,
     private readonly errorHandler: HttpErrorHandler,
     private readonly clipboard: Clipboard,
+    private readonly modalService: NgbModal,
   ) {}
 
   ngOnInit() {
@@ -55,10 +60,7 @@ export class UserManagementComponent implements OnInit {
         this.passInviteData({ token: '', validUntil: null });
       },
     });
-    this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
-      next: data => (this.participants = data),
-      error: err => this.errorHandler.handleError('Retrieval of link failed', err),
-    });
+    this.retrieveParticipants();
   }
 
   generateLink() {
@@ -76,6 +78,33 @@ export class UserManagementComponent implements OnInit {
     if (this.linkExists) {
       this.clipboard.copy(this.link);
     }
+  }
+
+  deleteParticipant(id: number) {
+    const confirmDialog = this.modalService.open(DeleteConfirmationModalComponent);
+    confirmDialog.componentInstance.title = 'Remove participant';
+    confirmDialog.componentInstance.message =
+      'Are you sure you want to remove this participant from the trip?';
+    confirmDialog.componentInstance.actionButton = 'Remove';
+    confirmDialog.result.then(result => {
+      if (result === 'delete') {
+        this.tripService.deleteParticipantOfTrip(this.trip.id, id).subscribe({
+          next: _ => {
+            this.retrieveParticipants();
+          },
+          error: err => {
+            this.errorHandler.handleError('Could not remove the participant', err);
+          },
+        });
+      }
+    });
+  }
+
+  private retrieveParticipants() {
+    this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
+      next: data => (this.participants = data),
+      error: err => this.errorHandler.handleError('Retrieval of link failed', err),
+    });
   }
 
   private passInviteData(data: TripTokenDto) {

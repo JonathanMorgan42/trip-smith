@@ -36,6 +36,9 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../dtos/TripNotification';
+import { LocationType } from '../../../dtos/LocationType';
+import { LocationVisibilityDto } from '../../../dtos/LocationVisibilityDto';
+import { DateFormat } from '../../../shared/format-date';
 
 @Component({
   selector: 'app-trip-details',
@@ -81,6 +84,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   locations: LocationDto[];
   tripId: number;
   shouldRecenter: boolean = true;
+  invisibleLocations: LocationVisibilityDto[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -139,6 +143,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.locations = locations;
         this.shouldRecenter = shouldRecenter;
         this.placeLocations = this.extractPlaceLocations(locations);
+        this.updateVisibilityWhenAllLocationsLoaded();
       },
       error: error => {
         this.errorHandler.handleError('Loading locations failed', error);
@@ -189,17 +194,6 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         },
       });
     }
-  }
-
-  formatDate(dateInput: Date): string {
-    const date = new Date(dateInput);
-    const locale: string = 'de-at';
-    const options: Intl.DateTimeFormatOptions = {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    };
-    return new Intl.DateTimeFormat(locale, options).format(date);
   }
 
   toggleModal() {
@@ -359,4 +353,62 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  updateVisibilityWhenAllLocationsLoaded() {
+    // This is used when the locations were loaded to purge outdated locations in the visibility-array
+    // Additionally visibility-settings which say that an element should be visible are purged,
+    // since at this point by default all elements are visible
+    this.invisibleLocations = this.invisibleLocations.filter(
+      visibilityElement =>
+        !visibilityElement.visibility &&
+        this.placeLocations.find(loc => visibilityElement.location.id === loc.id),
+    );
+    this.onVisibilityChange();
+  }
+
+  onVisibilityChange() {
+    let forcedInvisibleByParent = [];
+    for (let visibility of this.invisibleLocations) {
+      if (visibility.location.type === LocationType.CITY) {
+        for (let place of visibility.location.children) {
+          if (!visibility.visibility) {
+            //City is invisible -> Child also becomes invisible, while not loosing its invisible status
+            forcedInvisibleByParent.push(place.id);
+            this.updatePlaceLocationsByVisibility({ visibility: false, location: place });
+          } else {
+            if (!this.invisibleLocations.find(location => location.location.id === place.id)) {
+              //City is visible, child is unknown -> Child becomes visible
+              this.updatePlaceLocationsByVisibility({ visibility: true, location: place });
+            }
+            //City is visible, child has its own visibility-status -> Child takes its own visibility-status
+          }
+        }
+      } else {
+        if (!forcedInvisibleByParent.includes(visibility.location.id)) {
+          this.updatePlaceLocationsByVisibility(visibility);
+        }
+      }
+    }
+  }
+
+  private updatePlaceLocationsByVisibility(place: LocationVisibilityDto) {
+    if (place.visibility) {
+      if (!this.placeLocations.find(location => location.id === place.location.id)) {
+        //Used to trigger update in map component
+        this.placeLocations = this.placeLocations.concat([place.location]);
+      }
+    } else {
+      if (this.placeLocations.find(location => location.id === place.location.id)) {
+        this.placeLocations.splice(
+          this.placeLocations.findIndex(location => location.id === place.location.id),
+          1,
+        );
+        //Used to trigger update in map component
+        this.placeLocations = [...this.placeLocations];
+      }
+    }
+  }
+
+  protected readonly DateFormat = DateFormat;
+  protected readonly Date = Date;
 }

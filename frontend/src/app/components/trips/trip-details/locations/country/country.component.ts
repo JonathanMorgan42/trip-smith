@@ -26,6 +26,8 @@ import { DocumentsDialogComponent } from '../../../documents-dialog/documents-di
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
 import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
+import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-country',
@@ -38,13 +40,14 @@ import { TransportationDisplayComponent } from '../../transportations/transporta
     TransportationDisplayComponent,
   ],
   templateUrl: './country.component.html',
-  styleUrls: ['./country.component.scss'],
+  styleUrls: ['./country.component.scss', '../header.scss'],
 })
 export class CountryComponent implements OnChanges {
   @Input()
   country: LocationDto = undefined;
   @Input()
   trip: TripDto;
+  @Input() invisibleLocations: LocationVisibilityDto[];
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
@@ -53,6 +56,7 @@ export class CountryComponent implements OnChanges {
   @Output()
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
+  @Output() visibilityChange = new EventEmitter<void>();
 
   constructor(
     private toastr: ToastrService,
@@ -169,4 +173,10 @@ export class CountryComponent implements OnChanges {
   onCenterLocations(locations: LocationDto[]) {
     this.centerLocations.emit(locations);
   }
+
+  onChildVisibilityChange() {
+    this.visibilityChange.emit();
+  }
+
+  protected readonly DateFormat = DateFormat;
 }
