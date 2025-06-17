@@ -38,7 +38,7 @@ public class TransportationServiceImpl implements TransportationService {
 
     @Override
     public TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)
-        throws AccessDeniedException {
+        throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Creating transportation {}", transportationCreateDto);
         tripService.checkGeneralAccess(tripId);
 
