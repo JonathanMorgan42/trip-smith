@@ -12,12 +12,6 @@
             <mat-icon class="icon">folder_open</mat-icon>
           </button>
           <button
-            class="action-button edit-icon"
-            (click)="$event.stopPropagation(); handleEditClick()"
-          >
-            <mat-icon fontIcon="edit" class="icon"></mat-icon>
-          </button>
-          <button
             class="action-button document-icon"
             (click)="$event.stopPropagation(); handleNoteClick()"
             [class.disabled]="placeNoteExists"
