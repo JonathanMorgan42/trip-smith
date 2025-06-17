@@ -351,7 +351,7 @@ public class LocationServiceImpl implements LocationService {
             LocationType.COUNTRY);
 
         if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            countryToCreate.setNote(mergedCityNotes);
+            cityToCreate.setNote(mergedCityNotes);
             locationRepository.save(cityToCreate);
         }
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
