@@ -140,7 +140,6 @@ export class MapsComponent implements OnInit, OnChanges {
       });
     }
 
-    // ADD THIS BLOCK:
     if (changes['encodedPolyline'] && this.isMapReady && this.encodedPolyline) {
       this.initDone.then(() => {
         this.displayEncodedPolyline(this.encodedPolyline!);

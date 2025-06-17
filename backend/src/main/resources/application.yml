@@ -50,6 +50,9 @@ server:
   shutdown: graceful
 
 
+google:
+  api:
+    key: ${ENV_GOOGLE_MAPS_API_KEY}
 security:
   client:
     origin: "https://25ss-se-pr-qse-07-gzssayyp9ytxwbaxy8suc.apps.student.inso-w.at"

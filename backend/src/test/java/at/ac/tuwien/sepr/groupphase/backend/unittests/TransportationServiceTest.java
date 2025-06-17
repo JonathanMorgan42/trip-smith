@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
@@ -9,8 +10,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TransportationServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+@ActiveProfiles({"test"})
 @ExtendWith(MockitoExtension.class)
 public class TransportationServiceTest {
 
@@ -42,6 +47,9 @@ public class TransportationServiceTest {
 
     @Mock
     private TransportationMapper transportationMapper;
+
+    @Mock
+    private GoogleRoutesService googleRoutesService;
 
     @InjectMocks
     private TransportationServiceImpl transportationService;
@@ -70,6 +78,25 @@ public class TransportationServiceTest {
             false, false, false);
     }
 
+    private void setupGoogleRoutesMocking(TransportationMode mode) {
+        GoogleRoutesResponseDto mockResponse;
+
+        if (mode == TransportationMode.DRIVE) {
+            mockResponse = TransportationBuilders.defaultGoogleRoutesResponseDrive().build();
+        } else {
+            mockResponse = TransportationBuilders.defaultGoogleRoutesResponseNonDrive().build();
+        }
+
+        when(googleRoutesService.getRoute(any(), any(), any(), any(), any(), any(), any())).thenReturn(mockResponse);
+        when(googleRoutesService.getEncodedPolyline(any())).thenReturn("encodedPolylineData123");
+        when(googleRoutesService.getDurationSeconds(any())).thenReturn(1800);
+        when(googleRoutesService.getDistanceMeters(any())).thenReturn(15000);
+
+        if (mode == TransportationMode.DRIVE) {
+            when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
+        }
+    }
+
     static Stream<Arguments> provideTransportationModes() {
         return Stream.of(
             Arguments.of(TransportationMode.DRIVE),
@@ -83,7 +110,6 @@ public class TransportationServiceTest {
     @ParameterizedTest
     @MethodSource("provideTransportationModes")
     public void createTransportation_withValidTransportationMode_returnsCreatedDto(TransportationMode mode) {
-        // Arrange
         Long tripId = 1L;
         TransportationCreateDto createDto = createSampleTransportationCreateDto(mode);
 
@@ -102,26 +128,26 @@ public class TransportationServiceTest {
         when(transportationRepository.save(any(Transportation.class))).thenReturn(savedTransportation);
         when(transportationMapper.entityToTransportationDto(savedTransportation)).thenReturn(expectedDto);
 
-        // When
+        if (mode == TransportationMode.DRIVE || mode == TransportationMode.WALK ||
+            mode == TransportationMode.TRANSIT || mode == TransportationMode.BICYCLE) {
+            setupGoogleRoutesMocking(mode);
+        }
+
         TransportationDto result = transportationService.createTransportation(tripId, createDto);
 
-        // Then
         assertNotNull(result);
         assertEquals(expectedDto, result);
     }
 
     @Test
     public void createTransportation_withoutTripId_throwsException() {
-        // Given
         TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
-        // When & Then
         assertThrows(Exception.class, () -> transportationService.createTransportation(null, createDto));
     }
 
     @Test
     public void createTransportation_whenTripNotFound_throwsNotFoundException() {
-        // Given
         Long nonExistentTripId = 999L;
         TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
         Transportation transportationToCreate = new Transportation();
@@ -129,13 +155,11 @@ public class TransportationServiceTest {
         when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);
         when(tripService.getTripEntityById(nonExistentTripId)).thenThrow(new NotFoundException("Trip not found"));
 
-        // When & Then
         assertThrows(NotFoundException.class, () -> transportationService.createTransportation(nonExistentTripId, createDto));
     }
 
     @Test
     public void createTransportation_whenRepositorySaveFails_throwsRuntimeException() {
-        // Given
         Long tripId = 1L;
         TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
@@ -147,7 +171,6 @@ public class TransportationServiceTest {
         when(tripService.getTripEntityById(tripId)).thenReturn(trip);
         when(transportationRepository.save(any(Transportation.class))).thenThrow(new RuntimeException("Database error"));
 
-        // When & Then
         RuntimeException exception = assertThrows(RuntimeException.class,
             () -> transportationService.createTransportation(tripId, createDto));
         assertEquals("Failed to create transportation", exception.getMessage());
