@@ -11,6 +11,8 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 })
 export class DeleteConfirmationModalComponent {
   @Input() message: string = 'Are you sure you want to delete this trip?';
+  @Input() title: string = 'Confirm Delete';
+  @Input() actionButton: string = 'Delete';
 
   constructor(public modal: NgbActiveModal) {}
 }

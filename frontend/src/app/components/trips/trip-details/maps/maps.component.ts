@@ -69,6 +69,11 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   private shouldRecenter = true;
 
+  polylines: google.maps.Polyline[] = [];
+
+  @Input()
+  encodedPolyline?: string;
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -134,6 +139,12 @@ export class MapsComponent implements OnInit, OnChanges {
         this.processAndDisplayMarkers();
       });
     }
+
+    if (changes['encodedPolyline'] && this.isMapReady && this.encodedPolyline) {
+      this.initDone.then(() => {
+        this.displayEncodedPolyline(this.encodedPolyline!);
+      });
+    }
   }
 
   ngOnInit() {
@@ -141,6 +152,7 @@ export class MapsComponent implements OnInit, OnChanges {
       await google.maps.importLibrary('places');
       await google.maps.importLibrary('marker');
       await google.maps.importLibrary('core');
+      await google.maps.importLibrary('geometry'); // Add this line
     })();
   }
 
@@ -151,6 +163,11 @@ export class MapsComponent implements OnInit, OnChanges {
     if (this.placeLocations.length > 0) {
       await this.initDone;
       this.processAndDisplayMarkers();
+    }
+
+    if (this.encodedPolyline) {
+      await this.initDone;
+      this.displayEncodedPolyline(this.encodedPolyline);
     }
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -571,5 +588,61 @@ export class MapsComponent implements OnInit, OnChanges {
       this.map.googleMap?.setCenter(this.mapOptions.center);
       this.map.googleMap?.setZoom(this.mapOptions.zoom);
     }
+  }
+
+  private displayEncodedPolyline(encodedPath: string, options?: google.maps.PolylineOptions) {
+    if (!this.map.googleMap || !encodedPath) return;
+
+    this.clearPolylines();
+    const decodedPath = google.maps.geometry.encoding.decodePath(encodedPath);
+
+    const polylineOptions: google.maps.PolylineOptions = {
+      path: decodedPath,
+      geodesic: true,
+      strokeColor: '#4285F4',
+      strokeOpacity: 0.8,
+      strokeWeight: 4,
+      ...options,
+    };
+
+    const polyline = new google.maps.Polyline(polylineOptions);
+    polyline.setMap(this.map.googleMap);
+    this.polylines.push(polyline);
+
+    // Add click listener to show route info
+    polyline.addListener('click', (event: google.maps.MapMouseEvent) => {
+      this.showRouteInfo(event.latLng!, polyline);
+    });
+  }
+
+  private showRouteInfo(position: google.maps.LatLng, polyline: google.maps.Polyline) {
+    if (this.activeInfoWindow) {
+      this.activeInfoWindow.close();
+    }
+
+    //TODO currently just Proof of concept
+    const content = `
+    <div style="padding: 8px; min-width: 120px;">
+      <div style="font-weight: bold; color: #333; margin-bottom: 4px;">Route Info</div>
+      <div style="color: #666; font-size: 14px;">
+        <div>📍 34</div>}
+        <div>🕒 234}</div>}
+      </div>
+    </div>
+  `;
+
+    this.activeInfoWindow = new google.maps.InfoWindow({
+      content: content,
+      position: position,
+    });
+
+    this.activeInfoWindow.open(this.map.googleMap);
+  }
+
+  private clearPolylines() {
+    this.polylines.forEach(polyline => {
+      polyline.setMap(null);
+    });
+    this.polylines = [];
   }
 }

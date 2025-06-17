@@ -7,101 +7,60 @@
   border: 0.5px solid black;
 }
 
-.city-header {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 16px;
-  position: relative;
+.header {
+  padding: 8px;
 }
 
-.city-info {
-  cursor: pointer;
-  flex: 1;
-}
-
-.city-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chevron-icon {
-  display: inline-flex;
-  margin-right: 8px;
-  transition: transform 0.2s;
-
-  &.down svg {
-    transform: rotate(90deg);
-  }
-}
-
-.city-name {
-  font-size: 18px;
-  font-weight: 500;
-  margin-right: 8px;
-}
-
-.city-date {
-  font-size: 16px;
-  font-weight: 500;
-  margin-left: auto;
-  padding-right: 16px;
-  white-space: nowrap;
-}
-
-.city-actions {
-  display: flex;
-  gap: 4px;
-  margin-top: 4px;
-  margin-left: 32px;
+.header-content-title {
   width: 100%;
 }
 
-.action-button {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 2px;
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
-  }
+.name {
+  font-size: 16px;
+  font-weight: bold;
 }
 
-.close-button {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  overflow: visible;
-  cursor: pointer;
-  border-radius: 50%;
-  background: #13397c;
-  color: white;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.icon-button-collapse {
+  background: transparent;
+  border: none;
+  color: #000a;
 
-  > mat-icon {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
+  :hover {
+    color: #000;
+  }
+
+  :active {
+    color: #000c;
+  }
+
+  i.expanded > svg {
+    transform: rotate(90deg);
+  }
+
+  i > svg {
+    transition: transform 0.3s ease;
   }
 }
 
 .places-container {
-  padding: 0 0 4px;
+  min-height: 0;
+  display: grid;
+  transition: grid-template-rows 0.3s ease;
+
+  &.expanded {
+    grid-template-rows: 1fr; // Auto-fits to content
+  }
+
+  &.collapsed {
+    grid-template-rows: 0fr; // Collapses to zero
+  }
+
+  > * {
+    overflow: hidden;
+    min-height: 0;
+  }
 }
 
-.no-places {
-  padding: 12px;
-  text-align: center;
-  font-size: 14px;
-}
-
-.icon {
-  font-size: 22px;
+.header-end {
+  margin-left: auto;
 }

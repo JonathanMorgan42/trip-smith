@@ -3,9 +3,9 @@ import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { LocationCreateDto } from '../dtos/LocationCreateDto';
 import { LocationDto } from '../dtos/LocationDto';
-import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Globals } from '../global/globals';
-import { map, Observable, throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { LocationType } from '../dtos/LocationType';
 
 @Injectable({
@@ -40,6 +40,7 @@ export class LocationService {
       .get<NoteDto>(`${this.apiUrl}/locations/${id}/note`)
       .pipe(catchError(this.handleError));
   }
+
   createLocation(
     event: google.maps.MapMouseEvent,
     tripId: number,

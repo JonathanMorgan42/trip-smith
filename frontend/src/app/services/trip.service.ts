@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
-import { map, Observable, of, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { TripCreateDto } from '../dtos/TripCreateDto';
 import { TripDto } from '../dtos/TripDto';
 import { Globals } from '../global/globals';
@@ -75,5 +74,13 @@ export class TripService {
 
   getParticipantsOfTrip(id: number): Observable<UserInfoDto[]> {
     return this.http.get<UserInfoDto[]>(`${this.apiUrl}/${id}/participants`);
+  }
+
+  deleteParticipantOfTrip(tripId: number, userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${tripId}/participants/${userId}`);
+  }
+
+  leaveTripAsParticipant(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/participants`);
   }
 }

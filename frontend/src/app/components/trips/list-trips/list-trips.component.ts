@@ -80,4 +80,25 @@ export class ListTripsComponent implements OnInit {
       reason => {},
     );
   }
+
+  leaveTrip(tripId: number): void {
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to leave this trip?';
+    modalRef.componentInstance.title = 'Confirm leaving the trip';
+    modalRef.componentInstance.actionButton = 'Leave';
+
+    modalRef.result.then(result => {
+      if (result === 'delete') {
+        this.tripService.leaveTripAsParticipant(tripId).subscribe({
+          next: () => {
+            this.trips = this.trips.filter(trip => trip.id !== tripId);
+            this.toastr.success('Left trip successfully');
+          },
+          error: error => {
+            this.errorHandler.handleError('Leaving trip failed', error);
+          },
+        });
+      }
+    });
+  }
 }

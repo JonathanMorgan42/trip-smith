@@ -40,7 +40,6 @@ public class Transportation {
     private TransportationMode transportationMode;
 
     @Lob
-    @NotNull
     @Column(name = "encoded_polyline")
     private String encodedPolyline;
 

@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TripMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -177,6 +179,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public TripInviteTokenDto createInviteToken(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Creating new valid invite token for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         checkPrivilegedAccess(trip);
         String token = UUID.randomUUID().toString();
@@ -190,6 +193,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public TripInviteTokenDto getInviteToken(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Retrieve currently valid invite token for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         checkGeneralAccess(trip);
         TripInviteTokenDto tokenDto = tripMapper.toInviteTokenDtoFromTrip(trip);
@@ -202,6 +206,7 @@ public class TripServiceImpl implements TripService {
     @Transactional
     @Override
     public Long processInviteToken(String inviteToken) throws InvalidInviteTokenException {
+        LOGGER.trace("Processing invite token for trips");
         Optional<Trip> trip = tripRepository.findByToken(inviteToken);
         if (trip.isEmpty() || trip.get().getTokenExpiration().isBefore(LocalDateTime.now())) {
             throw new InvalidInviteTokenException("There is no trip (currently) associated with this token");
@@ -222,7 +227,39 @@ public class TripServiceImpl implements TripService {
 
     @Override
     public List<UserInfoDto> getTripParticipants(@NotNull Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Return participants of trip {}", id);
         Trip trip = getTripEntityById(id);
         return trip.getParticipants().stream().map(userMapper::entityToUserInfoDto).toList();
+    }
+
+    @Override
+    public void deleteTripParticipant(Long tripId, Long userId) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Removing user with id {} as participant from trip with id {}", userId, tripId);
+        Trip trip = getTripEntityById(tripId);
+        checkPrivilegedAccess(trip);
+        removeParticipantFromTrip(trip, userId);
+    }
+
+    @Override
+    public void leaveTripAsParticipant(Long id) throws NotFoundException, OwnerCannotLeaveException {
+        LOGGER.trace("Removing current user as participant from trip with id {}", id);
+        try {
+            Trip trip = getTripEntityById(id);
+            if (isOwner(trip)) {
+                throw new OwnerCannotLeaveException();
+            }
+            User currentUser = userService.getCurrentUser();
+            removeParticipantFromTrip(trip, currentUser.getId());
+        } catch (AccessDeniedException e) {
+            LOGGER.info("User did not have access to the trip, therefore user was already not participant.");
+        }
+    }
+
+    private void removeParticipantFromTrip(Trip trip, Long userId) {
+        Set<User> updatedParticipants = trip.getParticipants().stream()
+            .filter(participant -> !participant.getId().equals(userId))
+            .collect(Collectors.toSet());
+        trip.setParticipants(updatedParticipants);
+        tripRepository.save(trip);
     }
 }

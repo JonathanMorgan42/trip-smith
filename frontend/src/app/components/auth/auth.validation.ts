@@ -108,6 +108,38 @@ export class AuthValidation {
     });
   }
 
+  public createForgotPassword(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+    return formBuilder.group({
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(this.requirements.EMAIL_PATTERN),
+          Validators.maxLength(this.requirements.EMAIL_MAX_LENGTH),
+        ],
+      ],
+    });
+  }
+
+  public createPasswordReset(formBuilder: UntypedFormBuilder): UntypedFormGroup {
+    return formBuilder.group(
+      {
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(this.requirements.PASSWORD_MIN_LENGTH),
+            Validators.maxLength(this.requirements.PASSWORD_MAX_LENGTH),
+            Validators.pattern(this.requirements.PASSWORD_PATTERN),
+            (control: AbstractControl) => this.passwordStrengthValidator(control),
+          ],
+        ],
+        confirmPassword: ['', [Validators.required]],
+      },
+      { validators: (control: AbstractControl) => this.passwordMatchValidator(control) },
+    );
+  }
+
   private passwordStrengthValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.value;
 

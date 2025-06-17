@@ -22,7 +22,7 @@ export class Globals {
   private findHostUri(): string {
     if (window.location.port === '4200') {
       // local `ng serve`, backend at localhost:8080
-      return 'localhost:8080';
+      return 'localhost:8080/';
     } else {
       // assume deployed somewhere and backend is available at same host/port as frontend
       return window.location.host + window.location.pathname;

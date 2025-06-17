@@ -1,0 +1,52 @@
+.header {
+  display: flex;
+  flex-direction: row;
+}
+
+.header-content-title {
+  display: flex;
+  align-items: center;
+
+  > .actions {
+    display: flex;
+    margin-left: 10px;
+    align-items: center;
+  }
+}
+
+.date {
+  display: flex;
+  color: #000d;
+  font-size: 0.9rem;
+  align-items: center;
+  border-radius: 6px;
+  padding: 0 0.2rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  > mat-icon {
+    margin-left: 0.4rem;
+    font-size: 1rem;
+    width: auto;
+    height: auto;
+    transition: color 0.3s ease;
+    color: #0004;
+  }
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #000a;
+
+    > mat-icon {
+      color: #000a;
+    }
+  }
+
+  &:active {
+    background-color: rgba(0, 0, 0, 0.1);
+
+    > mat-icon {
+      color: #000d;
+    }
+  }
+}

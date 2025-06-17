@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.FileSystemDocumentRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
@@ -69,7 +68,7 @@ public class DocumentService {
         when(document.getOriginalFilename()).thenReturn("a.pdf");
 
         // Act
-        documentsService.saveLocationDocument(document, tripId, locationId );
+        documentsService.saveLocationDocument(document, tripId, locationId);
 
         // Assert
         verify(notificationsService, times(1))
@@ -89,7 +88,7 @@ public class DocumentService {
         Long locationId = 42L;
 
         // Act
-        documentsService.deleteLocationDocumentByName(tripId, locationId, "cool.pdf" );
+        documentsService.deleteLocationDocumentByName(tripId, locationId, "cool.pdf");
 
         // Assert
         verify(notificationsService, times(1))
@@ -107,7 +106,7 @@ public class DocumentService {
     void deleteTripDocument_shouldCallSendNotification() throws Exception {
         Long tripId = 42L;
         // Act
-        documentsService.deleteTripDocumentByName(tripId, "cooler.pdf" );
+        documentsService.deleteTripDocumentByName(tripId, "cooler.pdf");
 
         // Assert
         verify(notificationsService, times(1))
