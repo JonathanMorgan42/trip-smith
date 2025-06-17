@@ -29,15 +29,22 @@
 </div>
 
 <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-  <app-city
-    *ngFor="let city of country.children"
-    [city]="city"
-    [trip]="trip"
-    [places]="city.children"
-    (cityUpdated)="onCityUpdated()"
-    (centerLocations)="onCenterLocations($event)"
-  >
-  </app-city>
+  <div *ngFor="let city of country.children; let i = index;">
+
+    <app-transportation-display
+      [tripId]="trip.id"
+      [cityId]="city.id"
+    ></app-transportation-display>
+
+    <app-city
+      [city]="city"
+      [trip]="trip"
+      [places]="city.children"
+      (cityUpdated)="onCityUpdated()"
+      (centerLocations)="onCenterLocations($event)"
+    >
+    </app-city>
+  </div>
 </div>
 
 <div

@@ -25,11 +25,12 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
 
 @Component({
   selector: 'app-country',
   standalone: true,
-  imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
+  imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon, TransportationDisplayComponent],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss'],
 })
