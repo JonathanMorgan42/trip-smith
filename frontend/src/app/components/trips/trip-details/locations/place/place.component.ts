@@ -25,21 +25,26 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { LocationUpdateComponent } from '../location-update/location-update.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
+import { DateFormat } from '../../../../../shared/format-date';
 
 @Component({
   selector: 'app-place',
   standalone: true,
   imports: [CommonModule, NotePreviewComponent, MatIcon],
   templateUrl: './place.component.html',
-  styleUrls: ['./place.component.scss'],
+  styleUrls: ['./place.component.scss', '../header.scss'],
 })
 export class PlaceComponent implements OnInit {
   @Input() place!: LocationDto;
   @Input() trip: TripDto;
+  @Input() invisibleLocations: LocationVisibilityDto[];
   error: string | null = null;
+  isVisible: boolean = true;
 
   @Output() placeUpdated = new EventEmitter<any>();
   @Output() centerLocation = new EventEmitter<LocationDto>();
+  @Output() visibilityUpdate = new EventEmitter<void>();
 
   readonly dialog = inject(MatDialog);
 
@@ -60,6 +65,10 @@ export class PlaceComponent implements OnInit {
   placeNotePreview = '';
 
   ngOnInit(): void {
+    this.isVisible = !this.invisibleLocations.find(
+      visibilityElement =>
+        visibilityElement.location.id === this.place.id && !visibilityElement.visibility,
+    );
     this.locationService.receiveNote(this.place.id).subscribe({
       next: value => {
         this.passPlaceNotePreview(value.content !== null, value.content);
@@ -68,9 +77,7 @@ export class PlaceComponent implements OnInit {
   }
 
   handleNoteClick() {
-    console.log('Document clicked');
     this.openNoteView();
-    // document click logic here
   }
 
   handleDocumentClick() {
@@ -206,4 +213,24 @@ export class PlaceComponent implements OnInit {
   recenter() {
     this.centerLocation.emit(this.place);
   }
+
+  toggleVisibility() {
+    this.isVisible = !this.isVisible;
+    if (
+      this.invisibleLocations.find(
+        locationVisibility => this.place.id === locationVisibility.location.id,
+      )
+    ) {
+      this.invisibleLocations[
+        this.invisibleLocations.findIndex(
+          locationVisibility => this.place.id === locationVisibility.location.id,
+        )
+      ] = { visibility: this.isVisible, location: this.place };
+    } else {
+      this.invisibleLocations.push({ visibility: this.isVisible, location: this.place });
+    }
+    this.visibilityUpdate.emit();
+  }
+
+  protected readonly DateFormat = DateFormat;
 }
