@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +25,7 @@ import org.springframework.validation.annotation.Validated;
 import java.lang.invoke.MethodHandles;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Validated
@@ -35,6 +37,7 @@ public class TransportationServiceImpl implements TransportationService {
     private final TripService tripService;
     private final TransportationRepository transportationRepository;
     private final GoogleRoutesService googleRoutesService;
+    private final TripNotificationsService notificationsService;
 
     @Override
     public TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)
@@ -82,6 +85,18 @@ public class TransportationServiceImpl implements TransportationService {
             .toList();
     }
 
+    @Override
+    public void deleteTransportation(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Deleting transportation with id {}", transportationId);
+        Optional<Transportation> optionalTransportation = transportationRepository.findById(transportationId);
+        if (optionalTransportation.isPresent()) {
+            Transportation transportation = optionalTransportation.get();
+            tripService.checkGeneralAccess(transportation.getTrip().getId());
+            transportationRepository.deleteById(transportationId);
+            notificationsService.sendNotification(transportation.getId(),
+                new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.TRANSPORT));
+        }
+    }
 
 
     private void populateRouteDataFromGoogleMaps(Transportation transportation, TransportationCreateDto dto) {

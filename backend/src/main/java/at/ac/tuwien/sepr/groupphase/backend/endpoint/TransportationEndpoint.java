@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,17 +15,24 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.invoke.MethodHandles;
 
 @RestController
-@RequestMapping(value = "/api/v1/")
+@RequestMapping(value = "/api/v1/transportations")
 @RequiredArgsConstructor
 public class TransportationEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TransportationService transportationService;
 
 
-    @GetMapping("/transportations/{id}")
+    @GetMapping("/{id}")
     @Secured("ROLE_USER")
     public TransportationDto getTransportationById(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/transportations/{}", id);
         return transportationService.getTransportationById(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @Secured("ROLE_USER")
+    public void deleteTransportation(@PathVariable("id") Long id) {
+        LOGGER.info("DELETE /api/v1/transportations/{} deleting the transporation with id {}", id, id);
+        transportationService.deleteTransportation(id);
     }
 }
