@@ -48,6 +48,7 @@ export class CountryComponent implements OnChanges {
   @Input()
   trip: TripDto;
   @Input() invisibleLocations: LocationVisibilityDto[];
+  @Input() allTransportations: any[] = [];
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;

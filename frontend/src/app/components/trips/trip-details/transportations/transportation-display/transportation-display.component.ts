@@ -32,7 +32,8 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   @Input()
   cityId: number;
 
-  allTransportations: TransportationDto[] = [];
+  @Input() allTransportations: TransportationDto[] = [];
+
   currentTransportation: TransportationDto | null = null;
   isLoading = false;
 
@@ -43,17 +44,25 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    if (this.tripId && this.cityId) {
+    if (this.tripId && this.cityId && !this.allTransportations?.length) {
       this.loadTransportations();
+    } else if (this.allTransportations?.length) {
+      this.setCurrentTransportation();
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (
+    if (changes['allTransportations'] && changes['allTransportations'].currentValue?.length) {
+      this.setCurrentTransportation();
+    } else if (
       (changes['tripId'] && changes['tripId'].currentValue) ||
       (changes['cityId'] && changes['cityId'].currentValue)
     ) {
-      this.loadTransportations();
+      if (!this.allTransportations?.length) {
+        this.loadTransportations();
+      } else {
+        this.setCurrentTransportation();
+      }
     }
   }
 
