@@ -164,7 +164,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       },
       error: error => {
         this.errorHandler.handleError('Loading transportations failed', error);
-      }
+      },
     });
   }
 
