@@ -193,7 +193,6 @@ public class TransportationServiceTest {
     }
 
 
-    //create with sql Test Data will be fully refactored in future branch
     @Test
     public void createTransportation_withNullCityId_throwsException() {
         Long tripId = 1L;
