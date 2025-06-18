@@ -123,7 +123,7 @@ public class LocationServiceImpl implements LocationService {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
                     setParentAndChild(cityToCreate, locationToCreate);
                     setCountry(cityToCreate, trip);
-                    locationRepository.save(cityToCreate);
+                    //locationRepository.save(cityToCreate);
                 } else if (possibleOverlappingCities.size() == 1) {
                     Location city = possibleOverlappingCities.getFirst();
                     setParentAndChild(city, locationToCreate);
@@ -193,11 +193,14 @@ public class LocationServiceImpl implements LocationService {
             if (endDate.isAfter(maxEnd)) {
                 maxEnd = endDate;
             }
-            if (loc.getParent().getStartDate().isBefore(minStart)) {
-                minStart = loc.getParent().getStartDate();
-            }
-            if (loc.getParent().getEndDate().isAfter(maxEnd)) {
-                maxEnd = loc.getParent().getEndDate();
+
+            if (loc.getParent() != null) {
+                if (loc.getParent().getStartDate().isBefore(minStart)) {
+                    minStart = loc.getParent().getStartDate();
+                }
+                if (loc.getParent().getEndDate().isAfter(maxEnd)) {
+                    maxEnd = loc.getParent().getEndDate();
+                }
             }
         }
 
