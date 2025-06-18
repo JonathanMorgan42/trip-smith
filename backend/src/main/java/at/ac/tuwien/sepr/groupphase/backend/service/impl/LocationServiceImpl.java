@@ -193,6 +193,12 @@ public class LocationServiceImpl implements LocationService {
             if (endDate.isAfter(maxEnd)) {
                 maxEnd = endDate;
             }
+            if (loc.getParent().getStartDate().isBefore(minStart)) {
+                minStart = loc.getParent().getStartDate();
+            }
+            if (loc.getParent().getEndDate().isAfter(maxEnd)) {
+                maxEnd = loc.getParent().getEndDate();
+            }
         }
 
         return new LocalDate[] {minStart, maxEnd};
@@ -277,7 +283,7 @@ public class LocationServiceImpl implements LocationService {
                     location.getChildren().forEach(
                         child -> {
                             child.setChildren(null);
-                            if (!Objects.equals(child.getCity(), cityToCreate.getCity())) {
+                            if (overlappingLocations.stream().map(Location::getId).noneMatch(id -> id.equals(child.getId()))) {
                                 setParentAndChild(countryToCreate, child);
                                 locationRepository.save(countryToCreate);
                             }
@@ -409,7 +415,7 @@ public class LocationServiceImpl implements LocationService {
                     location.getChildren().forEach(
                         child -> {
                             child.setChildren(null);
-                            if (!Objects.equals(child.getCity(), cityToCreate.getCity())) {
+                            if (overlappingLocations.stream().map(Location::getId).noneMatch(id -> id.equals(child.getId()))) {
                                 setParentAndChild(countryToCreate, child);
                                 locationRepository.save(countryToCreate);
                             }
