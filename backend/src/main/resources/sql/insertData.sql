@@ -6,11 +6,13 @@ FROM trip_participants
 WHERE trip_id < 0
    OR user_id < 0;
 
+UPDATE Trip SET note_id = NULL WHERE note_id < 0;
+Update Location Set note_id = NULL where note_id < 0;
+
+DELETE FROM Note WHERE id < 0;
+
 DELETE
 FROM Location
-WHERE id < 0;
-DELETE
-FROM Note
 WHERE id < 0;
 DELETE
 FROM Trip
