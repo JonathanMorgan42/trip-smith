@@ -1,0 +1,36 @@
+<div class="date-container">
+  <div class="mb-3 date-input" [class.invalid]="isInvalid">
+    <div class="date-input-content">
+      <div class="inputs">
+        <input
+          type="date"
+          id="date"
+          placeholder="Start date"
+          (change)="onChangeDate($event)"
+          [(ngModel)]="currentStartDate"
+          #inputStartDate
+        />
+        <div class="seperator" *ngIf="dateRange">—</div>
+        <input
+          type="date"
+          id="date"
+          placeholder="End date"
+          *ngIf="dateRange"
+          (change)="onChangeDate($event)"
+          [(ngModel)]="currentEndDate"
+          #inputEndDate
+        />
+      </div>
+    </div>
+    <label>Select date</label>
+  </div>
+
+  <div class="date-checkbox d-flex align-items-center">
+    <button class="c-box icon-button" (click)="dateRange = !dateRange; onChangeDate($event)" [class.checked]="dateRange">
+      <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
+    </button>
+    <label class="ms-2">
+      Date range
+    </label>
+  </div>
+</div>

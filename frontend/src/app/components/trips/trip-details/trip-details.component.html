@@ -2,7 +2,7 @@
   <div class="sidebar">
     <div class="sidebar-fixed" *ngIf="trip.id !== 0">
       <div class="trip-infos" id="trip-note-add">
-        <div class="header" (click)="toggleModal()">
+        <div class="header" (click)="openModal()">
           <div class="title">
             <div class="name">{{ trip.name }}</div>
             <mat-icon fontIcon="edit" class="icon" *ngIf="trip.isOwner"></mat-icon>
