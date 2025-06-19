@@ -735,11 +735,10 @@ public class LocationServiceImpl implements LocationService {
         LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
         LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
         Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
-
+        mergedCountry.setNote(new Note());
         String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
         if (newNote != null && !newNote.isBlank()) {
-            //TODO: When note is merged into master redo this with new Note(...)
-            mergedCountry.setNote(newNote);
+            mergedCountry.getNote().setContent(newNote);
         }
 
         countriesToMerge.forEach(
