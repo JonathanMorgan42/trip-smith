@@ -10,6 +10,9 @@ DELETE
 FROM Location
 WHERE id < 0;
 DELETE
+FROM Note
+WHERE id < 0;
+DELETE
 FROM Trip
 WHERE id < 0;
 DELETE
@@ -73,20 +76,35 @@ INSERT INTO Location(id, city, country, address, latitude, longitude, postal_cod
 VALUES (-12, 'merge', 'merge', 'merge2', 1, 1, '1', 'PLACE', -11, -4, '2223-03-03', '2224-04-04');
 
 
+INSERT INTO Note (id, content)
+VALUES (-1L, 'This is a note for testing purposes');
+
 UPDATE Location
-SET note = 'This is a note for testing purposes'
+SET note_id = -1L
 WHERE id = -1;
+
+INSERT INTO Note (id, content)
+VALUES (-2L, 'This country note should be merged 1');
 UPDATE Location
-SET note = 'This country note should be merged 1'
+SET note_id = -2L
 WHERE id = -7;
+
+INSERT INTO Note (id, content)
+VALUES (-3L, 'This country note should be merged 2');
 UPDATE Location
-SET note = 'This country note should be merged 2'
+SET note_id = -3L
 WHERE id = -10;
+
+INSERT INTO Note (id, content)
+VALUES (-4L, 'This city note should be merged 1');
 UPDATE Location
-SET note = 'This city note should be merged 1'
+SET note_id = -4L
 WHERE id = -8;
+
+INSERT INTO Note (id, content)
+VALUES (-5L, 'This city note should be merged 2');
 UPDATE Location
-SET note = 'This city note should be merged 2'
+SET note_id = -5L
 WHERE id = -11;
 
 INSERT INTO trip_participants(trip_id, user_id)

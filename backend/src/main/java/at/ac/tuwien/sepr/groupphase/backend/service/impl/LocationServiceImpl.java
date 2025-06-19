@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
@@ -87,7 +88,7 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
-        locationMapper.updateLocationWithNote(setNoteDto, location);
+        location.getNote().setContent(setNoteDto.content());
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }
 
@@ -123,6 +124,7 @@ public class LocationServiceImpl implements LocationService {
 
                 if (possibleOverlappingCities.isEmpty()) {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
+                    cityToCreate.setNote(new Note());
                     setParentAndChild(cityToCreate, locationToCreate);
                     setCountry(cityToCreate, trip);
                 } else if (possibleOverlappingCities.size() == 1) {
@@ -164,6 +166,7 @@ public class LocationServiceImpl implements LocationService {
 
                 if (possibleOverlappingCountries.isEmpty()) {
                     Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
+                    countryToCreate.setNote(new Note());
                     setParentAndChild(countryToCreate, locationToCreate);
                     locationRepository.save(countryToCreate);
                 } else if (possibleOverlappingCountries.size() == 1) {
@@ -244,10 +247,10 @@ public class LocationServiceImpl implements LocationService {
             LocationType.COUNTRY);
 
         if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(mergedCityNotes);
+            cityToCreate.setNote(new Note(mergedCityNotes));
         }
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
         }
 
         locationRepository.save(countryToCreate);
@@ -317,7 +320,7 @@ public class LocationServiceImpl implements LocationService {
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
         }
 
         locationRepository.save(countryToCreate);
@@ -515,8 +518,8 @@ public class LocationServiceImpl implements LocationService {
 
     private String mergeNotesByType(List<Location> locations, LocationType type) {
         return locations.stream()
-            .filter(loc -> loc.getType() == type && loc.getNote() != null && !loc.getNote().isBlank())
-            .map(Location::getNote)
+            .filter(loc -> loc.getType() == type && loc.getNote() != null && loc.getNote().getContent() != null && !loc.getNote().getContent().isBlank())
+            .map(location -> location.getNote().getContent())
             .collect(Collectors.joining("\n---\n")); // When changing this line you also have to change the DELIMITER in TripLocationEndpointTest
     }
 
