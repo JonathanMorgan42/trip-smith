@@ -1,4 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
+
 import at.ac.tuwien.sepr.groupphase.backend.exception.EmailSendingException;
 
 public interface EmailService {
