@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
+import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -61,7 +62,7 @@ public class TransportationServiceTest {
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
-            1L,
+            2L,
             mode,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -77,7 +78,7 @@ public class TransportationServiceTest {
     }
 
     private TransportationDto createSampleTransportationDto(long id, long tripId, TransportationMode mode) {
-        return new TransportationDto(id, tripId, 1L,
+        return new TransportationDto(id, tripId, 2L,
             mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
             new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
@@ -117,7 +118,7 @@ public class TransportationServiceTest {
     @MethodSource("provideTransportationModes")
     public void createTransportation_withValidTransportationMode_returnsCreatedDto(TransportationMode mode) {
         Long tripId = 1L;
-        Long cityId = 1L;
+        Long cityId = 2L;
         TransportationCreateDto createDto = createSampleTransportationCreateDto(mode);
 
         Trip trip = new Trip("Test Trip", LocalDate.of(2025, 6, 10), LocalDate.of(2025, 6, 15));
@@ -125,6 +126,7 @@ public class TransportationServiceTest {
 
         Location city = new Location();
         city.setId(cityId);
+        city.setType(LocationType.CITY);
 
         Transportation transportationToSave = new Transportation();
         Transportation savedTransportation = new Transportation();
@@ -173,13 +175,14 @@ public class TransportationServiceTest {
     @Test
     public void createTransportation_whenRepositorySaveFails_throwsRuntimeException() {
         Long tripId = 1L;
-        Long cityId = 1L;
+        Long cityId = 2L;
         TransportationCreateDto createDto = createSampleTransportationCreateDto(TransportationMode.DRIVE);
 
         Trip trip = new Trip();
         trip.setId(tripId);
         Location city = new Location();
         city.setId(cityId);
+        city.setType(LocationType.CITY);
         Transportation transportationToCreate = new Transportation();
 
         when(transportationMapper.transportationCreateDtoToEntity(createDto)).thenReturn(transportationToCreate);

@@ -39,6 +39,8 @@ public class Transportation {
 
     @ManyToOne
     @JoinColumn(name = "city_id")
+    @NotNull
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Location city;
 
     @Enumerated(EnumType.STRING)
