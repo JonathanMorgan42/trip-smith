@@ -85,6 +85,6 @@ public interface LocationMapper {
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationCityDto entityToLocationCityDto(Location location);
-    
+
     void updateLocationFromUpdateDto(LocationUpdateDto locationUpdateDto, @MappingTarget Location location);
 }

@@ -5,7 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdate
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -47,14 +46,14 @@ class LocationEndpointTest {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
                 "Test Place", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.PLACE);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
+        assertTrue(responseBody.contains("\"tripId\":-4"));
         assertTrue(responseBody.contains("\"latitude\":1.337"));
         assertTrue(responseBody.contains("\"longitude\":420.69"));
         assertTrue(responseBody.contains("\"country\":\"Austria\""));
@@ -119,14 +118,14 @@ class LocationEndpointTest {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", null, null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.CITY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
+        assertTrue(responseBody.contains("\"tripId\":-4"));
         assertTrue(responseBody.contains("\"latitude\":1.337"));
         assertTrue(responseBody.contains("\"longitude\":420.69"));
         assertTrue(responseBody.contains("\"country\":\"Austria\""));
