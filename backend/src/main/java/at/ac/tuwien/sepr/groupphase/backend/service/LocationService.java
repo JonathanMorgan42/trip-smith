@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreate
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -66,6 +67,18 @@ public interface LocationService {
      * @throws AccessDeniedException if the user does not have the rights to get the locations
      */
     List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
+
+
+    /**
+     * Gets a location entity by id for internal service use.
+     *
+     * @param id the location id
+     * @return the location entity
+     * @throws NotFoundException if location not found
+     * @throws AccessDeniedException if user doesn't have access
+     */
+    Location getLocationEntityById(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
 
     /**
      * Deletes a location given by their id.

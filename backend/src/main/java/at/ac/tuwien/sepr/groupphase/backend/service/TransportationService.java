@@ -32,8 +32,10 @@ public interface TransportationService {
      * @return the created transportation with generated ID and any computed values such as estimated costs or route optimizations
      * @throws IllegalArgumentException if the transportationDto is null or contains invalid data
      * @throws AccessDeniedException    If the user is not allowed to create a Transportation
+     * @throws NotFoundException        if the trip that the transportation belongs to does not exist
      */
-    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto) throws NotFoundException, AccessDeniedException;
+    TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto) throws AccessDeniedException, IllegalArgumentException, NotFoundException;
+
 
     /**
      * Retrieves a transportation entry by its unique identifier.
