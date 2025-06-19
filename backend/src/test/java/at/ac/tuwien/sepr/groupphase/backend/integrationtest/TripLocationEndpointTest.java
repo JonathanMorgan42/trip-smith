@@ -638,19 +638,18 @@ public class TripLocationEndpointTest {
 
         assertAll("Tree structure",
             () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
-            () -> assertEquals(2, response[0].getChildren().size()),
+            () -> assertEquals(1, response[0].getChildren().size()),
             () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
-            () -> assertEquals(1, response[0].getChildren().get(0).getChildren().size()),
-            () -> assertEquals(1, response[0].getChildren().get(1).getChildren().size()),
-            () -> assertEquals(LocationType.PLACE, response[0].getChildren().get(0).getChildren().getFirst().getType()),
-            () -> assertEquals(LocationType.PLACE, response[0].getChildren().get(1).getChildren().getFirst().getType())
+            () -> assertEquals(2, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(0).getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(1).getType())
         );
 
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().get(0).getChildren().getFirst().getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);

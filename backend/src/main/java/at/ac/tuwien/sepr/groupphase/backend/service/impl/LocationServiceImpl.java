@@ -31,7 +31,9 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -123,7 +125,6 @@ public class LocationServiceImpl implements LocationService {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
                     setParentAndChild(cityToCreate, locationToCreate);
                     setCountry(cityToCreate, trip);
-                    //locationRepository.save(cityToCreate);
                 } else if (possibleOverlappingCities.size() == 1) {
                     Location city = possibleOverlappingCities.getFirst();
                     setParentAndChild(city, locationToCreate);
@@ -153,10 +154,7 @@ public class LocationServiceImpl implements LocationService {
                     mergeLocations(locationToCreate, possibleCountryList, trip, true);
                 } else {
                     setParentAndChild(country, locationToCreate);
-
-                    if (locationToCreate.getCity() == null) {
-                        locationRepository.save(country);
-                    }
+                    locationRepository.save(country);
                 }
             },
             () -> {
@@ -462,6 +460,39 @@ public class LocationServiceImpl implements LocationService {
 
         moveChildrenFromParentsToNewParent(countryToCreate, overlappingLocations);
 
+        // Cities eating up other overlapping cities logic
+        List<Location> citiesToDelete = new ArrayList<>();
+        Map<Location, List<Location>> childrenToReassign = new HashMap<>();
+
+        for (Location child : countryToCreate.getChildren()) {
+            if (datesOverlap(newLocation.getStartDate(), newLocation.getEndDate(), child.getStartDate(), child.getEndDate())
+                && !Objects.equals(child.getId(), newLocation.getId())
+                && child.getCity().equals(newLocation.getCity())) {
+                childrenToReassign.put(child, new ArrayList<>(child.getChildren()));
+                citiesToDelete.add(child);
+            }
+        }
+
+        for (Map.Entry<Location, List<Location>> entry : childrenToReassign.entrySet()) {
+            for (Location place : entry.getValue()) {
+                setParentAndChild(newLocation, place);
+                locationRepository.save(place);
+            }
+        }
+
+        citiesToDelete.forEach(
+            city -> {
+                city.setChildren(null);
+                locationRepository.save(city);
+
+                if (city.getParent() != null) {
+                    city.getParent().getChildren().remove(city);
+                    locationRepository.save(city.getParent());
+                }
+            }
+        );
+        locationRepository.deleteAll(citiesToDelete);
+
         overlappingLocations.forEach(
             location -> {
                 location.setChildren(null);
@@ -531,6 +562,10 @@ public class LocationServiceImpl implements LocationService {
         return !start1.isBefore(start2) && !end1.isAfter(end2);
     }
 
+    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return !start1.isAfter(end2) && !start2.isAfter(end1);
+    }
+
     @Override
     public List<LocationCountryDto> getLocationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException {
         LOGGER.info("Retrieving locations by trip id {}", tripId);
@@ -568,7 +603,6 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    @Transactional
     public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
@@ -595,6 +629,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
+    @Transactional
     public LocationDto updateLocation(@NotNull Long id, @Valid LocationUpdateDto locationUpdateDto) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Updating location {}", locationUpdateDto);
         Location toUpdate = getLocationEntityById(id);
