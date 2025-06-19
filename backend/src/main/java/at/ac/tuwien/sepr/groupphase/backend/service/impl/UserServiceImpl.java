@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
@@ -49,6 +50,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
+    private final EmailService emailService;
 
     @Value("${security.client.origin}")
     private String frontendBaseUrl;
@@ -138,8 +140,7 @@ public class UserServiceImpl implements UserService {
             userRepository.save(user);
 
             String resetUrl = frontendBaseUrl + "/#/reset-password?token=" + token;
-            LOGGER.info("Generated password reset URL: {}", resetUrl);
-            // TODO: send email
+            emailService.sendMail(email, "To reset your password, please click the link below:\n\n" + resetUrl, "Tripsmith Password Reset");
         } catch (NotFoundException e) {
             LOGGER.debug("Password reset requested for non-existent email: {}", email);
         }
