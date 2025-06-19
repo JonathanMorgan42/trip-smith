@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittests;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -63,7 +64,7 @@ public class TripNoteServiceTest {
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(tripRepository.save(trip)).thenReturn(trip);
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        NoteDto createDto = new NoteDto("This is a test-message");
+        NoteDto createDto = new NoteDto(1L,"This is a test-message");
         NoteDto result = tripService.setNoteForTrip(-1L, createDto);
 
         Assertions.assertNotNull(result);
@@ -73,13 +74,13 @@ public class TripNoteServiceTest {
     @Test
     public void createNoteForTrip_validateInput_failure() {
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        NoteDto createDto = new NoteDto("test".repeat(10000));
+        NoteDto createDto = new NoteDto(1L, "test".repeat(10000));
         Assertions.assertFalse(validator.validate(createDto).isEmpty());
     }
 
     @Test
     public void createNoteForTrip_idIsNull_failure() throws Exception {
-        NoteDto createDto = new NoteDto("This is a test-message");
+        NoteDto createDto = new NoteDto(1L,"This is a test-message");
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         Assertions.assertFalse(validator.forExecutables().validateParameters(
             tripService,
@@ -91,7 +92,7 @@ public class TripNoteServiceTest {
     @Test
     public void createNoteForTrip_tripNotFound_failure() {
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.empty());
-        NoteDto createDto = new NoteDto("This is a test-message");
+        NoteDto createDto = new NoteDto(1L,"This is a test-message");
 
         Assertions.assertThrows(NotFoundException.class, () -> tripService.setNoteForTrip(-1L, createDto));
     }
@@ -108,7 +109,7 @@ public class TripNoteServiceTest {
         trip.setNote("Already set message");
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
-        NoteDto createDto = new NoteDto("This is a test-message");
+        NoteDto createDto = new NoteDto(1L, "This is a test-message");
 
         Assertions.assertThrows(AccessDeniedException.class, () -> tripService.setNoteForTrip(-1L, createDto));
     }

@@ -7,6 +7,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -19,6 +21,13 @@ public interface LocationMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "trip", ignore = true)
     Location locationCreateDtoToEntity(LocationCreateDto dto);
+
+    @AfterMapping
+    default void initNote(@MappingTarget Location location, LocationCreateDto dto) {
+        if (location.getNote() == null) {
+            location.setNote(new Note());
+        }
+    }
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationDto entityToLocationDto(Location location);
@@ -63,11 +72,9 @@ public interface LocationMapper {
     @Mapping(target = "type", constant = "CITY")
     Location locationToCustomCityLocation(Location location, LocalDate startDate, LocalDate endDate);
 
-    @Mapping(target = "content", source = "note")
+    @Mapping(source = "note.id", target = "id")
+    @Mapping(source = "note.content", target = "content")
     NoteDto toNoteDtoFromLocation(Location location);
-
-    @Mapping(target = "note", source = "content")
-    void updateLocationWithNote(NoteDto noteDto, @MappingTarget Location trip);
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationCountryDto entityToLocationCountryDto(Location location);
