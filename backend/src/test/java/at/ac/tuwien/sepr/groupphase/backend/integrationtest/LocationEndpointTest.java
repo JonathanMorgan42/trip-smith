@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdate
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"test", "generateData"})
 @Transactional
+@DirtiesContext
 class LocationEndpointTest {
     @Autowired
     private MockMvc mockMvc;
@@ -43,6 +45,21 @@ class LocationEndpointTest {
 
     private static final String DELIMITER = "\\n---\\n";
 
+    @Autowired
+    private TripRepository tripRepository;
+    @Autowired
+    private NoteRepository noteRepository;
+
+    @BeforeEach
+    void cleanUp() {
+        // Remove references to notes in trips
+        tripRepository.findAll().forEach(trip -> {
+            trip.setNote(null);
+            tripRepository.save(trip);
+        });
+        // Now safe to delete all notes
+        noteRepository.deleteAll();
+    }
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     @DirtiesContext
@@ -72,6 +89,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationPlaceGroups_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "test", "test", "1060", "address",
@@ -140,6 +158,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationCountry_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", null, null, null, null,
@@ -160,6 +179,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationOrphan_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, null, null, null, null, null,
@@ -259,6 +279,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+
     public void deleteLocationCountry_success() throws Exception {
         mockMvc.perform(delete("/api/v1/locations/-1"))
             .andExpect(status().isOk())
