@@ -16,12 +16,19 @@
           <button class="icon-button" (click)="openDocumentsPopup()">
             <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon>
           </button>
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); openNoteView()"
+            [class.disabled]="tripNoteExists"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+          </button>
           <button class="icon-button" (click)="openUserManagementPopup()">
             <mat-icon aria-hidden="false" fontIcon="person" class="icon"></mat-icon>
           </button>
         </div>
       </div>
-      <div class="ms-3 mb-3">
+      <div class="ms-3 mb-3" *ngIf="tripNoteExists">
         <app-note-preview
           [notePreview]="tripNotePreview"
           [openNoteView]="openNoteView"
