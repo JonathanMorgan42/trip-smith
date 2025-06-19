@@ -63,17 +63,50 @@ export class LocationService {
               startDate,
               endDate,
             );
-
             this.saveLocation(tripId, locationCreateDto, observer);
           } else {
-            observer.error('No results found');
+            // Handle remote locations with minimal data
+            const basicLocationDto = this.createBasicLocation(
+              event.latLng!,
+              locationName,
+              startDate,
+              endDate,
+            );
+            this.saveLocation(tripId, basicLocationDto, observer);
           }
         })
         .catch(error => {
           console.error('Geocoding failed:', error);
-          observer.error(error);
+          // Still create location with coordinates only
+          const basicLocationDto = this.createBasicLocation(
+            event.latLng!,
+            locationName,
+            startDate,
+            endDate,
+          );
+          this.saveLocation(tripId, basicLocationDto, observer);
         });
     });
+  }
+
+  private createBasicLocation(
+    latLng: google.maps.LatLng,
+    locationName: string,
+    startDate: Date,
+    endDate: Date,
+  ): LocationCreateDto {
+    return {
+      latitude: latLng.lat(),
+      longitude: latLng.lng(),
+      country: undefined,
+      city: undefined,
+      postalCode: undefined,
+      formattedAddress: `${latLng.lat().toFixed(6)}, ${latLng.lng().toFixed(6)}`,
+      locationName: locationName || 'Remote Location',
+      startDate,
+      endDate,
+      type: LocationType.PLACE,
+    };
   }
 
   private async geocodeLocation(latLng: google.maps.LatLng): Promise<google.maps.GeocoderResponse> {
@@ -99,14 +132,52 @@ export class LocationService {
       latitude: latLng.lat(),
       longitude: latLng.lng(),
       country: this.findAddressComponent(addressComponents, 'country'),
-      city: this.findAddressComponent(addressComponents, 'locality'),
+      city: this.findCityFromAddressComponents(addressComponents),
       postalCode: this.findAddressComponent(addressComponents, 'postal_code'),
       formattedAddress: geocodeResult.formatted_address,
       locationName,
       startDate,
       endDate,
-      type: this.determineLocationType(addressComponents),
+      type: LocationType.PLACE,
     };
+  }
+
+  private findCityFromAddressComponents(
+    components: google.maps.GeocoderAddressComponent[],
+  ): string | undefined {
+    // Priority order for city extraction - check most specific first
+    const cityTypes = [
+      'locality', // Standard city (most common globally)
+      'postal_town', // UK postal towns (like "London")
+      'sublocality_level_1', // Major subdivision of city
+      'sublocality', // General subdivision
+      'administrative_area_level_3', // Small administrative area (sometimes used for cities)
+      'administrative_area_level_4', // Even smaller administrative area
+      'administrative_area_level_5', // Smallest administrative area
+    ];
+
+    for (const cityType of cityTypes) {
+      const city = this.findAddressComponent(components, cityType);
+      if (city) {
+        return city;
+      }
+    }
+
+    const fallbackCity = components.find(
+      comp =>
+        comp.types.includes('political') &&
+        !comp.types.includes('country') &&
+        !comp.types.includes('administrative_area_level_1') && // Not state/province
+        !comp.types.includes('administrative_area_level_2') && // Not county
+        comp.long_name &&
+        comp.long_name.length > 0,
+    );
+
+    if (fallbackCity) {
+      return fallbackCity.long_name;
+    }
+
+    return undefined;
   }
 
   private findAddressComponent(
@@ -114,37 +185,6 @@ export class LocationService {
     type: string,
   ): string | undefined {
     return components.find(component => component.types.includes(type))?.long_name;
-  }
-
-  private determineLocationType(
-    addressComponents: google.maps.GeocoderAddressComponent[],
-  ): LocationType {
-    const types = [
-      'point_of_interest',
-      'establishment',
-      'tourist_attraction',
-      'museum',
-      'park',
-      'stadium',
-      'airport',
-      'natural_feature',
-      'street_number',
-      'formatted_address',
-    ];
-
-    if (addressComponents.some(comp => types.some(type => comp.types.includes(type)))) {
-      return LocationType.PLACE;
-    }
-
-    if (addressComponents.some(comp => comp.types.includes('locality'))) {
-      return LocationType.CITY;
-    }
-
-    if (addressComponents.some(comp => comp.types.includes('country'))) {
-      return LocationType.COUNTRY;
-    }
-
-    return LocationType.PLACE;
   }
 
   private saveLocation(tripId: number, locationCreate: LocationCreateDto, observer: any): void {

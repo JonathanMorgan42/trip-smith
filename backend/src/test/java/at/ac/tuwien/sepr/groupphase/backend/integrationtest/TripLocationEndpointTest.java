@@ -338,7 +338,62 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void mergeLocationPlace_success() throws Exception {
+    public void mergeLocationWithMaxDates_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2111, 6, 6);
+        LocalDate endDate = LocalDate.of(2333, 5, 5);
+
+        LocationCreateDto locationCreateDto =
+            new LocationCreateDto(1, 1, "merge", "merge", "1", "merged", "merged", startDate, endDate, LocationType.PLACE);
+
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationCreateDto)))
+            .andExpect(status().isCreated())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"tripId\":-4"));
+        assertTrue(responseBody.contains("\"latitude\":1"));
+        assertTrue(responseBody.contains("\"longitude\":1"));
+        assertTrue(responseBody.contains("\"country\":\"merge\""));
+        assertTrue(responseBody.contains("\"city\":\"merge\""));
+        assertTrue(responseBody.contains("\"postalCode\":\"1\""));
+        assertTrue(responseBody.contains("\"formattedAddress\":\"merged\""));
+        assertTrue(responseBody.contains("\"locationName\":\"merged\""));
+        assertTrue(responseBody.contains("\"startDate\":\"2111-06-06\""));
+        assertTrue(responseBody.contains("\"endDate\":\"2333-05-05\""));
+        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        // Assert correct tree structure
+        assertEquals(LocationType.COUNTRY, response[0].getType());
+        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
+        assertEquals(3, response[0].getChildren().getFirst().getChildren().size());
+        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
+
+        // Assert merging works correct
+        assertEquals("merge", response[0].getCountry());
+        assertEquals("merge", response[0].getChildren().getFirst().getCity());
+        assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
+        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
+        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
+
+        // Assert dates are correct
+        assertEquals(startDate, response[0].getStartDate());
+        assertEquals(endDate, response[0].getEndDate());
+        assertEquals(startDate, response[0].getChildren().getFirst().getStartDate());
+        assertEquals(endDate, response[0].getChildren().getFirst().getEndDate());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void mergeLocationPlaceOnCreate_success() throws Exception {
         LocalDate startDate = LocalDate.of(2221, 6, 6);
         LocalDate endDate = LocalDate.of(2223, 5, 5);
 
@@ -414,62 +469,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void mergeLocationWithMaxDates_success() throws Exception {
-        LocalDate startDate = LocalDate.of(2111, 6, 6);
-        LocalDate endDate = LocalDate.of(2333, 5, 5);
-
-        LocationCreateDto locationCreateDto =
-            new LocationCreateDto(1, 1, "merge", "merge", "1", "merged", "merged", startDate, endDate, LocationType.PLACE);
-
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(locationCreateDto)))
-            .andExpect(status().isCreated())
-            .andReturn();
-
-        String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1"));
-        assertTrue(responseBody.contains("\"longitude\":1"));
-        assertTrue(responseBody.contains("\"country\":\"merge\""));
-        assertTrue(responseBody.contains("\"city\":\"merge\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1\""));
-        assertTrue(responseBody.contains("\"formattedAddress\":\"merged\""));
-        assertTrue(responseBody.contains("\"locationName\":\"merged\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2111-06-06\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2333-05-05\""));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
-
-        mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
-
-        // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(3, response[0].getChildren().getFirst().getChildren().size());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
-
-        // Assert merging works correct
-        assertEquals("merge", response[0].getCountry());
-        assertEquals("merge", response[0].getChildren().getFirst().getCity());
-        assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
-        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
-
-        // Assert dates are correct
-        assertEquals(startDate, response[0].getStartDate());
-        assertEquals(endDate, response[0].getEndDate());
-        assertEquals(startDate, response[0].getChildren().getFirst().getStartDate());
-        assertEquals(endDate, response[0].getChildren().getFirst().getEndDate());
-    }
-
-    @Test
-    @WithMockUser(roles = "USER", username = "test1@test.test")
-    public void mergeLocationCity_success() throws Exception {
+    public void mergeLocationCityOnCreate_success() throws Exception {
         LocalDate startDate = LocalDate.of(2221, 6, 6);
         LocalDate endDate = LocalDate.of(2223, 5, 5);
 
@@ -519,5 +519,145 @@ public class TripLocationEndpointTest {
         LocalDate mergedEndDate = LocalDate.of(2224, 4, 4);
         assertEquals(mergedStartDate, response[0].getStartDate());
         assertEquals(mergedEndDate, response[0].getEndDate());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void mergeLocationPlaceOnUpdate_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2221, 6, 6);
+        LocalDate endDate = LocalDate.of(2223, 5, 5);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto("updatemerged", startDate, endDate, 1, 1, "merge", "merge", "1", "updatemerged", LocationType.PLACE);
+
+        MvcResult mvcResult = mockMvc.perform(put("/api/v1/locations/-12")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationUpdateDto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location responseLocation = objectMapper.readValue(responseBody, Location.class);
+        assertAll("JSON content",
+            () -> assertEquals(1, responseLocation.getLatitude()),
+            () -> assertEquals(1, responseLocation.getLongitude()),
+            () -> assertEquals("merge", responseLocation.getCountry()),
+            () -> assertEquals("merge", responseLocation.getCity()),
+            () -> assertEquals("1", responseLocation.getPostalCode()),
+            () -> assertEquals("updatemerged", responseLocation.getFormattedAddress()),
+            () -> assertEquals("updatemerged", responseLocation.getLocationName()),
+            () -> assertEquals(startDate, responseLocation.getStartDate()),
+            () -> assertEquals(endDate, responseLocation.getEndDate()),
+            () -> assertEquals(LocationType.PLACE, responseLocation.getType())
+        );
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        assertAll("Tree structure",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(1, response[0].getChildren().size()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(2, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType())
+        );
+
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+        );
+
+        LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
+        LocalDate mergedEndDate = LocalDate.of(2224, 4, 4);
+
+        assertAll("Dates",
+            () -> assertEquals(mergedStartDate, response[0].getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getEndDate()),
+            () -> assertEquals(mergedStartDate, response[0].getChildren().getFirst().getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getChildren().getFirst().getEndDate())
+        );
+
+        // Assert notes have been merged correctly
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("\"content\":\"This country note should be merged 2" + DELIMITER + "This country note should be merged 1\""));
+
+        mvcResult = mockMvc.perform(get("/api/v1/locations/" + response[0].getChildren().getFirst().getId() + "/note"))
+            .andExpect(status().isOk())
+            .andReturn();
+        responseBody = mvcResult.getResponse().getContentAsString();
+        System.out.println(response[0].getChildren().getFirst());
+        System.out.println(responseBody);
+        assertTrue(responseBody.contains("\"content\":\"This city note should be merged 2" + DELIMITER + "This city note should be merged 1\""));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void mergeLocationCityOnUpdate_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2221, 6, 6);
+        LocalDate endDate = LocalDate.of(2223, 5, 5);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto("updatemerged", startDate, endDate, 1, 1, "merge", "merge", "1", "updatemerged", LocationType.CITY);
+
+        MvcResult mvcResult = mockMvc.perform(put("/api/v1/locations/-11")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationUpdateDto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location responseLocation = objectMapper.readValue(responseBody, Location.class);
+        assertAll("JSON content",
+            () -> assertEquals(1, responseLocation.getLatitude()),
+            () -> assertEquals(1, responseLocation.getLongitude()),
+            () -> assertEquals("merge", responseLocation.getCountry()),
+            () -> assertEquals("merge", responseLocation.getCity()),
+            () -> assertEquals("1", responseLocation.getPostalCode()),
+            () -> assertEquals("updatemerged", responseLocation.getFormattedAddress()),
+            () -> assertEquals("updatemerged", responseLocation.getLocationName()),
+            () -> assertEquals(startDate, responseLocation.getStartDate()),
+            () -> assertEquals(endDate, responseLocation.getEndDate()),
+            () -> assertEquals(LocationType.CITY, responseLocation.getType())
+        );
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        assertAll("Tree structure",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(1, response[0].getChildren().size()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(2, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(0).getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(1).getType())
+        );
+
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+        );
+
+        LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
+        LocalDate mergedEndDate = LocalDate.of(2224, 4, 4);
+
+        assertAll("Dates",
+            () -> assertEquals(mergedStartDate, response[0].getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getEndDate())
+        );
     }
 }
