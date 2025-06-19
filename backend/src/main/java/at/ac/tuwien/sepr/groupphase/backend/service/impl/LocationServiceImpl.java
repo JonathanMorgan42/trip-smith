@@ -603,6 +603,7 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
+    @Transactional
     public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
@@ -661,9 +662,7 @@ public class LocationServiceImpl implements LocationService {
                 List<Location> possibleOverlappingCountries =
                     locationRepository.findOverlappingCountries(toUpdate.getCountry(), trip.getId(), toUpdate.getStartDate(), toUpdate.getEndDate());
 
-                if (possibleOverlappingCountries.size() >= 2) {
-                    mergeLocations(toUpdate, possibleOverlappingCountries, trip, false);
-                }
+                mergeLocations(toUpdate, possibleOverlappingCountries, trip, false);
             }
         }
 
