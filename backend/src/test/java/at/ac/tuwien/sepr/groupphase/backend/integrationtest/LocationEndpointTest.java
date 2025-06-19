@@ -44,22 +44,7 @@ class LocationEndpointTest {
     private ObjectMapper objectMapper;
 
     private static final String DELIMITER = "\\n---\\n";
-
-    @Autowired
-    private TripRepository tripRepository;
-    @Autowired
-    private NoteRepository noteRepository;
-
-    @BeforeEach
-    void cleanUp() {
-        // Remove references to notes in trips
-        tripRepository.findAll().forEach(trip -> {
-            trip.setNote(null);
-            tripRepository.save(trip);
-        });
-        // Now safe to delete all notes
-        noteRepository.deleteAll();
-    }
+    
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     @DirtiesContext
