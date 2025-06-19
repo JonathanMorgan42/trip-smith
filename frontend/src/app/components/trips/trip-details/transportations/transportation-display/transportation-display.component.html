@@ -21,7 +21,7 @@
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>
       <span>
-        <button class="close-button" (click)="$event.stopPropagation(); deleteTransportation()">
+        <button class="close-button" (click)="deleteTransportation()">
           <mat-icon>close</mat-icon>
         </button>
       </span>
