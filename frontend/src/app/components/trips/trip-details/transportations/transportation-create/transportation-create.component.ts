@@ -91,6 +91,8 @@ export class TransportationCreateComponent implements OnInit {
         const result = await firstValueFrom(
           this.transportationService.createTransportation(this.tripId, transportationDto),
         );
+
+        this.toastr.success('Transportation created successfully!');
         this.dialogRef.close(result);
       } catch (error) {
         console.error('Error creating transportation:', error);

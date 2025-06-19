@@ -45,7 +45,8 @@
                 (countryChange)="loadTripLocations(false)"
                 (centerLocations)="handleCenterLocations($event)"
                 (visibilityChange)="onVisibilityChange()"
-              ></app-country>
+                (transportationUpdated)="loadAllTransportations()">
+              </app-country>
             </div>
           </div>
 

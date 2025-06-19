@@ -1,8 +1,7 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TransportationCreateComponent } from '../transportation-create/transportation-create.component';
 import { CommonModule } from '@angular/common';
-import { TransportationService } from '../../../../../services/transportation.service';
 import { ToastrService } from 'ngx-toastr';
 
 interface TransportationDto {
@@ -25,63 +24,30 @@ interface TransportationDto {
   styleUrl: './transportation-display.component.scss',
   standalone: true,
 })
-export class TransportationDisplayComponent implements OnInit, OnChanges {
+export class TransportationDisplayComponent implements OnChanges {
   @Input()
   tripId: number;
 
   @Input()
   cityId: number;
 
-  @Input() allTransportations: TransportationDto[] = [];
+  @Input()
+  allTransportations: TransportationDto[] = [];
+
+  @Output()
+  transportationUpdated = new EventEmitter<void>();
 
   currentTransportation: TransportationDto | null = null;
-  isLoading = false;
 
   constructor(
     private dialog: MatDialog,
-    private transportationService: TransportationService,
     private toastr: ToastrService,
   ) {}
 
-  ngOnInit() {
-    if (this.tripId && this.cityId && !this.allTransportations?.length) {
-      this.loadTransportations();
-    } else if (this.allTransportations?.length) {
-      this.setCurrentTransportation();
-    }
-  }
-
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['allTransportations'] && changes['allTransportations'].currentValue?.length) {
+    if (changes['allTransportations'] || changes['cityId']) {
       this.setCurrentTransportation();
-    } else if (
-      (changes['tripId'] && changes['tripId'].currentValue) ||
-      (changes['cityId'] && changes['cityId'].currentValue)
-    ) {
-      if (!this.allTransportations?.length) {
-        this.loadTransportations();
-      } else {
-        this.setCurrentTransportation();
-      }
     }
-  }
-
-  loadTransportations() {
-    if (!this.tripId || !this.cityId) return;
-
-    this.isLoading = true;
-    this.transportationService.getTransportationsByTripId(this.tripId).subscribe({
-      next: transportations => {
-        this.allTransportations = transportations;
-        this.setCurrentTransportation();
-        this.isLoading = false;
-      },
-      error: error => {
-        console.error('Error loading transportations:', error);
-        this.toastr.error('Failed to load transportations');
-        this.isLoading = false;
-      },
-    });
   }
 
   private setCurrentTransportation() {
@@ -102,8 +68,7 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.loadTransportations();
-        this.toastr.success('Transportation created successfully!');
+        this.transportationUpdated.emit();
       }
     });
   }

@@ -58,7 +58,7 @@ export class CountryComponent implements OnChanges {
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
   @Output() visibilityChange = new EventEmitter<void>();
-
+  @Output() transportationUpdated = new EventEmitter<void>();
   constructor(
     private toastr: ToastrService,
     private location: LocationService,
@@ -177,6 +177,10 @@ export class CountryComponent implements OnChanges {
 
   onChildVisibilityChange() {
     this.visibilityChange.emit();
+  }
+
+  onTransportationUpdated() {
+    this.transportationUpdated.emit();
   }
 
   protected readonly DateFormat = DateFormat;

@@ -1,16 +1,11 @@
 <div class="transportation-display">
-  <div *ngIf="isLoading" class="loading-state">
-    <div class="spinner"></div>
-    <span>Loading...</span>
-  </div>
-
-  <div *ngIf="!isLoading && !hasTransportation" class="empty-state">
+  <div *ngIf="!hasTransportation" class="empty-state">
     <button class="add-transportation-btn" (click)="openCreateTransportation()">
       <span>Add Transportation to City</span>
     </button>
   </div>
 
-  <div *ngIf="!isLoading && hasTransportation && currentTransportation" class="transportation-item">
+  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
