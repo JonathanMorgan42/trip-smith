@@ -4,9 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.validation.transportation.ValidDateTimeRange;
 import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
@@ -15,6 +13,9 @@ import java.time.LocalDateTime;
 
 @ValidDateTimeRange(startDateTime = "departureTime", endDateTime = "arrivalTime", message = "Start date must be before end date")
 public record TransportationCreateDto(
+    @NotNull(message = "City Id is required")
+    Long cityId,
+
     @NotNull(message = "Transport mode is required")
     TransportationMode transportationMode,
 

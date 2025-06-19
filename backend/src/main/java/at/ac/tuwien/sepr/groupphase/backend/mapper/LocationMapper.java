@@ -76,4 +76,6 @@ public interface LocationMapper {
     LocationCityDto entityToLocationCityDto(Location location);
 
     Location updateDtoToLocation(LocationUpdateDto locationUpdateDto);
+
+    void updateLocationFromUpdateDto(LocationUpdateDto locationUpdateDto, @MappingTarget Location location);
 }
