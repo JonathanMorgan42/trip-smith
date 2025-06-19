@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 
 import java.time.LocalDate;
 
@@ -28,6 +29,7 @@ public class LocationBuilders {
             .longitude(41.03)
             .latitude(28.935)
             .type(LocationType.CITY)
+            .note(new Note(42L, "A side gate is still open, we can enter this way!"))
             .trip(TripBuilders.defaultTrip().build());
     }
 
