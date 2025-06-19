@@ -1,4 +1,8 @@
 export class DateFormat {
+  public static formatYYYYMMDD(dateInput: Date | string) {
+    return new Date(dateInput).toISOString().slice(0, 10);
+  }
+
   public static formatDate(dateInput: Date | string): string {
     const date = new Date(dateInput);
     const locale: string = 'de-at';

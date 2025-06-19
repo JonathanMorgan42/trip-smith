@@ -18,6 +18,7 @@
   padding: 0;
   border: solid #ccc 1px;
   border-radius: 4px;
+  background: white;
 
   &.invalid {
     border-color: #dd0000;
@@ -95,7 +96,7 @@ input[type='date'] {
   justify-content: center;
   padding: 0;
   border: 1px solid #ccc;
-  transition: color 0.3s ease, background-color 0.3s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
     color: #ccc;
