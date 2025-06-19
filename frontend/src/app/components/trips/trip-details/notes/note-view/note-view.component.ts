@@ -10,7 +10,7 @@ import { MatIcon } from '@angular/material/icon';
 @Component({
   selector: 'app-note-view',
   templateUrl: './note-view.component.html',
-  styleUrls: ['./note-view.component.scss', '../../style.scss'],
+  styleUrls: ['./note-view.component.scss', '../../../style.scss'],
   standalone: true,
   imports: [CommonModule, FormsModule, MatIcon],
 })

@@ -1,6 +1,8 @@
 <div mat-dialog-title class="dialog-header">
-  <h2>{{ title }}</h2>
-  <button mat-dialog-close mat-raised-button>Close</button>
+  <h2 class="align-items-center">{{ title }} <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon></h2>
+  <button mat-dialog-close class="close-button">
+    <mat-icon>close</mat-icon>
+  </button>
 </div>
 <mat-dialog-content class="mat-typography">
   <div class="content">
@@ -12,10 +14,10 @@
       <li *ngFor="let doc of docs" class="item">
         <span class="item-text">{{ doc }}</span>
         <div class="actions">
-          <button mat-icon-button (click)="downloadFile(doc)">
+          <button class="icon-button" (click)="downloadFile(doc)">
             <mat-icon aria-hidden="false" fontIcon="download"></mat-icon>
           </button>
-          <button mat-icon-button (click)="deleteFile(doc)">
+          <button class="icon-button" (click)="deleteFile(doc)">
             <mat-icon aria-hidden="false" fontIcon="delete"></mat-icon>
           </button>
         </div>
@@ -44,11 +46,12 @@
   </div>
   <div class="uploaded-file" *ngIf="selectedFile">
     <span>Selected File: {{ selectedFile.name }}</span>
-    <button mat-icon-button>
-      <mat-icon aria-hidden="false" fontIcon="close" (click)="removeSelectedFile()"></mat-icon>
+    <button mat-dialog-close class="close-button" (click)="removeSelectedFile()">
+      <mat-icon>close</mat-icon>
     </button>
   </div>
-  <button mat-raised-button *ngIf="selectedFile" [disabled]="uploadProgress" (click)="uploadFile()">
-    {{ uploadProgress ? 'Upload progress: ' + uploadProgress + '%' : 'Upload File' }}
+  <button class="btn btn-success align-items-center" *ngIf="selectedFile" [disabled]="uploadProgress" (click)="uploadFile()">
+    <mat-icon>file_upload</mat-icon>
+    {{ uploadProgress ? 'Upload progress: ' + uploadProgress + '%' : 'Upload' }}
   </button>
 </mat-dialog-actions>

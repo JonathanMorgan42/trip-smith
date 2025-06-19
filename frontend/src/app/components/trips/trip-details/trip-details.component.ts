@@ -261,7 +261,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
       ref.instance.readOnly = this.tripNoteExists && !openEdit;
-      ref.instance.name = 'Trip';
+      ref.instance.name = this.trip.name;
       ref.instance.noteParentId = this.trip.id;
       ref.instance.deleteNote = this.deleteNote;
       ref.instance.saveNote = (note: NoteDto) => {
@@ -310,6 +310,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       width: '500px',
       height: '600px',
       data: {
+        title: this.trip.name,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentToTrip(this.trip.id, file),
         downloadFunction: (file: string) =>

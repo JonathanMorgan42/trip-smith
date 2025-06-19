@@ -85,6 +85,7 @@ export class PlaceComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
+        title: this.place.locationName,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.place.id, file),
         downloadFunction: (file: string) =>
