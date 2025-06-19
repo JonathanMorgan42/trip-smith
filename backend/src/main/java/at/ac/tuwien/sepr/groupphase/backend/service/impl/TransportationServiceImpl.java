@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRout
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
+import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -41,13 +42,18 @@ public class TransportationServiceImpl implements TransportationService {
 
     @Override
     public TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)
-        throws AccessDeniedException {
+        throws AccessDeniedException, IllegalArgumentException, NotFoundException {
         LOGGER.trace("Creating transportation {}", transportationCreateDto);
         tripService.checkGeneralAccess(tripId);
 
         Transportation transportationToCreate = transportationMapper.transportationCreateDtoToEntity(transportationCreateDto);
         Trip trip = tripService.getTripEntityById(tripId);
         Location city = locationService.getLocationEntityById(transportationCreateDto.cityId());
+
+        if (city.getType() != LocationType.CITY) {
+            throw new IllegalArgumentException("Location with id " + transportationCreateDto.cityId() + " is not a city. ");
+        }
+
         transportationToCreate.setCity(city);
         transportationToCreate.setTrip(trip);
 
@@ -86,7 +92,6 @@ public class TransportationServiceImpl implements TransportationService {
             .map(transportationMapper::entityToTransportationDto)
             .toList();
     }
-
 
 
     private void populateRouteDataFromGoogleMaps(Transportation transportation, TransportationCreateDto dto) {
