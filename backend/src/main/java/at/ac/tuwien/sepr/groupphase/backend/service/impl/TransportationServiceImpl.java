@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -10,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
+import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import jakarta.validation.Valid;
@@ -35,6 +37,7 @@ public class TransportationServiceImpl implements TransportationService {
     private final TripService tripService;
     private final TransportationRepository transportationRepository;
     private final GoogleRoutesService googleRoutesService;
+    private final LocationService locationService;
 
     @Override
     public TransportationDto createTransportation(@NotNull Long tripId, @Valid TransportationCreateDto transportationCreateDto)
@@ -44,6 +47,8 @@ public class TransportationServiceImpl implements TransportationService {
 
         Transportation transportationToCreate = transportationMapper.transportationCreateDtoToEntity(transportationCreateDto);
         Trip trip = tripService.getTripEntityById(tripId);
+        Location city = locationService.getLocationEntityById(transportationCreateDto.cityId());
+        transportationToCreate.setCity(city);
         transportationToCreate.setTrip(trip);
 
         try {
