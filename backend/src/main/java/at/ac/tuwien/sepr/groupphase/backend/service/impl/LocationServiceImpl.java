@@ -697,4 +697,9 @@ public class LocationServiceImpl implements LocationService {
             throw new ValidationException("Start- and end-date of the location must be within the bounds of the trip");
         }
     }
+
+    private void mergeCountries() {
+        //TODO
+        //locationRepository.findCountryWithinDateRange()
+    }
 }
