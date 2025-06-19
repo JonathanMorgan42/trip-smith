@@ -16,6 +16,8 @@ import { UserInfoDto } from '../../../../dtos/UserInfoDto';
 import { MatIcon } from '@angular/material/icon';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { DateFormat } from '../../../../shared/format-date';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-invite-control',
@@ -47,6 +49,7 @@ export class UserManagementComponent implements OnInit {
     private readonly errorHandler: HttpErrorHandler,
     private readonly clipboard: Clipboard,
     private readonly modalService: NgbModal,
+    private readonly toastr: ToastrService,
   ) {}
 
   ngOnInit() {
@@ -67,6 +70,8 @@ export class UserManagementComponent implements OnInit {
     this.tripService.createInviteToken(this.trip.id).subscribe({
       next: data => {
         this.passInviteData(data);
+
+        this.toastr.success('Generated new invite link');
       },
       error: err => {
         this.errorHandler.handleError('Creation of link failed', err);
@@ -77,6 +82,7 @@ export class UserManagementComponent implements OnInit {
   copyLink() {
     if (this.linkExists) {
       this.clipboard.copy(this.link);
+      this.toastr.success('Link copied to clipboard');
     }
   }
 
@@ -102,7 +108,13 @@ export class UserManagementComponent implements OnInit {
 
   private retrieveParticipants() {
     this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
-      next: data => (this.participants = data),
+      //next: data => (this.participants = data),
+      next: data => {
+        this.participants = [];
+        for (let i = 0; i < 10; i++) {
+          this.participants.push(data[0]);
+        }
+      },
       error: err => this.errorHandler.handleError('Retrieval of link failed', err),
     });
   }
@@ -112,4 +124,6 @@ export class UserManagementComponent implements OnInit {
     this.expiration = new Date(data.validUntil);
     this.linkExists = !!data.token;
   }
+
+  protected readonly DateFormat = DateFormat;
 }
