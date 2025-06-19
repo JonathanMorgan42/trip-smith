@@ -39,15 +39,6 @@ public class TripInviteEndpointTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Autowired
-    NoteRepository noteRepository;
-
-    @BeforeEach
-    void cleanNotes() {
-        noteRepository.deleteAll();
-    }
-
-
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createInviteToken_success() throws Exception {

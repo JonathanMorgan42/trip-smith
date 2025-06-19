@@ -4,13 +4,16 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreate
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -42,6 +45,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationPlace_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
@@ -114,6 +118,7 @@ class LocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationCity_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", null, null, null,
