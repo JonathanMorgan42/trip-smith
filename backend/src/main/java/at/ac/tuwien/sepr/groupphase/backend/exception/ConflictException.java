@@ -13,9 +13,9 @@ public class ConflictException extends RuntimeException {
     /**
      * Creates a new ConflictException.
      *
-     * @param message A brief message explaining the conflict.
+     * @param message   A brief message explaining the conflict.
      * @param conflicts A map of conflict details, usually field names to conflict descriptions.
-     * This map will be made unmodifiable.
+     *                  This map will be made unmodifiable.
      */
     public ConflictException(String message, Map<String, String> conflicts) {
         super(message);
