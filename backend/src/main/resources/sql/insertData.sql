@@ -6,11 +6,13 @@ FROM trip_participants
 WHERE trip_id < 0
    OR user_id < 0;
 
+UPDATE Trip SET note_id = NULL WHERE note_id < 0;
+Update Location Set note_id = NULL where note_id < 0;
+
+DELETE FROM Note WHERE id < 0;
+
 DELETE
 FROM Location
-WHERE id < 0;
-DELETE
-FROM Note
 WHERE id < 0;
 DELETE
 FROM Trip
@@ -33,8 +35,16 @@ VALUES (-3, 'trip3', '2222-02-02', '2223-03-03', -1);
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-4, 'trip4', '2110-02-02', '2400-03-03', -1);
 
+INSERT INTO Note (id)
+VALUES (-41L);
 UPDATE Trip
-SET note = 'This is a note for testing purposes'
+SET note_id = -41L
+WHERE id = -1;
+
+INSERT INTO Note (id, content)
+VALUES (-42L, 'This is a note for testing purposes');
+UPDATE Trip
+SET note_id = -42L
 WHERE id = -2;
 
 

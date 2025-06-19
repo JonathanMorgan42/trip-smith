@@ -61,6 +61,7 @@ public class TripNoteServiceTest {
         Trip trip = new Trip("Trip", LocalDate.of(2222, 12, 12), LocalDate.of(2222, 12, 12));
         trip.setOwner(user);
         trip.setId(-1L);
+        trip.setNote(new Note());
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(tripRepository.save(trip)).thenReturn(trip);
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
@@ -106,7 +107,7 @@ public class TripNoteServiceTest {
         Trip trip = new Trip("Trip", LocalDate.of(2222, 12, 12), LocalDate.of(2222, 12, 12));
         trip.setOwner(user2);
         trip.setId(-1L);
-        trip.setNote("Already set message");
+        trip.setNote( new Note("Already set message"));
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
         NoteDto createDto = new NoteDto(1L, "This is a test-message");
@@ -120,7 +121,7 @@ public class TripNoteServiceTest {
         user.setId(1L);
         Trip trip = new Trip("Trip", LocalDate.of(2222, 12, 12), LocalDate.of(2222, 12, 12));
         trip.setOwner(user);
-        trip.setNote("This is a test-message");
+        trip.setNote(new Note("This is a test-message"));
         trip.setId(-1L);
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
@@ -151,7 +152,7 @@ public class TripNoteServiceTest {
         user2.setId(2L);
         Trip trip = new Trip("Trip", LocalDate.of(2222, 12, 12), LocalDate.of(2222, 12, 12));
         trip.setOwner(user);
-        trip.setNote("This is a test-message");
+        trip.setNote( new Note("This is a test-message"));
         trip.setId(-1L);
         Mockito.when(tripRepository.findById(-1L)).thenReturn(Optional.of(trip));
         Mockito.when(userService.getCurrentUser()).thenReturn(user2);

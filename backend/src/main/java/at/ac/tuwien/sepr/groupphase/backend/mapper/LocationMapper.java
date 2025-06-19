@@ -40,6 +40,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCountryLocation(Location location);
 
     @Mapping(target = "id", ignore = true)
@@ -52,6 +53,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCustomCountryLocation(Location location, LocalDate startDate, LocalDate endDate);
 
     @Mapping(target = "id", ignore = true)
@@ -60,6 +62,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCityLocation(Location location);
 
     @Mapping(target = "id", ignore = true)
@@ -70,6 +73,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCustomCityLocation(Location location, LocalDate startDate, LocalDate endDate);
 
     @Mapping(source = "note.id", target = "id")
@@ -81,8 +85,6 @@ public interface LocationMapper {
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationCityDto entityToLocationCityDto(Location location);
-
-    Location updateDtoToLocation(LocationUpdateDto locationUpdateDto);
 
     void updateLocationFromUpdateDto(LocationUpdateDto locationUpdateDto, @MappingTarget Location location);
 }
