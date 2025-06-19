@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface LocationRepository extends JpaRepository<Location, Long> {
     @Query("""
@@ -19,7 +18,7 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
               AND l.startDate <= :startDate
               AND l.endDate >= :endDate
         """)
-    Optional<Location> findCountryWithinDateRange(
+    List<Location> findCountryWithinDateRange(
         @Param("country") String country,
         @Param("tripId") Long tripId,
         @Param("startDate") LocalDate startDate,
@@ -34,7 +33,7 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
               AND l.startDate <= :startDate
               AND l.endDate >= :endDate
         """)
-    Optional<Location> findCityWithinDateRange(
+    List<Location> findCityWithinDateRange(
         @Param("city") String city,
         @Param("tripId") Long tripId,
         @Param("startDate") LocalDate startDate,
@@ -74,5 +73,4 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     List<Location> findByTripIdAndType(Long tripId, LocationType type);
 
     List<Location> findByTripIdAndTypeAndParentIsNull(Long tripId, LocationType type);
-
 }

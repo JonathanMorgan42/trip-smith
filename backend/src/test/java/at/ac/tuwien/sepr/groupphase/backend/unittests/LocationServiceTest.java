@@ -428,7 +428,6 @@ public class LocationServiceTest {
                 endDate, LocationType.PLACE);
 
         Mockito.when(locationRepository.findById(id)).thenReturn(Optional.of(locationEntity));
-        Mockito.when(locationMapper.updateDtoToLocation(any(LocationUpdateDto.class))).thenReturn(locationEntity);
         Mockito.when(locationRepository.save(locationEntity)).thenReturn(locationEntity);
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
 
@@ -498,7 +497,6 @@ public class LocationServiceTest {
         LocationDto locationDto = LocationBuilders.defaultLocationDto().build();
         Trip trip = TripBuilders.defaultTrip().build();
 
-        Mockito.when(locationMapper.updateDtoToLocation(locationUpdateDto)).thenReturn(savedLocation);
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         Mockito.when(locationRepository.findById(locationId)).thenReturn(Optional.of(savedLocation));
         Mockito.when(locationRepository.save(savedLocation)).thenReturn(savedLocation);

@@ -92,7 +92,7 @@ public class Location {
     public String toString() {
         return "Location{"
             + "id=" + id
-            + ", tripId=" + trip.getId()
+            + ", tripId=" + (trip != null ? trip.getId() : 0)
             + ", type=" + type
             + ", country='" + country + '\''
             + ", city='" + city + '\''
