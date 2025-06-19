@@ -111,16 +111,16 @@ export class CityComponent implements OnInit {
 
   openModel() {
     let dialog = this.dialog.open(LocationUpdateComponent, {
-      width: "600px",
-      height: "250px",
+      width: '600px',
+      height: '250px',
       data: {
         location: this.city,
         trip: this.trip,
         title: `Edit - ${this.city.city}`,
-      }
-    })
+      },
+    });
 
-    dialog.componentInstance.onUpdate.subscribe(_ => this.cityUpdated.emit())
+    dialog.componentInstance.onUpdate.subscribe(_ => this.cityUpdated.emit());
   }
 
   deleteCity() {

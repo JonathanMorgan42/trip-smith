@@ -7,7 +7,9 @@
 >
   <div class="create-edit-note">
     <div class="modal-header">
-      <h5 class="modal-title">{{ name }} <mat-icon fontSet="material-symbols-outlined">note</mat-icon></h5>
+      <h5 class="modal-title">
+        {{ name }} <mat-icon fontSet="material-symbols-outlined">note</mat-icon>
+      </h5>
       <button
         type="button"
         class="btn-close not-draggable"
@@ -26,7 +28,11 @@
     <div class="modal-footer" *ngIf="!readOnly">
       <small>{{ note.content?.length || 0 }} / {{ maxCharacters }}</small>
       <div class="buttons mt-2">
-        <button type="button" class="btn not-draggable ms-3" (click)="readOnly = true; note.content = originalContent">
+        <button
+          type="button"
+          class="btn not-draggable ms-3"
+          (click)="readOnly = true; note.content = originalContent"
+        >
           Cancel
         </button>
         <button
@@ -41,11 +47,7 @@
 
     <div class="modal-footer" *ngIf="readOnly">
       <div class="buttons mt-2">
-        <button
-          type="button"
-          class="btn btn-success not-draggable ms-2"
-          (click)="readOnly = false"
-        >
+        <button type="button" class="btn btn-success not-draggable ms-2" (click)="readOnly = false">
           Edit
         </button>
       </div>

@@ -56,11 +56,11 @@
   align-items: center;
 
   &:hover {
-    color: #666
+    color: #666;
   }
 
   &:active {
-    color: #222
+    color: #222;
   }
 }
 
@@ -83,7 +83,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 
   background: #e4e4e4;
 
@@ -110,11 +112,11 @@
   border-bottom-right-radius: 4px;
 
   &:hover {
-    color: #666
+    color: #666;
   }
 
   &:active {
-    color: #222
+    color: #222;
   }
 }
 

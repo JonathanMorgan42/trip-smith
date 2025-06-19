@@ -1,5 +1,7 @@
 <div mat-dialog-title class="dialog-header">
-  <h2 class="align-items-center">{{ title }} <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon></h2>
+  <h2 class="align-items-center">
+    {{ title }} <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon>
+  </h2>
   <button mat-dialog-close class="close-button">
     <mat-icon>close</mat-icon>
   </button>
@@ -50,7 +52,12 @@
       <mat-icon>close</mat-icon>
     </button>
   </div>
-  <button class="btn btn-success align-items-center" *ngIf="selectedFile" [disabled]="uploadProgress" (click)="uploadFile()">
+  <button
+    class="btn btn-success align-items-center"
+    *ngIf="selectedFile"
+    [disabled]="uploadProgress"
+    (click)="uploadFile()"
+  >
     <mat-icon>file_upload</mat-icon>
     {{ uploadProgress ? 'Upload progress: ' + uploadProgress + '%' : 'Upload' }}
   </button>

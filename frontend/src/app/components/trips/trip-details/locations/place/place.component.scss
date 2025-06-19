@@ -69,7 +69,8 @@
   margin-left: auto;
 }
 
-.header-content-title:has(.name:hover) ~ .subheader > .date, .header-content-title:has(~ .subheader > .date:hover) > .name {
+.header-content-title:has(.name:hover) ~ .subheader > .date,
+.header-content-title:has(~ .subheader > .date:hover) > .name {
   background-color: rgba(0, 0, 0, 0.05);
 
   > mat-icon {
@@ -77,7 +78,8 @@
   }
 }
 
-.header-content-title:has(.name:active) ~ .subheader > .date, .header-content-title:has(~ .subheader > .date:active) > .name {
+.header-content-title:has(.name:active) ~ .subheader > .date,
+.header-content-title:has(~ .subheader > .date:active) > .name {
   background-color: rgba(0, 0, 0, 0.1);
 
   > mat-icon {

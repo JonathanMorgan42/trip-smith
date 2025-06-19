@@ -1,4 +1,12 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { NgIf } from '@angular/common';
@@ -11,7 +19,7 @@ import { NgIf } from '@angular/common';
 })
 export class DateRangeInputComponent implements OnInit {
   @Input() dateRangeDefault = true;
-  @Input() isInvalid: boolean
+  @Input() isInvalid: boolean;
 
   private _startDate!: Date;
 
@@ -41,7 +49,6 @@ export class DateRangeInputComponent implements OnInit {
 
   currentStartDate: Date = new Date();
   currentEndDate: Date = new Date();
-
 
   ngOnInit(): void {
     this.dateRange = this.dateRangeDefault;

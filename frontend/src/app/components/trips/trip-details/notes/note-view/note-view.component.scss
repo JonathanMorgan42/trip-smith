@@ -67,7 +67,9 @@ mat-icon {
   min-width: 300px;
   min-height: 2.5rem;
   background: #f8f9fa;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 }
 
 .note-text:disabled {
@@ -75,6 +77,7 @@ mat-icon {
   background: #f0f0f0;
 }
 
-.btn, btn-success {
+.btn,
+btn-success {
   width: 5rem;
 }

@@ -26,11 +26,13 @@
   </div>
 
   <div class="date-checkbox d-flex align-items-center">
-    <button class="c-box icon-button" (click)="dateRange = !dateRange; onChangeDate($event)" [class.checked]="dateRange">
+    <button
+      class="c-box icon-button"
+      (click)="dateRange = !dateRange; onChangeDate($event)"
+      [class.checked]="dateRange"
+    >
       <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
     </button>
-    <label class="ms-2">
-      Date range
-    </label>
+    <label class="ms-2"> Date range </label>
   </div>
 </div>

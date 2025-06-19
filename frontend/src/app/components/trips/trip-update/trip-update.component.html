@@ -27,10 +27,11 @@
       </div>
     </div>
 
-    <div class="mb-1"
-         [disableTooltip]="dateErrorMessage === null"
-         [ngbTooltip]="dateErrorMessage"
-         placement="bottom"
+    <div
+      class="mb-1"
+      [disableTooltip]="dateErrorMessage === null"
+      [ngbTooltip]="dateErrorMessage"
+      placement="bottom"
     >
       <app-date-range-input
         [isInvalid]="dateErrorMessage !== null"
@@ -42,11 +43,15 @@
 
     <div class="text-end footer">
       <div class="buttons mt-2">
-        <button mat-dialog-close type="button" class="btn ms-3">
-          Cancel
-        </button>
+        <button mat-dialog-close type="button" class="btn ms-3">Cancel</button>
 
-        <button mat-dialog-close type="submit" class="btn btn-success" [disabled]="!validForm" (click)="onSubmit()">
+        <button
+          mat-dialog-close
+          type="submit"
+          class="btn btn-success"
+          [disabled]="!validForm"
+          (click)="onSubmit()"
+        >
           {{ isSubmitting ? 'Saving...' : 'Save' }}
         </button>
       </div>

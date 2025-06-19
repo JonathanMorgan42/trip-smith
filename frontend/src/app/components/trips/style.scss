@@ -2,7 +2,9 @@
   border-color: #e2e2e2;
   border-width: 2px;
   background: #f8f8f8;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .btn:hover {
@@ -20,7 +22,9 @@
   font-weight: 600;
   line-height: 1.75;
   border: none;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .btn-success:hover {
@@ -31,6 +35,9 @@
   background-color: #36635b;
 }
 
-.btn:disabled, .btn.disabled, .btn-success.disabled, .btn-success:disabled {
+.btn:disabled,
+.btn.disabled,
+.btn-success.disabled,
+.btn-success:disabled {
   opacity: 0.65;
 }

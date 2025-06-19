@@ -104,16 +104,16 @@ export class PlaceComponent implements OnInit {
 
   openModal() {
     let dialog = this.dialog.open(LocationUpdateComponent, {
-      width: "600px",
-      height: "250px",
+      width: '600px',
+      height: '250px',
       data: {
         location: this.place,
         trip: this.trip,
         title: `Edit - ${this.place.locationName}`,
-      }
-    })
+      },
+    });
 
-    dialog.componentInstance.onUpdate.subscribe(_ => this.placeUpdated.emit())
+    dialog.componentInstance.onUpdate.subscribe(_ => this.placeUpdated.emit());
   }
 
   deletePlace() {

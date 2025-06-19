@@ -203,11 +203,13 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       width: '600px',
       height: '300px',
       data: {
-        trip: this.trip
+        trip: this.trip,
       },
     });
 
-    dialog.componentInstance.onNewTrip.subscribe(trip => {this.trip = trip})
+    dialog.componentInstance.onNewTrip.subscribe(trip => {
+      this.trip = trip;
+    });
   }
 
   /** Dragging Logic Section **/

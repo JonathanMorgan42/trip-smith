@@ -96,7 +96,9 @@ input[type='date'] {
   justify-content: center;
   padding: 0;
   border: 1px solid #ccc;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 
   &:hover {
     color: #ccc;

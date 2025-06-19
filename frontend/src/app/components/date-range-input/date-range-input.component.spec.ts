@@ -8,9 +8,8 @@ describe('DateRangeInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DateRangeInputComponent]
-    })
-    .compileComponents();
+      imports: [DateRangeInputComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DateRangeInputComponent);
     component = fixture.componentInstance;

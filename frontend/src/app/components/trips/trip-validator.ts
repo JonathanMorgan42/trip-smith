@@ -16,7 +16,7 @@ export class TripValidator {
 
   public static getDateErrorMessage(start: Date | null, end: Date | null): string | null {
     if (!start) {
-      return "Start date is required";
+      return 'Start date is required';
     }
 
     if (!end) {
@@ -24,19 +24,15 @@ export class TripValidator {
     }
 
     if (end < start) {
-      return "End date cannot be before start date";
+      return 'End date cannot be before start date';
     }
 
-    const startTrimmed = new Date(
-      start.getFullYear(),
-      start.getMonth(),
-      start.getDate(),
-    );
+    const startTrimmed = new Date(start.getFullYear(), start.getMonth(), start.getDate());
     const nowDate = new Date(Date.now());
     const nowTrimmed = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
 
     if (startTrimmed < nowTrimmed) {
-      return "Start date cannot be in the past";
+      return 'Start date cannot be in the past';
     }
 
     return null;

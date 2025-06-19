@@ -144,8 +144,15 @@ export class TripUpdateComponent implements OnInit {
     return TripValidator.getDateErrorMessage(start, end);
   }
 
-  get validForm() : boolean {
-    return !!this.trip.startDate && !!this.trip.endDate && this.tripForm.valid && !this.isSubmitting && this.nameErrorMessage === null && this.dateErrorMessage === null;
+  get validForm(): boolean {
+    return (
+      !!this.trip.startDate &&
+      !!this.trip.endDate &&
+      this.tripForm.valid &&
+      !this.isSubmitting &&
+      this.nameErrorMessage === null &&
+      this.dateErrorMessage === null
+    );
   }
 
   protected readonly TripValidator = TripValidator;
