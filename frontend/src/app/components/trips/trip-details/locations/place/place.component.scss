@@ -57,6 +57,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 30px;
 }
 
 .date {
@@ -66,4 +67,29 @@
 .address {
   text-align: right;
   margin-left: auto;
+}
+
+.header-content-title:has(.name:hover) ~ .subheader > .date, .header-content-title:has(~ .subheader > .date:hover) > .name {
+  background-color: rgba(0, 0, 0, 0.05);
+
+  > mat-icon {
+    color: #000f;
+  }
+}
+
+.header-content-title:has(.name:active) ~ .subheader > .date, .header-content-title:has(~ .subheader > .date:active) > .name {
+  background-color: rgba(0, 0, 0, 0.1);
+
+  > mat-icon {
+    color: #000d;
+  }
+}
+
+.name {
+  border-bottom-left-radius: 0;
+}
+
+.date {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
