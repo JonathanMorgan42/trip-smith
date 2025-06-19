@@ -708,7 +708,7 @@ public class LocationServiceImpl implements LocationService {
                 for (Location countryElement : overlappingCountries) {
                     if (datesOverlap(countryLocation.getStartDate(), countryLocation.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
                         && countryLocation.getCountry().equals(countryElement.getCountry())) {
-                        overlappingCountries.add(countryElement);
+                        overlappingCountries.add(countryLocation);
                         foundGroup = true;
                         break;
                     }
@@ -720,7 +720,6 @@ public class LocationServiceImpl implements LocationService {
                 groupedByCountriesAndOverlappingDates.add(newGroup);
             }
         }
-
         for (List<Location> mergeGroup : groupedByCountriesAndOverlappingDates) {
             mergeCountries(mergeGroup);
         }
