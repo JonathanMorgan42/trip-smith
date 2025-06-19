@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.EmailSendingException;
 import at.ac.tuwien.sepr.groupphase.backend.service.EmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,18 +22,19 @@ public class EmailServiceImpl implements EmailService {
     @Value("${spring.mail.username}")
     private String sender;
 
-    public void sendMail(String recipient, String msgBody) {
+    public void sendMail(String recipient, String msgBody, String subject) {
         try {
             SimpleMailMessage mailMessage = new SimpleMailMessage();
 
             mailMessage.setFrom(sender);
             mailMessage.setTo(recipient);
             mailMessage.setText(msgBody);
-            mailMessage.setSubject("Tripsmith Password Reset");
+            mailMessage.setSubject(subject);
 
             javaMailSender.send(mailMessage);
+            LOGGER.info("Password reset email sent successfully to: {}", recipient);
         } catch (Exception e) {
-            LOGGER.error("Failed to send email: {}", e.getMessage());
+            throw new EmailSendingException("Failed to send password reset email to" + recipient, e.getCause());
         }
     }
 }

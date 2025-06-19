@@ -140,7 +140,7 @@ public class UserServiceImpl implements UserService {
             userRepository.save(user);
 
             String resetUrl = frontendBaseUrl + "/#/reset-password?token=" + token;
-            emailService.sendMail(email, "To reset your password, please click the link below:\n\n" + resetUrl);
+            emailService.sendMail(email, "To reset your password, please click the link below:\n\n" + resetUrl, "Tripsmith Password Reset");
         } catch (NotFoundException e) {
             LOGGER.debug("Password reset requested for non-existent email: {}", email);
         }
