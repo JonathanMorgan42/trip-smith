@@ -14,6 +14,11 @@
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>
+      <span>
+        <button class="close-button" (click)="deleteTransportation()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </span>
     </div>
 
     <div class="transport-route">

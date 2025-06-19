@@ -28,6 +28,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -316,5 +317,25 @@ public class TripTransportationEndpointTest {
         assertTrue(responseBody.contains("\"transportationMode\":\"DRIVE\""));
         assertTrue(responseBody.contains("\"transportationMode\":\"WALK\""));
         assertTrue(responseBody.startsWith("["));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteTransportation_success() throws Exception {
+        mockMvc.perform(get("/api/v1/transportations/-1"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/v1/transportations/-1"))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/transportations/-1"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void deleteTransportation_notAllowed_ReturnsForbidden() throws Exception {
+        mockMvc.perform(delete("/api/v1/transportations/-1"))
+            .andExpect(status().isForbidden());
     }
 }

@@ -91,3 +91,6 @@ WHERE id = -11;
 
 INSERT INTO trip_participants(trip_id, user_id)
 VALUES (-2, -2);
+
+INSERT INTO transportation(id, trip_id, city_id, transportation_mode, encoded_polyline, distance_meters, duration_seconds, start_address, end_address, estimated_cost, fuel_price, gas_type, departure_time, arrival_time, avoid_tolls, avoid_highways, avoid_ferries)
+VALUES (-1, -1, -2, 'DRIVE', 'testLine', 1234, 4321, 'Karlsplatz, Vienna', 'Wien Mitte, Vienna', 20002, 123, 'HYBRID', '2222-01-01', '2222-01-01', false, false, false);

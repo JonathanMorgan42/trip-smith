@@ -31,4 +31,8 @@ export class TransportationService {
       `${this.globals.backendUri}/trips/${tripId}/transportations`,
     );
   }
+
+  deleteTransportation(transportId: number): Observable<void> {
+    return this.http.delete<void>(`${this.globals.backendUri}/transportations/${transportId}`);
+  }
 }
