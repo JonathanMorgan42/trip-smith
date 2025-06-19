@@ -11,3 +11,18 @@
   }
 }
 
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  align-items: start;
+}
+
+.buttons > * {
+  width: 6rem;
+}

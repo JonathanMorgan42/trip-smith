@@ -20,10 +20,16 @@
       ></app-date-range-input>
     </div>
 
-    <div class="text-end">
-      <button mat-dialog-close type="submit" class="btn btn-success" [disabled]="!validForm" (click)="onSubmit()">
-        {{ isSubmitting ? 'Saving...' : 'Save' }}
-      </button>
+    <div class="text-end footer">
+        <div class="buttons mt-2">
+          <button mat-dialog-close type="button" class="btn ms-3">
+            Cancel
+          </button>
+
+          <button mat-dialog-close type="submit" class="btn btn-success" [disabled]="!validForm" (click)="onSubmit()">
+            {{ isSubmitting ? 'Saving...' : 'Save' }}
+          </button>
+        </div>
     </div>
   </form>
 </div>

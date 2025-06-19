@@ -16,6 +16,7 @@ import { MatIcon } from '@angular/material/icon';
 import { TripValidator } from '../../../trip-validator';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-location-update',
@@ -26,6 +27,7 @@ import { DateFormat } from '../../../../../shared/format-date';
     MatDialogClose,
     MatIcon,
     NgbTooltip,
+    NgIf,
   ],
   templateUrl: './location-update.component.html',
   styleUrls: ['./location-update.component.scss', '../../../style.scss'],
@@ -77,7 +79,7 @@ export class LocationUpdateComponent implements OnInit {
 
       this.locationService.updateLocation(this.location.id, this.location).subscribe({
         next: response => {
-          this.toastr.info('Location was updated successfully');
+          this.toastr.success('Location was updated successfully');
           this.onUpdate.emit();
         },
         error: error => {
@@ -104,16 +106,20 @@ export class LocationUpdateComponent implements OnInit {
     }
 
     if (this.location.children && this.location.children.length > 0) {
-      let min = this.location.children.map(child => this.getEarliestDate(child)).reduce((a, b) => (a < b ? a : b));
+      let min = this.location.children
+        .map(child => this.getEarliestDate(child))
+        .reduce((a, b) => (a < b ? a : b));
 
       if (min < start) {
-        return "Start date cannot be after children start date";
+        return 'Start date cannot be after children start date';
       }
 
-      let max = this.location.children.map(child => this.getLatestDate(child)).reduce((a, b) => (a > b ? a : b));
+      let max = this.location.children
+        .map(child => this.getLatestDate(child))
+        .reduce((a, b) => (a > b ? a : b));
 
       if (max > end) {
-        return "End date cannot be before children end date";
+        return 'End date cannot be before children end date';
       }
     }
 
@@ -125,7 +131,9 @@ export class LocationUpdateComponent implements OnInit {
       return new Date(location.startDate);
     }
 
-    return location.children.map(child => this.getEarliestDate(child)).reduce((a, b) => (a < b ? a : b), new Date(location.startDate));
+    return location.children
+      .map(child => this.getEarliestDate(child))
+      .reduce((a, b) => (a < b ? a : b), new Date(location.startDate));
   }
 
   private getLatestDate(location: LocationDto): Date {
@@ -133,10 +141,18 @@ export class LocationUpdateComponent implements OnInit {
       return new Date(location.endDate);
     }
 
-    return location.children.map(child => this.getLatestDate(child)).reduce((a, b) => (a > b ? a : b), new Date(location.endDate));
+    return location.children
+      .map(child => this.getLatestDate(child))
+      .reduce((a, b) => (a > b ? a : b), new Date(location.endDate));
   }
 
   get validForm(): boolean {
-    return !!this.startDate && !!this.endDate && this.locationForm.valid && !this.isSubmitting && this.dateErrorMessage === null
+    return (
+      !!this.startDate &&
+      !!this.endDate &&
+      this.locationForm.valid &&
+      !this.isSubmitting &&
+      this.dateErrorMessage === null
+    );
   }
 }
