@@ -28,6 +28,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,6 +50,7 @@ public class TripTransportationEndpointTest {
 
     private TransportationCreateDto createSampleTransportationCreateDto(TransportationMode mode) {
         return new TransportationCreateDto(
+             -2L,
             mode,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -86,6 +88,7 @@ public class TripTransportationEndpointTest {
         setupGoogleRoutesMocking(TransportationMode.DRIVE);
 
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -136,6 +139,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withNullTransportationMode_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             null,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -156,6 +160,7 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test1@test.test")
     public void createTransportation_withInvalidDateTimeRange_returnsUnprocessableEntity() throws Exception {
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -189,10 +194,32 @@ public class TripTransportationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void createTransportation_withoutCityId_returnsUnprocessableEntity() throws Exception {
+        TransportationCreateDto createDto = new TransportationCreateDto(
+            null,
+            TransportationMode.DRIVE,
+            "Vienna, Austria",
+            "Salzburg, Austria",
+            new BigDecimal("45.50"),
+            new BigDecimal("1.45"),
+            GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0),
+            LocalDateTime.of(2025, 6, 10, 11, 30),
+            false, false, false);
+
+        mockMvc.perform(post("/api/v1/trips/-1/transportations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createDto)))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
     public void getTransportationById_success() throws Exception {
         setupGoogleRoutesMocking(TransportationMode.DRIVE);
 
         TransportationCreateDto createDto = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -243,6 +270,7 @@ public class TripTransportationEndpointTest {
         when(googleRoutesService.calculateEstimatedCost(any(), any())).thenReturn(new BigDecimal("45.50"));
 
         TransportationCreateDto createDto1 = new TransportationCreateDto(
+             -2L,
             TransportationMode.DRIVE,
             "Vienna, Austria",
             "Salzburg, Austria",
@@ -257,6 +285,7 @@ public class TripTransportationEndpointTest {
         );
 
         TransportationCreateDto createDto2 = new TransportationCreateDto(
+             -2L,
             TransportationMode.WALK,
             "Hotel",
             "Museum",
@@ -288,5 +317,25 @@ public class TripTransportationEndpointTest {
         assertTrue(responseBody.contains("\"transportationMode\":\"DRIVE\""));
         assertTrue(responseBody.contains("\"transportationMode\":\"WALK\""));
         assertTrue(responseBody.startsWith("["));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void deleteTransportation_success() throws Exception {
+        mockMvc.perform(get("/api/v1/transportations/-1"))
+            .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/v1/transportations/-1"))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/transportations/-1"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void deleteTransportation_notAllowed_ReturnsForbidden() throws Exception {
+        mockMvc.perform(delete("/api/v1/transportations/-1"))
+            .andExpect(status().isForbidden());
     }
 }

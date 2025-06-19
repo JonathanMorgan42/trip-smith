@@ -1,17 +1,11 @@
-<div class="transportation-display" *ngIf="shouldShowTransportation">
-  <div *ngIf="isLoading" class="loading-state">
-    <div class="spinner"></div>
-    <span>Loading...</span>
-  </div>
-
-  <div *ngIf="!isLoading && !hasTransportation" class="empty-state">
-    <button class="btn btn-primary btn-sm" (click)="openCreateTransportation()">
-      <span class="empty-icon">🚗</span>
-      <span>Add Transportation</span>
+<div class="transportation-display">
+  <div *ngIf="!hasTransportation" class="empty-state">
+    <button class="add-transportation-btn" (click)="openCreateTransportation()">
+      <span>Add Transportation to City</span>
     </button>
   </div>
 
-  <div *ngIf="!isLoading && hasTransportation && currentTransportation" class="transportation-item">
+  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
@@ -19,6 +13,11 @@
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
+      </span>
+      <span>
+        <button class="close-button" (click)="deleteTransportation()">
+          <mat-icon>close</mat-icon>
+        </button>
       </span>
     </div>
 

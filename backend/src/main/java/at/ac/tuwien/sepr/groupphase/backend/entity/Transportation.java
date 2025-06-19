@@ -15,6 +15,8 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,7 +34,14 @@ public class Transportation {
     @ManyToOne(optional = false)
     @JoinColumn(name = "trip_id", nullable = false)
     @NotNull
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Trip trip;
+
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    @NotNull
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Location city;
 
     @Enumerated(EnumType.STRING)
     @NotNull
@@ -90,6 +99,7 @@ public class Transportation {
         return "Transportation{"
             + "id=" + id
             + ", tripId=" + trip.getId()
+            + ", cityId=" + city.getId()
             + ", transportMode=" + transportationMode
             + ", distanceMeters=" + distanceMeters
             + ", durationSeconds=" + durationSeconds

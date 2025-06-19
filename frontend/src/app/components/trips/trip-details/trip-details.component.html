@@ -40,17 +40,14 @@
               <app-country
                 [country]="country"
                 [trip]="trip"
+                [allTransportations]="allTransportations"
                 [invisibleLocations]="invisibleLocations"
                 (countryChange)="loadTripLocations(false)"
                 (centerLocations)="handleCenterLocations($event)"
                 (visibilityChange)="onVisibilityChange()"
-              ></app-country>
-
-              <app-transportation-display
-                [tripId]="tripId"
-                [countryIndex]="i"
-                [isLastCountry]="i === locations.length - 1"
-              ></app-transportation-display>
+                (transportationUpdated)="loadAllTransportations()"
+              >
+              </app-country>
             </div>
           </div>
 
