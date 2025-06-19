@@ -52,6 +52,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCustomCountryLocation(Location location, LocalDate startDate, LocalDate endDate);
 
     @Mapping(target = "id", ignore = true)

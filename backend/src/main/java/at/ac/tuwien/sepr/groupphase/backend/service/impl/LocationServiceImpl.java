@@ -383,11 +383,11 @@ public class LocationServiceImpl implements LocationService {
             LocationType.COUNTRY);
 
         if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(mergedCityNotes);
+            cityToCreate.setNote(new Note(mergedCityNotes));
             locationRepository.save(cityToCreate);
         }
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
             locationRepository.save(countryToCreate);
         }
 
@@ -457,7 +457,7 @@ public class LocationServiceImpl implements LocationService {
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
             locationRepository.save(countryToCreate);
         }
 
