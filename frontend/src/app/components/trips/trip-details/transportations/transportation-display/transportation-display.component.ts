@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TransportationService } from '../../../../../services/transportation.service';
 
 interface TransportationDto {
   id: number;
@@ -46,6 +47,7 @@ export class TransportationDisplayComponent implements OnChanges {
     private dialog: MatDialog,
     private toastr: ToastrService,
     private readonly modalService: NgbModal,
+    private readonly transportationService: TransportationService,
   ) {}
 
   ngOnChanges(changes: SimpleChanges) {
@@ -129,7 +131,7 @@ export class TransportationDisplayComponent implements OnChanges {
           this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
             next: () => {
               this.toastr.success('Transportation deleted successfully');
-              this.loadTransportations();
+              this.transportationUpdated.emit();
             },
             error: error => {
               this.toastr.error(
