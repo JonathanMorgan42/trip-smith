@@ -665,7 +665,7 @@ public class LocationServiceImpl implements LocationService {
                 mergeLocations(toUpdate, possibleOverlappingCountries, trip, false);
             }
         }
-
+        mergeAllOverlappingCountries(trip);
         LocationDto result = locationMapper.entityToLocationDto(toUpdate);
         notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
         return result;
@@ -698,8 +698,72 @@ public class LocationServiceImpl implements LocationService {
         }
     }
 
-    private void mergeCountries() {
-        //TODO
-        //locationRepository.findCountryWithinDateRange()
+    private void mergeAllOverlappingCountries(Trip trip) {
+        List<Location> countries = locationRepository.findByTripIdAndType(trip.getId(), LocationType.COUNTRY);
+        List<List<Location>> groupedByCountriesAndOverlappingDates = new ArrayList<>();
+
+        for (Location countryLocation : countries) {
+            boolean foundGroup = false;
+            for (List<Location> overlappingCountries : groupedByCountriesAndOverlappingDates) {
+                for (Location countryElement : overlappingCountries) {
+                    if (datesOverlap(countryLocation.getStartDate(), countryLocation.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
+                        && countryLocation.getCountry().equals(countryElement.getCountry())) {
+                        overlappingCountries.add(countryElement);
+                        foundGroup = true;
+                        break;
+                    }
+                }
+            }
+            if (!foundGroup) {
+                List<Location> newGroup = new ArrayList<>();
+                newGroup.add(countryLocation);
+                groupedByCountriesAndOverlappingDates.add(newGroup);
+            }
+        }
+
+        for (List<Location> mergeGroup : groupedByCountriesAndOverlappingDates) {
+            mergeCountries(mergeGroup);
+        }
+    }
+
+    private void mergeCountries(List<Location> countriesToMerge) {
+        if (countriesToMerge.isEmpty()) {
+            return;
+        }
+        LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
+        LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
+        Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
+
+        String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
+        if (newNote != null && !newNote.isBlank()) {
+            //TODO: When note is merged into master redo this with new Note(...)
+            mergedCountry.setNote(newNote);
+        }
+
+        countriesToMerge.forEach(
+            location -> {
+                if (location.getChildren() != null) {
+                    for (Location child : location.getChildren()) {
+                        setParentAndChild(mergedCountry, child);
+                        locationRepository.save(child);
+                        locationRepository.save(mergedCountry);
+                    }
+                    locationRepository.save(location);
+                }
+
+                try {
+                    documentsService.moveLocationDocuments(
+                        location.getTrip().getId(),
+                        location.getId(),
+                        mergedCountry.getId()
+                    );
+                } catch (IOException e) {
+                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), mergedCountry.getId(), e);
+                }
+            }
+        );
+
+        locationRepository.save(mergedCountry);
+        locationRepository.deleteAll(countriesToMerge);
     }
 }
