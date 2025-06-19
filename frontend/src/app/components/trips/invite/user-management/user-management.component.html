@@ -23,25 +23,29 @@
       <span *ngIf="linkExists">Expires: {{ DateFormat.formatDateTime(expiration) }}</span>
     </div>
   </div>
-  <div class="user-section">
-    <div class="label">Owner:</div>
-    <div class="user-box">
-      <em>{{ trip.owner.name }}</em> - <span class="mail">{{ trip.owner.email }}</span>
-    </div>
+  <div class="user-section mt-3">
     <div class="label">Participants:</div>
+    <div class="owner-section mb-2 ">
+      <div class="user-box p-1 ps-2 pe-2 user-box-owner align-items-center">
+        <div class="user-box-start me-1 flex-grow-1">
+          <div class="">{{ trip.owner.name }}</div>
+          <div class="email small text-muted">{{ trip.owner.email }}</div>
+        </div>
+        <div class="user-box-end text-muted">(Owner)</div>
+      </div>
+    </div>
+
     <div class="participant-section">
-      <div *ngFor="let user of participants" class="user-box">
-        <span class="limited-length">
-          <em>{{ user.name }} </em> - <span class="mail"> {{ user.email }} </span>
-        </span>
-        <span class="delete" *ngIf="trip.isOwner">
-          -
-          <button (click)="deleteParticipant(user.id)">
-            <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
-            >delete</mat-icon
-            >
+      <div class="user-box p-1 ps-2 pe-2 align-items-center" *ngFor="let user of participants">
+        <div class="user-box-start me-1 flex-grow-1">
+          <div class="">{{ user.name }}</div>
+          <div class="email small text-muted">{{ user.email }}</div>
+        </div>
+        <div class="user-box-end" *ngIf=trip.isOwner>
+          <button class="close-button" (click)="deleteParticipant(user.id)">
+            <mat-icon>close</mat-icon>
           </button>
-        </span>
+        </div>
       </div>
     </div>
   </div>

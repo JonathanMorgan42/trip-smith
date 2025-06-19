@@ -108,13 +108,7 @@ export class UserManagementComponent implements OnInit {
 
   private retrieveParticipants() {
     this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
-      //next: data => (this.participants = data),
-      next: data => {
-        this.participants = [];
-        for (let i = 0; i < 10; i++) {
-          this.participants.push(data[0]);
-        }
-      },
+      next: data => (this.participants = data),
       error: err => this.errorHandler.handleError('Retrieval of link failed', err),
     });
   }
