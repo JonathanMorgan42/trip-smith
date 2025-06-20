@@ -4,8 +4,10 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnChanges,
   OnInit,
   Output,
+  SimpleChanges,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -35,12 +37,16 @@ import { DateFormat } from '../../../../../shared/format-date';
   templateUrl: './place.component.html',
   styleUrls: ['./place.component.scss', '../header.scss'],
 })
-export class PlaceComponent implements OnInit {
+export class PlaceComponent implements OnInit, OnChanges {
   @Input() place!: LocationDto;
   @Input() trip: TripDto;
   @Input() invisibleLocations: LocationVisibilityDto[];
   error: string | null = null;
   isVisible: boolean = true;
+  @Input()
+  parentVisible: boolean = true;
+  @Input()
+  visibilityChangeFlag: number;
 
   @Output() placeUpdated = new EventEmitter<any>();
   @Output() centerLocation = new EventEmitter<LocationDto>();
@@ -74,6 +80,15 @@ export class PlaceComponent implements OnInit {
         this.passPlaceNotePreview(value.content !== null, value.content);
       },
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['visibilityChangeFlag']) {
+      if (this.parentVisible !== this.isVisible) {
+        this.isVisible = this.parentVisible;
+        this.updateVisibilityLogic();
+      }
+    }
   }
 
   handleNoteClick() {
@@ -211,6 +226,11 @@ export class PlaceComponent implements OnInit {
 
   toggleVisibility() {
     this.isVisible = !this.isVisible;
+    this.updateVisibilityLogic();
+    this.visibilityUpdate.emit();
+  }
+
+  updateVisibilityLogic() {
     if (
       this.invisibleLocations.find(
         locationVisibility => this.place.id === locationVisibility.location.id,
@@ -224,7 +244,6 @@ export class PlaceComponent implements OnInit {
     } else {
       this.invisibleLocations.push({ visibility: this.isVisible, location: this.place });
     }
-    this.visibilityUpdate.emit();
   }
 
   protected readonly DateFormat = DateFormat;
