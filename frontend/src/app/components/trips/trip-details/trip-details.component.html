@@ -74,8 +74,8 @@
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
-      [encodedPolyline]="polylineString"
       [placeLocations]="placeLocations"
+      [encodedPolylines]="extractedPolylines"
       [trip]="trip"
       [shouldRecenter]="this.shouldRecenter"
     ></app-maps>
