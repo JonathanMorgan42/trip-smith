@@ -145,7 +145,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (changes['encodedPolylines'] && this.isMapReady) {
       this.initDone.then(() => {
-        this.displayEndcodedPolylines();
+        this.displayEncodedPolylines();
       });
     }
   }
@@ -170,7 +170,7 @@ export class MapsComponent implements OnInit, OnChanges {
 
     if (this.encodedPolylines && this.encodedPolylines.length > 0) {
       await this.initDone;
-      this.displayEndcodedPolylines();
+      this.displayEncodedPolylines();
     }
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -593,7 +593,7 @@ export class MapsComponent implements OnInit, OnChanges {
     }
   }
 
-  private displayEndcodedPolylines() {
+  private displayEncodedPolylines() {
     if (!this.map.googleMap || !this.encodedPolylines || this.encodedPolylines.length === 0) {
       return;
     }
