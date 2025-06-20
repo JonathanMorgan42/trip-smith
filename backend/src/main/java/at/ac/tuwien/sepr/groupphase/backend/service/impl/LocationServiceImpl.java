@@ -668,7 +668,7 @@ public class LocationServiceImpl implements LocationService {
                 mergeLocations(toUpdate, possibleOverlappingCountries, trip, false);
             }
         }
-
+        mergeAllOverlappingCountries(trip);
         LocationDto result = locationMapper.entityToLocationDto(toUpdate);
         notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
         return result;
@@ -698,6 +698,87 @@ public class LocationServiceImpl implements LocationService {
     private void checkTripDateConstraint(Trip trip, Location location) throws ValidationException {
         if (!datesWithinRange(location.getStartDate(), location.getEndDate(), trip.getStartDate(), trip.getEndDate())) {
             throw new ValidationException("Start- and end-date of the location must be within the bounds of the trip");
+        }
+    }
+
+    private void mergeAllOverlappingCountries(Trip trip) {
+        List<Location> countries = locationRepository.findByTripIdAndType(trip.getId(), LocationType.COUNTRY);
+        List<List<Location>> groupedByCountriesAndOverlappingDates = new ArrayList<>();
+
+        for (Location countryLocation : countries) {
+            addCountryToOverlappingGroup(countryLocation, groupedByCountriesAndOverlappingDates);
+        }
+        for (List<Location> mergeGroup : groupedByCountriesAndOverlappingDates) {
+            mergeCountries(mergeGroup);
+        }
+    }
+
+    private void addCountryToOverlappingGroup(Location country, List<List<Location>> groupedCountries) {
+        for (List<Location> overlappingCountries : groupedCountries) {
+            if (countryMatchesOverlappingGroup(country, overlappingCountries)) {
+                overlappingCountries.add(country);
+                return;
+            }
+        }
+        List<Location> newGroup = new ArrayList<>();
+        newGroup.add(country);
+        groupedCountries.add(newGroup);
+    }
+
+    private boolean countryMatchesOverlappingGroup(Location country, List<Location> group) {
+        for (Location countryElement : group) {
+            if (datesOverlap(country.getStartDate(), country.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
+                && country.getCountry().equals(countryElement.getCountry())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void mergeCountries(List<Location> countriesToMerge) {
+        if (countriesToMerge.isEmpty()) {
+            return;
+        }
+        LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
+        LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
+        Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
+        mergedCountry.setNote(new Note());
+        String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
+        if (newNote != null && !newNote.isBlank()) {
+            mergedCountry.getNote().setContent(newNote);
+        }
+
+        countriesToMerge.forEach(
+            location -> {
+                moveAllChildren(location, mergedCountry);
+                moveAllDocuments(location, mergedCountry);
+            }
+        );
+
+        locationRepository.save(mergedCountry);
+        locationRepository.deleteAll(countriesToMerge);
+    }
+
+    private void moveAllDocuments(Location source, Location target) {
+        try {
+            documentsService.moveLocationDocuments(
+                target.getTrip().getId(),
+                target.getId(),
+                source.getId()
+            );
+        } catch (IOException e) {
+            LOGGER.error("Failed to move documents from location {} to {}", source.getId(), target.getId(), e);
+        }
+    }
+
+    private void moveAllChildren(Location source, Location target) {
+        if (source.getChildren() != null) {
+            for (Location child : source.getChildren()) {
+                setParentAndChild(target, child);
+                locationRepository.save(child);
+                locationRepository.save(target);
+            }
+            locationRepository.save(source);
         }
     }
 }
