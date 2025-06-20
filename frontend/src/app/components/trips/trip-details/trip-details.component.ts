@@ -45,7 +45,6 @@ import { DateFormat } from '../../../shared/format-date';
   selector: 'app-trip-details',
   imports: [
     NgIf,
-    TripUpdateComponent,
     NgStyle,
     CountryComponent,
     MatIcon,

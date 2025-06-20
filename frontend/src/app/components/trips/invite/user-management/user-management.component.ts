@@ -8,7 +8,7 @@ import {
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { TripDto } from '../../../../dtos/TripDto';
-import { DatePipe, NgForOf, NgIf } from '@angular/common';
+import { NgForOf, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
@@ -27,7 +27,6 @@ import { ToastrService } from 'ngx-toastr';
     MatDialogClose,
     MatButtonModule,
     NgIf,
-    DatePipe,
     NgForOf,
     MatIcon,
   ],

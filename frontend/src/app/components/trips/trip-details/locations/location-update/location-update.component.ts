@@ -22,7 +22,6 @@ import { NgIf } from '@angular/common';
     MatDialogClose,
     MatIcon,
     NgbTooltip,
-    NgIf,
   ],
   templateUrl: './location-update.component.html',
   styleUrls: ['./location-update.component.scss', '../../../style.scss'],

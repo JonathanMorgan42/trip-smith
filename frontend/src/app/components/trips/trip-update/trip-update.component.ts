@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { NgIf } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
@@ -23,7 +23,6 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
   selector: 'app-trip-update',
   imports: [
     FormsModule,
-    NgIf,
     ReactiveFormsModule,
     DateRangeInputComponent,
     MatMomentDateModule,
