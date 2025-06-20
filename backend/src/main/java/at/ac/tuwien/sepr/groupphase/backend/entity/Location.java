@@ -81,7 +81,8 @@ public class Location {
     @Builder.Default
     private List<Location> children = new ArrayList<>();
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "", cascade = CascadeType.ALL)
+    @JoinColumn(name = "note_id", unique = true)
     private Note note;
 
     public Location() {
