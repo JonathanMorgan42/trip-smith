@@ -74,6 +74,9 @@ export class MapsComponent implements OnInit, OnChanges {
   @Input()
   encodedPolyline?: string;
 
+  @Input()
+  encodedPolylines: string[] = [];
+
   @ViewChild('search', { static: true, read: ElementRef })
   searchElement!: ElementRef<HTMLElement>;
   @ViewChild(GoogleMap, { static: true })
@@ -140,9 +143,9 @@ export class MapsComponent implements OnInit, OnChanges {
       });
     }
 
-    if (changes['encodedPolyline'] && this.isMapReady && this.encodedPolyline) {
+    if (changes['encodedPolylines'] && this.isMapReady) {
       this.initDone.then(() => {
-        this.displayEncodedPolyline(this.encodedPolyline!);
+        this.displayEndcodedPolylines();
       });
     }
   }
@@ -152,7 +155,7 @@ export class MapsComponent implements OnInit, OnChanges {
       await google.maps.importLibrary('places');
       await google.maps.importLibrary('marker');
       await google.maps.importLibrary('core');
-      await google.maps.importLibrary('geometry'); // Add this line
+      await google.maps.importLibrary('geometry');
     })();
   }
 
@@ -165,9 +168,9 @@ export class MapsComponent implements OnInit, OnChanges {
       this.processAndDisplayMarkers();
     }
 
-    if (this.encodedPolyline) {
+    if (this.encodedPolylines && this.encodedPolylines.length > 0) {
       await this.initDone;
-      this.displayEncodedPolyline(this.encodedPolyline);
+      this.displayEndcodedPolylines();
     }
 
     map.controls[google.maps.ControlPosition.TOP_LEFT].push(this.searchElement.nativeElement);
@@ -590,53 +593,45 @@ export class MapsComponent implements OnInit, OnChanges {
     }
   }
 
-  private displayEncodedPolyline(encodedPath: string, options?: google.maps.PolylineOptions) {
-    if (!this.map.googleMap || !encodedPath) return;
-
-    this.clearPolylines();
-    const decodedPath = google.maps.geometry.encoding.decodePath(encodedPath);
-
-    const polylineOptions: google.maps.PolylineOptions = {
-      path: decodedPath,
-      geodesic: true,
-      strokeColor: '#4285F4',
-      strokeOpacity: 0.8,
-      strokeWeight: 4,
-      ...options,
-    };
-
-    const polyline = new google.maps.Polyline(polylineOptions);
-    polyline.setMap(this.map.googleMap);
-    this.polylines.push(polyline);
-
-    // Add click listener to show route info
-    polyline.addListener('click', (event: google.maps.MapMouseEvent) => {
-      this.showRouteInfo(event.latLng!, polyline);
-    });
-  }
-
-  private showRouteInfo(position: google.maps.LatLng, polyline: google.maps.Polyline) {
-    if (this.activeInfoWindow) {
-      this.activeInfoWindow.close();
+  private displayEndcodedPolylines() {
+    if (!this.map.googleMap || !this.encodedPolylines || this.encodedPolylines.length === 0) {
+      return;
     }
 
-    //TODO currently just Proof of concept
-    const content = `
-    <div style="padding: 8px; min-width: 120px;">
-      <div style="font-weight: bold; color: #333; margin-bottom: 4px;">Route Info</div>
-      <div style="color: #666; font-size: 14px;">
-        <div>📍 34</div>}
-        <div>🕒 234}</div>}
-      </div>
-    </div>
-  `;
+    this.clearPolylines();
 
-    this.activeInfoWindow = new google.maps.InfoWindow({
-      content: content,
-      position: position,
+    const colors = [
+      '#FF0000', // Red
+      '#003cff', // Blue
+      '#FFA500', // Orange
+      '#800080', // Purple
+      '#df536e', // Pink
+      '#A52A2A', // Brown
+      '#808080', // Gray
+      '#FFD700', // Gold
+    ];
+
+    this.encodedPolylines.forEach((encodedPath, index) => {
+      if (encodedPath && encodedPath.trim() !== '') {
+        try {
+          const decodedPath = google.maps.geometry.encoding.decodePath(encodedPath);
+
+          const polylineOptions: google.maps.PolylineOptions = {
+            path: decodedPath,
+            geodesic: true,
+            strokeColor: colors[index % colors.length],
+            strokeOpacity: 0.8,
+            strokeWeight: 3,
+            map: this.map.googleMap,
+          };
+
+          const polyline = new google.maps.Polyline(polylineOptions);
+          this.polylines.push(polyline);
+        } catch (error) {
+          console.error(`Error decoding polyline ${index + 1}:`, encodedPath, error);
+        }
+      }
     });
-
-    this.activeInfoWindow.open(this.map.googleMap);
   }
 
   private clearPolylines() {
