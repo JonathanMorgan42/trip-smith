@@ -16,6 +16,7 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 export class NoteViewComponent implements OnInit {
   readOnly = false;
   note: NoteDto = {
+    id: 0,
     content: '',
   };
   name = 'Trip';

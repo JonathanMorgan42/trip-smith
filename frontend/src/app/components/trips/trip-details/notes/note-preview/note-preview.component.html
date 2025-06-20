@@ -3,8 +3,10 @@
     <div class="title">Note</div>
 
     <div class="note-interaction-buttons">
-      <button class="icon-button" (click)="openNoteView(true, true)">
-        <mat-icon>edit</mat-icon>
+      <button class="icon-button" (click)="openNoteView(true, true)" [disabled]="noteLock">
+        <mat-icon *ngIf="!noteLock">edit</mat-icon>
+        <mat-icon *ngIf="noteLock" matTooltip="Note is currently being edited by {{noteLock.lockedBy.name}}">lock
+        </mat-icon>
       </button>
 
       <button class="icon-button" (click)="deleteNote()" [class.disabled]="!notePreview">

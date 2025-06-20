@@ -304,7 +304,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
 
     ref.result.then(result => {
       if (result === 'delete') {
-        this.trips.setNote(this.trip.id, { content: null }).subscribe({
+        this.trips.setNote(this.trip.id, { id: 0, content: null }).subscribe({
           next: value => {
             this.passTripNotePreview(false, null);
             if (this.openTripNote) {

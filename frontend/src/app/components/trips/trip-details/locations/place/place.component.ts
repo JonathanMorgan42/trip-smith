@@ -194,7 +194,7 @@ export class PlaceComponent implements OnInit {
 
     ref.result.then(result => {
       if (result === 'delete') {
-        this.locationService.setNote(this.place.id, { content: null }).subscribe({
+        this.locationService.setNote(this.place.id, { id: 0, content: null }).subscribe({
           next: value => {
             this.passPlaceNotePreview(false, null);
             if (this.openPlaceNote) {
