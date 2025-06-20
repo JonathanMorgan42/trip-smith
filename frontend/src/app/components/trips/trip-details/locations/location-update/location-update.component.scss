@@ -1,16 +1,28 @@
-.overlay {
-  position: fixed;
-  width: 400px;
-  height: auto;
-  background: white;
-  color: var(--text-color);
-  z-index: 9999;
-  border: 1px solid #ccc;
-  padding: 1rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-  max-height: 80%;
-  overflow-y: auto;
-  border-radius: 8px;
-  cursor: move;
-  overscroll-behavior: contain;
+.modal-header {
+  display: flex;
+  align-items: center;
+  align-content: center;
+  padding: 16px;
+
+  > h5 {
+    flex: 1;
+    margin-right: 2rem;
+    margin-bottom: 0;
+  }
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  align-items: start;
+}
+
+.buttons > * {
+  width: 6rem;
 }

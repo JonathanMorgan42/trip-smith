@@ -31,7 +31,7 @@ import { TripNotificationTarget, TripNotificationType } from '../../../dtos/Trip
     NgIf,
   ],
   templateUrl: './documents-dialog.component.html',
-  styleUrl: './documents-dialog.component.scss',
+  styleUrls: ['./documents-dialog.component.scss', '../style.scss'],
   standalone: true,
 })
 export class DocumentsDialogComponent implements OnInit, OnDestroy {
@@ -56,6 +56,7 @@ export class DocumentsDialogComponent implements OnInit, OnDestroy {
     private readonly errorHandler: HttpErrorHandler,
     private readonly notificationService: TripNotificationService,
   ) {
+    this.title = data.title;
     this.uploadFunction = data.uploadFunction;
     this.downloadFunction = data.downloadFunction;
     this.listFunction = data.listFunction;

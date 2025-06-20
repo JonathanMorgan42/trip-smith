@@ -85,6 +85,7 @@ export class PlaceComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
+        title: this.place.locationName,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.place.id, file),
         downloadFunction: (file: string) =>
@@ -98,27 +99,21 @@ export class PlaceComponent implements OnInit {
   }
 
   handleEditClick() {
-    this.toggleModal();
+    this.openModal();
   }
 
-  toggleModal() {
-    if (this.isModalOpen) {
-      this.container.clear();
-      this.modalRef = null;
-    } else {
-      this.modalRef = this.container.createComponent(LocationUpdateComponent);
-      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
-      this.modalRef.instance.title = this.place.locationName;
-      this.modalRef.instance.trip = this.trip;
-      this.modalRef.instance.location = this.place;
-      this.modalRef.instance.updateLocation?.subscribe(() => {
-        this.placeUpdated.emit();
-        this.isModalOpen = false;
-        this.container.clear();
-        this.modalRef = null;
-      });
-    }
-    this.isModalOpen = !this.isModalOpen;
+  openModal() {
+    let dialog = this.dialog.open(LocationUpdateComponent, {
+      width: '600px',
+      height: '250px',
+      data: {
+        location: this.place,
+        trip: this.trip,
+        title: `Edit - ${this.place.locationName}`,
+      },
+    });
+
+    dialog.componentInstance.onUpdate.subscribe(_ => this.placeUpdated.emit());
   }
 
   deletePlace() {

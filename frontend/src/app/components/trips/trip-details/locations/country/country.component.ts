@@ -89,6 +89,7 @@ export class CountryComponent implements OnChanges {
       width: '500px',
       height: '600px',
       data: {
+        title: this.country.country,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.country.id, file),
         downloadFunction: (file: string) =>

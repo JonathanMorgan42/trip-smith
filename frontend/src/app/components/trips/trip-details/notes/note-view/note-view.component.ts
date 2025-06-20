@@ -5,16 +5,18 @@ import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-note-view',
   templateUrl: './note-view.component.html',
-  styleUrl: './note-view.component.scss',
+  styleUrls: ['./note-view.component.scss', '../../../style.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatIcon],
 })
 export class NoteViewComponent implements OnInit {
   readOnly = false;
+  originalContent = '';
   note: NoteDto = {
     id: 0,
     content: '',
@@ -100,6 +102,7 @@ export class NoteViewComponent implements OnInit {
     this.fetchNote().subscribe({
       next: response => {
         this.note = response;
+        this.originalContent = this.note.content;
         this.updateNoteContent.emit(this.note.content);
       },
       error: error => {

@@ -92,6 +92,7 @@ export class CityComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
+        title: this.city.city,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.city.id, file),
         downloadFunction: (file: string) =>
@@ -105,27 +106,21 @@ export class CityComponent implements OnInit {
   }
 
   handleEditClick() {
-    this.toggleModal();
+    this.openModel();
   }
 
-  toggleModal() {
-    if (this.isModalOpen) {
-      this.container.clear();
-      this.modalRef = null;
-    } else {
-      this.modalRef = this.container.createComponent(LocationUpdateComponent);
-      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
-      this.modalRef.instance.title = this.city.city;
-      this.modalRef.instance.trip = this.trip;
-      this.modalRef.instance.location = this.city;
-      this.modalRef.instance.updateLocation?.subscribe(() => {
-        this.cityUpdated.emit();
-        this.isModalOpen = false;
-        this.container.clear();
-        this.modalRef = null;
-      });
-    }
-    this.isModalOpen = !this.isModalOpen;
+  openModel() {
+    let dialog = this.dialog.open(LocationUpdateComponent, {
+      width: '600px',
+      height: '250px',
+      data: {
+        location: this.city,
+        trip: this.trip,
+        title: `Edit - ${this.city.city}`,
+      },
+    });
+
+    dialog.componentInstance.onUpdate.subscribe(_ => this.cityUpdated.emit());
   }
 
   deleteCity() {

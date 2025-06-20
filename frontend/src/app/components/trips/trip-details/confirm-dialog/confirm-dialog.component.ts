@@ -13,7 +13,7 @@ export interface ConfirmDialogOutput {
 @Component({
   selector: 'app-confirm-dialog',
   templateUrl: './confirm-dialog.component.html',
-  styleUrls: ['./confirm-dialog.component.scss'],
+  styleUrls: ['./confirm-dialog.component.scss', '../../style.scss'],
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
 })

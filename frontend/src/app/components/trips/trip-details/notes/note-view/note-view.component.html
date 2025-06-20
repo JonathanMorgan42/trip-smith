@@ -5,9 +5,11 @@
   (mousemove)="onMouseMove($event)"
   [ngStyle]="styles"
 >
-  <div class="create-edit-note" *ngIf="!readOnly">
+  <div class="create-edit-note">
     <div class="modal-header">
-      <h5 class="modal-title">Note of {{ name }}</h5>
+      <h5 class="modal-title">
+        {{ name }} <mat-icon fontSet="material-symbols-outlined">note</mat-icon>
+      </h5>
       <button
         type="button"
         class="btn-close not-draggable"
@@ -17,49 +19,38 @@
     </div>
     <div class="modal-body">
       <textarea
-        class="note-text not-draggable"
+        [disabled]="readOnly"
+        class="note-text not-draggable border rounded shadow-sm p-2"
         [attr.maxlength]="maxCharacters"
         [(ngModel)]="note.content"
       ></textarea>
     </div>
-    <div class="modal-footer">
+    <div class="modal-footer" *ngIf="!readOnly">
       <small>{{ note.content?.length || 0 }} / {{ maxCharacters }}</small>
-      <div class="buttons">
-        <button type="button" class="btn btn-danger not-draggable ms-3" (click)="deleteNote()">
-          Delete
+      <div class="buttons mt-2">
+        <button
+          type="button"
+          class="btn not-draggable ms-3"
+          (click)="readOnly = true; note.content = originalContent"
+        >
+          Cancel
         </button>
         <button
           type="button"
           class="btn btn-success not-draggable ms-2"
           (click)="onCreateEditSubmit()"
         >
-          Submit
+          Save
         </button>
       </div>
     </div>
-  </div>
-  <div class="read-note" *ngIf="readOnly">
-    <div class="modal-header">
-      <h5 class="modal-title">Note of {{ name }}</h5>
-      <button
-        type="button"
-        class="btn-close not-draggable"
-        aria-label="Close"
-        (click)="close.emit()"
-      ></button>
-    </div>
-    <div class="modal-body px-1 m-1 not-draggable">
-      <div class="note-text note-detail not-draggable" *ngIf="note.content !== null">
-        {{ note.content }}
+
+    <div class="modal-footer" *ngIf="readOnly">
+      <div class="buttons mt-2">
+        <button type="button" class="btn btn-success not-draggable ms-2" (click)="readOnly = false">
+          Edit
+        </button>
       </div>
-    </div>
-    <div class="modal-footer justify-content-end">
-      <button type="button" class="btn btn-danger not-draggable ms-3" (click)="deleteNote()">
-        Delete
-      </button>
-      <button type="button" class="btn btn-primary not-draggable ms-2" (click)="readOnly = false">
-        Edit
-      </button>
     </div>
   </div>
 </div>
