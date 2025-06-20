@@ -750,28 +750,35 @@ public class LocationServiceImpl implements LocationService {
 
         countriesToMerge.forEach(
             location -> {
-                if (location.getChildren() != null) {
-                    for (Location child : location.getChildren()) {
-                        setParentAndChild(mergedCountry, child);
-                        locationRepository.save(child);
-                        locationRepository.save(mergedCountry);
-                    }
-                    locationRepository.save(location);
-                }
-
-                try {
-                    documentsService.moveLocationDocuments(
-                        location.getTrip().getId(),
-                        location.getId(),
-                        mergedCountry.getId()
-                    );
-                } catch (IOException e) {
-                    LOGGER.error("Failed to move documents from location {} to {}", location.getId(), mergedCountry.getId(), e);
-                }
+                moveAllChildren(location, mergedCountry);
+                moveAllDocuments(location, mergedCountry);
             }
         );
 
         locationRepository.save(mergedCountry);
         locationRepository.deleteAll(countriesToMerge);
+    }
+
+    private void moveAllDocuments(Location source, Location target) {
+        try {
+            documentsService.moveLocationDocuments(
+                target.getTrip().getId(),
+                target.getId(),
+                source.getId()
+            );
+        } catch (IOException e) {
+            LOGGER.error("Failed to move documents from location {} to {}", source.getId(), target.getId(), e);
+        }
+    }
+
+    private void moveAllChildren(Location source, Location target) {
+        if (source.getChildren() != null) {
+            for (Location child : source.getChildren()) {
+                setParentAndChild(target, child);
+                locationRepository.save(child);
+                locationRepository.save(target);
+            }
+            locationRepository.save(source);
+        }
     }
 }
