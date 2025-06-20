@@ -1,5 +1,6 @@
 -- insert initial test data
-DELETE FROM transportation
+DELETE
+FROM transportation
 WHERE id < 0;
 
 DELETE
@@ -7,10 +8,19 @@ FROM trip_participants
 WHERE trip_id < 0
    OR user_id < 0;
 
-UPDATE Trip SET note_id = NULL WHERE note_id < 0;
-Update Location Set note_id = NULL where note_id < 0;
+UPDATE Trip
+SET note_id = NULL
+WHERE note_id < 0;
+Update Location
+Set note_id = NULL
+where note_id < 0;
+Update Location
+Set parent_id = NULL
+where parent_id < 0;
 
-DELETE FROM Note WHERE id < 0;
+DELETE
+FROM Note
+WHERE id < 0;
 
 DELETE
 FROM Location
@@ -121,8 +131,11 @@ WHERE id = -11;
 INSERT INTO trip_participants(trip_id, user_id)
 VALUES (-2, -2);
 
-INSERT INTO transportation(id, trip_id, city_id, transportation_mode, encoded_polyline, distance_meters, duration_seconds, start_address, end_address, estimated_cost, fuel_price, gas_type, departure_time, arrival_time, avoid_tolls, avoid_highways, avoid_ferries)
-VALUES (-1, -1, -2, 'DRIVE', 'testLine', 1234, 4321, 'Karlsplatz, Vienna', 'Wien Mitte, Vienna', 20002, 123, 'HYBRID', '2222-01-01', '2222-01-01', false, false, false);
+INSERT INTO transportation(id, trip_id, city_id, transportation_mode, encoded_polyline, distance_meters,
+                           duration_seconds, start_address, end_address, estimated_cost, fuel_price, gas_type,
+                           departure_time, arrival_time, avoid_tolls, avoid_highways, avoid_ferries)
+VALUES (-1, -1, -2, 'DRIVE', 'testLine', 1234, 4321, 'Karlsplatz, Vienna', 'Wien Mitte, Vienna', 20002, 123, 'HYBRID',
+        '2222-01-01', '2222-01-01', false, false, false);
 
 INSERT INTO users(id, name, email, PASSWORD_HASH, auth_provider)
 VALUES (-100, 'Emma Smith', 'dummyUser0@test.com', '$2a$10$8/ZG6r/lKG.Piq41NnuJw.JTwV2xcQZwBSMTe3BbXXlNR8CnML0qO',
@@ -9258,3 +9271,2005 @@ VALUES (-100, -102, -100, 'DRIVE', 'gtfeHg_}bBrjaDruxn@', 100000, 3600, 'Wien', 
         '2029-07-23', '2029-07-23', false, false, false);
 
 
+INSERT INTO note (id, content)
+VALUES (-100, 'Include hiking route details for Swiss Alps.'),
+       (-101, 'Check if museum requires pre-booked slots.'),
+       (-102, 'Look up bike rental options in Berlin.'),
+       (-103, 'Leave buffer time between activities.'),
+       (-104, 'Add museum tickets to the itinerary.'),
+       (-105, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-106, 'Note public holiday in Hungary on 20th August.'),
+       (-107, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-108, 'Check train times from Vienna to Salzburg.'),
+       (-109, 'Reserve table at local Austrian tavern.'),
+       (-110, 'Leave buffer time between activities.'),
+       (-111, 'Add budget estimation for each day.'),
+       (-112, 'Add budget estimation for each day.'),
+       (-113, 'Confirm airport transfer pickup location.'),
+       (-114, 'Track expenses for each trip segment.'),
+       (-115, 'Check train times from Vienna to Salzburg.'),
+       (-116, 'Set reminder to check weather forecast nightly.'),
+       (-117, 'Include hiking route details for Swiss Alps.'),
+       (-118, 'Confirm airport transfer pickup location.'),
+       (-119, 'Set reminder to check weather forecast nightly.'),
+       (-120, 'Note public holiday in Hungary on 20th August.'),
+       (-121, 'Add budget estimation for each day.'),
+       (-122, 'Double-check hotel check-in time for Zürich.'),
+       (-123, 'Reserve table at local Austrian tavern.'),
+       (-124, 'Double-check hotel check-in time for Zürich.'),
+       (-125, 'Note public holiday in Hungary on 20th August.'),
+       (-126, 'Confirm airport transfer pickup location.'),
+       (-127, 'Check train times from Vienna to Salzburg.'),
+       (-128, 'Record emergency contact numbers for each country.'),
+       (-129, 'Double-check hotel check-in time for Zürich.'),
+       (-130, 'Mark restaurant recommendations on city map.'),
+       (-131, 'Add budget estimation for each day.'),
+       (-132, 'Plan walking tour through Budapest`s Castle District.'),
+       (-133, 'Add museum tickets to the itinerary.'),
+       (-134, 'Check if museum requires pre-booked slots.'),
+       (-135, 'Note public holiday in Hungary on 20th August.'),
+       (-136, 'Consider adding a rest day after travel.'),
+       (-137, 'Check if museum requires pre-booked slots.'),
+       (-138, 'Track expenses for each trip segment.'),
+       (-139, 'Add museum tickets to the itinerary.'),
+       (-140, 'Check train times from Vienna to Salzburg.'),
+       (-141, 'Leave buffer time between activities.'),
+       (-142, 'Set reminder to check weather forecast nightly.'),
+       (-143, 'Double-check hotel check-in time for Zürich.'),
+       (-144, 'Include hiking route details for Swiss Alps.'),
+       (-145, 'Mark restaurant recommendations on city map.'),
+       (-146, 'Plan walking tour through Budapest`s Castle District.'),
+       (-147, 'Reserve table at local Austrian tavern.'),
+       (-148, 'Reserve table at local Austrian tavern.'),
+       (-149, 'Mark restaurant recommendations on city map.'),
+       (-150, 'Note public holiday in Hungary on 20th August.'),
+       (-151, 'Note public holiday in Hungary on 20th August.'),
+       (-152, 'Check if museum requires pre-booked slots.'),
+       (-153, 'Check train times from Vienna to Salzburg.'),
+       (-154, 'Include passport and visa check before departure.'),
+       (-155, 'Double-check hotel check-in time for Zürich.'),
+       (-156, 'Include hiking route details for Swiss Alps.'),
+       (-157, 'Add museum tickets to the itinerary.'),
+       (-158, 'Check train times from Vienna to Salzburg.'),
+       (-159, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-160, 'Confirm airport transfer pickup location.'),
+       (-161, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-162, 'Mark restaurant recommendations on city map.'),
+       (-163, 'Check train times from Vienna to Salzburg.'),
+       (-164, 'Set reminder to check weather forecast nightly.'),
+       (-165, 'Leave buffer time between activities.'),
+       (-166, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-167, 'Reserve table at local Austrian tavern.'),
+       (-168, 'Include hiking route details for Swiss Alps.'),
+       (-169, 'Add museum tickets to the itinerary.'),
+       (-170, 'Record emergency contact numbers for each country.'),
+       (-171, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-172, 'Check train times from Vienna to Salzburg.'),
+       (-173, 'Add museum tickets to the itinerary.'),
+       (-174, 'Note public holiday in Hungary on 20th August.'),
+       (-175, 'Track expenses for each trip segment.'),
+       (-176, 'Leave buffer time between activities.'),
+       (-177, 'Double-check hotel check-in time for Zürich.'),
+       (-178, 'Check if museum requires pre-booked slots.'),
+       (-179, 'Reserve table at local Austrian tavern.'),
+       (-180, 'Add museum tickets to the itinerary.'),
+       (-181, 'Consider adding a rest day after travel.'),
+       (-182, 'Look up bike rental options in Berlin.'),
+       (-183, 'Note public holiday in Hungary on 20th August.'),
+       (-184, 'Note public holiday in Hungary on 20th August.'),
+       (-185, 'Double-check hotel check-in time for Zürich.'),
+       (-186, 'Record emergency contact numbers for each country.'),
+       (-187, 'Set reminder to check weather forecast nightly.'),
+       (-188, 'Leave buffer time between activities.'),
+       (-189, 'Group nearby attractions to minimize travel.'),
+       (-190, 'Note public holiday in Hungary on 20th August.'),
+       (-191, 'Set reminder to check weather forecast nightly.'),
+       (-192, 'Double-check hotel check-in time for Zürich.'),
+       (-193, 'Set reminder to check weather forecast nightly.'),
+       (-194, 'Leave buffer time between activities.'),
+       (-195, 'Add budget estimation for each day.'),
+       (-196, 'Leave buffer time between activities.'),
+       (-197, 'Leave buffer time between activities.'),
+       (-198, 'Add budget estimation for each day.'),
+       (-199, 'Consider adding a rest day after travel.'),
+       (-200, 'Track expenses for each trip segment.'),
+       (-201, 'Note public holiday in Hungary on 20th August.'),
+       (-202, 'Group nearby attractions to minimize travel.'),
+       (-203, 'Check train times from Vienna to Salzburg.'),
+       (-204, 'Mark restaurant recommendations on city map.'),
+       (-205, 'Consider adding a rest day after travel.'),
+       (-206, 'Include passport and visa check before departure.'),
+       (-207, 'Plan walking tour through Budapest`s Castle District.'),
+       (-208, 'Double-check hotel check-in time for Zürich.'),
+       (-209, 'Check train times from Vienna to Salzburg.'),
+       (-210, 'Check train times from Vienna to Salzburg.'),
+       (-211, 'Add museum tickets to the itinerary.'),
+       (-212, 'Include passport and visa check before departure.'),
+       (-213, 'Look up bike rental options in Berlin.'),
+       (-214, 'Confirm airport transfer pickup location.'),
+       (-215, 'Add budget estimation for each day.'),
+       (-216, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-217, 'Note public holiday in Hungary on 20th August.'),
+       (-218, 'Leave buffer time between activities.'),
+       (-219, 'Add budget estimation for each day.'),
+       (-220, 'Double-check hotel check-in time for Zürich.'),
+       (-221, 'Confirm airport transfer pickup location.'),
+       (-222, 'Record emergency contact numbers for each country.'),
+       (-223, 'Check train times from Vienna to Salzburg.'),
+       (-224, 'Mark restaurant recommendations on city map.'),
+       (-225, 'Track expenses for each trip segment.'),
+       (-226, 'Group nearby attractions to minimize travel.'),
+       (-227, 'Set reminder to check weather forecast nightly.'),
+       (-228, 'Check if museum requires pre-booked slots.'),
+       (-229, 'Add museum tickets to the itinerary.'),
+       (-230, 'Track expenses for each trip segment.'),
+       (-231, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-232, 'Note public holiday in Hungary on 20th August.'),
+       (-233, 'Consider adding a rest day after travel.'),
+       (-234, 'Reserve table at local Austrian tavern.'),
+       (-235, 'Group nearby attractions to minimize travel.'),
+       (-236, 'Plan walking tour through Budapest`s Castle District.'),
+       (-237, 'Record emergency contact numbers for each country.'),
+       (-238, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-239, 'Reserve table at local Austrian tavern.'),
+       (-240, 'Leave buffer time between activities.'),
+       (-241, 'Include hiking route details for Swiss Alps.'),
+       (-242, 'Add budget estimation for each day.'),
+       (-243, 'Reserve table at local Austrian tavern.'),
+       (-244, 'Add budget estimation for each day.'),
+       (-245, 'Double-check hotel check-in time for Zürich.'),
+       (-246, 'Include hiking route details for Swiss Alps.'),
+       (-247, 'Look up bike rental options in Berlin.'),
+       (-248, 'Leave buffer time between activities.'),
+       (-249, 'Record emergency contact numbers for each country.'),
+       (-250, 'Track expenses for each trip segment.'),
+       (-251, 'Look up bike rental options in Berlin.'),
+       (-252, 'Consider adding a rest day after travel.'),
+       (-253, 'Include passport and visa check before departure.'),
+       (-254, 'Add budget estimation for each day.'),
+       (-255, 'Reserve table at local Austrian tavern.'),
+       (-256, 'Leave buffer time between activities.'),
+       (-257, 'Look up bike rental options in Berlin.'),
+       (-258, 'Set reminder to check weather forecast nightly.'),
+       (-259, 'Group nearby attractions to minimize travel.'),
+       (-260, 'Consider adding a rest day after travel.'),
+       (-261, 'Note public holiday in Hungary on 20th August.'),
+       (-262, 'Group nearby attractions to minimize travel.'),
+       (-263, 'Add museum tickets to the itinerary.'),
+       (-264, 'Include hiking route details for Swiss Alps.'),
+       (-265, 'Add museum tickets to the itinerary.'),
+       (-266, 'Record emergency contact numbers for each country.'),
+       (-267, 'Reserve table at local Austrian tavern.'),
+       (-268, 'Group nearby attractions to minimize travel.'),
+       (-269, 'Reserve table at local Austrian tavern.'),
+       (-270, 'Track expenses for each trip segment.'),
+       (-271, 'Include hiking route details for Swiss Alps.'),
+       (-272, 'Check if museum requires pre-booked slots.'),
+       (-273, 'Note public holiday in Hungary on 20th August.'),
+       (-274, 'Add museum tickets to the itinerary.'),
+       (-275, 'Include hiking route details for Swiss Alps.'),
+       (-276, 'Add budget estimation for each day.'),
+       (-277, 'Track expenses for each trip segment.'),
+       (-278, 'Add budget estimation for each day.'),
+       (-279, 'Record emergency contact numbers for each country.'),
+       (-280, 'Mark restaurant recommendations on city map.'),
+       (-281, 'Look up bike rental options in Berlin.'),
+       (-282, 'Check if museum requires pre-booked slots.'),
+       (-283, 'Add budget estimation for each day.'),
+       (-284, 'Group nearby attractions to minimize travel.'),
+       (-285, 'Plan walking tour through Budapest`s Castle District.'),
+       (-286, 'Consider adding a rest day after travel.'),
+       (-287, 'Consider adding a rest day after travel.'),
+       (-288, 'Reserve table at local Austrian tavern.'),
+       (-289, 'Confirm airport transfer pickup location.'),
+       (-290, 'Reserve table at local Austrian tavern.'),
+       (-291, 'Track expenses for each trip segment.'),
+       (-292, 'Look up bike rental options in Berlin.'),
+       (-293, 'Look up bike rental options in Berlin.'),
+       (-294, 'Check train times from Vienna to Salzburg.'),
+       (-295, 'Group nearby attractions to minimize travel.'),
+       (-296, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-297, 'Look up bike rental options in Berlin.'),
+       (-298, 'Group nearby attractions to minimize travel.'),
+       (-299, 'Check train times from Vienna to Salzburg.'),
+       (-300, 'Check if museum requires pre-booked slots.'),
+       (-301, 'Reserve table at local Austrian tavern.'),
+       (-302, 'Add museum tickets to the itinerary.'),
+       (-303, 'Note public holiday in Hungary on 20th August.'),
+       (-304, 'Check train times from Vienna to Salzburg.'),
+       (-305, 'Confirm airport transfer pickup location.'),
+       (-306, 'Track expenses for each trip segment.'),
+       (-307, 'Add museum tickets to the itinerary.'),
+       (-308, 'Track expenses for each trip segment.'),
+       (-309, 'Double-check hotel check-in time for Zürich.'),
+       (-310, 'Check train times from Vienna to Salzburg.'),
+       (-311, 'Plan walking tour through Budapest`s Castle District.'),
+       (-312, 'Check if museum requires pre-booked slots.'),
+       (-313, 'Include hiking route details for Swiss Alps.'),
+       (-314, 'Mark restaurant recommendations on city map.'),
+       (-315, 'Mark restaurant recommendations on city map.'),
+       (-316, 'Leave buffer time between activities.'),
+       (-317, 'Record emergency contact numbers for each country.'),
+       (-318, 'Track expenses for each trip segment.'),
+       (-319, 'Reserve table at local Austrian tavern.'),
+       (-320, 'Track expenses for each trip segment.'),
+       (-321, 'Group nearby attractions to minimize travel.'),
+       (-322, 'Note public holiday in Hungary on 20th August.'),
+       (-323, 'Track expenses for each trip segment.'),
+       (-324, 'Check train times from Vienna to Salzburg.'),
+       (-325, 'Confirm airport transfer pickup location.'),
+       (-326, 'Consider adding a rest day after travel.'),
+       (-327, 'Add budget estimation for each day.'),
+       (-328, 'Note public holiday in Hungary on 20th August.'),
+       (-329, 'Track expenses for each trip segment.'),
+       (-330, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-331, 'Check train times from Vienna to Salzburg.'),
+       (-332, 'Set reminder to check weather forecast nightly.'),
+       (-333, 'Mark restaurant recommendations on city map.'),
+       (-334, 'Consider adding a rest day after travel.'),
+       (-335, 'Check if museum requires pre-booked slots.'),
+       (-336, 'Consider adding a rest day after travel.'),
+       (-337, 'Check if museum requires pre-booked slots.'),
+       (-338, 'Leave buffer time between activities.'),
+       (-339, 'Consider adding a rest day after travel.'),
+       (-340, 'Look up bike rental options in Berlin.'),
+       (-341, 'Reserve table at local Austrian tavern.'),
+       (-342, 'Group nearby attractions to minimize travel.'),
+       (-343, 'Set reminder to check weather forecast nightly.'),
+       (-344, 'Leave buffer time between activities.'),
+       (-345, 'Track expenses for each trip segment.'),
+       (-346, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-347, 'Double-check hotel check-in time for Zürich.'),
+       (-348, 'Check train times from Vienna to Salzburg.'),
+       (-349, 'Note public holiday in Hungary on 20th August.'),
+       (-350, 'Double-check hotel check-in time for Zürich.'),
+       (-351, 'Note public holiday in Hungary on 20th August.'),
+       (-352, 'Track expenses for each trip segment.'),
+       (-353, 'Consider adding a rest day after travel.'),
+       (-354, 'Mark restaurant recommendations on city map.'),
+       (-355, 'Mark restaurant recommendations on city map.'),
+       (-356, 'Look up bike rental options in Berlin.'),
+       (-357, 'Plan walking tour through Budapest`s Castle District.'),
+       (-358, 'Reserve table at local Austrian tavern.'),
+       (-359, 'Group nearby attractions to minimize travel.'),
+       (-360, 'Mark restaurant recommendations on city map.'),
+       (-361, 'Consider adding a rest day after travel.'),
+       (-362, 'Consider adding a rest day after travel.'),
+       (-363, 'Add budget estimation for each day.'),
+       (-364, 'Add budget estimation for each day.'),
+       (-365, 'Double-check hotel check-in time for Zürich.'),
+       (-366, 'Double-check hotel check-in time for Zürich.'),
+       (-367, 'Track expenses for each trip segment.'),
+       (-368, 'Confirm airport transfer pickup location.'),
+       (-369, 'Mark restaurant recommendations on city map.'),
+       (-370, 'Set reminder to check weather forecast nightly.'),
+       (-371, 'Add budget estimation for each day.'),
+       (-372, 'Consider adding a rest day after travel.'),
+       (-373, 'Confirm airport transfer pickup location.'),
+       (-374, 'Double-check hotel check-in time for Zürich.'),
+       (-375, 'Include passport and visa check before departure.'),
+       (-376, 'Add museum tickets to the itinerary.'),
+       (-377, 'Check if museum requires pre-booked slots.'),
+       (-378, 'Record emergency contact numbers for each country.'),
+       (-379, 'Group nearby attractions to minimize travel.'),
+       (-380, 'Include hiking route details for Swiss Alps.'),
+       (-381, 'Track expenses for each trip segment.'),
+       (-382, 'Note public holiday in Hungary on 20th August.'),
+       (-383, 'Double-check hotel check-in time for Zürich.'),
+       (-384, 'Record emergency contact numbers for each country.'),
+       (-385, 'Note public holiday in Hungary on 20th August.'),
+       (-386, 'Include passport and visa check before departure.'),
+       (-387, 'Note public holiday in Hungary on 20th August.'),
+       (-388, 'Include passport and visa check before departure.'),
+       (-389, 'Record emergency contact numbers for each country.'),
+       (-390, 'Include passport and visa check before departure.'),
+       (-391, 'Add budget estimation for each day.'),
+       (-392, 'Include passport and visa check before departure.'),
+       (-393, 'Confirm airport transfer pickup location.'),
+       (-394, 'Note public holiday in Hungary on 20th August.'),
+       (-395, 'Look up bike rental options in Berlin.'),
+       (-396, 'Track expenses for each trip segment.'),
+       (-397, 'Leave buffer time between activities.'),
+       (-398, 'Check if museum requires pre-booked slots.'),
+       (-399, 'Mark restaurant recommendations on city map.'),
+       (-400, 'Group nearby attractions to minimize travel.'),
+       (-401, 'Plan walking tour through Budapest`s Castle District.'),
+       (-402, 'Set reminder to check weather forecast nightly.'),
+       (-403, 'Leave buffer time between activities.'),
+       (-404, 'Mark restaurant recommendations on city map.'),
+       (-405, 'Check train times from Vienna to Salzburg.'),
+       (-406, 'Consider adding a rest day after travel.'),
+       (-407, 'Consider adding a rest day after travel.'),
+       (-408, 'Record emergency contact numbers for each country.'),
+       (-409, 'Note public holiday in Hungary on 20th August.'),
+       (-410, 'Plan walking tour through Budapest`s Castle District.'),
+       (-411, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-412, 'Plan walking tour through Budapest`s Castle District.'),
+       (-413, 'Double-check hotel check-in time for Zürich.'),
+       (-414, 'Record emergency contact numbers for each country.'),
+       (-415, 'Track expenses for each trip segment.'),
+       (-416, 'Record emergency contact numbers for each country.'),
+       (-417, 'Leave buffer time between activities.'),
+       (-418, 'Double-check hotel check-in time for Zürich.'),
+       (-419, 'Consider adding a rest day after travel.'),
+       (-420, 'Note public holiday in Hungary on 20th August.'),
+       (-421, 'Add museum tickets to the itinerary.'),
+       (-422, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-423, 'Group nearby attractions to minimize travel.'),
+       (-424, 'Include hiking route details for Swiss Alps.'),
+       (-425, 'Consider adding a rest day after travel.'),
+       (-426, 'Leave buffer time between activities.'),
+       (-427, 'Consider adding a rest day after travel.'),
+       (-428, 'Reserve table at local Austrian tavern.'),
+       (-429, 'Look up bike rental options in Berlin.'),
+       (-430, 'Reserve table at local Austrian tavern.'),
+       (-431, 'Mark restaurant recommendations on city map.'),
+       (-432, 'Look up bike rental options in Berlin.'),
+       (-433, 'Include hiking route details for Swiss Alps.'),
+       (-434, 'Record emergency contact numbers for each country.'),
+       (-435, 'Check if museum requires pre-booked slots.'),
+       (-436, 'Include passport and visa check before departure.'),
+       (-437, 'Check if museum requires pre-booked slots.'),
+       (-438, 'Set reminder to check weather forecast nightly.'),
+       (-439, 'Plan walking tour through Budapest`s Castle District.'),
+       (-440, 'Include hiking route details for Swiss Alps.'),
+       (-441, 'Include passport and visa check before departure.'),
+       (-442, 'Add museum tickets to the itinerary.'),
+       (-443, 'Record emergency contact numbers for each country.'),
+       (-444, 'Reserve table at local Austrian tavern.'),
+       (-445, 'Consider adding a rest day after travel.'),
+       (-446, 'Note public holiday in Hungary on 20th August.'),
+       (-447, 'Record emergency contact numbers for each country.'),
+       (-448, 'Group nearby attractions to minimize travel.'),
+       (-449, 'Group nearby attractions to minimize travel.'),
+       (-450, 'Include passport and visa check before departure.'),
+       (-451, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-452, 'Check if museum requires pre-booked slots.'),
+       (-453, 'Reserve table at local Austrian tavern.'),
+       (-454, 'Consider adding a rest day after travel.'),
+       (-455, 'Look up bike rental options in Berlin.'),
+       (-456, 'Include passport and visa check before departure.'),
+       (-457, 'Include passport and visa check before departure.'),
+       (-458, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-459, 'Group nearby attractions to minimize travel.'),
+       (-460, 'Include hiking route details for Swiss Alps.'),
+       (-461, 'Look up bike rental options in Berlin.'),
+       (-462, 'Include passport and visa check before departure.'),
+       (-463, 'Include passport and visa check before departure.'),
+       (-464, 'Reserve table at local Austrian tavern.'),
+       (-465, 'Look up bike rental options in Berlin.'),
+       (-466, 'Leave buffer time between activities.'),
+       (-467, 'Mark restaurant recommendations on city map.'),
+       (-468, 'Add budget estimation for each day.'),
+       (-469, 'Note public holiday in Hungary on 20th August.'),
+       (-470, 'Plan walking tour through Budapest`s Castle District.'),
+       (-471, 'Note public holiday in Hungary on 20th August.'),
+       (-472, 'Include passport and visa check before departure.'),
+       (-473, 'Note public holiday in Hungary on 20th August.'),
+       (-474, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-475, 'Set reminder to check weather forecast nightly.'),
+       (-476, 'Add museum tickets to the itinerary.'),
+       (-477, 'Look up bike rental options in Berlin.'),
+       (-478, 'Mark restaurant recommendations on city map.'),
+       (-479, 'Record emergency contact numbers for each country.'),
+       (-480, 'Plan walking tour through Budapest`s Castle District.'),
+       (-481, 'Plan walking tour through Budapest`s Castle District.'),
+       (-482, 'Reserve table at local Austrian tavern.'),
+       (-483, 'Consider adding a rest day after travel.'),
+       (-484, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-485, 'Look up bike rental options in Berlin.'),
+       (-486, 'Leave buffer time between activities.'),
+       (-487, 'Track expenses for each trip segment.'),
+       (-488, 'Mark restaurant recommendations on city map.'),
+       (-489, 'Mark restaurant recommendations on city map.'),
+       (-490, 'Track expenses for each trip segment.'),
+       (-491, 'Record emergency contact numbers for each country.'),
+       (-492, 'Mark restaurant recommendations on city map.'),
+       (-493, 'Check train times from Vienna to Salzburg.'),
+       (-494, 'Note public holiday in Hungary on 20th August.'),
+       (-495, 'Set reminder to check weather forecast nightly.'),
+       (-496, 'Reserve table at local Austrian tavern.'),
+       (-497, 'Check train times from Vienna to Salzburg.'),
+       (-498, 'Record emergency contact numbers for each country.'),
+       (-499, 'Add budget estimation for each day.'),
+       (-500, 'Leave buffer time between activities.'),
+       (-501, 'Look up bike rental options in Berlin.'),
+       (-502, 'Check if museum requires pre-booked slots.'),
+       (-503, 'Include hiking route details for Swiss Alps.'),
+       (-504, 'Look up bike rental options in Berlin.'),
+       (-505, 'Add museum tickets to the itinerary.'),
+       (-506, 'Consider adding a rest day after travel.'),
+       (-507, 'Include hiking route details for Swiss Alps.'),
+       (-508, 'Confirm airport transfer pickup location.'),
+       (-509, 'Leave buffer time between activities.'),
+       (-510, 'Track expenses for each trip segment.'),
+       (-511, 'Check if museum requires pre-booked slots.'),
+       (-512, 'Plan walking tour through Budapest`s Castle District.'),
+       (-513, 'Note public holiday in Hungary on 20th August.'),
+       (-514, 'Plan walking tour through Budapest`s Castle District.'),
+       (-515, 'Plan walking tour through Budapest`s Castle District.'),
+       (-516, 'Double-check hotel check-in time for Zürich.'),
+       (-517, 'Add budget estimation for each day.'),
+       (-518, 'Check if museum requires pre-booked slots.'),
+       (-519, 'Include passport and visa check before departure.'),
+       (-520, 'Add budget estimation for each day.'),
+       (-521, 'Plan walking tour through Budapest`s Castle District.'),
+       (-522, 'Check train times from Vienna to Salzburg.'),
+       (-523, 'Reserve table at local Austrian tavern.'),
+       (-524, 'Set reminder to check weather forecast nightly.'),
+       (-525, 'Confirm airport transfer pickup location.'),
+       (-526, 'Consider adding a rest day after travel.'),
+       (-527, 'Double-check hotel check-in time for Zürich.'),
+       (-528, 'Check if museum requires pre-booked slots.'),
+       (-529, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-530, 'Check if museum requires pre-booked slots.'),
+       (-531, 'Consider adding a rest day after travel.'),
+       (-532, 'Look up bike rental options in Berlin.'),
+       (-533, 'Mark restaurant recommendations on city map.'),
+       (-534, 'Include hiking route details for Swiss Alps.'),
+       (-535, 'Double-check hotel check-in time for Zürich.'),
+       (-536, 'Mark restaurant recommendations on city map.'),
+       (-537, 'Plan walking tour through Budapest`s Castle District.'),
+       (-538, 'Add budget estimation for each day.'),
+       (-539, 'Reserve table at local Austrian tavern.'),
+       (-540, 'Check train times from Vienna to Salzburg.'),
+       (-541, 'Note public holiday in Hungary on 20th August.'),
+       (-542, 'Track expenses for each trip segment.'),
+       (-543, 'Record emergency contact numbers for each country.'),
+       (-544, 'Plan walking tour through Budapest`s Castle District.'),
+       (-545, 'Track expenses for each trip segment.'),
+       (-546, 'Confirm airport transfer pickup location.'),
+       (-547, 'Check if museum requires pre-booked slots.'),
+       (-548, 'Set reminder to check weather forecast nightly.'),
+       (-549, 'Track expenses for each trip segment.'),
+       (-550, 'Group nearby attractions to minimize travel.'),
+       (-551, 'Double-check hotel check-in time for Zürich.'),
+       (-552, 'Include passport and visa check before departure.'),
+       (-553, 'Consider adding a rest day after travel.'),
+       (-554, 'Include passport and visa check before departure.'),
+       (-555, 'Record emergency contact numbers for each country.'),
+       (-556, 'Track expenses for each trip segment.'),
+       (-557, 'Track expenses for each trip segment.'),
+       (-558, 'Reserve table at local Austrian tavern.'),
+       (-559, 'Plan walking tour through Budapest`s Castle District.'),
+       (-560, 'Check train times from Vienna to Salzburg.'),
+       (-561, 'Include hiking route details for Swiss Alps.'),
+       (-562, 'Include passport and visa check before departure.'),
+       (-563, 'Set reminder to check weather forecast nightly.'),
+       (-564, 'Reserve table at local Austrian tavern.'),
+       (-565, 'Leave buffer time between activities.'),
+       (-566, 'Check if museum requires pre-booked slots.'),
+       (-567, 'Add museum tickets to the itinerary.'),
+       (-568, 'Group nearby attractions to minimize travel.'),
+       (-569, 'Set reminder to check weather forecast nightly.'),
+       (-570, 'Add budget estimation for each day.'),
+       (-571, 'Include passport and visa check before departure.'),
+       (-572, 'Include passport and visa check before departure.'),
+       (-573, 'Add museum tickets to the itinerary.'),
+       (-574, 'Consider adding a rest day after travel.'),
+       (-575, 'Leave buffer time between activities.'),
+       (-576, 'Look up bike rental options in Berlin.'),
+       (-577, 'Confirm airport transfer pickup location.'),
+       (-578, 'Consider adding a rest day after travel.'),
+       (-579, 'Track expenses for each trip segment.'),
+       (-580, 'Set reminder to check weather forecast nightly.'),
+       (-581, 'Visit Schönbrunn Palace early to avoid crowds.'),
+       (-582, 'Add museum tickets to the itinerary.'),
+       (-583, 'Track expenses for each trip segment.'),
+       (-584, 'Look up bike rental options in Berlin.'),
+       (-585, 'Include passport and visa check before departure.'),
+       (-586, 'Add museum tickets to the itinerary.'),
+       (-587, 'Plan walking tour through Budapest`s Castle District.'),
+       (-588, 'Look up bike rental options in Berlin.'),
+       (-589, 'Mark restaurant recommendations on city map.'),
+       (-590, 'Leave buffer time between activities.'),
+       (-591, 'Include passport and visa check before departure.'),
+       (-592, 'Confirm airport transfer pickup location.'),
+       (-593, 'Reserve table at local Austrian tavern.'),
+       (-594, 'Add museum tickets to the itinerary.'),
+       (-595, 'Record emergency contact numbers for each country.'),
+       (-596, 'Include passport and visa check before departure.'),
+       (-597, 'Group nearby attractions to minimize travel.'),
+       (-598, 'Plan walking tour through Budapest`s Castle District.'),
+       (-599, 'Plan walking tour through Budapest`s Castle District.');
+
+UPDATE trip
+SET note_id = -100
+WHERE id = -100;
+UPDATE location
+SET note_id = -101
+WHERE id = -100;
+UPDATE trip
+SET note_id = -102
+WHERE id = -101;
+UPDATE location
+SET note_id = -103
+WHERE id = -101;
+UPDATE trip
+SET note_id = -104
+WHERE id = -102;
+UPDATE location
+SET note_id = -105
+WHERE id = -102;
+UPDATE trip
+SET note_id = -106
+WHERE id = -103;
+UPDATE location
+SET note_id = -107
+WHERE id = -103;
+UPDATE trip
+SET note_id = -108
+WHERE id = -104;
+UPDATE location
+SET note_id = -109
+WHERE id = -104;
+UPDATE trip
+SET note_id = -110
+WHERE id = -105;
+UPDATE location
+SET note_id = -111
+WHERE id = -105;
+UPDATE trip
+SET note_id = -112
+WHERE id = -106;
+UPDATE location
+SET note_id = -113
+WHERE id = -106;
+UPDATE trip
+SET note_id = -114
+WHERE id = -107;
+UPDATE location
+SET note_id = -115
+WHERE id = -107;
+UPDATE trip
+SET note_id = -116
+WHERE id = -108;
+UPDATE location
+SET note_id = -117
+WHERE id = -108;
+UPDATE trip
+SET note_id = -118
+WHERE id = -109;
+UPDATE location
+SET note_id = -119
+WHERE id = -109;
+UPDATE trip
+SET note_id = -120
+WHERE id = -110;
+UPDATE location
+SET note_id = -121
+WHERE id = -110;
+UPDATE trip
+SET note_id = -122
+WHERE id = -111;
+UPDATE location
+SET note_id = -123
+WHERE id = -111;
+UPDATE trip
+SET note_id = -124
+WHERE id = -112;
+UPDATE location
+SET note_id = -125
+WHERE id = -112;
+UPDATE trip
+SET note_id = -126
+WHERE id = -113;
+UPDATE location
+SET note_id = -127
+WHERE id = -113;
+UPDATE trip
+SET note_id = -128
+WHERE id = -114;
+UPDATE location
+SET note_id = -129
+WHERE id = -114;
+UPDATE trip
+SET note_id = -130
+WHERE id = -115;
+UPDATE location
+SET note_id = -131
+WHERE id = -115;
+UPDATE trip
+SET note_id = -132
+WHERE id = -116;
+UPDATE location
+SET note_id = -133
+WHERE id = -116;
+UPDATE trip
+SET note_id = -134
+WHERE id = -117;
+UPDATE location
+SET note_id = -135
+WHERE id = -117;
+UPDATE trip
+SET note_id = -136
+WHERE id = -118;
+UPDATE location
+SET note_id = -137
+WHERE id = -118;
+UPDATE trip
+SET note_id = -138
+WHERE id = -119;
+UPDATE location
+SET note_id = -139
+WHERE id = -119;
+UPDATE trip
+SET note_id = -140
+WHERE id = -120;
+UPDATE location
+SET note_id = -141
+WHERE id = -120;
+UPDATE trip
+SET note_id = -142
+WHERE id = -121;
+UPDATE location
+SET note_id = -143
+WHERE id = -121;
+UPDATE trip
+SET note_id = -144
+WHERE id = -122;
+UPDATE location
+SET note_id = -145
+WHERE id = -122;
+UPDATE trip
+SET note_id = -146
+WHERE id = -123;
+UPDATE location
+SET note_id = -147
+WHERE id = -123;
+UPDATE trip
+SET note_id = -148
+WHERE id = -124;
+UPDATE location
+SET note_id = -149
+WHERE id = -124;
+UPDATE trip
+SET note_id = -150
+WHERE id = -125;
+UPDATE location
+SET note_id = -151
+WHERE id = -125;
+UPDATE trip
+SET note_id = -152
+WHERE id = -126;
+UPDATE location
+SET note_id = -153
+WHERE id = -126;
+UPDATE trip
+SET note_id = -154
+WHERE id = -127;
+UPDATE location
+SET note_id = -155
+WHERE id = -127;
+UPDATE trip
+SET note_id = -156
+WHERE id = -128;
+UPDATE location
+SET note_id = -157
+WHERE id = -128;
+UPDATE trip
+SET note_id = -158
+WHERE id = -129;
+UPDATE location
+SET note_id = -159
+WHERE id = -129;
+UPDATE trip
+SET note_id = -160
+WHERE id = -130;
+UPDATE location
+SET note_id = -161
+WHERE id = -130;
+UPDATE trip
+SET note_id = -162
+WHERE id = -131;
+UPDATE location
+SET note_id = -163
+WHERE id = -131;
+UPDATE trip
+SET note_id = -164
+WHERE id = -132;
+UPDATE location
+SET note_id = -165
+WHERE id = -132;
+UPDATE trip
+SET note_id = -166
+WHERE id = -133;
+UPDATE location
+SET note_id = -167
+WHERE id = -133;
+UPDATE trip
+SET note_id = -168
+WHERE id = -134;
+UPDATE location
+SET note_id = -169
+WHERE id = -134;
+UPDATE trip
+SET note_id = -170
+WHERE id = -135;
+UPDATE location
+SET note_id = -171
+WHERE id = -135;
+UPDATE trip
+SET note_id = -172
+WHERE id = -136;
+UPDATE location
+SET note_id = -173
+WHERE id = -136;
+UPDATE trip
+SET note_id = -174
+WHERE id = -137;
+UPDATE location
+SET note_id = -175
+WHERE id = -137;
+UPDATE trip
+SET note_id = -176
+WHERE id = -138;
+UPDATE location
+SET note_id = -177
+WHERE id = -138;
+UPDATE trip
+SET note_id = -178
+WHERE id = -139;
+UPDATE location
+SET note_id = -179
+WHERE id = -139;
+UPDATE trip
+SET note_id = -180
+WHERE id = -140;
+UPDATE location
+SET note_id = -181
+WHERE id = -140;
+UPDATE trip
+SET note_id = -182
+WHERE id = -141;
+UPDATE location
+SET note_id = -183
+WHERE id = -141;
+UPDATE trip
+SET note_id = -184
+WHERE id = -142;
+UPDATE location
+SET note_id = -185
+WHERE id = -142;
+UPDATE trip
+SET note_id = -186
+WHERE id = -143;
+UPDATE location
+SET note_id = -187
+WHERE id = -143;
+UPDATE trip
+SET note_id = -188
+WHERE id = -144;
+UPDATE location
+SET note_id = -189
+WHERE id = -144;
+UPDATE trip
+SET note_id = -190
+WHERE id = -145;
+UPDATE location
+SET note_id = -191
+WHERE id = -145;
+UPDATE trip
+SET note_id = -192
+WHERE id = -146;
+UPDATE location
+SET note_id = -193
+WHERE id = -146;
+UPDATE trip
+SET note_id = -194
+WHERE id = -147;
+UPDATE location
+SET note_id = -195
+WHERE id = -147;
+UPDATE trip
+SET note_id = -196
+WHERE id = -148;
+UPDATE location
+SET note_id = -197
+WHERE id = -148;
+UPDATE trip
+SET note_id = -198
+WHERE id = -149;
+UPDATE location
+SET note_id = -199
+WHERE id = -149;
+UPDATE trip
+SET note_id = -200
+WHERE id = -150;
+UPDATE location
+SET note_id = -201
+WHERE id = -150;
+UPDATE trip
+SET note_id = -202
+WHERE id = -151;
+UPDATE location
+SET note_id = -203
+WHERE id = -151;
+UPDATE trip
+SET note_id = -204
+WHERE id = -152;
+UPDATE location
+SET note_id = -205
+WHERE id = -152;
+UPDATE trip
+SET note_id = -206
+WHERE id = -153;
+UPDATE location
+SET note_id = -207
+WHERE id = -153;
+UPDATE trip
+SET note_id = -208
+WHERE id = -154;
+UPDATE location
+SET note_id = -209
+WHERE id = -154;
+UPDATE trip
+SET note_id = -210
+WHERE id = -155;
+UPDATE location
+SET note_id = -211
+WHERE id = -155;
+UPDATE trip
+SET note_id = -212
+WHERE id = -156;
+UPDATE location
+SET note_id = -213
+WHERE id = -156;
+UPDATE trip
+SET note_id = -214
+WHERE id = -157;
+UPDATE location
+SET note_id = -215
+WHERE id = -157;
+UPDATE trip
+SET note_id = -216
+WHERE id = -158;
+UPDATE location
+SET note_id = -217
+WHERE id = -158;
+UPDATE trip
+SET note_id = -218
+WHERE id = -159;
+UPDATE location
+SET note_id = -219
+WHERE id = -159;
+UPDATE trip
+SET note_id = -220
+WHERE id = -160;
+UPDATE location
+SET note_id = -221
+WHERE id = -160;
+UPDATE trip
+SET note_id = -222
+WHERE id = -161;
+UPDATE location
+SET note_id = -223
+WHERE id = -161;
+UPDATE trip
+SET note_id = -224
+WHERE id = -162;
+UPDATE location
+SET note_id = -225
+WHERE id = -162;
+UPDATE trip
+SET note_id = -226
+WHERE id = -163;
+UPDATE location
+SET note_id = -227
+WHERE id = -163;
+UPDATE trip
+SET note_id = -228
+WHERE id = -164;
+UPDATE location
+SET note_id = -229
+WHERE id = -164;
+UPDATE trip
+SET note_id = -230
+WHERE id = -165;
+UPDATE location
+SET note_id = -231
+WHERE id = -165;
+UPDATE trip
+SET note_id = -232
+WHERE id = -166;
+UPDATE location
+SET note_id = -233
+WHERE id = -166;
+UPDATE trip
+SET note_id = -234
+WHERE id = -167;
+UPDATE location
+SET note_id = -235
+WHERE id = -167;
+UPDATE trip
+SET note_id = -236
+WHERE id = -168;
+UPDATE location
+SET note_id = -237
+WHERE id = -168;
+UPDATE trip
+SET note_id = -238
+WHERE id = -169;
+UPDATE location
+SET note_id = -239
+WHERE id = -169;
+UPDATE trip
+SET note_id = -240
+WHERE id = -170;
+UPDATE location
+SET note_id = -241
+WHERE id = -170;
+UPDATE trip
+SET note_id = -242
+WHERE id = -171;
+UPDATE location
+SET note_id = -243
+WHERE id = -171;
+UPDATE trip
+SET note_id = -244
+WHERE id = -172;
+UPDATE location
+SET note_id = -245
+WHERE id = -172;
+UPDATE trip
+SET note_id = -246
+WHERE id = -173;
+UPDATE location
+SET note_id = -247
+WHERE id = -173;
+UPDATE trip
+SET note_id = -248
+WHERE id = -174;
+UPDATE location
+SET note_id = -249
+WHERE id = -174;
+UPDATE trip
+SET note_id = -250
+WHERE id = -175;
+UPDATE location
+SET note_id = -251
+WHERE id = -175;
+UPDATE trip
+SET note_id = -252
+WHERE id = -176;
+UPDATE location
+SET note_id = -253
+WHERE id = -176;
+UPDATE trip
+SET note_id = -254
+WHERE id = -177;
+UPDATE location
+SET note_id = -255
+WHERE id = -177;
+UPDATE trip
+SET note_id = -256
+WHERE id = -178;
+UPDATE location
+SET note_id = -257
+WHERE id = -178;
+UPDATE trip
+SET note_id = -258
+WHERE id = -179;
+UPDATE location
+SET note_id = -259
+WHERE id = -179;
+UPDATE trip
+SET note_id = -260
+WHERE id = -180;
+UPDATE location
+SET note_id = -261
+WHERE id = -180;
+UPDATE trip
+SET note_id = -262
+WHERE id = -181;
+UPDATE location
+SET note_id = -263
+WHERE id = -181;
+UPDATE trip
+SET note_id = -264
+WHERE id = -182;
+UPDATE location
+SET note_id = -265
+WHERE id = -182;
+UPDATE trip
+SET note_id = -266
+WHERE id = -183;
+UPDATE location
+SET note_id = -267
+WHERE id = -183;
+UPDATE trip
+SET note_id = -268
+WHERE id = -184;
+UPDATE location
+SET note_id = -269
+WHERE id = -184;
+UPDATE trip
+SET note_id = -270
+WHERE id = -185;
+UPDATE location
+SET note_id = -271
+WHERE id = -185;
+UPDATE trip
+SET note_id = -272
+WHERE id = -186;
+UPDATE location
+SET note_id = -273
+WHERE id = -186;
+UPDATE trip
+SET note_id = -274
+WHERE id = -187;
+UPDATE location
+SET note_id = -275
+WHERE id = -187;
+UPDATE trip
+SET note_id = -276
+WHERE id = -188;
+UPDATE location
+SET note_id = -277
+WHERE id = -188;
+UPDATE trip
+SET note_id = -278
+WHERE id = -189;
+UPDATE location
+SET note_id = -279
+WHERE id = -189;
+UPDATE trip
+SET note_id = -280
+WHERE id = -190;
+UPDATE location
+SET note_id = -281
+WHERE id = -190;
+UPDATE trip
+SET note_id = -282
+WHERE id = -191;
+UPDATE location
+SET note_id = -283
+WHERE id = -191;
+UPDATE trip
+SET note_id = -284
+WHERE id = -192;
+UPDATE location
+SET note_id = -285
+WHERE id = -192;
+UPDATE trip
+SET note_id = -286
+WHERE id = -193;
+UPDATE location
+SET note_id = -287
+WHERE id = -193;
+UPDATE trip
+SET note_id = -288
+WHERE id = -194;
+UPDATE location
+SET note_id = -289
+WHERE id = -194;
+UPDATE trip
+SET note_id = -290
+WHERE id = -195;
+UPDATE location
+SET note_id = -291
+WHERE id = -195;
+UPDATE trip
+SET note_id = -292
+WHERE id = -196;
+UPDATE location
+SET note_id = -293
+WHERE id = -196;
+UPDATE trip
+SET note_id = -294
+WHERE id = -197;
+UPDATE location
+SET note_id = -295
+WHERE id = -197;
+UPDATE trip
+SET note_id = -296
+WHERE id = -198;
+UPDATE location
+SET note_id = -297
+WHERE id = -198;
+UPDATE trip
+SET note_id = -298
+WHERE id = -199;
+UPDATE location
+SET note_id = -299
+WHERE id = -199;
+UPDATE trip
+SET note_id = -300
+WHERE id = -200;
+UPDATE location
+SET note_id = -301
+WHERE id = -200;
+UPDATE trip
+SET note_id = -302
+WHERE id = -201;
+UPDATE location
+SET note_id = -303
+WHERE id = -201;
+UPDATE trip
+SET note_id = -304
+WHERE id = -202;
+UPDATE location
+SET note_id = -305
+WHERE id = -202;
+UPDATE trip
+SET note_id = -306
+WHERE id = -203;
+UPDATE location
+SET note_id = -307
+WHERE id = -203;
+UPDATE trip
+SET note_id = -308
+WHERE id = -204;
+UPDATE location
+SET note_id = -309
+WHERE id = -204;
+UPDATE trip
+SET note_id = -310
+WHERE id = -205;
+UPDATE location
+SET note_id = -311
+WHERE id = -205;
+UPDATE trip
+SET note_id = -312
+WHERE id = -206;
+UPDATE location
+SET note_id = -313
+WHERE id = -206;
+UPDATE trip
+SET note_id = -314
+WHERE id = -207;
+UPDATE location
+SET note_id = -315
+WHERE id = -207;
+UPDATE trip
+SET note_id = -316
+WHERE id = -208;
+UPDATE location
+SET note_id = -317
+WHERE id = -208;
+UPDATE trip
+SET note_id = -318
+WHERE id = -209;
+UPDATE location
+SET note_id = -319
+WHERE id = -209;
+UPDATE trip
+SET note_id = -320
+WHERE id = -210;
+UPDATE location
+SET note_id = -321
+WHERE id = -210;
+UPDATE trip
+SET note_id = -322
+WHERE id = -211;
+UPDATE location
+SET note_id = -323
+WHERE id = -211;
+UPDATE trip
+SET note_id = -324
+WHERE id = -212;
+UPDATE location
+SET note_id = -325
+WHERE id = -212;
+UPDATE trip
+SET note_id = -326
+WHERE id = -213;
+UPDATE location
+SET note_id = -327
+WHERE id = -213;
+UPDATE trip
+SET note_id = -328
+WHERE id = -214;
+UPDATE location
+SET note_id = -329
+WHERE id = -214;
+UPDATE trip
+SET note_id = -330
+WHERE id = -215;
+UPDATE location
+SET note_id = -331
+WHERE id = -215;
+UPDATE trip
+SET note_id = -332
+WHERE id = -216;
+UPDATE location
+SET note_id = -333
+WHERE id = -216;
+UPDATE trip
+SET note_id = -334
+WHERE id = -217;
+UPDATE location
+SET note_id = -335
+WHERE id = -217;
+UPDATE trip
+SET note_id = -336
+WHERE id = -218;
+UPDATE location
+SET note_id = -337
+WHERE id = -218;
+UPDATE trip
+SET note_id = -338
+WHERE id = -219;
+UPDATE location
+SET note_id = -339
+WHERE id = -219;
+UPDATE trip
+SET note_id = -340
+WHERE id = -220;
+UPDATE location
+SET note_id = -341
+WHERE id = -220;
+UPDATE trip
+SET note_id = -342
+WHERE id = -221;
+UPDATE location
+SET note_id = -343
+WHERE id = -221;
+UPDATE trip
+SET note_id = -344
+WHERE id = -222;
+UPDATE location
+SET note_id = -345
+WHERE id = -222;
+UPDATE trip
+SET note_id = -346
+WHERE id = -223;
+UPDATE location
+SET note_id = -347
+WHERE id = -223;
+UPDATE trip
+SET note_id = -348
+WHERE id = -224;
+UPDATE location
+SET note_id = -349
+WHERE id = -224;
+UPDATE trip
+SET note_id = -350
+WHERE id = -225;
+UPDATE location
+SET note_id = -351
+WHERE id = -225;
+UPDATE trip
+SET note_id = -352
+WHERE id = -226;
+UPDATE location
+SET note_id = -353
+WHERE id = -226;
+UPDATE trip
+SET note_id = -354
+WHERE id = -227;
+UPDATE location
+SET note_id = -355
+WHERE id = -227;
+UPDATE trip
+SET note_id = -356
+WHERE id = -228;
+UPDATE location
+SET note_id = -357
+WHERE id = -228;
+UPDATE trip
+SET note_id = -358
+WHERE id = -229;
+UPDATE location
+SET note_id = -359
+WHERE id = -229;
+UPDATE trip
+SET note_id = -360
+WHERE id = -230;
+UPDATE location
+SET note_id = -361
+WHERE id = -230;
+UPDATE trip
+SET note_id = -362
+WHERE id = -231;
+UPDATE location
+SET note_id = -363
+WHERE id = -231;
+UPDATE trip
+SET note_id = -364
+WHERE id = -232;
+UPDATE location
+SET note_id = -365
+WHERE id = -232;
+UPDATE trip
+SET note_id = -366
+WHERE id = -233;
+UPDATE location
+SET note_id = -367
+WHERE id = -233;
+UPDATE trip
+SET note_id = -368
+WHERE id = -234;
+UPDATE location
+SET note_id = -369
+WHERE id = -234;
+UPDATE trip
+SET note_id = -370
+WHERE id = -235;
+UPDATE location
+SET note_id = -371
+WHERE id = -235;
+UPDATE trip
+SET note_id = -372
+WHERE id = -236;
+UPDATE location
+SET note_id = -373
+WHERE id = -236;
+UPDATE trip
+SET note_id = -374
+WHERE id = -237;
+UPDATE location
+SET note_id = -375
+WHERE id = -237;
+UPDATE trip
+SET note_id = -376
+WHERE id = -238;
+UPDATE location
+SET note_id = -377
+WHERE id = -238;
+UPDATE trip
+SET note_id = -378
+WHERE id = -239;
+UPDATE location
+SET note_id = -379
+WHERE id = -239;
+UPDATE trip
+SET note_id = -380
+WHERE id = -240;
+UPDATE location
+SET note_id = -381
+WHERE id = -240;
+UPDATE trip
+SET note_id = -382
+WHERE id = -241;
+UPDATE location
+SET note_id = -383
+WHERE id = -241;
+UPDATE trip
+SET note_id = -384
+WHERE id = -242;
+UPDATE location
+SET note_id = -385
+WHERE id = -242;
+UPDATE trip
+SET note_id = -386
+WHERE id = -243;
+UPDATE location
+SET note_id = -387
+WHERE id = -243;
+UPDATE trip
+SET note_id = -388
+WHERE id = -244;
+UPDATE location
+SET note_id = -389
+WHERE id = -244;
+UPDATE trip
+SET note_id = -390
+WHERE id = -245;
+UPDATE location
+SET note_id = -391
+WHERE id = -245;
+UPDATE trip
+SET note_id = -392
+WHERE id = -246;
+UPDATE location
+SET note_id = -393
+WHERE id = -246;
+UPDATE trip
+SET note_id = -394
+WHERE id = -247;
+UPDATE location
+SET note_id = -395
+WHERE id = -247;
+UPDATE trip
+SET note_id = -396
+WHERE id = -248;
+UPDATE location
+SET note_id = -397
+WHERE id = -248;
+UPDATE trip
+SET note_id = -398
+WHERE id = -249;
+UPDATE location
+SET note_id = -399
+WHERE id = -249;
+UPDATE trip
+SET note_id = -400
+WHERE id = -250;
+UPDATE location
+SET note_id = -401
+WHERE id = -250;
+UPDATE trip
+SET note_id = -402
+WHERE id = -251;
+UPDATE location
+SET note_id = -403
+WHERE id = -251;
+UPDATE trip
+SET note_id = -404
+WHERE id = -252;
+UPDATE location
+SET note_id = -405
+WHERE id = -252;
+UPDATE trip
+SET note_id = -406
+WHERE id = -253;
+UPDATE location
+SET note_id = -407
+WHERE id = -253;
+UPDATE trip
+SET note_id = -408
+WHERE id = -254;
+UPDATE location
+SET note_id = -409
+WHERE id = -254;
+UPDATE trip
+SET note_id = -410
+WHERE id = -255;
+UPDATE location
+SET note_id = -411
+WHERE id = -255;
+UPDATE trip
+SET note_id = -412
+WHERE id = -256;
+UPDATE location
+SET note_id = -413
+WHERE id = -256;
+UPDATE trip
+SET note_id = -414
+WHERE id = -257;
+UPDATE location
+SET note_id = -415
+WHERE id = -257;
+UPDATE trip
+SET note_id = -416
+WHERE id = -258;
+UPDATE location
+SET note_id = -417
+WHERE id = -258;
+UPDATE trip
+SET note_id = -418
+WHERE id = -259;
+UPDATE location
+SET note_id = -419
+WHERE id = -259;
+UPDATE trip
+SET note_id = -420
+WHERE id = -260;
+UPDATE location
+SET note_id = -421
+WHERE id = -260;
+UPDATE trip
+SET note_id = -422
+WHERE id = -261;
+UPDATE location
+SET note_id = -423
+WHERE id = -261;
+UPDATE trip
+SET note_id = -424
+WHERE id = -262;
+UPDATE location
+SET note_id = -425
+WHERE id = -262;
+UPDATE trip
+SET note_id = -426
+WHERE id = -263;
+UPDATE location
+SET note_id = -427
+WHERE id = -263;
+UPDATE trip
+SET note_id = -428
+WHERE id = -264;
+UPDATE location
+SET note_id = -429
+WHERE id = -264;
+UPDATE trip
+SET note_id = -430
+WHERE id = -265;
+UPDATE location
+SET note_id = -431
+WHERE id = -265;
+UPDATE trip
+SET note_id = -432
+WHERE id = -266;
+UPDATE location
+SET note_id = -433
+WHERE id = -266;
+UPDATE trip
+SET note_id = -434
+WHERE id = -267;
+UPDATE location
+SET note_id = -435
+WHERE id = -267;
+UPDATE trip
+SET note_id = -436
+WHERE id = -268;
+UPDATE location
+SET note_id = -437
+WHERE id = -268;
+UPDATE trip
+SET note_id = -438
+WHERE id = -269;
+UPDATE location
+SET note_id = -439
+WHERE id = -269;
+UPDATE trip
+SET note_id = -440
+WHERE id = -270;
+UPDATE location
+SET note_id = -441
+WHERE id = -270;
+UPDATE trip
+SET note_id = -442
+WHERE id = -271;
+UPDATE location
+SET note_id = -443
+WHERE id = -271;
+UPDATE trip
+SET note_id = -444
+WHERE id = -272;
+UPDATE location
+SET note_id = -445
+WHERE id = -272;
+UPDATE trip
+SET note_id = -446
+WHERE id = -273;
+UPDATE location
+SET note_id = -447
+WHERE id = -273;
+UPDATE trip
+SET note_id = -448
+WHERE id = -274;
+UPDATE location
+SET note_id = -449
+WHERE id = -274;
+UPDATE trip
+SET note_id = -450
+WHERE id = -275;
+UPDATE location
+SET note_id = -451
+WHERE id = -275;
+UPDATE trip
+SET note_id = -452
+WHERE id = -276;
+UPDATE location
+SET note_id = -453
+WHERE id = -276;
+UPDATE trip
+SET note_id = -454
+WHERE id = -277;
+UPDATE location
+SET note_id = -455
+WHERE id = -277;
+UPDATE trip
+SET note_id = -456
+WHERE id = -278;
+UPDATE location
+SET note_id = -457
+WHERE id = -278;
+UPDATE trip
+SET note_id = -458
+WHERE id = -279;
+UPDATE location
+SET note_id = -459
+WHERE id = -279;
+UPDATE trip
+SET note_id = -460
+WHERE id = -280;
+UPDATE location
+SET note_id = -461
+WHERE id = -280;
+UPDATE trip
+SET note_id = -462
+WHERE id = -281;
+UPDATE location
+SET note_id = -463
+WHERE id = -281;
+UPDATE trip
+SET note_id = -464
+WHERE id = -282;
+UPDATE location
+SET note_id = -465
+WHERE id = -282;
+UPDATE trip
+SET note_id = -466
+WHERE id = -283;
+UPDATE location
+SET note_id = -467
+WHERE id = -283;
+UPDATE trip
+SET note_id = -468
+WHERE id = -284;
+UPDATE location
+SET note_id = -469
+WHERE id = -284;
+UPDATE trip
+SET note_id = -470
+WHERE id = -285;
+UPDATE location
+SET note_id = -471
+WHERE id = -285;
+UPDATE trip
+SET note_id = -472
+WHERE id = -286;
+UPDATE location
+SET note_id = -473
+WHERE id = -286;
+UPDATE trip
+SET note_id = -474
+WHERE id = -287;
+UPDATE location
+SET note_id = -475
+WHERE id = -287;
+UPDATE trip
+SET note_id = -476
+WHERE id = -288;
+UPDATE location
+SET note_id = -477
+WHERE id = -288;
+UPDATE trip
+SET note_id = -478
+WHERE id = -289;
+UPDATE location
+SET note_id = -479
+WHERE id = -289;
+UPDATE trip
+SET note_id = -480
+WHERE id = -290;
+UPDATE location
+SET note_id = -481
+WHERE id = -290;
+UPDATE trip
+SET note_id = -482
+WHERE id = -291;
+UPDATE location
+SET note_id = -483
+WHERE id = -291;
+UPDATE trip
+SET note_id = -484
+WHERE id = -292;
+UPDATE location
+SET note_id = -485
+WHERE id = -292;
+UPDATE trip
+SET note_id = -486
+WHERE id = -293;
+UPDATE location
+SET note_id = -487
+WHERE id = -293;
+UPDATE trip
+SET note_id = -488
+WHERE id = -294;
+UPDATE location
+SET note_id = -489
+WHERE id = -294;
+UPDATE trip
+SET note_id = -490
+WHERE id = -295;
+UPDATE location
+SET note_id = -491
+WHERE id = -295;
+UPDATE trip
+SET note_id = -492
+WHERE id = -296;
+UPDATE location
+SET note_id = -493
+WHERE id = -296;
+UPDATE trip
+SET note_id = -494
+WHERE id = -297;
+UPDATE location
+SET note_id = -495
+WHERE id = -297;
+UPDATE trip
+SET note_id = -496
+WHERE id = -298;
+UPDATE location
+SET note_id = -497
+WHERE id = -298;
+UPDATE trip
+SET note_id = -498
+WHERE id = -299;
+UPDATE location
+SET note_id = -499
+WHERE id = -299;
+UPDATE trip
+SET note_id = -500
+WHERE id = -300;
+UPDATE location
+SET note_id = -501
+WHERE id = -300;
+UPDATE trip
+SET note_id = -502
+WHERE id = -301;
+UPDATE location
+SET note_id = -503
+WHERE id = -301;
+UPDATE trip
+SET note_id = -504
+WHERE id = -302;
+UPDATE location
+SET note_id = -505
+WHERE id = -302;
+UPDATE trip
+SET note_id = -506
+WHERE id = -303;
+UPDATE location
+SET note_id = -507
+WHERE id = -303;
+UPDATE trip
+SET note_id = -508
+WHERE id = -304;
+UPDATE location
+SET note_id = -509
+WHERE id = -304;
+UPDATE trip
+SET note_id = -510
+WHERE id = -305;
+UPDATE location
+SET note_id = -511
+WHERE id = -305;
+UPDATE trip
+SET note_id = -512
+WHERE id = -306;
+UPDATE location
+SET note_id = -513
+WHERE id = -306;
+UPDATE trip
+SET note_id = -514
+WHERE id = -307;
+UPDATE location
+SET note_id = -515
+WHERE id = -307;
+UPDATE trip
+SET note_id = -516
+WHERE id = -308;
+UPDATE location
+SET note_id = -517
+WHERE id = -308;
+UPDATE trip
+SET note_id = -518
+WHERE id = -309;
+UPDATE location
+SET note_id = -519
+WHERE id = -309;
+UPDATE trip
+SET note_id = -520
+WHERE id = -310;
+UPDATE location
+SET note_id = -521
+WHERE id = -310;
+UPDATE trip
+SET note_id = -522
+WHERE id = -311;
+UPDATE location
+SET note_id = -523
+WHERE id = -311;
+UPDATE trip
+SET note_id = -524
+WHERE id = -312;
+UPDATE location
+SET note_id = -525
+WHERE id = -312;
+UPDATE trip
+SET note_id = -526
+WHERE id = -313;
+UPDATE location
+SET note_id = -527
+WHERE id = -313;
+UPDATE trip
+SET note_id = -528
+WHERE id = -314;
+UPDATE location
+SET note_id = -529
+WHERE id = -314;
+UPDATE trip
+SET note_id = -530
+WHERE id = -315;
+UPDATE location
+SET note_id = -531
+WHERE id = -315;
+UPDATE trip
+SET note_id = -532
+WHERE id = -316;
+UPDATE location
+SET note_id = -533
+WHERE id = -316;
+UPDATE trip
+SET note_id = -534
+WHERE id = -317;
+UPDATE location
+SET note_id = -535
+WHERE id = -317;
+UPDATE trip
+SET note_id = -536
+WHERE id = -318;
+UPDATE location
+SET note_id = -537
+WHERE id = -318;
+UPDATE trip
+SET note_id = -538
+WHERE id = -319;
+UPDATE location
+SET note_id = -539
+WHERE id = -319;
+UPDATE trip
+SET note_id = -540
+WHERE id = -320;
+UPDATE location
+SET note_id = -541
+WHERE id = -320;
+UPDATE trip
+SET note_id = -542
+WHERE id = -321;
+UPDATE location
+SET note_id = -543
+WHERE id = -321;
+UPDATE trip
+SET note_id = -544
+WHERE id = -322;
+UPDATE location
+SET note_id = -545
+WHERE id = -322;
+UPDATE trip
+SET note_id = -546
+WHERE id = -323;
+UPDATE location
+SET note_id = -547
+WHERE id = -323;
+UPDATE trip
+SET note_id = -548
+WHERE id = -324;
+UPDATE location
+SET note_id = -549
+WHERE id = -324;
+UPDATE trip
+SET note_id = -550
+WHERE id = -325;
+UPDATE location
+SET note_id = -551
+WHERE id = -325;
+UPDATE trip
+SET note_id = -552
+WHERE id = -326;
+UPDATE location
+SET note_id = -553
+WHERE id = -326;
+UPDATE trip
+SET note_id = -554
+WHERE id = -327;
+UPDATE location
+SET note_id = -555
+WHERE id = -327;
+UPDATE trip
+SET note_id = -556
+WHERE id = -328;
+UPDATE location
+SET note_id = -557
+WHERE id = -328;
+UPDATE trip
+SET note_id = -558
+WHERE id = -329;
+UPDATE location
+SET note_id = -559
+WHERE id = -329;
+UPDATE trip
+SET note_id = -560
+WHERE id = -330;
+UPDATE location
+SET note_id = -561
+WHERE id = -330;
+UPDATE trip
+SET note_id = -562
+WHERE id = -331;
+UPDATE location
+SET note_id = -563
+WHERE id = -331;
+UPDATE trip
+SET note_id = -564
+WHERE id = -332;
+UPDATE location
+SET note_id = -565
+WHERE id = -332;
+UPDATE trip
+SET note_id = -566
+WHERE id = -333;
+UPDATE location
+SET note_id = -567
+WHERE id = -333;
+UPDATE trip
+SET note_id = -568
+WHERE id = -334;
+UPDATE location
+SET note_id = -569
+WHERE id = -334;
+UPDATE trip
+SET note_id = -570
+WHERE id = -335;
+UPDATE location
+SET note_id = -571
+WHERE id = -335;
+UPDATE trip
+SET note_id = -572
+WHERE id = -336;
+UPDATE location
+SET note_id = -573
+WHERE id = -336;
+UPDATE trip
+SET note_id = -574
+WHERE id = -337;
+UPDATE location
+SET note_id = -575
+WHERE id = -337;
+UPDATE trip
+SET note_id = -576
+WHERE id = -338;
+UPDATE location
+SET note_id = -577
+WHERE id = -338;
+UPDATE trip
+SET note_id = -578
+WHERE id = -339;
+UPDATE location
+SET note_id = -579
+WHERE id = -339;
+UPDATE trip
+SET note_id = -580
+WHERE id = -340;
+UPDATE location
+SET note_id = -581
+WHERE id = -340;
+UPDATE trip
+SET note_id = -582
+WHERE id = -341;
+UPDATE location
+SET note_id = -583
+WHERE id = -341;
+UPDATE trip
+SET note_id = -584
+WHERE id = -342;
+UPDATE location
+SET note_id = -585
+WHERE id = -342;
+UPDATE trip
+SET note_id = -586
+WHERE id = -343;
+UPDATE location
+SET note_id = -587
+WHERE id = -343;
+UPDATE trip
+SET note_id = -588
+WHERE id = -344;
+UPDATE location
+SET note_id = -589
+WHERE id = -344;
+UPDATE trip
+SET note_id = -590
+WHERE id = -345;
+UPDATE location
+SET note_id = -591
+WHERE id = -345;
+UPDATE trip
+SET note_id = -592
+WHERE id = -346;
+UPDATE location
+SET note_id = -593
+WHERE id = -346;
+UPDATE trip
+SET note_id = -594
+WHERE id = -347;
+UPDATE location
+SET note_id = -595
+WHERE id = -347;
+UPDATE trip
+SET note_id = -596
+WHERE id = -348;
+UPDATE location
+SET note_id = -597
+WHERE id = -348;
+UPDATE trip
+SET note_id = -598
+WHERE id = -349;
+UPDATE location
+SET note_id = -599
+WHERE id = -349;
