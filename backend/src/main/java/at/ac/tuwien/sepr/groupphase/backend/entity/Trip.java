@@ -60,6 +60,7 @@ public class Trip {
     private User owner;
 
     @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "note_id", unique = true)
     private Note note;
 
     @ManyToMany(fetch = FetchType.EAGER)

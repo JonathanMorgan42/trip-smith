@@ -1,0 +1,86 @@
+package at.ac.tuwien.sepr.groupphase.backend.service.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteLockDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NoteLock;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.LockAcquireException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.NoteMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NoteLockRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.NoteService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+@RequiredArgsConstructor
+@Service
+public class NoteServiceImpl implements NoteService {
+    private final NoteRepository noteRepository;
+    private final NoteLockRepository noteLockRepository;
+    private final NoteMapper noteMapper;
+    private final TripNotificationsService tripNotificationsService;
+
+    @Override
+    public boolean isLockedForUser(long noteId, User user) {
+        if (!noteRepository.existsById(noteId)) {
+            throw new NotFoundException("Note does not exist");
+        }
+        return noteLockRepository.existsByNoteIdAndLockedByNotAndExpiresAtAfter(noteId, user, LocalDateTime.now());
+    }
+
+    @Transactional
+    @Override
+    public void lock(long noteId, User user) throws LockAcquireException {
+        Optional<Note> toLock = noteRepository.findById(noteId);
+        if (toLock.isEmpty()) {
+            throw new NotFoundException("Note does not exist");
+        }
+        if (noteLockRepository.existsByNoteIdAndExpiresAtAfter(noteId, LocalDateTime.now())) {
+            throw new LockAcquireException("Note is already locked");
+        }
+        // delete lock with noteId as there might still be an expired lock present and a note can only have one lock
+        noteLockRepository.deleteByNoteId(noteId);
+
+        LocalDateTime createTimestamp = LocalDateTime.now();
+        NoteLock toInsert = new NoteLock(toLock.get(), user, createTimestamp, createTimestamp.plusHours(1));
+
+        noteLockRepository.save(toInsert);
+
+        getTripIdOfNote(noteId).ifPresent(tripId ->
+            tripNotificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.LOCK, TripNotificationTarget.NOTE))
+        );
+    }
+
+    @Override
+    public void unlock(long noteId, User user) {
+        if (noteLockRepository.existsByNoteIdAndLockedBy(noteId, user)) {
+            noteLockRepository.deleteByNoteId(noteId);
+            getTripIdOfNote(noteId).ifPresent(tripId ->
+                tripNotificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.UNLOCK, TripNotificationTarget.NOTE))
+            );
+        }
+    }
+
+    private Optional<Long> getTripIdOfNote(Long noteId) {
+        return noteRepository.findById(noteId).map(note -> {
+            if (note.getTrip() != null) {
+                return note.getTrip().getId();
+            }
+            if (note.getLocation() != null && note.getLocation().getTrip() != null) {
+                return note.getLocation().getTrip().getId();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public NoteLockDto getLock(long noteId) {
+        return noteMapper.mapToLockDto(noteLockRepository.findNoteLockByNoteId(noteId).orElseThrow(() -> new NotFoundException("Lock does not exist")));
+    }
+}

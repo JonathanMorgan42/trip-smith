@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -54,6 +55,14 @@ public class User {
     }
 
     public User(String name, String email, String passwordHash) {
+        this.name = name;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        participatedTrips = new HashSet<>();
+    }
+
+    public User(Long id, String name, String email, String passwordHash) {
+        this.id = id;
         this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
