@@ -1,138 +1,40 @@
-<div
-  class="overlay"
-  (mousedown)="onMouseDown($event)"
-  (mouseup)="onMouseUp()"
-  (mousemove)="onMouseMove($event)"
-  [ngStyle]="styles"
->
-  <div class="container">
-    <div class="modal-header">
-      <h5 class="modal-title">Location-Properties of {{ title }}</h5>
-      <button
-        type="button"
-        class="btn-close not-draggable"
-        aria-label="Close"
-        (click)="close.emit()"
-      ></button>
-    </div>
-    <form [formGroup]="locationForm" (ngSubmit)="onSubmit()" class="mt-3">
-      <div class="mb-3" *ngIf="location.type === LocationType.PLACE">
-        <label for="name" class="form-label">Location Name</label>
-        <input
-          type="text"
-          class="form-control not-draggable"
-          id="name"
-          formControlName="name"
-          [class.is-invalid]="
-            locationForm.get('name')?.invalid && locationForm.get('name')?.touched
-          "
-        />
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            locationForm.get('name')?.errors?.['required'] && locationForm.get('name')?.touched
-          "
-        >
-          Location name is required
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label for="startDate" class="form-label">Start Date</label>
-        <input
-          type="date"
-          class="form-control not-draggable"
-          id="startDate"
-          formControlName="startDate"
-          [min]="minDateConstraint"
-          [max]="maxDateConstraint"
-          [class.is-invalid]="
-            (locationForm.get('startDate')?.invalid || locationForm.errors?.['startInPast']) &&
-            locationForm.get('startDate')?.touched
-          "
-        />
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            locationForm.get('startDate')?.errors?.['required'] &&
-            locationForm.get('startDate')?.touched
-          "
-        >
-          Start date is required
-        </div>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            locationForm.get('startDate')?.errors?.['startOutOfTripBounds'] &&
-            !locationForm.errors?.['startInPast'] &&
-            locationForm.get('startDate')?.touched
-          "
-        >
-          Start date cannot be outside of trip start- and end-date.
-        </div>
-        <div class="invalid-feedback" *ngIf="locationForm.errors?.['startInPast']">
-          Start date must be today or in the future
-        </div>
-        <div class="text-warning" *ngIf="startDateExcludesChildren">
-          Start date is not within the date range of all child locations.
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label for="endDate" class="form-label">End Date</label>
-        <input
-          type="date"
-          class="form-control not-draggable"
-          id="endDate"
-          formControlName="endDate"
-          [min]="minDateConstraint"
-          [max]="maxDateConstraint"
-          [class.is-invalid]="
-            (locationForm.get('endDate')?.invalid || locationForm.errors?.['dateInvalid']) &&
-            locationForm.get('endDate')?.touched
-          "
-        />
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            locationForm.get('endDate')?.errors?.['required'] &&
-            locationForm.get('endDate')?.touched
-          "
-        >
-          End date is required
-        </div>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            locationForm.get('endDate')?.errors?.['endOutOfTripBounds'] &&
-            !locationForm.errors?.['dateInvalid'] &&
-            locationForm.get('endDate')?.touched
-          "
-        >
-          End date cannot be outside of trip start- and end-date.
-        </div>
-        <div class="invalid-feedback" *ngIf="locationForm.errors?.['dateInvalid']">
-          End date must be after start date
-        </div>
-        <div class="text-warning" *ngIf="endDateExcludesChildren">
-          End date is not within the date range of all child locations.
-        </div>
-      </div>
-      <div *ngIf="errorMessage" class="alert alert-danger mt-3">
-        {{ errorMessage }}
-      </div>
-
-      <div *ngIf="successMessage" class="alert alert-success mt-3">
-        {{ successMessage }}
-      </div>
-
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="locationForm.invalid || isSubmitting"
-      >
-        {{ isSubmitting ? 'Updating...' : 'Update Trip' }}
-      </button>
-    </form>
+<div class="trip-update-container">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button mat-dialog-close class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
   </div>
+
+  <form [formGroup]="locationForm" class="mt-3 m-3">
+    <div
+      class="mb-1"
+      [disableTooltip]="dateErrorMessage === null"
+      [ngbTooltip]="dateErrorMessage"
+      placement="bottom"
+    >
+      <app-date-range-input
+        [isInvalid]="dateErrorMessage !== null"
+        [dateRangeDefault]="startDateRange"
+        [(startDate)]="startDate"
+        [(endDate)]="endDate"
+      ></app-date-range-input>
+    </div>
+
+    <div class="text-end footer">
+      <div class="buttons mt-2">
+        <button mat-dialog-close type="button" class="btn ms-3">Cancel</button>
+
+        <button
+          mat-dialog-close
+          type="submit"
+          class="btn btn-success"
+          [disabled]="!validForm"
+          (click)="onSubmit()"
+        >
+          {{ isSubmitting ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
 </div>

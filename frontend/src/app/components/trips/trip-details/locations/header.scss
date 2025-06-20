@@ -20,8 +20,7 @@
   font-size: 0.9rem;
   align-items: center;
   border-radius: 6px;
-  padding: 0 0.2rem;
-  cursor: pointer;
+  padding: 0 0.1rem;
   transition: background-color 0.3s ease;
 
   > mat-icon {
@@ -33,20 +32,24 @@
     color: #0004;
   }
 
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: #000a;
+  &:not(.no-edit) {
+    cursor: pointer;
 
-    > mat-icon {
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
       color: #000a;
+
+      > mat-icon {
+        color: #000a;
+      }
     }
-  }
 
-  &:active {
-    background-color: rgba(0, 0, 0, 0.1);
+    &:active {
+      background-color: rgba(0, 0, 0, 0.1);
 
-    > mat-icon {
-      color: #000d;
+      > mat-icon {
+        color: #000d;
+      }
     }
   }
 }

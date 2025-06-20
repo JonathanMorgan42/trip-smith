@@ -45,7 +45,6 @@ import { TransportationService } from '../../../services/transportation.service'
   selector: 'app-trip-details',
   imports: [
     NgIf,
-    TripUpdateComponent,
     NgStyle,
     CountryComponent,
     MatIcon,
@@ -213,22 +212,18 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleModal() {
-    if (this.isModalOpen) {
-      this.container.clear();
-      this.modalRef = null;
-    } else {
-      this.modalRef = this.container.createComponent(TripUpdateComponent);
-      this.modalRef.instance.loadedFromDetails = true;
-      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
-      this.modalRef.instance.updateTrip?.subscribe(() => {
-        this.fetchTrips();
-        this.isModalOpen = false;
-        this.container.clear();
-        this.modalRef = null;
-      });
-    }
-    this.isModalOpen = !this.isModalOpen;
+  openModal() {
+    let dialog = this.dialog.open(TripUpdateComponent, {
+      width: '600px',
+      height: '300px',
+      data: {
+        trip: this.trip,
+      },
+    });
+
+    dialog.componentInstance.onNewTrip.subscribe(trip => {
+      this.trip = trip;
+    });
   }
 
   /** Dragging Logic Section **/
@@ -276,7 +271,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
       ref.instance.readOnly = this.tripNoteExists && !openEdit;
-      ref.instance.name = 'Trip';
+      ref.instance.name = this.trip.name;
       ref.instance.noteParentId = this.trip.id;
       ref.instance.deleteNote = this.deleteNote;
       ref.instance.saveNote = (note: NoteDto) => {
@@ -325,6 +320,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       width: '500px',
       height: '600px',
       data: {
+        title: this.trip.name,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentToTrip(this.trip.id, file),
         downloadFunction: (file: string) =>

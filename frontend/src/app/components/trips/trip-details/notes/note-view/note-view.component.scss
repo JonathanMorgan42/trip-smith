@@ -44,6 +44,40 @@
   align-items: start;
 }
 
+.buttons {
+  margin-left: auto;
+}
+
 small {
   font-size: smaller;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+}
+
+mat-icon {
+  color: black;
+  font-size: 1.3rem;
+  margin-left: 0.5rem;
+}
+
+.note-text {
+  min-width: 300px;
+  min-height: 2.5rem;
+  background: #f8f9fa;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.note-text:disabled {
+  color: #333;
+  background: #f0f0f0;
+}
+
+.btn,
+btn-success {
+  width: 5rem;
 }

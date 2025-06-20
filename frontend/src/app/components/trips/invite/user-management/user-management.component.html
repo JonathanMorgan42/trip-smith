@@ -1,41 +1,51 @@
 <div mat-dialog-title class="dialog-header">
-  <h2>User-Management</h2>
-  <button mat-dialog-close mat-raised-button>Close</button>
+  <h2>Invite friends</h2>
+  <button mat-dialog-close class="close-button">
+    <mat-icon>close</mat-icon>
+  </button>
 </div>
 <mat-dialog-content>
   <div class="spinner-border" role="status" *ngIf="!link"></div>
   <div class="invite-section" *ngIf="link">
-    <div class="label">Invite Link:</div>
-    <div class="link-box">
-      <span class="link-text">{{ linkExists ? link : 'No invite link available' }}</span>
+    <div class="invite-link">
+      <div class="link-box" (click)="generateLink()">
+        <label class="link-box-title">Invite link</label>
+        <div class="link-text">{{ linkExists ? link : 'Generate invite link' }}</div>
+      </div>
+      <button class="link-button" (click)="generateLink()" *ngIf="trip.isOwner">
+        <mat-icon>refresh</mat-icon>
+      </button>
+      <button class="link-button" (click)="copyLink()" [disabled]="!linkExists">
+        <mat-icon>content_copy</mat-icon>
+      </button>
     </div>
-    <div class="expiration">
-      <span *ngIf="linkExists">Valid until: {{ expiration | date: 'yyyy-MM-dd HH:mm' }}</span>
-    </div>
-    <div class="button-row">
-      <button mat-raised-button (click)="copyLink()" [disabled]="!linkExists">Copy</button>
-      <button mat-raised-button (click)="generateLink()" *ngIf="trip.isOwner">Generate</button>
+    <div class="expiration ms-2">
+      <span *ngIf="linkExists">Expires: {{ DateFormat.formatDateTime(expiration) }}</span>
     </div>
   </div>
-  <div class="user-section">
-    <div class="label">Owner:</div>
-    <div class="user-box">
-      <em>{{ trip.owner.name }}</em> - <span class="mail">{{ trip.owner.email }}</span>
-    </div>
+  <div class="user-section mt-3">
     <div class="label">Participants:</div>
+    <div class="owner-section mb-2">
+      <div class="user-box p-1 ps-2 pe-2 user-box-owner align-items-center">
+        <div class="user-box-start me-1 flex-grow-1">
+          <div class="">{{ trip.owner.name }}</div>
+          <div class="email small text-muted">{{ trip.owner.email }}</div>
+        </div>
+        <div class="user-box-end text-muted">(Owner)</div>
+      </div>
+    </div>
+
     <div class="participant-section">
-      <div *ngFor="let user of participants" class="user-box">
-        <span class="limited-length">
-          <em>{{ user.name }} </em> - <span class="mail"> {{ user.email }} </span>
-        </span>
-        <span class="delete" *ngIf="trip.isOwner">
-          -
-          <button (click)="deleteParticipant(user.id)">
-            <mat-icon fontSet="material-symbols-outlined" class="preview-icons in-button"
-              >delete</mat-icon
-            >
+      <div class="user-box p-1 ps-2 pe-2 align-items-center" *ngFor="let user of participants">
+        <div class="user-box-start me-1 flex-grow-1">
+          <div class="">{{ user.name }}</div>
+          <div class="email small text-muted">{{ user.email }}</div>
+        </div>
+        <div class="user-box-end" *ngIf="trip.isOwner">
+          <button class="close-button" (click)="deleteParticipant(user.id)">
+            <mat-icon>close</mat-icon>
           </button>
-        </span>
+        </div>
       </div>
     </div>
   </div>
