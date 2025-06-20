@@ -16,7 +16,7 @@ public class NoteLockCleanupService {
     }
 
     /**
-     * Periodically cleans up expired locks
+     * Periodically cleans up expired locks.
      **/
     @Scheduled(fixedRate = 60 * 60 * 1000)
     @Transactional
