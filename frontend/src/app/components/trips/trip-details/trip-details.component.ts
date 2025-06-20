@@ -43,15 +43,7 @@ import { TransportationService } from '../../../services/transportation.service'
 
 @Component({
   selector: 'app-trip-details',
-  imports: [
-    NgIf,
-    NgStyle,
-    CountryComponent,
-    MatIcon,
-    NotePreviewComponent,
-    MapsComponent,
-    NgForOf,
-  ],
+  imports: [NgIf, NgStyle, CountryComponent, MatIcon, NotePreviewComponent, MapsComponent, NgForOf],
   templateUrl: './trip-details.component.html',
   standalone: true,
   styleUrl: './trip-details.component.scss',
