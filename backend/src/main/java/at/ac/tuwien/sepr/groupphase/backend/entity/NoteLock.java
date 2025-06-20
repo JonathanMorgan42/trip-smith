@@ -5,7 +5,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -13,18 +17,32 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class NoteLock {
     @Id
     @GeneratedValue
     long lockId;
 
     @OneToOne
+    @NotNull
     Note note;
 
+    @NotNull
     @ManyToOne
     User lockedBy;
 
+    @NotNull
     LocalDateTime createdAt;
 
+    @NotNull
     LocalDateTime expiresAt;
+
+
+    public NoteLock(Note note, User lockedBy, LocalDateTime createdAt, LocalDateTime expiresAt) {
+        this.note = note;
+        this.lockedBy = lockedBy;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+    }
 }

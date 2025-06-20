@@ -82,6 +82,7 @@ public class Location {
     private List<Location> children = new ArrayList<>();
 
     @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "note_id", unique = true)
     private Note note;
 
     public Location() {
