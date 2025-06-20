@@ -706,26 +706,33 @@ public class LocationServiceImpl implements LocationService {
         List<List<Location>> groupedByCountriesAndOverlappingDates = new ArrayList<>();
 
         for (Location countryLocation : countries) {
-            boolean foundGroup = false;
-            for (List<Location> overlappingCountries : groupedByCountriesAndOverlappingDates) {
-                for (Location countryElement : overlappingCountries) {
-                    if (datesOverlap(countryLocation.getStartDate(), countryLocation.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
-                        && countryLocation.getCountry().equals(countryElement.getCountry())) {
-                        overlappingCountries.add(countryLocation);
-                        foundGroup = true;
-                        break;
-                    }
-                }
-            }
-            if (!foundGroup) {
-                List<Location> newGroup = new ArrayList<>();
-                newGroup.add(countryLocation);
-                groupedByCountriesAndOverlappingDates.add(newGroup);
-            }
+            addCountryToOverlappingGroup(countryLocation, groupedByCountriesAndOverlappingDates);
         }
         for (List<Location> mergeGroup : groupedByCountriesAndOverlappingDates) {
             mergeCountries(mergeGroup);
         }
+    }
+
+    private void addCountryToOverlappingGroup(Location country, List<List<Location>> groupedCountries) {
+        for (List<Location> overlappingCountries : groupedCountries) {
+            if (countryMatchesOverlappingGroup(country, overlappingCountries)) {
+                overlappingCountries.add(country);
+                return;
+            }
+        }
+        List<Location> newGroup = new ArrayList<>();
+        newGroup.add(country);
+        groupedCountries.add(newGroup);
+    }
+
+    private boolean countryMatchesOverlappingGroup(Location country, List<Location> group) {
+        for (Location countryElement : group) {
+            if (datesOverlap(country.getStartDate(), country.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
+                && country.getCountry().equals(countryElement.getCountry())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void mergeCountries(List<Location> countriesToMerge) {
