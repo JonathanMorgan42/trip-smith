@@ -445,5 +445,4 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
 
   protected readonly DateFormat = DateFormat;
   protected readonly Date = Date;
-
 }
