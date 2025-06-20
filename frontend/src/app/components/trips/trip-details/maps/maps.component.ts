@@ -212,7 +212,6 @@ export class MapsComponent implements OnInit, OnChanges {
         }
       } catch (error) {
         if (error === 'cancel' || error === 'backdrop click' || error === 0) {
-          this.toastr.info('Adding location to trip cancelled.');
         } else {
           this.toastr.error('Failed to add location to trip');
           console.error('Error adding location:', error);
@@ -321,7 +320,6 @@ export class MapsComponent implements OnInit, OnChanges {
       }
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
-        this.toastr.info('Adding location to trip cancelled.');
       } else {
         this.toastr.error('Failed to add location to trip.');
         console.error('Error adding location:', error);

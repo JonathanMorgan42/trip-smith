@@ -1,45 +1,47 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { NgIf, NgStyle } from '@angular/common';
 import { LocationService } from '../../../../../services/location.service';
 import { LocationDto } from '../../../../../dtos/LocationDto';
-import { LocationType } from '../../../../../dtos/LocationType';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { DateRangeInputComponent } from '../../../../date-range-input/date-range-input.component';
+import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { TripValidator } from '../../../trip-validator';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { DateFormat } from '../../../../../shared/format-date';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-location-update',
-  imports: [FormsModule, NgIf, ReactiveFormsModule, NgStyle],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    DateRangeInputComponent,
+    MatDialogClose,
+    MatIcon,
+    NgbTooltip,
+  ],
   templateUrl: './location-update.component.html',
-  styleUrl: './location-update.component.scss',
+  styleUrls: ['./location-update.component.scss', '../../../style.scss'],
 })
 export class LocationUpdateComponent implements OnInit {
+  startDate: Date;
+  endDate: Date;
+  title: string;
+  startDateRange: boolean;
+
   locationForm: FormGroup;
-  @Input() location!: LocationDto;
+  location: LocationDto;
   isSubmitting = false;
-  errorMessage: string | null = null;
-  successMessage: string | null = null;
-  @Input() title!: string;
   @Input() trip: TripDto;
+  @Output() onUpdate = new EventEmitter<LocationDto>();
 
-  @Output() updateLocation = new EventEmitter();
-  @Output() close = new EventEmitter();
-
-  isDragging = false;
-  offsetX = 0;
-  offsetY = 0;
   position = { x: 200, y: 200 };
-  readonly onMouseMoveBound = this.onMouseMove.bind(this);
-  readonly onMouseUpBound = this.onMouseUp.bind(this);
 
   constructor(
+    @Inject(MAT_DIALOG_DATA) data: any,
     private fb: FormBuilder,
     private locationService: LocationService,
     private toastr: ToastrService,
@@ -47,184 +49,104 @@ export class LocationUpdateComponent implements OnInit {
   ) {
     this.locationForm = this.fb.group(
       {
-        name: [''],
-        startDate: ['', [Validators.required, this.locationToTripStartDateValidator.bind(this)]],
-        endDate: ['', [Validators.required, this.locationToTripEndDateValidator.bind(this)]],
+        startDate: ['', []],
+        endDate: ['', []],
       },
-      { validators: this.dateDifferenceValidator },
+      {},
     );
+
+    this.startDate = data.location.startDate;
+    this.endDate = data.location.endDate;
+    this.location = data.location;
+    this.trip = data.trip;
+    this.title = data.title;
+    this.startDateRange = this.startDate != this.endDate;
   }
 
-  ngOnInit() {
-    this.locationForm.patchValue({
-      name: this.location.locationName,
-      startDate: this.location.startDate,
-      endDate: this.location.endDate,
-    });
-  }
+  ngOnInit() {}
 
-  onMouseDown(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    if (target.classList.contains('not-draggable')) {
-      return;
-    }
-    this.isDragging = true;
-    this.offsetX = event.clientX - this.position.x;
-    this.offsetY = event.clientY - this.position.y;
-
-    document.addEventListener('mousemove', this.onMouseMoveBound);
-    document.addEventListener('mouseup', this.onMouseUpBound);
-  }
-
-  onMouseMove(event: MouseEvent): void {
-    if (this.isDragging) {
-      this.position.x = event.clientX - this.offsetX;
-      this.position.y = event.clientY - this.offsetY;
-    }
-  }
-
-  onMouseUp(): void {
-    this.isDragging = false;
-
-    document.removeEventListener('mousemove', this.onMouseMoveBound);
-    document.removeEventListener('mouseup', this.onMouseUpBound);
-  }
-
-  get styles() {
-    return {
-      left: `${this.position.x}px`,
-      top: `${this.position.y}px`,
-    };
-  }
-
-  private dateDifferenceValidator(group: FormGroup): { [key: string]: any } | null {
-    const start = group.get('startDate')?.value;
-    const end = group.get('endDate')?.value;
-
-    if (start && end && new Date(end) < new Date(start)) {
-      return { dateInvalid: true };
-    }
-
-    const startDate = new Date(start);
-    const startTrimmed = new Date(
-      startDate.getFullYear(),
-      startDate.getMonth(),
-      startDate.getDate(),
-    );
-    const nowDate = new Date(Date.now());
-    const nowTrimmed = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
-
-    if (startTrimmed < nowTrimmed) {
-      return { startInPast: true };
-    }
-    return null;
-  }
-
-  private stripTime(date: Date): Date {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  }
-
-  onSubmit(): void {
-    if (this.locationForm.valid && !this.isSubmitting) {
+  onSubmit() {
+    if (this.validForm && !this.isSubmitting) {
       this.isSubmitting = true;
-      this.errorMessage = null;
-      this.successMessage = null;
-
-      this.location.locationName = this.locationForm.get('name')?.value;
-      this.location.startDate = this.locationForm.get('startDate')?.value;
-      this.location.endDate = this.locationForm.get('endDate')?.value;
+      this.location.startDate = DateFormat.formatYYYYMMDD(this.startDate);
+      this.location.endDate = DateFormat.formatYYYYMMDD(this.endDate);
 
       this.locationService.updateLocation(this.location.id, this.location).subscribe({
         next: response => {
-          this.toastr.info('Location was updated successfully');
-          this.updateLocation.emit();
+          this.toastr.success('Location was updated successfully');
+          this.onUpdate.emit();
         },
         error: error => {
           this.errorHandler.handleError('Location update failed', error);
           this.isSubmitting = false;
         },
       });
-    } else {
-      this.markFormGroupTouched(this.locationForm);
     }
   }
 
-  private markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
-      control.markAsTouched();
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
+  get dateErrorMessage(): string | null {
+    let start = new Date(this.startDate);
+    let end = new Date(this.endDate);
+
+    let validator = TripValidator.getDateErrorMessage(start, end);
+    if (validator !== null) {
+      return validator;
+    }
+
+    if (start < new Date(this.trip.startDate)) {
+      return "Start date cannot be before trip's start date";
+    } else if (end > new Date(this.trip.endDate)) {
+      return "End date cannot be after trip's end date";
+    }
+
+    if (this.location.children && this.location.children.length > 0) {
+      let min = this.location.children
+        .map(child => this.getEarliestDate(child))
+        .reduce((a, b) => (a < b ? a : b));
+
+      if (min < start) {
+        return 'Start date cannot be after children start date';
       }
-    });
-  }
 
-  protected readonly LocationType = LocationType;
+      let max = this.location.children
+        .map(child => this.getLatestDate(child))
+        .reduce((a, b) => (a > b ? a : b));
 
-  private locationToTripStartDateValidator(control: any): { [key: string]: boolean } | null {
-    const startDate = control?.value;
-    if (startDate && startDate !== '') {
-      const start = new Date(startDate);
-      const tripStart = new Date(this.trip.startDate);
-      const tripEnd = new Date(this.trip.endDate);
-      if ((tripStart && start < tripStart) || (tripEnd && start > tripEnd)) {
-        return { startOutOfTripBounds: true };
+      if (max > end) {
+        return 'End date cannot be before children end date';
       }
     }
+
     return null;
   }
 
-  private locationToTripEndDateValidator(control: any): { [key: string]: boolean } | null {
-    const endDate = control?.value;
-    if (endDate && endDate !== '') {
-      const end = new Date(endDate);
-      const tripStart = new Date(this.trip.startDate);
-      const tripEnd = new Date(this.trip.endDate);
-      if ((tripStart && end < tripStart) || (tripEnd && end > tripEnd)) {
-        return { endOutOfTripBounds: true };
-      }
+  private getEarliestDate(location: LocationDto): Date {
+    if (!location.children) {
+      return new Date(location.startDate);
     }
-    return null;
+
+    return location.children
+      .map(child => this.getEarliestDate(child))
+      .reduce((a, b) => (a < b ? a : b), new Date(location.startDate));
   }
 
-  get minDateConstraint(): string {
-    let result: Date;
-    const minDate = new Date();
-    if (!this.trip || !this.trip.startDate) {
-      result = minDate;
-    } else {
-      const start = new Date(this.trip.startDate);
-      result = minDate > start ? minDate : start;
+  private getLatestDate(location: LocationDto): Date {
+    if (!location.children) {
+      return new Date(location.endDate);
     }
-    return result.toISOString().split('T')[0];
+
+    return location.children
+      .map(child => this.getLatestDate(child))
+      .reduce((a, b) => (a > b ? a : b), new Date(location.endDate));
   }
 
-  get maxDateConstraint(): string | null {
-    if (!this.trip || !this.trip.endDate) {
-      return null;
-    }
-    const end = new Date(this.trip.endDate);
-    return end.toISOString().split('T')[0];
-  }
-
-  get startDateExcludesChildren(): boolean {
-    if (!this.location || !this.location.children?.length) return false;
-
-    const proposedStart = this.stripTime(new Date(this.locationForm.get('startDate')?.value));
-    const childStarts = this.location.children.map(child =>
-      this.stripTime(new Date(child.startDate)),
+  get validForm(): boolean {
+    return (
+      !!this.startDate &&
+      !!this.endDate &&
+      this.locationForm.valid &&
+      !this.isSubmitting &&
+      this.dateErrorMessage === null
     );
-    const earliestChildStart = new Date(Math.min(...childStarts.map(d => d.getTime())));
-
-    return proposedStart > earliestChildStart;
-  }
-
-  get endDateExcludesChildren(): boolean {
-    if (!this.location || !this.location.children?.length) return false;
-
-    const proposedEnd = this.stripTime(new Date(this.locationForm.get('endDate')?.value));
-    const childEnds = this.location.children.map(child => this.stripTime(new Date(child.endDate)));
-    const latestChildEnd = new Date(Math.max(...childEnds.map(d => d.getTime())));
-
-    return proposedEnd < latestChildEnd;
   }
 }

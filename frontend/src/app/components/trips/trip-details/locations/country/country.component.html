@@ -19,11 +19,10 @@
       </div>
 
       <div>
-        <div class="date" (click)="$event.stopPropagation()">
+        <div class="date no-edit" (click)="$event.stopPropagation()">
           <div>
             {{ DateFormat.formatDateRange(country.startDate, country.endDate) }}
           </div>
-          <mat-icon fontIcon="edit" class="icon"></mat-icon>
         </div>
       </div>
     </div>

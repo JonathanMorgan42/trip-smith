@@ -1,4 +1,8 @@
 export class DateFormat {
+  public static formatYYYYMMDD(dateInput: Date | string) {
+    return new Date(dateInput).toISOString().slice(0, 10);
+  }
+
   public static formatDate(dateInput: Date | string): string {
     const date = new Date(dateInput);
     const locale: string = 'de-at';
@@ -23,5 +27,19 @@ export class DateFormat {
     }
 
     return `${DateFormat.formatDate(date1)} - ${DateFormat.formatDate(date2)}`;
+  }
+
+  public static formatDateTime(dateInput: Date | string): string {
+    const date = new Date(dateInput);
+    const locale: string = 'de-at';
+    const options: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    };
+
+    return new Intl.DateTimeFormat(locale, options).format(date);
   }
 }
