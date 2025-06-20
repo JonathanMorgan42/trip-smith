@@ -7,6 +7,11 @@ FROM trip_participants
 WHERE trip_id < 0
    OR user_id < 0;
 
+UPDATE Trip SET note_id = NULL WHERE note_id < 0;
+Update Location Set note_id = NULL where note_id < 0;
+
+DELETE FROM Note WHERE id < 0;
+
 DELETE
 FROM Location
 WHERE id < 0;
@@ -31,8 +36,16 @@ VALUES (-3, 'trip3', '2222-02-02', '2223-03-03', -1);
 INSERT INTO Trip(id, name, start_date, end_date, owner_id)
 VALUES (-4, 'trip4', '2110-02-02', '2400-03-03', -1);
 
+INSERT INTO Note (id)
+VALUES (-41L);
 UPDATE Trip
-SET note = 'This is a note for testing purposes'
+SET note_id = -41L
+WHERE id = -1;
+
+INSERT INTO Note (id, content)
+VALUES (-42L, 'This is a note for testing purposes');
+UPDATE Trip
+SET note_id = -42L
 WHERE id = -2;
 
 
@@ -74,25 +87,42 @@ INSERT INTO Location(id, city, country, address, latitude, longitude, postal_cod
 VALUES (-12, 'merge', 'merge', 'merge2', 1, 1, '1', 'PLACE', -11, -4, '2223-03-03', '2224-04-04');
 
 
+INSERT INTO Note (id, content)
+VALUES (-1L, 'This is a note for testing purposes');
+
 UPDATE Location
-SET note = 'This is a note for testing purposes'
+SET note_id = -1L
 WHERE id = -1;
+
+INSERT INTO Note (id, content)
+VALUES (-2L, 'This country note should be merged 1');
 UPDATE Location
-SET note = 'This country note should be merged 1'
+SET note_id = -2L
 WHERE id = -7;
+
+INSERT INTO Note (id, content)
+VALUES (-3L, 'This country note should be merged 2');
 UPDATE Location
-SET note = 'This country note should be merged 2'
+SET note_id = -3L
 WHERE id = -10;
+
+INSERT INTO Note (id, content)
+VALUES (-4L, 'This city note should be merged 1');
 UPDATE Location
-SET note = 'This city note should be merged 1'
+SET note_id = -4L
 WHERE id = -8;
+
+INSERT INTO Note (id, content)
+VALUES (-5L, 'This city note should be merged 2');
 UPDATE Location
-SET note = 'This city note should be merged 2'
+SET note_id = -5L
 WHERE id = -11;
 
 INSERT INTO trip_participants(trip_id, user_id)
 VALUES (-2, -2);
 
+INSERT INTO transportation(id, trip_id, city_id, transportation_mode, encoded_polyline, distance_meters, duration_seconds, start_address, end_address, estimated_cost, fuel_price, gas_type, departure_time, arrival_time, avoid_tolls, avoid_highways, avoid_ferries)
+VALUES (-1, -1, -2, 'DRIVE', 'testLine', 1234, 4321, 'Karlsplatz, Vienna', 'Wien Mitte, Vienna', 20002, 123, 'HYBRID', '2222-01-01', '2222-01-01', false, false, false);
 
 INSERT INTO users(id, name, email, PASSWORD_HASH, auth_provider)
 VALUES (-100, 'Emma Smith', 'dummyUser0@test.com', '$2a$10$8/ZG6r/lKG.Piq41NnuJw.JTwV2xcQZwBSMTe3BbXXlNR8CnML0qO',
@@ -9226,3 +9256,5 @@ VALUES (-100, -102, -100, 'DRIVE', 'gtfeHg_}bBrjaDruxn@', 100000, 3600, 'Wien', 
         '2030-01-21', '2030-01-21', false, false, false),
        (-599, -1879, -384, 'DRIVE', 'kxxbHwxtnAznxHv}di@', 100000, 3600, 'Salzburg', 'Genf', 1234, 23, 'HYBRID',
         '2029-07-23', '2029-07-23', false, false, false);
+
+

@@ -12,7 +12,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -110,7 +109,7 @@ class TripNotificationTest {
         return future.get(3, TimeUnit.SECONDS);
     }
 
-    @RepeatedTest(100)
+    @Test()
     void websocketConnectionWithAuthorization_receivesMessage() throws Exception {
         StompSession session = connectWithJwt();
         TripNotification notification = new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION);

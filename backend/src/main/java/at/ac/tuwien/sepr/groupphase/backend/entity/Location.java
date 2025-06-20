@@ -10,9 +10,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -82,9 +82,8 @@ public class Location {
     @Builder.Default
     private List<Location> children = new ArrayList<>();
 
-    @Lob
-    @Column(name = "note")
-    private String note;
+    @OneToOne(cascade = CascadeType.ALL)
+    private Note note;
 
     public Location() {
     }

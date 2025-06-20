@@ -3,6 +3,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { TransportationCreateComponent } from '../transportation-create/transportation-create.component';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TransportationService } from '../../../../../services/transportation.service';
 
 interface TransportationDto {
   id: number;
@@ -19,7 +23,7 @@ interface TransportationDto {
 
 @Component({
   selector: 'app-transportation-display',
-  imports: [CommonModule],
+  imports: [CommonModule, MatIcon],
   templateUrl: './transportation-display.component.html',
   styleUrl: './transportation-display.component.scss',
   standalone: true,
@@ -42,6 +46,8 @@ export class TransportationDisplayComponent implements OnChanges {
   constructor(
     private dialog: MatDialog,
     private toastr: ToastrService,
+    private readonly modalService: NgbModal,
+    private readonly transportationService: TransportationService,
   ) {}
 
   ngOnChanges(changes: SimpleChanges) {
@@ -113,5 +119,31 @@ export class TransportationDisplayComponent implements OnChanges {
       style: 'currency',
       currency: 'EUR',
     }).format(amount);
+  }
+
+  deleteTransportation(): void {
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to delete this transportation?';
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
+            next: () => {
+              this.toastr.success('Transportation deleted successfully');
+              this.transportationUpdated.emit();
+            },
+            error: error => {
+              this.toastr.error(
+                error.error.message,
+                `Transportation deletion failed: ${error.error.title}`,
+              );
+            },
+          });
+        }
+      },
+      reason => {},
+    );
+    this.transportationService.deleteTransportation(this.currentTransportation.id);
   }
 }

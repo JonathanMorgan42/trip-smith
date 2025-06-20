@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
@@ -55,7 +56,7 @@ public class LocationNoteServiceTest {
 
     @Test
     public void setNoteOfLocation_success() {
-        NoteDto note = new NoteDto("This is a test-note");
+        NoteDto note = new NoteDto(1L, "This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
         double sampleLatitude = 1.337;
@@ -69,6 +70,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
+        loc.setNote(new Note());
         Mockito.doNothing().when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
         Mockito.when(locationRepository.save(loc)).thenReturn(loc);
@@ -81,7 +83,7 @@ public class LocationNoteServiceTest {
 
     @Test
     public void setNoteOfLocation_accessDenied_failure() {
-        NoteDto note = new NoteDto("This is a test-note");
+        NoteDto note = new NoteDto(1L, "This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
         double sampleLatitude = 1.337;
@@ -103,14 +105,14 @@ public class LocationNoteServiceTest {
 
     @Test
     public void setNoteOfLocation_locationNotFound_failure() {
-        NoteDto note = new NoteDto("This is a test-note");
+        NoteDto note = new NoteDto(1L, "This is a test-note");
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.empty());
         Assertions.assertThrows(NotFoundException.class, () -> locationService.setNoteOfLocation(1L, note));
     }
 
     @Test
     public void getNoteOfLocation_success() {
-        NoteDto note = new NoteDto("This is a test-note");
+        NoteDto note = new NoteDto(1L, "This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
         double sampleLatitude = 1.337;
@@ -124,7 +126,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
-        loc.setNote(note.content());
+        loc.setNote(new Note(note.content()));
         Mockito.doNothing().when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
 
@@ -136,7 +138,7 @@ public class LocationNoteServiceTest {
 
     @Test
     public void getNoteOfLocation_accessDenied_failure() {
-        NoteDto note = new NoteDto("This is a test-note");
+        NoteDto note = new NoteDto(1L, "This is a test-note");
         Trip trip = new Trip("test", LocalDate.of(2222, 2, 2), LocalDate.of(2222, 2, 5));
         trip.setId(1L);
         double sampleLatitude = 1.337;
@@ -150,7 +152,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
-        loc.setNote(note.content());
+        loc.setNote(new Note(note.content()));
         Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
 
@@ -159,7 +161,6 @@ public class LocationNoteServiceTest {
 
     @Test
     public void getNoteOfLocation_locationNotFound_failure() {
-        NoteDto note = new NoteDto("This is a test-note");
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.empty());
         Assertions.assertThrows(NotFoundException.class, () -> locationService.getNoteOfLocation(1L));
     }

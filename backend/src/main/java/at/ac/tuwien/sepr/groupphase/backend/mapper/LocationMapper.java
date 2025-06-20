@@ -7,6 +7,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -20,6 +22,13 @@ public interface LocationMapper {
     @Mapping(target = "trip", ignore = true)
     Location locationCreateDtoToEntity(LocationCreateDto dto);
 
+    @AfterMapping
+    default void initNote(@MappingTarget Location location, LocationCreateDto dto) {
+        if (location.getNote() == null) {
+            location.setNote(new Note());
+        }
+    }
+
     @Mapping(target = "tripId", source = "trip.id")
     LocationDto entityToLocationDto(Location location);
 
@@ -31,6 +40,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCountryLocation(Location location);
 
     @Mapping(target = "id", ignore = true)
@@ -43,6 +53,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "COUNTRY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCustomCountryLocation(Location location, LocalDate startDate, LocalDate endDate);
 
     @Mapping(target = "id", ignore = true)
@@ -51,6 +62,7 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCityLocation(Location location);
 
     @Mapping(target = "id", ignore = true)
@@ -61,21 +73,18 @@ public interface LocationMapper {
     @Mapping(target = "parent", ignore = true)
     @Mapping(target = "children", ignore = true)
     @Mapping(target = "type", constant = "CITY")
+    @Mapping(target = "note", ignore = true)
     Location locationToCustomCityLocation(Location location, LocalDate startDate, LocalDate endDate);
 
-    @Mapping(target = "content", source = "note")
+    @Mapping(source = "note.id", target = "id")
+    @Mapping(source = "note.content", target = "content")
     NoteDto toNoteDtoFromLocation(Location location);
-
-    @Mapping(target = "note", source = "content")
-    void updateLocationWithNote(NoteDto noteDto, @MappingTarget Location trip);
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationCountryDto entityToLocationCountryDto(Location location);
 
     @Mapping(target = "tripId", source = "trip.id")
     LocationCityDto entityToLocationCityDto(Location location);
-
-    Location updateDtoToLocation(LocationUpdateDto locationUpdateDto);
 
     void updateLocationFromUpdateDto(LocationUpdateDto locationUpdateDto, @MappingTarget Location location);
 }

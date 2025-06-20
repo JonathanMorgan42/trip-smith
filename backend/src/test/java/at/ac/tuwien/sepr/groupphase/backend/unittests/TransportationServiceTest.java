@@ -13,10 +13,12 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TransportationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
+import at.ac.tuwien.sepr.groupphase.backend.utils.TripBuilders;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,14 +26,18 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,6 +59,9 @@ public class TransportationServiceTest {
 
     @Mock
     private TransportationMapper transportationMapper;
+
+    @Mock
+    private TripNotificationsService notificationsService;
 
     @Mock
     private GoogleRoutesService googleRoutesService;
@@ -80,6 +89,13 @@ public class TransportationServiceTest {
     private TransportationDto createSampleTransportationDto(long id, long tripId, TransportationMode mode) {
         return new TransportationDto(id, tripId, 2L,
             mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
+            new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
+            false, false, false);
+    }
+
+    private Transportation createSampleTransportation(long id, Trip trip, TransportationMode mode, Location city) {
+        return new Transportation(id, trip, city, mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
             new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
             false, false, false);
@@ -195,6 +211,26 @@ public class TransportationServiceTest {
         assertEquals("Failed to create transportation", exception.getMessage());
     }
 
+    @Test
+    public void deleteTransportation_success() {
+        Long id = 1L;
+        Trip t = TripBuilders.defaultTrip().build();
+        Transportation transportation = createSampleTransportation(id, t, TransportationMode.DRIVE, Location.builder().type(LocationType.CITY).build());
+        Mockito.when(transportationRepository.findById(id)).thenReturn(Optional.of(transportation));
+
+        assertDoesNotThrow(() -> transportationService.deleteTransportation(id));
+    }
+
+    @Test
+    public void deleteTransportation_whenNotPrivileged_throwsAccessDeniedException() {
+        Long id = 1L;
+        Trip t = TripBuilders.defaultTrip().build();
+        Transportation transportation = createSampleTransportation(id, t, TransportationMode.DRIVE, Location.builder().type(LocationType.CITY).build());
+        Mockito.when(transportationRepository.findById(id)).thenReturn(Optional.of(transportation));
+        Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(t.getId());
+
+        assertThrows(AccessDeniedException.class, () -> transportationService.deleteTransportation(id));
+    }
 
     @Test
     public void createTransportation_withNullCityId_throwsException() {
