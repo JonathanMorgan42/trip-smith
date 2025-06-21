@@ -5,14 +5,20 @@ import { TransportationService } from '../../../../../services/transportation.se
 import { TransportationMode } from 'src/app/dtos/TransportationMode';
 import { GasType } from 'src/app/dtos/GasType';
 import { TransportationCreateDto } from '../../../../../dtos/TransportationCreateDto';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogClose,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-transportation-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogClose, MatDialogTitle, MatIcon],
   templateUrl: './transportation-create.component.html',
   styleUrl: './transportation-create.component.scss',
 })

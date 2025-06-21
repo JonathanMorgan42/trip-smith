@@ -1,6 +1,12 @@
+<div mat-dialog-title class="dialog-header">
+    <h2 class="align-items-center">
+        Add Transportation <mat-icon aria-hidden="false" fontIcon="alt_route" class="icon"></mat-icon>
+    </h2>
+    <button mat-dialog-close class="close-button">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
 <div class="transportation-create-container">
-  <h2>Create Transportation</h2>
-
   <form
     (ngSubmit)="createTransportation()"
     [formGroup]="transportationForm"
@@ -125,10 +131,6 @@
       <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn-primary">
         <span *ngIf="isLoading">Creating...</span>
         <span *ngIf="!isLoading">Create Transportation</span>
-      </button>
-
-      <button type="button" (click)="resetForm()" [disabled]="isLoading" class="btn-secondary">
-        Reset
       </button>
 
       <button type="button" (click)="cancel()" [disabled]="isLoading" class="btn-secondary">
