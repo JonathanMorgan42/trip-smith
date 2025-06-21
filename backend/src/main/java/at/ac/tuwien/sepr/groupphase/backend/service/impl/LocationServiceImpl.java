@@ -596,15 +596,14 @@ public class LocationServiceImpl implements LocationService {
         Stream<LocationCountryDto> countryDtos = Stream.concat(
             countryLocations.stream().map(locationMapper::entityToLocationCountryDto),
             orphanPlaces.stream()
-                .map(locationMapper::entityToLocationCityDto)
                 .map(locations -> new LocationCountryDto(
                     null,
                     tripId,
                     0.0,
                     0.0,
-                    locations.locationName(), // for the sake for sortation algorithm
-                    locations.startDate(),
-                    locations.endDate(),
+                    locations.getLocationName(), // for the sake for sortation algorithm
+                    locations.getStartDate(),
+                    locations.getEndDate(),
                     LocationType.COUNTRY,
                     List.of(locations)
                 )));
