@@ -29,13 +29,7 @@
     <div class="modal-footer" *ngIf="!readOnly">
       <small>{{ note.content?.length || 0 }} / {{ maxCharacters }}</small>
       <div class="buttons mt-2">
-        <button
-          type="button"
-          class="btn not-draggable ms-3"
-          (click)="cancelEdit()"
-        >
-          Cancel
-        </button>
+        <button type="button" class="btn not-draggable ms-3" (click)="cancelEdit()">Cancel</button>
         <button
           type="button"
           class="btn btn-success not-draggable ms-2"
@@ -47,10 +41,16 @@
     </div>
 
     <div class="modal-footer" *ngIf="readOnly">
-      <div class="buttons mt-2" matTooltip="Note is currently being edited by {{noteLock?.lockedBy.name}}"
-           [matTooltipDisabled]="!noteLock">
-        <button type="button" class="btn btn-success not-draggable ms-2" (click)="enterEdit()"
-                [disabled]="noteLock"
+      <div
+        class="buttons mt-2"
+        matTooltip="Note is currently being edited by {{ noteLock?.lockedBy.name }}"
+        [matTooltipDisabled]="!noteLock"
+      >
+        <button
+          type="button"
+          class="btn btn-success not-draggable ms-2"
+          (click)="enterEdit()"
+          [disabled]="noteLock"
         >
           Edit
         </button>

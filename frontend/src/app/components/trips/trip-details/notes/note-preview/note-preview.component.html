@@ -5,7 +5,10 @@
     <div class="note-interaction-buttons">
       <button class="icon-button" (click)="openNoteView(true, true)" [disabled]="noteLock">
         <mat-icon *ngIf="!noteLock">edit</mat-icon>
-        <mat-icon *ngIf="noteLock" matTooltip="Note is currently being edited by {{noteLock.lockedBy.name}}">lock
+        <mat-icon
+          *ngIf="noteLock"
+          matTooltip="Note is currently being edited by {{ noteLock.lockedBy.name }}"
+          >lock
         </mat-icon>
       </button>
 
@@ -19,8 +22,6 @@
     <p class="clamped-text">
       {{ note?.content }}
     </p>
-    <div *ngIf="note" class="read-more-link" (click)="openNoteView(true, false)">
-      View note
-    </div>
+    <div *ngIf="note" class="read-more-link" (click)="openNoteView(true, false)">View note</div>
   </div>
 </div>
