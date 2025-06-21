@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -44,7 +46,7 @@ public interface TransportationService {
      * @return the transportation data transfer object containing all transportation details
      * @throws AccessDeniedException If the user is not allowed to access the transportation
      */
-    TransportationDto getTransportationById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
+    TransportationDto getTransportationDtoById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Retrieves all transportation entries associated with a specific trip.
@@ -56,6 +58,18 @@ public interface TransportationService {
      */
     List<TransportationDto> getTransportationsByTripId(@NotNull Long tripId) throws NotFoundException, AccessDeniedException;
 
+
+    /**
+     * Updates an existing transportation entry with the provided data.
+     *
+     * @param transportationId the unique identifier of the transportation to be updated. Must not be null.
+     * @param transportationUpdateDto the transportation update data that contains the new details.
+     * @return TransportationDto to new transportation
+     * @throws NotFoundException if the transportation with the specified ID does not exist.
+     * @throws AccessDeniedException if the user does not have permission to update the specified transportation.
+     */
+    TransportationDto updateTransportation(@NotNull Long transportationId, @Valid TransportationUpdateDto transportationUpdateDto) throws NotFoundException, AccessDeniedException;
+
     /**
      * Removes the transportation with the given id from the system.
      *
@@ -64,4 +78,25 @@ public interface TransportationService {
      * @throws AccessDeniedException If the user has not the privileges to delete this transportation.
      */
     void deleteTransportation(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Gets a note from transportation with the given id.
+     *
+     * @param id ID of the transportation for which the note should be retrieved
+     * @return NoteDto, containing the content of the note
+     * @throws NotFoundException     If transportation with given id is not found
+     * @throws AccessDeniedException If the user is not allowed to access the transportation
+     */
+    NoteDto getNoteOfTransportation(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Sets a note in the database for transportation from a NoteDto.
+     *
+     * @param id         The id of the transportation for which the note should be set
+     * @param setNoteDto The input-data used to set the note
+     * @return NoteDto that contains the information about the newly created note
+     * @throws AccessDeniedException If the user is not allowed to create the note
+     * @throws NotFoundException     If transportation with given id is not found
+     */
+    NoteDto setNoteOfTransportation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 }

@@ -35,6 +35,9 @@
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
+          <button class="icon-button" (click)="$event.stopPropagation(); onVisibilityToggle()">
+            <mat-icon class="icon">visibility{{ this.isVisible ? '' : '_off' }}</mat-icon>
+          </button>
         </div>
       </div>
 
@@ -71,6 +74,8 @@
         [place]="place"
         [trip]="trip"
         [invisibleLocations]="invisibleLocations"
+        [parentVisible]="this.isVisible"
+        [visibilityChangeFlag]="this.visibilityChangeFlag"
         (placeUpdated)="onPlaceUpdated()"
         (centerLocation)="onCenterLocation($event)"
         (visibilityUpdate)="onChildVisibilityChange()"
