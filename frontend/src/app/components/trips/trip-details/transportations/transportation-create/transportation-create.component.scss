@@ -46,10 +46,12 @@
 
   .form-control {
     padding: 10px 12px;
-    border: 1px solid #ced4da;
+    border: 1px solid #000000;
     border-radius: 4px;
     font-size: 14px;
     transition: border-color 0.15s ease-in-out;
+    height: 50px;
+    width: 445px;
 
     &:focus {
       outline: none;
@@ -183,4 +185,10 @@
     padding: 16px;
     max-width: 100%;
   }
+}
+
+.autocomplete-container {
+  position: relative;
+  width: 100%;
+  margin-left: -10px;
 }
