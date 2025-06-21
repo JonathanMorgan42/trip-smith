@@ -39,7 +39,7 @@ export class DocumentsService {
     progress: number;
     body?: any;
   }> {
-    const url = `${this.apiUrl}/trips/${tripId}/${transportationId}`;
+    const url = `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}`;
     return this.uploadDocument(url, file);
   }
 
@@ -61,7 +61,7 @@ export class DocumentsService {
     file: string,
   ): Observable<Blob> {
     const encodeFile = encodeURIComponent(file);
-    const url = `${this.apiUrl}/trips/${tripId}/${transportationId}/${encodeFile}/download`;
+    const url = `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}/${encodeFile}/download`;
     return this.downloadDocument(url);
   }
 
@@ -74,7 +74,7 @@ export class DocumentsService {
   }
 
   listDocumentsForTransportation(tripId: number, transportationId: number): Observable<string[]> {
-    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${transportationId}`);
+    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/transportation/${transportationId}`);
   }
 
   deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
@@ -98,7 +98,7 @@ export class DocumentsService {
   ): Observable<void> {
     const encodeFile = encodeURIComponent(fileName);
     return this.http.delete<void>(
-      `${this.apiUrl}/trips/${tripId}/${transportationId}/${encodeFile}`,
+      `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}/${encodeFile}`,
       {},
     );
   }

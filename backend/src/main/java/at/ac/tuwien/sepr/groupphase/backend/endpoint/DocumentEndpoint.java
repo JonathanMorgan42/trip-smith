@@ -49,7 +49,7 @@ public class DocumentEndpoint {
         documentsService.saveLocationDocument(document, tripId, locationId);
     }
 
-    @PostMapping(path = "/trips/{trip_id}/{transportation_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/trips/{trip_id}/transportation/{transportation_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.CREATED)
     public void uploadDocumentToTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
@@ -77,7 +77,7 @@ public class DocumentEndpoint {
         return documentsService.getLocationDocumentByName(tripId, locationId, filename);
     }
 
-    @GetMapping("/trips/{trip_id}/{transportation_id}/{file_name}/download")
+    @GetMapping("/trips/{trip_id}/transportation/{transportation_id}/{file_name}/download")
     @Secured("ROLE_USER")
     @ResponseBody
     public Resource downloadDocumentFromTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
@@ -105,7 +105,7 @@ public class DocumentEndpoint {
         documentsService.deleteLocationDocumentByName(tripId, locationId, fileName);
     }
 
-    @DeleteMapping(path = "/trips/{trip_id}/{transportation_id}/{file_name}")
+    @DeleteMapping(path = "/trips/{trip_id}/transportation/{transportation_id}/{file_name}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteDocumentFromTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
@@ -131,11 +131,11 @@ public class DocumentEndpoint {
         return documentsService.listLocationDocuments(tripId, locationId);
     }
 
-    @GetMapping(path = "/trips/{trip_id}/{transportation_id}")
+    @GetMapping(path = "/trips/{trip_id}/transportation/{transportation_id}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
     public List<String> listTransportationDocuments(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId) {
         LOGGER.info("GET /api/v1/documents/trips/{}/{} Listing documents for trip {} for transportation {}", tripId, transportationId, tripId, transportationId);
-        return documentsService.listLocationDocuments(tripId, transportationId);
+        return documentsService.listTransportationDocuments(tripId, transportationId);
     }
 }
