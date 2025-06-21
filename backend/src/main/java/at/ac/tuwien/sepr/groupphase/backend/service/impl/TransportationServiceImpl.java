@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -154,6 +155,11 @@ public class TransportationServiceImpl implements TransportationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Transportation transportation = getTransportationById(id);
         tripService.checkGeneralAccess(transportation.getTrip().getId());
+        if (transportation.getNote() == null) {
+            Note note = new Note();
+            note.setTransportation(transportation);
+            transportation.setNote(note);
+        }
         transportation.getNote().setContent(setNoteDto.content());
         return transportationMapper.toNoteDtoFromTransportation(transportationRepository.save(transportation));
     }

@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -98,7 +99,7 @@ public class TransportationServiceTest {
         return new Transportation(id, trip, city, mode, "encodedPolylineData123", 15000, 1800, "Vienna, Austria", "Salzburg, Austria",
             new BigDecimal("45.50"), new BigDecimal("1.45"), GasType.GASOLINE,
             LocalDateTime.of(2025, 6, 10, 9, 0), LocalDateTime.of(2025, 6, 10, 11, 30),
-            false, false, false);
+            false, false, false, new Note());
     }
 
     private void setupGoogleRoutesMocking(TransportationMode mode) {
