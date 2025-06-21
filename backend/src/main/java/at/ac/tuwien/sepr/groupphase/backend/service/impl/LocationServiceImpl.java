@@ -384,14 +384,10 @@ public class LocationServiceImpl implements LocationService {
                 .toList(),
             LocationType.COUNTRY);
 
-        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(new Note(mergedCityNotes));
-            locationRepository.save(cityToCreate);
-        }
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-            locationRepository.save(countryToCreate);
-        }
+        cityToCreate.setNote(new Note(mergedCityNotes != null && !mergedCityNotes.isBlank() ? mergedCityNotes : null));
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+        locationRepository.save(cityToCreate);
+        locationRepository.save(countryToCreate);
 
         moveChildrenFromParentsToNewParent(cityToCreate, overlappingLocations);
 
