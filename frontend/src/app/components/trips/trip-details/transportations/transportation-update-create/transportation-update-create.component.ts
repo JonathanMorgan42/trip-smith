@@ -15,7 +15,6 @@ import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
-import { TransportationDto } from '../../../../../dtos/TransportationDto';
 
 @Component({
   selector: 'app-transportation-create',
