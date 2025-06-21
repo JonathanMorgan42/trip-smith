@@ -8,9 +8,13 @@
   <div class="spinner-border" role="status" *ngIf="!link"></div>
   <div class="invite-section" *ngIf="link">
     <div class="invite-link">
-      <div class="link-box" (click)="generateLink()">
+      <div class="link-box" [class.clickable]="linkExists || trip.isOwner" (click)="onBoxClick()">
         <label class="link-box-title">Invite link</label>
-        <div class="link-text">{{ linkExists ? link : 'Generate invite link' }}</div>
+        <div class="link-text" *ngIf="linkExists">{{ link }}</div>
+        <div class="link-text" *ngIf="!linkExists && trip.isOwner">Generate invite link</div>
+        <div class="text-muted fst-italic" *ngIf="!linkExists && !trip.isOwner">
+          No invite link available
+        </div>
       </div>
       <button class="link-button" (click)="generateLink()" *ngIf="trip.isOwner">
         <mat-icon>refresh</mat-icon>

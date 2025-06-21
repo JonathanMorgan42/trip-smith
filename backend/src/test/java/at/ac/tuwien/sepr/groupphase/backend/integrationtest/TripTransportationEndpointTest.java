@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
@@ -31,6 +32,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @AutoConfigureMockMvc
@@ -336,6 +338,104 @@ public class TripTransportationEndpointTest {
     @WithMockUser(roles = "USER", username = "test2@test.test")
     public void deleteTransportation_notAllowed_ReturnsForbidden() throws Exception {
         mockMvc.perform(delete("/api/v1/transportations/-1"))
+            .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateTransportation_success() throws Exception {
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            -2L,
+            TransportationMode.WALK,
+            "Updated Address A",
+            "Updated Address B",
+            new BigDecimal("15.30"),
+            new BigDecimal("1.80"),
+            GasType.HYBRID,
+            LocalDateTime.of(2025, 6, 11, 10, 0),
+            LocalDateTime.of(2025, 6, 11, 11, 0),
+            true,
+            false,
+            true
+        );
+
+        mockMvc.perform(put("/api/v1/transportations/-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateDto)))
+            .andExpect(status().isOk())
+            .andReturn();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateTransportation_notFound() throws Exception {
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            -2L,
+            TransportationMode.DRIVE,
+            "Dummy Address A",
+            "Dummy Address B",
+            new BigDecimal("20.00"),
+            new BigDecimal("1.50"),
+            GasType.GASOLINE,
+            LocalDateTime.of(2025, 6, 11, 12, 0),
+            LocalDateTime.of(2025, 6, 11, 14, 0),
+            false,
+            false,
+            false
+        );
+
+        mockMvc.perform(put("/api/v1/transportations/99999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateDto)))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void updateTransportation_withInvalidTransportationMode_returnsUnprocessableEntity() throws Exception {
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            -2L,
+            null,
+            "Invalid Address X",
+            "Invalid Address Y",
+            new BigDecimal("30.00"),
+            new BigDecimal("2.00"),
+            GasType.DIESEL,
+            LocalDateTime.of(2025, 6, 11, 14, 0),
+            LocalDateTime.of(2025, 6, 11, 16, 0),
+            true,
+            true,
+            true
+        );
+
+        mockMvc.perform(put("/api/v1/transportations/-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateDto)))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test2@test.test")
+    public void updateTransportation_notAllowed_returnsForbidden() throws Exception {
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            -2L,
+            TransportationMode.DRIVE,
+            "Unauthorized Update Address A",
+            "Unauthorized Update Address B",
+            new BigDecimal("25.00"),
+            new BigDecimal("1.75"),
+            GasType.ELECTRIC,
+            LocalDateTime.of(2025, 6, 12, 10, 0),
+            LocalDateTime.of(2025, 6, 12, 13, 0),
+            false,
+            false,
+            false
+        );
+
+        mockMvc.perform(put("/api/v1/transportations/-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateDto)))
             .andExpect(status().isForbidden());
     }
 }

@@ -53,6 +53,8 @@ export class CityComponent implements OnInit {
   openCityNote = false;
   cityNoteExists = false;
   note?: NoteDto;
+  isVisible: boolean = true;
+  visibilityChangeFlag: number = 1;
 
   fetchNote = () => this.locationService.receiveNote(this.city.id);
 
@@ -79,15 +81,14 @@ export class CityComponent implements OnInit {
         this.passCityNotePreview(value !== null, value);
       },
     });
+    this.updateVisibilityByChildren();
   }
 
   toggleExpanded(): void {
     this.expanded = !this.expanded;
-    this.onExpansionToggle();
   }
 
   handleNoteClick() {
-    console.log('Document clicked');
     this.openNoteView();
   }
 
@@ -225,25 +226,47 @@ export class CityComponent implements OnInit {
     this.centerLocations.emit([location]);
   }
 
-  onExpansionToggle() {
-    if (
-      this.invisibleLocations.find(
-        locationVisibility => this.city.id === locationVisibility.location.id,
-      )
-    ) {
-      this.invisibleLocations[
-        this.invisibleLocations.findIndex(
-          locationVisibility => this.city.id === locationVisibility.location.id,
+  onVisibilityToggle() {
+    this.isVisible = !this.isVisible;
+    //Just a running counter that triggers ngOnChange in child-components, did not find a better solution
+    this.visibilityChangeFlag = (this.visibilityChangeFlag + 1) % 100;
+    this.places.forEach(place => {
+      if (
+        this.invisibleLocations.find(
+          locationVisibility => place.id === locationVisibility.location.id,
         )
-      ] = { visibility: this.expanded, location: this.city };
-    } else {
-      this.invisibleLocations.push({ visibility: this.expanded, location: this.city });
-    }
+      ) {
+        this.invisibleLocations[
+          this.invisibleLocations.findIndex(
+            locationVisibility => place.id === locationVisibility.location.id,
+          )
+        ] = { visibility: this.isVisible, location: place };
+      } else {
+        this.invisibleLocations.push({ visibility: this.isVisible, location: place });
+      }
+    });
     this.visibilityChange.emit();
   }
 
   onChildVisibilityChange() {
     this.visibilityChange.emit();
+    this.updateVisibilityByChildren();
+  }
+
+  updateVisibilityByChildren() {
+    let updatesVisibility = false;
+    for (let place of this.places) {
+      let visibilityObject = this.invisibleLocations.find(
+        locationVisibility => place.id === locationVisibility.location.id,
+      );
+      if (visibilityObject) {
+        updatesVisibility = updatesVisibility || visibilityObject.visibility;
+      } else {
+        updatesVisibility = true;
+        break;
+      }
+    }
+    this.isVisible = updatesVisibility;
   }
 
   protected readonly DateFormat = DateFormat;

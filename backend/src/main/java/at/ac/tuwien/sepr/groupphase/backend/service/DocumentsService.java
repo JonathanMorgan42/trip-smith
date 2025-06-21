@@ -16,9 +16,15 @@ public interface DocumentsService {
     void saveLocationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId)
         throws IOException, AccessDeniedException, NotFoundException;
 
+    void saveTransportationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId)
+        throws IOException, AccessDeniedException, NotFoundException;
+
     Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException;
 
     Resource getLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName)
+        throws IOException, AccessDeniedException, NotFoundException;
+
+    Resource getTransportationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName)
         throws IOException, AccessDeniedException, NotFoundException;
 
     void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException;
@@ -26,9 +32,14 @@ public interface DocumentsService {
     void deleteLocationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename)
         throws IOException, AccessDeniedException, NotFoundException;
 
+    void deleteTransportationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename)
+        throws IOException, AccessDeniedException, NotFoundException;
+
     List<String> listTripDocuments(@NotNull Long tripId) throws AccessDeniedException, NotFoundException;
 
     List<String> listLocationDocuments(@NotNull Long tripId, @NotNull Long locationId) throws AccessDeniedException, NotFoundException;
+
+    List<String> listTransportationDocuments(@NotNull Long tripId, @NotNull Long locationId) throws AccessDeniedException, NotFoundException;
 
     void moveLocationDocuments(@NotNull Long tripId, @NotNull Long locationId, @NotNull Long tripDocumentId) throws AccessDeniedException, IOException;
 }

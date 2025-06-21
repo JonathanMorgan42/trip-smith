@@ -20,6 +20,7 @@ import { NgIf } from '@angular/common';
 export class DateRangeInputComponent implements OnInit {
   @Input() dateRangeDefault = true;
   @Input() isInvalid: boolean;
+  @Input() isWarning: boolean = false;
 
   private _startDate!: Date;
 
