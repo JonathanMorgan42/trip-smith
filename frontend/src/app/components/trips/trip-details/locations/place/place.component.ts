@@ -120,8 +120,9 @@ export class PlaceComponent implements OnInit, OnChanges {
   openModal() {
     let dialog = this.dialog.open(LocationUpdateComponent, {
       width: '600px',
-      height: '250px',
+      height: '300px',
       data: {
+        includeName: true,
         location: this.place,
         trip: this.trip,
         title: `Edit - ${this.place.locationName}`,
