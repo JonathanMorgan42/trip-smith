@@ -31,6 +31,18 @@ export class DocumentsService {
     return this.uploadDocument(url, file);
   }
 
+  uploadDocumentForTransportation(
+    tripId: number,
+    transportationId: number,
+    file: File,
+  ): Observable<{
+    progress: number;
+    body?: any;
+  }> {
+    const url = `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}`;
+    return this.uploadDocument(url, file);
+  }
+
   downloadDocumentFromTrip(id: number, file: string): Observable<Blob> {
     const encodeFile = encodeURIComponent(file);
     const url = `${this.apiUrl}/trips/${id}/${encodeFile}/download`;
@@ -43,12 +55,26 @@ export class DocumentsService {
     return this.downloadDocument(url);
   }
 
+  downloadDocumentFromTransportation(
+    tripId: number,
+    transportationId: number,
+    file: string,
+  ): Observable<Blob> {
+    const encodeFile = encodeURIComponent(file);
+    const url = `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}/${encodeFile}/download`;
+    return this.downloadDocument(url);
+  }
+
   listDocumentsForTrip(id: number): Observable<string[]> {
     return this.http.get<any>(`${this.apiUrl}/trips/${id}`);
   }
 
   listDocumentsForLocation(tripId: number, locationId: number): Observable<string[]> {
     return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/${locationId}`);
+  }
+
+  listDocumentsForTransportation(tripId: number, transportationId: number): Observable<string[]> {
+    return this.http.get<any>(`${this.apiUrl}/trips/${tripId}/transportation/${transportationId}`);
   }
 
   deleteDocumentFromTrip(id: number, fileName: string): Observable<void> {
@@ -63,6 +89,18 @@ export class DocumentsService {
   ): Observable<void> {
     const encodeFile = encodeURIComponent(fileName);
     return this.http.delete<void>(`${this.apiUrl}/trips/${tripId}/${locationId}/${encodeFile}`, {});
+  }
+
+  deleteTransportationFromLocation(
+    tripId: number,
+    transportationId: number,
+    fileName: string,
+  ): Observable<void> {
+    const encodeFile = encodeURIComponent(fileName);
+    return this.http.delete<void>(
+      `${this.apiUrl}/trips/${tripId}/transportation/${transportationId}/${encodeFile}`,
+      {},
+    );
   }
 
   private uploadDocument(

@@ -65,6 +65,14 @@ export class UserManagementComponent implements OnInit {
     this.retrieveParticipants();
   }
 
+  onBoxClick() {
+    if (this.linkExists) {
+      this.copyLink();
+    } else if (this.trip.isOwner) {
+      this.generateLink();
+    }
+  }
+
   generateLink() {
     this.tripService.createInviteToken(this.trip.id).subscribe({
       next: data => {

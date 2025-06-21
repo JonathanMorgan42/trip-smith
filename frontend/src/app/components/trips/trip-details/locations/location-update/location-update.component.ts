@@ -1,5 +1,11 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { LocationService } from '../../../../../services/location.service';
 import { LocationDto } from '../../../../../dtos/LocationDto';
@@ -22,6 +28,7 @@ import { NgIf } from '@angular/common';
     MatDialogClose,
     MatIcon,
     NgbTooltip,
+    NgIf,
   ],
   templateUrl: './location-update.component.html',
   styleUrls: ['./location-update.component.scss', '../../../style.scss'],
@@ -35,6 +42,7 @@ export class LocationUpdateComponent implements OnInit {
   locationForm: FormGroup;
   location: LocationDto;
   isSubmitting = false;
+  @Input() includeName = false;
   @Input() trip: TripDto;
   @Output() onUpdate = new EventEmitter<LocationDto>();
 
@@ -47,20 +55,24 @@ export class LocationUpdateComponent implements OnInit {
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
   ) {
-    this.locationForm = this.fb.group(
-      {
-        startDate: ['', []],
-        endDate: ['', []],
-      },
-      {},
-    );
-
     this.startDate = data.location.startDate;
     this.endDate = data.location.endDate;
     this.location = data.location;
     this.trip = data.trip;
     this.title = data.title;
     this.startDateRange = this.startDate != this.endDate;
+
+    this.includeName = !!data.includeName;
+    this.locationForm = this.fb.group(
+      {
+        ...(this.includeName
+          ? { name: [this.location.locationName || '', [Validators.required]] }
+          : {}),
+        startDate: ['', []],
+        endDate: ['', []],
+      },
+      {},
+    );
   }
 
   ngOnInit() {}
@@ -68,6 +80,11 @@ export class LocationUpdateComponent implements OnInit {
   onSubmit() {
     if (this.validForm && !this.isSubmitting) {
       this.isSubmitting = true;
+
+      if (this.includeName) {
+        this.location.locationName = this.locationForm.get('name')?.value;
+      }
+
       this.location.startDate = DateFormat.formatYYYYMMDD(this.startDate);
       this.location.endDate = DateFormat.formatYYYYMMDD(this.endDate);
 
@@ -99,13 +116,20 @@ export class LocationUpdateComponent implements OnInit {
       return "End date cannot be after trip's end date";
     }
 
+    return null;
+  }
+
+  get dateWarningMessage(): string | null {
+    let start = new Date(this.startDate);
+    let end = new Date(this.endDate);
+
     if (this.location.children && this.location.children.length > 0) {
       let min = this.location.children
         .map(child => this.getEarliestDate(child))
         .reduce((a, b) => (a < b ? a : b));
 
       if (min < start) {
-        return 'Start date cannot be after children start date';
+        return "Warning: This location contains a location which start date is before this location's start date.";
       }
 
       let max = this.location.children
@@ -113,7 +137,7 @@ export class LocationUpdateComponent implements OnInit {
         .reduce((a, b) => (a > b ? a : b));
 
       if (max > end) {
-        return 'End date cannot be before children end date';
+        return "Warning: This location contains a location which end date is after this location's start date.";
       }
     }
 

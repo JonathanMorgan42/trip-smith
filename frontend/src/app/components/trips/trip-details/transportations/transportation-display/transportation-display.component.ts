@@ -21,6 +21,8 @@ import { NotePreviewComponent } from '../../notes/note-preview/note-preview.comp
 import { NoteViewComponent } from '../../notes/note-view/note-view.component';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { DocumentsService } from '../../../../../services/documents.service';
 
 interface TransportationDto {
   id: number;
@@ -66,6 +68,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
     private readonly modalService: NgbModal,
     private readonly transportationService: TransportationService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly documentsService: DocumentsService,
   ) {}
 
   ngOnInit(): void {}
@@ -155,6 +158,39 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
 
   handleNoteClick() {
     this.createOpenNoteView()();
+  }
+
+  handleDocumentClick() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        title: 'Transport to ' + this.currentTransportation.endAddress || 'Transportation',
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+            file,
+          ),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+            file,
+          ),
+        listFunction: () =>
+          this.documentsService.listDocumentsForTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+          ),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteTransportationFromLocation(
+            this.tripId,
+            this.currentTransportation.id,
+            fileName,
+          ),
+      },
+    });
   }
 
   private setCurrentTransportation() {

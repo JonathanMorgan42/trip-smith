@@ -49,6 +49,16 @@ public class DocumentEndpoint {
         documentsService.saveLocationDocument(document, tripId, locationId);
     }
 
+    @PostMapping(path = "/trips/{trip_id}/transportation/{transportation_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void uploadDocumentToTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
+                                         @RequestParam("document") MultipartFile document) throws IOException {
+        LOGGER.info("POST /api/v1/documents/trips/{}/{}/ Add file with name {} to transportation with id {}", tripId, transportationId,
+            document.getOriginalFilename(), transportationId);
+        documentsService.saveTransportationDocument(document, tripId, transportationId);
+    }
+
     @GetMapping("/trips/{trip_id}/{file_name}/download")
     @Secured("ROLE_USER")
     @ResponseBody
@@ -65,6 +75,16 @@ public class DocumentEndpoint {
         LOGGER.info("GET /api/v1/documents/trips/{}/{}/{} Download file from location with id {} with name {}", tripId, locationId, filename, locationId,
             filename);
         return documentsService.getLocationDocumentByName(tripId, locationId, filename);
+    }
+
+    @GetMapping("/trips/{trip_id}/transportation/{transportation_id}/{file_name}/download")
+    @Secured("ROLE_USER")
+    @ResponseBody
+    public Resource downloadDocumentFromTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
+                                                 @PathVariable("file_name") String filename) throws IOException {
+        LOGGER.info("GET /api/v1/documents/trips/{}/{}/{} Download file from transportation with id {} with name {}", tripId, transportationId, filename, transportationId,
+            filename);
+        return documentsService.getTransportationDocumentByName(tripId, transportationId, filename);
     }
 
     @DeleteMapping(path = "/trips/{id}/{file_name}")
@@ -85,6 +105,16 @@ public class DocumentEndpoint {
         documentsService.deleteLocationDocumentByName(tripId, locationId, fileName);
     }
 
+    @DeleteMapping(path = "/trips/{trip_id}/transportation/{transportation_id}/{file_name}")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDocumentFromTransportation(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId,
+                                           @PathVariable("file_name") String fileName) throws IOException {
+        LOGGER.info("PUT /api/v1/documents/trips/{}/{}/{}/delete Delete file with name {} from location with id {}", tripId, transportationId,
+            fileName, fileName, transportationId);
+        documentsService.deleteTransportationDocumentByName(tripId, transportationId, fileName);
+    }
+
     @GetMapping(path = "/trips/{trip_id}")
     @Secured("ROLE_USER")
     @ResponseStatus(HttpStatus.OK)
@@ -99,5 +129,13 @@ public class DocumentEndpoint {
     public List<String> listLocationDocuments(@PathVariable("trip_id") Long tripId, @PathVariable("location_id") Long locationId) {
         LOGGER.info("GET /api/v1/documents/trips/{}/{} Listing documents for trip {} for location {}", tripId, locationId, tripId, locationId);
         return documentsService.listLocationDocuments(tripId, locationId);
+    }
+
+    @GetMapping(path = "/trips/{trip_id}/transportation/{transportation_id}")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public List<String> listTransportationDocuments(@PathVariable("trip_id") Long tripId, @PathVariable("transportation_id") Long transportationId) {
+        LOGGER.info("GET /api/v1/documents/trips/{}/{} Listing documents for trip {} for transportation {}", tripId, transportationId, tripId, transportationId);
+        return documentsService.listTransportationDocuments(tripId, transportationId);
     }
 }
