@@ -586,20 +586,20 @@ public class LocationServiceImpl implements LocationService {
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
 
         if (!orphanPlaces.isEmpty()) {
-            LocationCountryDto orphanCountry = new LocationCountryDto(
-                null,
-                tripId,
-                0.0,
-                0.0,
-                "orphans",
-                null,
-                null,
-                LocationType.COUNTRY,
-                orphanPlaces.stream()
-                    .map(locationMapper::entityToLocationCityDto)
-                    .collect(Collectors.toList())
-            );
-            countryDtos.add(orphanCountry);
+            countryDtos.addAll(orphanPlaces.stream()
+                .map(locationMapper::entityToLocationCityDto)
+                .map(List::of)
+                .map(locations -> new LocationCountryDto(
+                    null,
+                    tripId,
+                    0.0,
+                    0.0,
+                    null,
+                    null,
+                    null,
+                    LocationType.COUNTRY,
+                    locations
+                )).toList());
         }
 
         return countryDtos;
