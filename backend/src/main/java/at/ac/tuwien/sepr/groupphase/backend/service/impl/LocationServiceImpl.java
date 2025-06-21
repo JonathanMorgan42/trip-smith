@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCityDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationPlaceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
@@ -32,6 +34,7 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -585,22 +588,33 @@ public class LocationServiceImpl implements LocationService {
 
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
 
-        if (!orphanPlaces.isEmpty()) {
-            countryDtos.addAll(orphanPlaces.stream()
-                .map(locationMapper::entityToLocationCityDto)
-                .map(List::of)
-                .map(locations -> new LocationCountryDto(
-                    null,
-                    tripId,
-                    0.0,
-                    0.0,
-                    null,
-                    null,
-                    null,
-                    LocationType.COUNTRY,
-                    locations
-                )).toList());
-        }
+        countryDtos.addAll(orphanPlaces.stream()
+            .map(locationMapper::entityToLocationCityDto)
+            .map(locations -> new LocationCountryDto(
+                null,
+                tripId,
+                0.0,
+                0.0,
+                locations.locationName(), // for the sake for sortation algorithm
+                locations.startDate(),
+                locations.endDate(),
+                LocationType.COUNTRY,
+                List.of(locations)
+            )).toList());
+
+        countryDtos.sort(Comparator.comparing(LocationCountryDto::startDate)
+            .thenComparing(LocationCountryDto::endDate)
+            .thenComparing(LocationCountryDto::country));
+
+        countryDtos.forEach(country -> {
+            country.children().sort(Comparator.comparing(LocationCityDto::startDate)
+                .thenComparing(LocationCityDto::endDate)
+                .thenComparing(LocationCityDto::city));
+
+            country.children().forEach(city -> city.children().sort(Comparator.comparing(LocationPlaceDto::startDate)
+                .thenComparing(LocationPlaceDto::endDate)
+                .thenComparing(LocationPlaceDto::city)));
+        });
 
         return countryDtos;
     }
