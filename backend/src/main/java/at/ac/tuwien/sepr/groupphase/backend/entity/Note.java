@@ -29,6 +29,9 @@ public class Note {
     @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
     private Location location;
 
+    @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
+    private Transportation transportation;
+
     public Note(Long id, String content) {
         this.id = id;
         this.content = content;

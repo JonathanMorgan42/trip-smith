@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -90,6 +92,10 @@ public class Transportation {
 
     @Column(name = "avoid_ferries")
     private boolean avoidFerries = false;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "note_id", unique = true)
+    private Note note;
 
     public Transportation() {
     }
