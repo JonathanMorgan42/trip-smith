@@ -15,13 +15,13 @@
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>
 
-        <button
-                class="icon-button"
-                (click)="$event.stopPropagation(); handleNoteClick()"
-                [class.disabled]="transportationNoteExists"
-        >
-            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
-        </button>
+      <button
+        class="icon-button"
+        (click)="$event.stopPropagation(); handleNoteClick()"
+        [class.disabled]="transportationNoteExists"
+      >
+        <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+      </button>
       <span>
         <button class="close-button" (click)="deleteTransportation()">
           <mat-icon>close</mat-icon>
@@ -67,13 +67,13 @@
       </div>
     </div>
 
-      <ng-container #transportationNoteContainer></ng-container>
-      <div *ngIf="transportationNoteExists" class="ms-3 mb-3">
-          <app-note-preview
-                  [notePreview]="transportationNotePreview"
-                  [openNoteView]="createOpenNoteView()"
-                  [deleteNote]="createDeleteNote()"
-          ></app-note-preview>
-      </div>
+    <ng-container #transportationNoteContainer></ng-container>
+    <div *ngIf="transportationNoteExists" class="ms-3 mb-3">
+      <app-note-preview
+        [notePreview]="transportationNotePreview"
+        [openNoteView]="createOpenNoteView()"
+        [deleteNote]="createDeleteNote()"
+      ></app-note-preview>
+    </div>
   </div>
 </div>
