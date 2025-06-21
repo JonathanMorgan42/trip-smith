@@ -20,13 +20,13 @@ import { environment } from '../../../../../../environments/environment';
   selector: 'app-transportation-create',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogClose, MatDialogTitle, MatIcon],
-  templateUrl: './transportation-create.component.html',
-  styleUrl: './transportation-create.component.scss',
+  templateUrl: './transportation-update-create.component.html',
+  styleUrl: './transportation-update-create.component.scss',
 })
-export class TransportationCreateComponent implements OnInit, AfterViewInit {
+export class TransportationUpdateCreateComponent implements OnInit, AfterViewInit {
   private transportationService = inject(TransportationService);
   private data = inject(MAT_DIALOG_DATA);
-  private dialogRef = inject(MatDialogRef<TransportationCreateComponent>);
+  private dialogRef = inject(MatDialogRef<TransportationUpdateCreateComponent>);
   private toastr = inject(ToastrService);
 
   tripId: number;
