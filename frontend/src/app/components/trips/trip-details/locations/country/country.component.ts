@@ -145,8 +145,8 @@ export class CountryComponent implements OnInit {
     };
   }
 
-  passCountryNotePreview(exists, content) {
-    this.countryNoteExists = exists && content !== null;
+  passCountryNotePreview(exists, content: NoteDto) {
+    this.countryNoteExists = exists && !!content.content;
     this.note = content;
   }
 

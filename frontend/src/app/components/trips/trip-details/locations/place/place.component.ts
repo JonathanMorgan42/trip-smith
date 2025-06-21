@@ -186,8 +186,7 @@ export class PlaceComponent implements OnInit {
   };
 
   passPlaceNotePreview(exists, note: NoteDto) {
-    console.log('called');
-    this.placeNoteExists = exists && note !== null;
+    this.placeNoteExists = exists && !!note.content;
     this.note = note;
   }
 

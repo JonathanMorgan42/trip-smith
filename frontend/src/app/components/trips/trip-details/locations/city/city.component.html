@@ -31,7 +31,7 @@
           <button
             class="icon-button"
             (click)="$event.stopPropagation(); handleNoteClick()"
-            [disabled]="!!note?.content"
+            [disabled]="cityNoteExists"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>

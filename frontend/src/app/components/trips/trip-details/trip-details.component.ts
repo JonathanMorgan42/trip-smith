@@ -308,9 +308,8 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     }
   };
 
-  passTripNotePreview(exists, content) {
-    console.log('called');
-    this.tripNoteExists = exists && content !== null;
+  passTripNotePreview(exists, content: NoteDto) {
+    this.tripNoteExists = exists && !!content?.content;
     this.tripNote = content;
   }
 

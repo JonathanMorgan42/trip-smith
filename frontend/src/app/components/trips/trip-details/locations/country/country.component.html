@@ -11,7 +11,7 @@
           <button
             class="icon-button"
             (click)="$event.stopPropagation(); handleDocumentClick()"
-            [disabled]="!!note?.content"
+            [disabled]="countryNoteExists"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>

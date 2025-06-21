@@ -192,8 +192,8 @@ export class CityComponent implements OnInit {
     }
   };
 
-  passCityNotePreview(exists, note) {
-    this.cityNoteExists = exists && note !== null;
+  passCityNotePreview(exists, note: NoteDto) {
+    this.cityNoteExists = exists && !!note.content;
     this.note = note;
   }
 
