@@ -20,6 +20,10 @@
   border-radius: 4px;
   background: white;
 
+  &.warning {
+    border-color: #dddd00;
+  }
+
   &.invalid {
     border-color: #dd0000;
   }
