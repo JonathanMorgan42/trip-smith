@@ -65,7 +65,9 @@ export class LocationUpdateComponent implements OnInit {
     this.includeName = !!data.includeName;
     this.locationForm = this.fb.group(
       {
-        ...(this.includeName ? { name: [this.location.locationName || '', [Validators.required]] } : {}),
+        ...(this.includeName
+          ? { name: [this.location.locationName || '', [Validators.required]] }
+          : {}),
         startDate: ['', []],
         endDate: ['', []],
       },
@@ -127,7 +129,7 @@ export class LocationUpdateComponent implements OnInit {
         .reduce((a, b) => (a < b ? a : b));
 
       if (min < start) {
-        return 'Warning: This location contains a location which start date is before this location\'s start date.';
+        return "Warning: This location contains a location which start date is before this location's start date.";
       }
 
       let max = this.location.children
@@ -135,7 +137,7 @@ export class LocationUpdateComponent implements OnInit {
         .reduce((a, b) => (a > b ? a : b));
 
       if (max > end) {
-        return 'Warning: This location contains a location which end date is after this location\'s start date.';
+        return "Warning: This location contains a location which end date is after this location's start date.";
       }
     }
 

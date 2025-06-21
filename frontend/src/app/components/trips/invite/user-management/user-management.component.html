@@ -12,7 +12,9 @@
         <label class="link-box-title">Invite link</label>
         <div class="link-text" *ngIf="linkExists">{{ link }}</div>
         <div class="link-text" *ngIf="!linkExists && trip.isOwner">Generate invite link</div>
-        <div class="text-muted fst-italic" *ngIf="!linkExists && !trip.isOwner">No invite link available</div>
+        <div class="text-muted fst-italic" *ngIf="!linkExists && !trip.isOwner">
+          No invite link available
+        </div>
       </div>
       <button class="link-button" (click)="generateLink()" *ngIf="trip.isOwner">
         <mat-icon>refresh</mat-icon>

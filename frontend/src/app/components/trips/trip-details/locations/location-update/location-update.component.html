@@ -15,7 +15,9 @@
           #name
           formControlName="name"
           [class.text-input-empty]="name.value === ''"
-          [class.is-invalid]="locationForm.get('name')?.touched && locationForm.get('name')?.invalid"
+          [class.is-invalid]="
+            locationForm.get('name')?.touched && locationForm.get('name')?.invalid
+          "
           [value]="location.locationName"
           [maxlength]="100"
         />
