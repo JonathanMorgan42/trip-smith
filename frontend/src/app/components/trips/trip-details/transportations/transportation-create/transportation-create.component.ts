@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransportationService } from '../../../../../services/transportation.service';
@@ -14,6 +14,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'app-transportation-create',
@@ -22,7 +23,7 @@ import { MatIcon } from '@angular/material/icon';
   templateUrl: './transportation-create.component.html',
   styleUrl: './transportation-create.component.scss',
 })
-export class TransportationCreateComponent implements OnInit {
+export class TransportationCreateComponent implements OnInit, AfterViewInit {
   private transportationService = inject(TransportationService);
   private data = inject(MAT_DIALOG_DATA);
   private dialogRef = inject(MatDialogRef<TransportationCreateComponent>);
@@ -31,6 +32,8 @@ export class TransportationCreateComponent implements OnInit {
   tripId: number;
   cityId: number;
   public transportationForm: FormGroup;
+  @ViewChild('startAutocomplete') startAutocompleteRef!: ElementRef;
+  @ViewChild('endAutocomplete') endAutocompleteRef!: ElementRef;
   isLoading = false;
 
   TransportationMode = TransportationMode;
@@ -40,11 +43,8 @@ export class TransportationCreateComponent implements OnInit {
     this.transportationForm = this.fb.group(
       {
         transportationMode: [TransportationMode.DRIVE, [Validators.required]],
-        startAddress: [
-          '',
-          [Validators.required, Validators.minLength(1), Validators.maxLength(500)],
-        ],
-        endAddress: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(500)]],
+        startAddress: ['', Validators.required],
+        endAddress: ['', Validators.required],
         estimatedCost: [null, [Validators.min(0), Validators.max(999999.99)]],
         fuelPrice: [null, [Validators.min(0), Validators.max(99.999)]],
         gasType: [null],
@@ -56,6 +56,57 @@ export class TransportationCreateComponent implements OnInit {
       },
       { validators: this.dateTimeRangeValidator },
     );
+
+    // prettier-ignore
+    (g => {
+      var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document,
+        b = window;
+      b = b[c] || (b[c] = {});
+      // @ts-ignore
+      var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams(),
+        u = () => h || (h = new Promise(async (f, n) => {
+          await (a = m.createElement('script'));
+          e.set('libraries', [...r] + 'places');
+          for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
+          e.set('callback', c + '.maps.' + q);
+          a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+          d[q] = f;
+          a.onerror = () => (h = n(Error(p + ' could not load.')));
+          // @ts-ignore
+          a.nonce = m.querySelector('script[nonce]')?.nonce || '';
+          m.head.append(a);
+        }));
+      d[l]
+        ? console.warn(p + ' only loads once. Ignoring:', g)
+        : (d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)));
+    })({
+      v: 'weekly',
+      key: environment.googleMapsApiKey,
+    });
+  }
+
+  async ngAfterViewInit() {
+    const { PlaceAutocompleteElement } = await (google.maps as any).importLibrary('places');
+
+    const start = new PlaceAutocompleteElement();
+    const end = new PlaceAutocompleteElement();
+
+    this.startAutocompleteRef.nativeElement.appendChild(start);
+    this.endAutocompleteRef.nativeElement.appendChild(end);
+
+    start.addEventListener('gmp-select', async (event: any) => {
+      const place = event.placePrediction.toPlace();
+      await place.fetchFields({ fields: ['formattedAddress'] });
+      const address = place.formattedAddress;
+      this.transportationForm.patchValue({ startAddress: address });
+    });
+
+    end.addEventListener('gmp-select', async (event: any) => {
+      const place = event.placePrediction.toPlace();
+      await place.fetchFields({ fields: ['formattedAddress'] });
+      const address = place.formattedAddress;
+      this.transportationForm.patchValue({ endAddress: address });
+    });
   }
 
   ngOnInit() {
@@ -117,15 +168,6 @@ export class TransportationCreateComponent implements OnInit {
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);
       }
-    });
-  }
-
-  resetForm() {
-    this.transportationForm.reset({
-      transportationMode: TransportationMode.DRIVE,
-      avoidTolls: false,
-      avoidHighways: false,
-      avoidFerries: false,
     });
   }
 

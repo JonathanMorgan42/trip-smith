@@ -26,27 +26,17 @@
       </select>
     </div>
 
-    <div class="form-group">
-      <label for="startAddress">Start Address *</label>
-      <input
-        type="text"
-        id="startAddress"
-        formControlName="startAddress"
-        placeholder="Enter starting address"
-        class="form-control"
-      />
-    </div>
+      <div class="form-group">
+          <label for="startAddress">Start Address *</label>
+          <div #startAutocomplete class="autocomplete-container"></div>
+          <input type="hidden" id="startAddress" formControlName="startAddress" />
+      </div>
 
-    <div class="form-group">
-      <label for="endAddress">End Address *</label>
-      <input
-        type="text"
-        id="endAddress"
-        formControlName="endAddress"
-        placeholder="Enter destination address"
-        class="form-control"
-      />
-    </div>
+      <div class="form-group">
+          <label for="endAddress">End Address *</label>
+          <div #endAutocomplete class="autocomplete-container"></div>
+          <input type="hidden" id="endAddress" formControlName="endAddress" />
+      </div>
 
     <div class="form-group">
       <label for="departureTime">Departure Time</label>
