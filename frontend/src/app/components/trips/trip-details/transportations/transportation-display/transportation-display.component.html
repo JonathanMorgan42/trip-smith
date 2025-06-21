@@ -8,8 +8,8 @@
   <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
       <span class="transport-icon">{{
-        getTransportationIcon(currentTransportation.transportationMode)
-      }}</span>
+          getTransportationIcon(currentTransportation.transportationMode)
+        }}</span>
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
@@ -72,7 +72,7 @@
     <ng-container #transportationNoteContainer></ng-container>
     <div *ngIf="transportationNoteExists" class="ms-3 mb-3">
       <app-note-preview
-        [notePreview]="transportationNotePreview"
+        [fetchNote]="fetchNote"
         [openNoteView]="createOpenNoteView()"
         [deleteNote]="createDeleteNote()"
       ></app-note-preview>
