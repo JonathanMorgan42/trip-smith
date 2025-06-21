@@ -8,8 +8,8 @@
   <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
       <span class="transport-icon">{{
-          getTransportationIcon(currentTransportation.transportationMode)
-        }}</span>
+        getTransportationIcon(currentTransportation.transportationMode)
+      }}</span>
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
