@@ -114,13 +114,20 @@ export class LocationUpdateComponent implements OnInit {
       return "End date cannot be after trip's end date";
     }
 
+    return null;
+  }
+
+  get dateWarningMessage(): string | null {
+    let start = new Date(this.startDate);
+    let end = new Date(this.endDate);
+
     if (this.location.children && this.location.children.length > 0) {
       let min = this.location.children
         .map(child => this.getEarliestDate(child))
         .reduce((a, b) => (a < b ? a : b));
 
       if (min < start) {
-        return 'Start date cannot be after children start date';
+        return 'Warning: This location contains a location which start date is before this location\'s start date.';
       }
 
       let max = this.location.children
@@ -128,7 +135,7 @@ export class LocationUpdateComponent implements OnInit {
         .reduce((a, b) => (a > b ? a : b));
 
       if (max > end) {
-        return 'End date cannot be before children end date';
+        return 'Warning: This location contains a location which end date is after this location\'s start date.';
       }
     }
 

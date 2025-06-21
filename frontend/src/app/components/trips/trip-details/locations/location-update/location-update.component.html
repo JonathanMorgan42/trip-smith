@@ -25,12 +25,13 @@
 
     <div
       class="mb-1"
-      [disableTooltip]="dateErrorMessage === null"
-      [ngbTooltip]="dateErrorMessage"
+      [disableTooltip]="dateErrorMessage === null && dateWarningMessage === null"
+      [ngbTooltip]="dateErrorMessage ?? dateWarningMessage"
       placement="bottom"
     >
       <app-date-range-input
         [isInvalid]="dateErrorMessage !== null"
+        [isWarning]="dateWarningMessage !== null"
         [dateRangeDefault]="startDateRange"
         [(startDate)]="startDate"
         [(endDate)]="endDate"
