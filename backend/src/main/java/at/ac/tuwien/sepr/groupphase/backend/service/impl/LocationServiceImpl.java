@@ -605,7 +605,7 @@ public class LocationServiceImpl implements LocationService {
                     locations.getStartDate(),
                     locations.getEndDate(),
                     LocationType.COUNTRY,
-                    List.of(locations)
+                    List.of(locationMapper.entityToLocationCityDto(locations))
                 )));
 
         return countryDtos
