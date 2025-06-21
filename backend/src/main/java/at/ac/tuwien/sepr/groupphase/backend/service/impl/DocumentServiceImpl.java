@@ -62,6 +62,16 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
+    public void saveTransportationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long transportationId)
+        throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.debug("Saving document {} for trip {} and transportation {}", document.getOriginalFilename(), tripId, transportationId);
+        validateDocument(document);
+        documentRepository.saveFile(document, "trips/" + tripId + "/transportations/" + transportationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.DOCUMENT));
+    }
+
+    @Override
     public Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {}", fileName, tripId);
@@ -74,6 +84,14 @@ public class DocumentServiceImpl implements DocumentsService {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Getting document {} for trip {} and location {}", fileName, tripId, locationId);
         return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/locations/" + locationId).toURI().toURL());
+    }
+
+    @Override
+    public Resource getTransportationDocumentByName(@NotNull Long tripId, @NotNull Long transportationId, @NotBlank String fileName)
+        throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.debug("Getting document {} for trip {} and transportation {}", fileName, tripId, transportationId);
+        return new UrlResource(documentRepository.readFile(fileName, "trips/" + tripId + "/transportations/" + transportationId).toURI().toURL());
     }
 
     @Override
@@ -95,6 +113,15 @@ public class DocumentServiceImpl implements DocumentsService {
     }
 
     @Override
+    public void deleteTransportationDocumentByName(@NotNull Long tripId, @NotNull Long transportationId, @NotBlank String filename)
+        throws IOException, AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.debug("Deleting document {} for trip {} and transportation {}", filename, tripId, transportationId);
+        documentRepository.deleteFile(filename, "trips/" + tripId + "/transportations/" + transportationId);
+        notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.DOCUMENT));
+    }
+
+    @Override
     public List<String> listTripDocuments(@NotNull Long tripId) throws AccessDeniedException, NotFoundException {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Listing documents for trip {}", tripId);
@@ -109,6 +136,16 @@ public class DocumentServiceImpl implements DocumentsService {
         tripService.checkGeneralAccess(tripId);
         LOGGER.debug("Listing documents for trip {} and location {}", tripId, locationId);
         return documentRepository.listFiles("trips/" + tripId + "/locations/" + locationId)
+            .stream()
+            .sorted()
+            .toList();
+    }
+
+    @Override
+    public List<String> listTransportationDocuments(@NotNull Long tripId, @NotNull Long transportationId) throws AccessDeniedException, NotFoundException {
+        tripService.checkGeneralAccess(tripId);
+        LOGGER.debug("Listing documents for trip {} and transportation {}", tripId, transportationId);
+        return documentRepository.listFiles("trips/" + tripId + "/transportations/" + transportationId)
             .stream()
             .sorted()
             .toList();
