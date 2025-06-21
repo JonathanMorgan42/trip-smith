@@ -15,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
+import { TransportationDto } from '../../../../../dtos/TransportationDto';
 
 @Component({
   selector: 'app-transportation-create',
@@ -35,6 +36,8 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   @ViewChild('startAutocomplete') startAutocompleteRef!: ElementRef;
   @ViewChild('endAutocomplete') endAutocompleteRef!: ElementRef;
   isLoading = false;
+  transportationToEdit: TransportationDto | null = null;
+  isUpdateMode = false;
 
   TransportationMode = TransportationMode;
   GasType = GasType;
@@ -112,6 +115,25 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   ngOnInit() {
     this.tripId = this.data.tripId;
     this.cityId = this.data.cityId;
+
+    this.transportationToEdit = this.data.transportation ?? null;
+    this.isUpdateMode = this.data.isUpdateMode ?? !!this.transportationToEdit;
+
+    if (this.isUpdateMode) {
+      this.transportationForm.patchValue({
+        transportationMode: this.transportationToEdit.transportationMode,
+        startAddress: this.transportationToEdit.startAddress,
+        endAddress: this.transportationToEdit.endAddress,
+        estimatedCost: this.transportationToEdit.estimatedCost,
+        fuelPrice: this.transportationToEdit.fuelPrice,
+        gasType: this.transportationToEdit.gasType,
+        departureTime: this.transportationToEdit.departureTime,
+        arrivalTime: this.transportationToEdit.arrivalTime,
+        avoidTolls: this.transportationToEdit.avoidTolls,
+        avoidHighways: this.transportationToEdit.avoidHighways,
+        avoidFerries: this.transportationToEdit.avoidFerries,
+      });
+    }
   }
 
   private dateTimeRangeValidator(group: FormGroup): { [key: string]: any } | null {
@@ -124,13 +146,13 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     return null;
   }
 
-  async createTransportation() {
+  async submitTransportation() {
     if (this.transportationForm.valid && !this.isLoading) {
       this.isLoading = true;
 
       try {
         const formValue = this.transportationForm.value;
-        const transportationDto: TransportationCreateDto = {
+        const baseDto: any = {
           cityId: this.cityId,
           transportationMode: formValue.transportationMode,
           startAddress: formValue.startAddress,
@@ -145,15 +167,27 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
           ...(formValue.avoidFerries && { avoidFerries: formValue.avoidFerries }),
         };
 
-        const result = await firstValueFrom(
-          this.transportationService.createTransportation(this.tripId, transportationDto),
-        );
+        let result;
 
-        this.toastr.success('Transportation created successfully!');
+        if (this.isUpdateMode && this.transportationToEdit) {
+          result = await firstValueFrom(
+            this.transportationService.updateTransportation({
+              ...this.transportationToEdit,
+              ...baseDto,
+            }),
+          );
+          this.toastr.success('Transportation updated successfully!');
+        } else {
+          result = await firstValueFrom(
+            this.transportationService.createTransportation(this.tripId, baseDto),
+          );
+          this.toastr.success('Transportation created successfully!');
+        }
+
         this.dialogRef.close(result);
       } catch (error) {
-        console.error('Error creating transportation:', error);
-        this.toastr.error('Failed to create transportation. Please try again.');
+        console.error('Error saving transportation:', error);
+        this.toastr.error('Failed to save transportation. Please try again.');
       } finally {
         this.isLoading = false;
       }

@@ -1,6 +1,7 @@
 <div mat-dialog-title class="dialog-header">
     <h2 class="align-items-center">
-        Add Transportation <mat-icon aria-hidden="false" fontIcon="alt_route" class="icon"></mat-icon>
+        {{ isUpdateMode ? 'Update Transportation' : 'Add Transportation' }}
+        <mat-icon aria-hidden="false" fontIcon="alt_route" class="icon"></mat-icon>
     </h2>
     <button mat-dialog-close class="close-button">
         <mat-icon>close</mat-icon>
@@ -8,7 +9,7 @@
 </div>
 <div class="transportation-create-container">
   <form
-    (ngSubmit)="createTransportation()"
+    (ngSubmit)="submitTransportation()"
     [formGroup]="transportationForm"
     class="transportation-form"
   >
@@ -118,10 +119,14 @@
     </div>
 
     <div class="form-actions">
-      <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn btn-success not-draggable ms-2">
-        <span *ngIf="isLoading">Creating...</span>
-        <span *ngIf="!isLoading">Create Transportation</span>
-      </button>
+        <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn btn-success not-draggable ms-2">
+        <span *ngIf="isLoading">
+            {{ isUpdateMode ? 'Updating...' : 'Creating...' }}
+        </span>
+            <span *ngIf="!isLoading">
+                {{ isUpdateMode ? 'Update Transportation' : 'Create Transportation' }}
+            </span>
+        </button>
     </div>
   </form>
 </div>
