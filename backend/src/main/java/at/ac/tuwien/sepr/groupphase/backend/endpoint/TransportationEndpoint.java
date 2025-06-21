@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,8 @@ import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,7 +31,7 @@ public class TransportationEndpoint {
     @Secured("ROLE_USER")
     public TransportationDto getTransportationById(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/transportations/{}", id);
-        return transportationService.getTransportationById(id);
+        return transportationService.getTransportationDtoById(id);
     }
 
     @DeleteMapping("/{id}")
@@ -37,5 +40,21 @@ public class TransportationEndpoint {
     public void deleteTransportation(@PathVariable("id") Long id) {
         LOGGER.info("DELETE /api/v1/transportations/{} deleting the transporation with id {}", id, id);
         transportationService.deleteTransportation(id);
+    }
+
+    @GetMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto getNoteOfLocation(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/locations/{}/note Getting note of location with id {}", id, id);
+        return transportationService.getNoteOfTransportation(id);
+    }
+
+    @PutMapping("/{id}/note")
+    @Secured("ROLE_USER")
+    @ResponseStatus(HttpStatus.OK)
+    public NoteDto setNoteForLocation(@PathVariable("id") Long id, @RequestBody NoteDto setNoteDto) {
+        LOGGER.info("POST /api/v1/locations/{}/note Set note for location {} with following content: {}", id, id, setNoteDto);
+        return transportationService.setNoteOfTransportation(id, setNoteDto);
     }
 }

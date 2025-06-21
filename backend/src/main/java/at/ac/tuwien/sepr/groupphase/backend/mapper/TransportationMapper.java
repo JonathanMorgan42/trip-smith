@@ -1,9 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapper;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -22,4 +24,7 @@ public interface TransportationMapper {
     @Mapping(target = "durationSeconds", ignore = true)
     Transportation transportationCreateDtoToEntity(TransportationCreateDto transportationCreateDto);
 
+    @Mapping(source = "note.id", target = "id")
+    @Mapping(source = "note.content", target = "content")
+    NoteDto toNoteDtoFromTransportation(Transportation transportation);
 }
