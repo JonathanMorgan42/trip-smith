@@ -38,25 +38,39 @@
 </div>
 
 <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-  <div *ngFor="let city of country.children; let i = index">
-    <app-transportation-display
-      [tripId]="trip.id"
-      [cityId]="city.id"
-      [allTransportations]="allTransportations"
-      (transportationUpdated)="onTransportationUpdated()"
-    >
-    </app-transportation-display>
+  <div *ngFor="let city of country.children">
+    <div *ngIf="city.type === LocationType.CITY">
+      <app-transportation-display
+        [tripId]="trip.id"
+        [cityId]="city.id"
+        [allTransportations]="allTransportations"
+        (transportationUpdated)="onTransportationUpdated()"
+      >
+      </app-transportation-display>
 
-    <app-city
-      [city]="city"
-      [trip]="trip"
-      [places]="city.children"
-      [invisibleLocations]="invisibleLocations"
-      (cityUpdated)="onCityUpdated()"
-      (centerLocations)="onCenterLocations($event)"
-      (visibilityChange)="onChildVisibilityChange()"
-    >
-    </app-city>
+      <app-city
+        [city]="city"
+        [trip]="trip"
+        [places]="city.children"
+        [invisibleLocations]="invisibleLocations"
+        (cityUpdated)="onCityUpdated()"
+        (centerLocations)="onCenterLocations($event)"
+        (visibilityChange)="onChildVisibilityChange()"
+      >
+      </app-city>
+    </div>
+
+    <div *ngIf="city.type === LocationType.PLACE">
+      <app-place
+        [place]="city"
+        [trip]="trip"
+        [invisibleLocations]="invisibleLocations"
+        [parentVisible]="true"
+        (placeUpdated)="onCityUpdated()"
+        (centerLocation)="onCenterLocations([$event])"
+        (visibilityUpdate)="onChildVisibilityChange()"
+      ></app-place>
+    </div>
   </div>
 
   <div
