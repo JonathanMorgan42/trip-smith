@@ -1,10 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCityDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCountryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationPlaceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
@@ -41,6 +39,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Validated
@@ -582,41 +581,39 @@ public class LocationServiceImpl implements LocationService {
 
         List<Location> countryLocations = locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY);
 
-        List<LocationCountryDto> countryDtos = new ArrayList<>(countryLocations.stream()
-            .map(locationMapper::entityToLocationCountryDto)
-            .toList());
+        var comparator = Comparator.comparing(Location::getStartDate)
+            .thenComparing(Location::getEndDate);
+
+        countryLocations.stream().filter(country -> country.getChildren() != null).forEach(country -> {
+            country.getChildren()
+                .stream()
+                .forEach(city -> city.setChildren(city.getChildren().stream().sorted(comparator.thenComparing(Location::getLocationName)).toList()));
+            country.setChildren(country.getChildren().stream().sorted(comparator.thenComparing(Location::getCity)).toList());
+        });
 
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
 
-        countryDtos.addAll(orphanPlaces.stream()
-            .map(locationMapper::entityToLocationCityDto)
-            .map(locations -> new LocationCountryDto(
-                null,
-                tripId,
-                0.0,
-                0.0,
-                locations.locationName(), // for the sake for sortation algorithm
-                locations.startDate(),
-                locations.endDate(),
-                LocationType.COUNTRY,
-                List.of(locations)
-            )).toList());
+        Stream<LocationCountryDto> countryDtos = Stream.concat(
+            countryLocations.stream().map(locationMapper::entityToLocationCountryDto),
+            orphanPlaces.stream()
+                .map(locationMapper::entityToLocationCityDto)
+                .map(locations -> new LocationCountryDto(
+                    null,
+                    tripId,
+                    0.0,
+                    0.0,
+                    locations.locationName(), // for the sake for sortation algorithm
+                    locations.startDate(),
+                    locations.endDate(),
+                    LocationType.COUNTRY,
+                    List.of(locations)
+                )));
 
-        countryDtos.sort(Comparator.comparing(LocationCountryDto::startDate)
-            .thenComparing(LocationCountryDto::endDate)
-            .thenComparing(LocationCountryDto::country));
-
-        countryDtos.forEach(country -> {
-            country.children().sort(Comparator.comparing(LocationCityDto::startDate)
-                .thenComparing(LocationCityDto::endDate)
-                .thenComparing(LocationCityDto::city));
-
-            country.children().forEach(city -> city.children().sort(Comparator.comparing(LocationPlaceDto::startDate)
-                .thenComparing(LocationPlaceDto::endDate)
-                .thenComparing(LocationPlaceDto::city)));
-        });
-
-        return countryDtos;
+        return countryDtos
+            .sorted(Comparator.comparing(LocationCountryDto::startDate)
+                .thenComparing(LocationCountryDto::endDate)
+                .thenComparing(LocationCountryDto::country))
+            .toList();
     }
 
     @Override

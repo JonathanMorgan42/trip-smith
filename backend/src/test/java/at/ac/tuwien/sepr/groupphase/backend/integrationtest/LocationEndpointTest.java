@@ -44,7 +44,7 @@ class LocationEndpointTest {
     private ObjectMapper objectMapper;
 
     private static final String DELIMITER = "\\n---\\n";
-    
+
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     @DirtiesContext
@@ -392,8 +392,8 @@ class LocationEndpointTest {
         assertEquals("merge", response[0].getCountry());
         assertEquals("merge", response[0].getChildren().getFirst().getCity());
         assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
-        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
+        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
+        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
 
         // Assert dates are correct
         assertEquals(startDate, response[0].getStartDate());
@@ -449,9 +449,9 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress())
+            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -519,11 +519,11 @@ class LocationEndpointTest {
 
         // Assert merging works correct
         assertEquals("merge", response[0].getCountry());
-        assertEquals("mergedCity", response[0].getChildren().get(0).getCity());
-        assertEquals("merge", response[0].getChildren().get(1).getCity());
+        assertEquals("mergedCity", response[0].getChildren().get(1).getCity());
+        assertEquals("merge", response[0].getChildren().get(0).getCity());
         assertEquals("merge", response[0].getChildren().get(2).getCity());
-        assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress());
+        assertEquals("merge2", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress());
+        assertEquals("merge1", response[0].getChildren().get(0).getChildren().getFirst().getFormattedAddress());
 
         // Assert dates are correct
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -580,8 +580,8 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -659,8 +659,8 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -723,8 +723,8 @@ class LocationEndpointTest {
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
             () -> assertEquals("merge", response[0].getChildren().get(1).getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
