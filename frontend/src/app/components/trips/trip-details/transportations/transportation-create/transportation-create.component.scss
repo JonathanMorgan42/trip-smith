@@ -141,14 +141,10 @@
     }
   }
 
-  .btn-primary {
-    background: #007bff;
-    color: white;
-
-    &:hover:not(:disabled) {
-      background: #0056b3;
-    }
+  .btn-success {
+    font-weight: 400;
   }
+
 
   .btn-secondary {
     background: #6c757d;

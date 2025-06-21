@@ -118,13 +118,9 @@
     </div>
 
     <div class="form-actions">
-      <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn-primary">
+      <button type="submit" [disabled]="!transportationForm.valid || isLoading" class="btn btn-success not-draggable ms-2">
         <span *ngIf="isLoading">Creating...</span>
         <span *ngIf="!isLoading">Create Transportation</span>
-      </button>
-
-      <button type="button" (click)="cancel()" [disabled]="isLoading" class="btn-secondary">
-        Cancel
       </button>
     </div>
   </form>
