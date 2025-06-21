@@ -346,4 +346,81 @@ class DocumentEndpointTest {
         // Verify the service was called with the correct IDs
         verify(documentsService).getLocationDocumentByName(eq(tripId), eq(locationId), eq(fileName));
     }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadDocumentToTransportation_shouldReturnCreatedAndCallService() throws Exception {
+        String expectedName = "ticket.pdf";
+        String expectedContent = "Transportation ticket";
+        MockMultipartFile file = new MockMultipartFile(
+            "document", expectedName, MediaType.APPLICATION_PDF_VALUE, expectedContent.getBytes()
+        );
+
+        long tripId = 42L;
+        long transportationId = 12L;
+
+        mockMvc.perform(multipart("/api/v1/documents/trips/{trip_id}/transportation/{transportation_id}", tripId, transportationId)
+                .file(file)
+                .with(csrf()))
+            .andExpect(status().isCreated());
+
+        ArgumentCaptor<MockMultipartFile> fileCaptor = ArgumentCaptor.forClass(MockMultipartFile.class);
+        ArgumentCaptor<Long> tripIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<Long> transportationIdCaptor = ArgumentCaptor.forClass(Long.class);
+
+        verify(documentsService).saveTransportationDocument(fileCaptor.capture(), tripIdCaptor.capture(), transportationIdCaptor.capture());
+
+        assertThat(fileCaptor.getValue().getOriginalFilename()).isEqualTo(expectedName);
+        assertThat(new String(fileCaptor.getValue().getBytes())).isEqualTo(expectedContent);
+        assertThat(tripIdCaptor.getValue()).isEqualTo(tripId);
+        assertThat(transportationIdCaptor.getValue()).isEqualTo(transportationId);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void uploadInvalidDocumentToTransportation_shouldReturnUnprocessableEntity() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+            "document", "", MediaType.APPLICATION_PDF_VALUE, new byte[0]
+        );
+
+        long tripId = 42L;
+        long transportationId = 12L;
+
+        doThrow(new ValidationException()).when(documentsService).saveTransportationDocument(any(MultipartFile.class), eq(tripId), eq(transportationId));
+
+        mockMvc.perform(multipart("/api/v1/documents/trips/{trip_id}/transportation/{transportation_id}", tripId, transportationId)
+                .file(file)
+                .with(csrf()))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void downloadDocumentFromTransportation_shouldReturnOkAndCallService() throws Exception {
+        long tripId = 42L;
+        long transportationId = 12L;
+        String fileName = "ticket.pdf";
+
+        mockMvc.perform(get("/api/v1/documents/trips/{trip_id}/transportation/{transportation_id}/{file_name}/download",
+                tripId, transportationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isOk());
+
+        verify(documentsService).getTransportationDocumentByName(eq(tripId), eq(transportationId), eq(fileName));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteDocumentFromTransportation_shouldReturnNoContentAndCallService() throws Exception {
+        long tripId = 42L;
+        long transportationId = 12L;
+        String fileName = "ticket.pdf";
+
+        mockMvc.perform(delete("/api/v1/documents/trips/{trip_id}/transportation/{transportation_id}/{file_name}",
+                tripId, transportationId, fileName)
+                .with(csrf()))
+            .andExpect(status().isNoContent());
+
+        verify(documentsService).deleteTransportationDocumentByName(eq(tripId), eq(transportationId), eq(fileName));
+    }
 }
