@@ -142,7 +142,7 @@ export class PlaceComponent implements OnInit, OnChanges {
         if (result === 'delete') {
           this.locationService.deleteLocation(this.place.id).subscribe({
             next: () => {
-              this.toastr.success('Trip deleted successfully');
+              this.toastr.success('Location deleted successfully');
               this.updatePlace();
             },
             error: error => {
