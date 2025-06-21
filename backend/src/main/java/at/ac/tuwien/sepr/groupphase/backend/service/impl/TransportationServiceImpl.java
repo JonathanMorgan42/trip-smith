@@ -1,11 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
@@ -77,7 +79,7 @@ public class TransportationServiceImpl implements TransportationService {
     }
 
     @Override
-    public TransportationDto getTransportationById(Long transportationId) throws NotFoundException, AccessDeniedException {
+    public TransportationDto getTransportationDtoById(Long transportationId) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Getting transportation by id {}", transportationId);
         Transportation transportation = transportationRepository.findById(transportationId)
             .orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
@@ -172,4 +174,29 @@ public class TransportationServiceImpl implements TransportationService {
         }
     }
 
+    @Override
+    public NoteDto getNoteOfTransportation(Long id) throws NotFoundException, AccessDeniedException {
+        LOGGER.trace("Getting note for transporation with id {}", id);
+        Transportation transportation = getTransportationById(id);
+        tripService.checkGeneralAccess(transportation.getTrip().getId());
+        return transportationMapper.toNoteDtoFromTransportation(transportation);
+    }
+
+    @Override
+    public NoteDto setNoteOfTransportation(Long id, NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
+        LOGGER.trace("Setting note for location with id {}", id);
+        Transportation transportation = getTransportationById(id);
+        tripService.checkGeneralAccess(transportation.getTrip().getId());
+        if (transportation.getNote() == null) {
+            Note note = new Note();
+            note.setTransportation(transportation);
+            transportation.setNote(note);
+        }
+        transportation.getNote().setContent(setNoteDto.content());
+        return transportationMapper.toNoteDtoFromTransportation(transportationRepository.save(transportation));
+    }
+
+    private Transportation getTransportationById(Long id) throws NotFoundException {
+        return transportationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
+    }
 }

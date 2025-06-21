@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
 import { Globals } from '../global/globals';
 
 import { TransportationCreateDto } from '../dtos/TransportationCreateDto';
 import { TransportationDto } from '../dtos/TransportationDto';
 import { catchError } from 'rxjs/operators';
+import { NoteDto } from '../dtos/NoteDto';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,15 @@ export class TransportationService {
     private readonly globals: Globals,
   ) {}
 
+  private handleError(error: HttpErrorResponse) {
+    let errorMessage = 'An error occurred';
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = error.error.message;
+    } else {
+      errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
+    }
+    return throwError(() => errorMessage);
+  }
   createTransportation(
     tripId: number,
     transportationCreate: TransportationCreateDto,
@@ -34,5 +44,17 @@ export class TransportationService {
 
   deleteTransportation(transportId: number): Observable<void> {
     return this.http.delete<void>(`${this.globals.backendUri}/transportations/${transportId}`);
+  }
+
+  setNote(id: number, note: NoteDto): Observable<NoteDto> {
+    return this.http
+      .put<NoteDto>(`${this.globals.backendUri}/transportations/${id}/note`, note)
+      .pipe(catchError(this.handleError));
+  }
+
+  receiveNote(id: number): Observable<NoteDto> {
+    return this.http
+      .get<NoteDto>(`${this.globals.backendUri}/locations/${id}/note`)
+      .pipe(catchError(this.handleError));
   }
 }

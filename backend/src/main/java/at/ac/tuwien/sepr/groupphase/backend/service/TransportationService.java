@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
@@ -45,7 +46,7 @@ public interface TransportationService {
      * @return the transportation data transfer object containing all transportation details
      * @throws AccessDeniedException If the user is not allowed to access the transportation
      */
-    TransportationDto getTransportationById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
+    TransportationDto getTransportationDtoById(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
 
     /**
      * Retrieves all transportation entries associated with a specific trip.
@@ -77,4 +78,25 @@ public interface TransportationService {
      * @throws AccessDeniedException If the user has not the privileges to delete this transportation.
      */
     void deleteTransportation(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Gets a note from transportation with the given id.
+     *
+     * @param id ID of the transportation for which the note should be retrieved
+     * @return NoteDto, containing the content of the note
+     * @throws NotFoundException     If transportation with given id is not found
+     * @throws AccessDeniedException If the user is not allowed to access the transportation
+     */
+    NoteDto getNoteOfTransportation(@NotNull Long id) throws NotFoundException, AccessDeniedException;
+
+    /**
+     * Sets a note in the database for transportation from a NoteDto.
+     *
+     * @param id         The id of the transportation for which the note should be set
+     * @param setNoteDto The input-data used to set the note
+     * @return NoteDto that contains the information about the newly created note
+     * @throws AccessDeniedException If the user is not allowed to create the note
+     * @throws NotFoundException     If transportation with given id is not found
+     */
+    NoteDto setNoteOfTransportation(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException;
 }
