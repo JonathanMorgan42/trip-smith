@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittests;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
@@ -14,8 +15,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.TransportationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.TransportationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.GoogleRoutesService;
-import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TransportationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
@@ -146,6 +147,9 @@ public class TransportationServiceTest {
         city.setType(LocationType.CITY);
 
         Transportation transportationToSave = new Transportation();
+        transportationToSave.setTransportationMode(TransportationMode.DRIVE);
+        transportationToSave.setFuelPrice(new BigDecimal("45.50"));
+
         Transportation savedTransportation = new Transportation();
         savedTransportation.setId(100L);
         savedTransportation.setTrip(trip);
@@ -278,4 +282,78 @@ public class TransportationServiceTest {
 
         assertThrows(NotFoundException.class, () -> transportationService.createTransportation(tripId, createDto));
     }
+
+    @Test
+    public void updateTransportation_success() {
+        Long id = 1L;
+        Trip trip = TripBuilders.defaultTrip().build();
+        Location city = Location.builder()
+            .id(1L)
+            .city("Test City")
+            .type(LocationType.CITY)
+            .build();
+        Transportation existingTransportation = createSampleTransportation(id, trip, TransportationMode.DRIVE, city);
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            id,
+            TransportationMode.DRIVE,
+            "Updated Origin",
+            "Updated Destination",
+            new BigDecimal("50.00"),
+            new BigDecimal("1.50"),
+            GasType.DIESEL,
+            LocalDateTime.of(2025, 6, 10, 10, 0),
+            LocalDateTime.of(2025, 6, 10, 12, 30),
+            true, true, true
+        );
+
+        when(locationService.getLocationEntityById(city.getId())).thenReturn(city);
+        when(transportationMapper.transportationUpdateDtoToEntity(updateDto)).thenReturn(existingTransportation);
+        when(transportationRepository.save(any(Transportation.class))).thenReturn(existingTransportation);
+        setupGoogleRoutesMocking(TransportationMode.DRIVE);
+
+        assertDoesNotThrow(() -> transportationService.updateTransportation(id, updateDto));
+    }
+
+    @Test
+    public void updateTransportation_withNonExistentId_throwsNotFoundException() {
+        Long nonExistentId = 999L;
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            nonExistentId,
+            TransportationMode.DRIVE,
+            "Origin",
+            "Destination",
+            new BigDecimal("50.00"),
+            new BigDecimal("1.50"),
+            GasType.DIESEL,
+            LocalDateTime.of(2025, 6, 10, 10, 0),
+            LocalDateTime.of(2025, 6, 10, 12, 30),
+            false, false, false
+        );
+
+        when(locationService.getLocationEntityById(nonExistentId)).thenThrow(new NotFoundException("City not found"));
+
+        assertThrows(NotFoundException.class, () -> transportationService.updateTransportation(nonExistentId, updateDto));
+    }
+
+    @Test
+    public void updateTransportation_withoutPermission_throwsAccessDeniedException() {
+        Long id = 1L;
+        TransportationUpdateDto updateDto = new TransportationUpdateDto(
+            id,
+            TransportationMode.DRIVE,
+            "Origin",
+            "Destination",
+            new BigDecimal("50.00"),
+            new BigDecimal("1.50"),
+            GasType.DIESEL,
+            LocalDateTime.of(2025, 6, 10, 10, 0),
+            LocalDateTime.of(2025, 6, 10, 12, 30),
+            false, false, false
+        );
+
+        Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(id);
+
+        assertThrows(AccessDeniedException.class, () -> transportationService.updateTransportation(id, updateDto));
+    }
+
 }

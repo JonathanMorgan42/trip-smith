@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRout
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
@@ -64,7 +65,7 @@ public class TransportationServiceImpl implements TransportationService {
 
         try {
             if (transportationCreateDto.transportationMode().supportsGoogleRoutes()) {
-                populateRouteDataFromGoogleMaps(transportationToCreate, transportationCreateDto);
+                populateRouteDataFromGoogleMaps(transportationToCreate);
             }
 
             Transportation saved = transportationRepository.save(transportationToCreate);
@@ -99,6 +100,37 @@ public class TransportationServiceImpl implements TransportationService {
     }
 
     @Override
+    public TransportationDto updateTransportation(@NotNull Long tripId, @Valid TransportationUpdateDto transportationUpdateDto)
+        throws AccessDeniedException, IllegalArgumentException, NotFoundException {
+        LOGGER.trace("Updating transportation {}", transportationUpdateDto);
+        tripService.checkGeneralAccess(tripId);
+
+        Transportation transportationToUpdate = transportationMapper.transportationUpdateDtoToEntity(transportationUpdateDto);
+        Trip trip = tripService.getTripEntityById(tripId);
+        Location city = locationService.getLocationEntityById(transportationUpdateDto.cityId());
+
+        if (city.getType() != LocationType.CITY) {
+            throw new IllegalArgumentException("Location with id " + transportationUpdateDto.cityId() + " is not a city. ");
+        }
+
+        transportationToUpdate.setCity(city);
+        transportationToUpdate.setTrip(trip);
+
+        try {
+            if (transportationUpdateDto.transportationMode().supportsGoogleRoutes()) {
+                populateRouteDataFromGoogleMaps(transportationToUpdate);
+            }
+
+            Transportation saved = transportationRepository.save(transportationToUpdate);
+            LOGGER.debug("Successfully updated transportation with id {}", saved.getId());
+            return transportationMapper.entityToTransportationDto(saved);
+        } catch (Exception e) {
+            LOGGER.error("Failed to updated transportation for trip {}: {}", tripId, e.getMessage());
+            throw new RuntimeException("Failed to create transportation", e);
+        }
+    }
+
+    @Override
     public void deleteTransportation(@NotNull Long transportationId) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting transportation with id {}", transportationId);
         Optional<Transportation> optionalTransportation = transportationRepository.findById(transportationId);
@@ -111,34 +143,34 @@ public class TransportationServiceImpl implements TransportationService {
         }
     }
 
-    private void populateRouteDataFromGoogleMaps(Transportation transportation, TransportationCreateDto dto) {
+    private void populateRouteDataFromGoogleMaps(Transportation transportation) {
         GoogleRoutesResponseDto routeResponse = googleRoutesService.getRoute(
-            dto.startAddress(),
-            dto.endAddress(),
-            dto.transportationMode(),
-            dto.avoidTolls(),
-            dto.avoidHighways(),
-            dto.avoidFerries(),
-            dto.gasType()
+            transportation.getStartAddress(),
+            transportation.getEndAddress(),
+            transportation.getTransportationMode(),
+            transportation.isAvoidTolls(),
+            transportation.isAvoidHighways(),
+            transportation.isAvoidFerries(),
+            transportation.getGasType()
         );
 
         transportation.setEncodedPolyline(googleRoutesService.getEncodedPolyline(routeResponse));
         transportation.setDurationSeconds(googleRoutesService.getDurationSeconds(routeResponse));
         transportation.setDistanceMeters(googleRoutesService.getDistanceMeters(routeResponse));
 
-        setEstimatedCost(transportation, routeResponse, dto);
+        setEstimatedCost(transportation, routeResponse);
     }
 
-    private void setEstimatedCost(Transportation transportation, GoogleRoutesResponseDto routeResponse, TransportationCreateDto dto) {
-        if (dto.transportationMode() == TransportationMode.DRIVE && dto.fuelPrice() != null) {
-            BigDecimal calculatedCost = googleRoutesService.calculateEstimatedCost(routeResponse, dto.fuelPrice());
+    private void setEstimatedCost(Transportation transportation, GoogleRoutesResponseDto routeResponse) {
+        if (transportation.getTransportationMode() == TransportationMode.DRIVE && transportation.getFuelPrice() != null) {
+            BigDecimal calculatedCost = googleRoutesService.calculateEstimatedCost(routeResponse, transportation.getFuelPrice());
             if (calculatedCost != null) {
                 transportation.setEstimatedCost(calculatedCost);
                 return;
             }
         }
-        if (dto.estimatedCost() != null) {
-            transportation.setEstimatedCost(dto.estimatedCost());
+        if (transportation.getEstimatedCost() != null) {
+            transportation.setEstimatedCost(transportation.getEstimatedCost());
         }
     }
 

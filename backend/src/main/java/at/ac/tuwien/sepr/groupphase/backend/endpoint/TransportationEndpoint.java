@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.TransportationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -34,11 +35,19 @@ public class TransportationEndpoint {
         return transportationService.getTransportationDtoById(id);
     }
 
+    @PutMapping("/{id}")
+    @Secured("ROLE_USER")
+    public TransportationDto updateTransportation(@PathVariable("id") Long id, @RequestBody TransportationUpdateDto updateTransportation) {
+        LOGGER.info("GET /api/v1/{} updating transportation with id {}", id, id);
+        return transportationService.updateTransportation(id, updateTransportation);
+    }
+
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Secured("ROLE_USER")
     public void deleteTransportation(@PathVariable("id") Long id) {
-        LOGGER.info("DELETE /api/v1/transportations/{} deleting the transporation with id {}", id, id);
+        LOGGER.info("DELETE /api/v1/transportations/{} deleting the transportation with id {}", id, id);
         transportationService.deleteTransportation(id);
     }
 

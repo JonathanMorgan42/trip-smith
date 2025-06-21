@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.Transpor
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.transportation.TransportationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import org.mapstruct.AfterMapping;
@@ -38,5 +39,13 @@ public interface TransportationMapper {
 
     @Mapping(source = "note.id", target = "id")
     @Mapping(source = "note.content", target = "content")
+
     NoteDto toNoteDtoFromTransportation(Transportation transportation);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "trip", ignore = true)
+    @Mapping(target = "encodedPolyline", ignore = true)
+    @Mapping(target = "distanceMeters", ignore = true)
+    @Mapping(target = "durationSeconds", ignore = true)
+    Transportation transportationUpdateDtoToEntity(TransportationUpdateDto transportationUpdateDto);
+
 }

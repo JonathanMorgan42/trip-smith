@@ -389,27 +389,8 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   }
 
   onVisibilityChange() {
-    let forcedInvisibleByParent = [];
     for (let visibility of this.invisibleLocations) {
-      if (visibility.location.type === LocationType.CITY) {
-        for (let place of visibility.location.children) {
-          if (!visibility.visibility) {
-            //City is invisible -> Child also becomes invisible, while not loosing its invisible status
-            forcedInvisibleByParent.push(place.id);
-            this.updatePlaceLocationsByVisibility({ visibility: false, location: place });
-          } else {
-            if (!this.invisibleLocations.find(location => location.location.id === place.id)) {
-              //City is visible, child is unknown -> Child becomes visible
-              this.updatePlaceLocationsByVisibility({ visibility: true, location: place });
-            }
-            //City is visible, child has its own visibility-status -> Child takes its own visibility-status
-          }
-        }
-      } else {
-        if (!forcedInvisibleByParent.includes(visibility.location.id)) {
-          this.updatePlaceLocationsByVisibility(visibility);
-        }
-      }
+      this.updatePlaceLocationsByVisibility(visibility);
     }
   }
 
