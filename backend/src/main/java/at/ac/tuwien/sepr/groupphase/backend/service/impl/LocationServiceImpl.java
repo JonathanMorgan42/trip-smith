@@ -89,7 +89,9 @@ public class LocationServiceImpl implements LocationService {
         Location location = getLocationById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
         location.getNote().setContent(setNoteDto.content());
-        return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+        NoteDto result = locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+        this.notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.NOTE));
+        return result;
     }
 
     private Location getLocationById(Long id) throws NotFoundException {

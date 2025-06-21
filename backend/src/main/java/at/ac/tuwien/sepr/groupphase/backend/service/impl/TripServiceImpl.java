@@ -37,7 +37,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -137,7 +136,9 @@ public class TripServiceImpl implements TripService {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
         trip.getNote().setContent(setNoteDto.content());
-        return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
+        NoteDto noteDto = tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
+        notificationsService.sendNotification(id, new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.NOTE));
+        return noteDto;
     }
 
     @Override

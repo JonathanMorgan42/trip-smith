@@ -36,6 +36,7 @@ export class LocationService {
   }
 
   receiveNote(id: number): Observable<NoteDto> {
+    console.log('noteId', id);
     return this.http
       .get<NoteDto>(`${this.apiUrl}/locations/${id}/note`)
       .pipe(catchError(this.handleError));

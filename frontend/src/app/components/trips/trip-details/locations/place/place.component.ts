@@ -27,6 +27,7 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
 
 @Component({
   selector: 'app-place',
@@ -58,11 +59,14 @@ export class PlaceComponent implements OnInit {
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
   ) {}
 
   openPlaceNote = false;
   placeNoteExists = false;
-  placeNotePreview = '';
+  note?: NoteDto;
+
+  fetchNote = () => this.locationService.receiveNote(this.place.id);
 
   ngOnInit(): void {
     this.isVisible = !this.invisibleLocations.find(
@@ -71,7 +75,7 @@ export class PlaceComponent implements OnInit {
     );
     this.locationService.receiveNote(this.place.id).subscribe({
       next: value => {
-        this.passPlaceNotePreview(value.content !== null, value.content);
+        this.passPlaceNotePreview(value, value);
       },
     });
   }
@@ -154,10 +158,15 @@ export class PlaceComponent implements OnInit {
       this.placeNoteContainer.clear();
     }
     if (!this.openPlaceNote) {
+      this.noteService.unlockNote(this.note?.id).subscribe();
       this.placeNoteContainer.clear();
     } else {
       const ref = this.placeNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.placeNoteExists && !openEdit;
+      const readOnly = this.placeNoteExists && !openEdit;
+      ref.instance.readOnly = readOnly;
+      if (!readOnly) {
+        this.noteService.lockNote(this.note.id).subscribe();
+      }
       ref.instance.name = this.place.locationName || 'Place';
       ref.instance.deleteNote = this.deleteNote;
       ref.instance.noteParentId = this.place.id;
@@ -176,9 +185,10 @@ export class PlaceComponent implements OnInit {
     }
   };
 
-  passPlaceNotePreview(exists, content) {
-    this.placeNoteExists = exists && content !== null;
-    this.placeNotePreview = content;
+  passPlaceNotePreview(exists, note: NoteDto) {
+    console.log('called');
+    this.placeNoteExists = exists && note !== null;
+    this.note = note;
   }
 
   deleteNote = () => {

@@ -8,7 +8,8 @@
   <div class="create-edit-note">
     <div class="modal-header">
       <h5 class="modal-title">
-        {{ name }} <mat-icon fontSet="material-symbols-outlined">note</mat-icon>
+        {{ name }}
+        <mat-icon fontSet="material-symbols-outlined">note</mat-icon>
       </h5>
       <button
         type="button"
@@ -31,7 +32,7 @@
         <button
           type="button"
           class="btn not-draggable ms-3"
-          (click)="readOnly = true; note.content = originalContent"
+          (click)="cancelEdit()"
         >
           Cancel
         </button>
@@ -46,8 +47,11 @@
     </div>
 
     <div class="modal-footer" *ngIf="readOnly">
-      <div class="buttons mt-2">
-        <button type="button" class="btn btn-success not-draggable ms-2" (click)="readOnly = false">
+      <div class="buttons mt-2" matTooltip="Note is currently being edited by {{noteLock?.lockedBy.name}}"
+           [matTooltipDisabled]="!noteLock">
+        <button type="button" class="btn btn-success not-draggable ms-2" (click)="enterEdit()"
+                [disabled]="noteLock"
+        >
           Edit
         </button>
       </div>

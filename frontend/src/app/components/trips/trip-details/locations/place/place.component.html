@@ -14,7 +14,7 @@
           <button
             class="icon-button"
             (click)="$event.stopPropagation(); handleNoteClick()"
-            [class.disabled]="placeNoteExists"
+            [disabled]="!!note?.content"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
@@ -45,9 +45,9 @@
   <ng-container #placeNoteContainer></ng-container>
   <div *ngIf="placeNoteExists" class="ms-3 mb-3">
     <app-note-preview
-      [notePreview]="placeNotePreview"
       [openNoteView]="openNoteView"
       [deleteNote]="deleteNote"
+      [fetchNote]="fetchNote"
     ></app-note-preview>
   </div>
 </div>

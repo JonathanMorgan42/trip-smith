@@ -11,7 +11,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NoteLockRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.NoteService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +27,11 @@ public class NoteServiceImpl implements NoteService {
     private final NoteLockRepository noteLockRepository;
     private final NoteMapper noteMapper;
     private final TripNotificationsService tripNotificationsService;
+    private final TripService tripService;
 
     @Override
     public boolean isLockedForUser(long noteId, User user) {
+        checkAccessRights(noteId);
         if (!noteRepository.existsById(noteId)) {
             throw new NotFoundException("Note does not exist");
         }
@@ -37,6 +41,7 @@ public class NoteServiceImpl implements NoteService {
     @Transactional
     @Override
     public void lock(long noteId, User user) throws LockAcquireException {
+        checkAccessRights(noteId);
         Optional<Note> toLock = noteRepository.findById(noteId);
         if (toLock.isEmpty()) {
             throw new NotFoundException("Note does not exist");
@@ -58,7 +63,9 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @Transactional
     public void unlock(long noteId, User user) {
+        checkAccessRights(noteId);
         if (noteLockRepository.existsByNoteIdAndLockedBy(noteId, user)) {
             noteLockRepository.deleteByNoteId(noteId);
             getTripIdOfNote(noteId).ifPresent(tripId ->
@@ -82,5 +89,9 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public NoteLockDto getLock(long noteId) {
         return noteMapper.mapToLockDto(noteLockRepository.findNoteLockByNoteId(noteId).orElseThrow(() -> new NotFoundException("Lock does not exist")));
+    }
+
+    private void checkAccessRights(long noteId) throws NotFoundException, AccessDeniedException {
+        this.tripService.checkGeneralAccess(getTripIdOfNote(noteId).orElseThrow(() -> new NotFoundException("Trip of note not found")));
     }
 }

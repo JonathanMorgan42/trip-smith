@@ -28,6 +28,7 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
 
 @Component({
   selector: 'app-city',
@@ -51,7 +52,9 @@ export class CityComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   openCityNote = false;
   cityNoteExists = false;
-  cityNotePreview = '';
+  note?: NoteDto;
+
+  fetchNote = () => this.locationService.receiveNote(this.city.id);
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<LocationUpdateComponent> | null = null;
@@ -63,6 +66,7 @@ export class CityComponent implements OnInit {
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
   ) {}
 
   ngOnInit(): void {
@@ -72,7 +76,7 @@ export class CityComponent implements OnInit {
     );
     this.locationService.receiveNote(this.city.id).subscribe({
       next: value => {
-        this.passCityNotePreview(value.content !== null, value.content);
+        this.passCityNotePreview(value !== null, value);
       },
     });
   }
@@ -166,7 +170,12 @@ export class CityComponent implements OnInit {
       this.cityNoteContainer.clear();
     } else {
       const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.cityNoteExists && !openEdit;
+
+      const readOnly = this.cityNoteExists && !openEdit;
+      ref.instance.readOnly = readOnly;
+      if (!readOnly) {
+        this.noteService.lockNote(this.note.id).subscribe();
+      }
       ref.instance.name = this.city.city || 'City';
       ref.instance.noteParentId = this.city.id;
       ref.instance.deleteNote = this.deleteNote;
@@ -177,15 +186,15 @@ export class CityComponent implements OnInit {
         return this.locationService.receiveNote(this.city.id);
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
-      ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
+      ref.instance.updateNoteContent?.subscribe(note => this.passCityNotePreview(true, note));
       const rect = document.getElementById(`city-${this.city.id}`).getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
   };
 
-  passCityNotePreview(exists, content) {
-    this.cityNoteExists = exists && content !== null;
-    this.cityNotePreview = content;
+  passCityNotePreview(exists, note) {
+    this.cityNoteExists = exists && note !== null;
+    this.note = note;
   }
 
   deleteNote = () => {

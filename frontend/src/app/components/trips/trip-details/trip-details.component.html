@@ -19,7 +19,7 @@
           <button
             class="icon-button"
             (click)="$event.stopPropagation(); openNoteView()"
-            [class.disabled]="tripNoteExists"
+            [disabled]="!!tripNote?.content"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
@@ -28,9 +28,9 @@
           </button>
         </div>
       </div>
-      <div class="ms-3 mb-3" *ngIf="tripNoteExists">
+      <div class="ms-3 mb-3" *ngIf="!!tripNote?.content">
         <app-note-preview
-          [notePreview]="tripNotePreview"
+          [fetchNote]="fetchNote"
           [openNoteView]="openNoteView"
           [deleteNote]="deleteNote"
         ></app-note-preview>

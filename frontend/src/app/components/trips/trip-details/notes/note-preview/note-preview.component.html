@@ -9,7 +9,7 @@
         </mat-icon>
       </button>
 
-      <button class="icon-button" (click)="deleteNote()" [class.disabled]="!notePreview">
+      <button class="icon-button" (click)="deleteNote()" [class.disabled]="!note">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -17,9 +17,9 @@
 
   <div class="trip-note-content">
     <p class="clamped-text">
-      {{ notePreview }}
+      {{ note?.content }}
     </p>
-    <div *ngIf="notePreview" class="read-more-link" (click)="openNoteView(true, false)">
+    <div *ngIf="note" class="read-more-link" (click)="openNoteView(true, false)">
       View note
     </div>
   </div>

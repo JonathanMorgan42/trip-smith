@@ -3,9 +3,8 @@ import {
   EventEmitter,
   inject,
   Input,
-  OnChanges,
+  OnInit,
   Output,
-  SimpleChanges,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -28,6 +27,7 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
 
 @Component({
   selector: 'app-country',
@@ -42,7 +42,7 @@ import { DateFormat } from '../../../../../shared/format-date';
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
 })
-export class CountryComponent implements OnChanges {
+export class CountryComponent implements OnInit {
   @Input()
   country: LocationDto = undefined;
   @Input()
@@ -52,34 +52,36 @@ export class CountryComponent implements OnChanges {
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
-  countryNotePreview: string = '';
+  note?: NoteDto;
 
   @Output()
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
   @Output() visibilityChange = new EventEmitter<void>();
   @Output() transportationUpdated = new EventEmitter<void>();
+
+  fetchNote = () => this.location.receiveNote(this.country.id);
+
   constructor(
     private toastr: ToastrService,
     private location: LocationService,
     private modalService: NgbModal,
     private readonly documentsService: DocumentsService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
   ) {}
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnInit(): void {
+    console.log(this.country);
     this.location.receiveNote(this.country.id).subscribe({
       next: value => {
-        this.passCountryNotePreview(value.content !== null, value.content);
+        console.log('note', value);
+        this.passCountryNotePreview(value !== null, value);
       },
     });
-
-    console.log(this.country);
   }
 
   handleDocumentClick() {
-    console.log('Document clicked for country:');
-    // document click logic here
     this.createOpenNoteView()();
   }
 
@@ -114,9 +116,15 @@ export class CountryComponent implements OnChanges {
         this.countryNoteContainer.clear();
       }
       if (!this.openCountryNote) {
+        this.noteService.unlockNote(this.note?.id).subscribe();
         this.countryNoteContainer.clear();
       } else {
         const ref = this.countryNoteContainer.createComponent(NoteViewComponent);
+        const readOnly = this.countryNoteExists && !openEdit;
+        ref.instance.readOnly = readOnly;
+        if (!readOnly) {
+          this.noteService.lockNote(this.note?.id).subscribe();
+        }
         ref.instance.readOnly = this.countryNoteExists && !openEdit;
         ref.instance.name = this.country.country || 'Country';
         ref.instance.noteParentId = this.country.id;
@@ -139,7 +147,7 @@ export class CountryComponent implements OnChanges {
 
   passCountryNotePreview(exists, content) {
     this.countryNoteExists = exists && content !== null;
-    this.countryNotePreview = content;
+    this.note = content;
   }
 
   createDeleteNote() {
