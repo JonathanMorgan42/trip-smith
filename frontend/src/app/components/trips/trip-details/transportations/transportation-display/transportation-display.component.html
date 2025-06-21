@@ -10,8 +10,9 @@
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
       }}</span>
-      <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
-      <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
+        <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
+        <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>
 
