@@ -206,6 +206,26 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
       data: {
         tripId: this.tripId,
         cityId: this.cityId,
+        isUpdate: false,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.transportationUpdated.emit();
+      }
+    });
+  }
+
+  openUpdateTransportation(): void {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
+      width: '600px',
+      height: 'auto',
+      disableClose: false,
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId,
+        isUpdate: true,
       },
     });
 

@@ -15,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
+import { TransportationDto } from '../../../../../dtos/TransportationDto';
 
 @Component({
   selector: 'app-transportation-create',
@@ -35,6 +36,7 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   @ViewChild('startAutocomplete') startAutocompleteRef!: ElementRef;
   @ViewChild('endAutocomplete') endAutocompleteRef!: ElementRef;
   isLoading = false;
+  isUpdate = false;
 
   TransportationMode = TransportationMode;
   GasType = GasType;
@@ -112,6 +114,7 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   ngOnInit() {
     this.tripId = this.data.tripId;
     this.cityId = this.data.cityId;
+    this.isUpdate = this.data.isUpdate;
   }
 
   private dateTimeRangeValidator(group: FormGroup): { [key: string]: any } | null {
