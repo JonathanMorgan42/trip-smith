@@ -68,8 +68,6 @@ export class CityComponent implements OnInit, OnDestroy {
   fetchNote = () => this.locationService.receiveNote(this.city.id);
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
-  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
-  isModalOpen = false;
 
   private subscription: Subscription;
 

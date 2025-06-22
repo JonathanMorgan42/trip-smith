@@ -23,6 +23,7 @@ import java.lang.invoke.MethodHandles;
 @RestController
 @RequestMapping(value = "/api/v1/transportations")
 @RequiredArgsConstructor
+@Secured("ROLE_USER")
 public class TransportationEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final TransportationService transportationService;

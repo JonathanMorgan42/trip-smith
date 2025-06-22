@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
-import { TripUpdateComponent } from '../trip-update/trip-update.component';
+import { TripCreateUpdateComponent } from '../trip-create-update/trip-create-update.component';
 import { NgForOf, NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { LocationService } from '../../../services/location.service';
@@ -52,7 +52,7 @@ import { NoteService } from '../../../services/note.service';
 export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   @ViewChild('mapsComponent') map!: MapsComponent;
-  modalRef: ComponentRef<TripUpdateComponent> | null = null;
+  modalRef: ComponentRef<TripCreateUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
   allTransportations: any[] = [];
@@ -215,7 +215,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   }
 
   openModal() {
-    let dialog = this.dialog.open(TripUpdateComponent, {
+    let dialog = this.dialog.open(TripCreateUpdateComponent, {
       width: '600px',
       height: '300px',
       data: {
@@ -223,7 +223,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       },
     });
 
-    dialog.componentInstance.onNewTrip.subscribe(trip => {
+    dialog.componentInstance.onSave.subscribe(trip => {
       this.trip = trip;
     });
   }
@@ -313,7 +313,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
             if (this.openTripNote) {
               this.openNoteView();
             }
-            this.toastr.success('Note was deleted successfully');
+            this.toastr.success('Note deleted successfully');
           },
           error: err => {
             this.errorHandler.handleError('Deleting note failed', err);
@@ -371,10 +371,17 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         notification.type === TripNotificationType.DELETE
       ) {
         this.loadTripLocations(false);
+        this.loadAllTransportations();
       }
     }
     if (notification.target === TripNotificationTarget.TRANSPORT) {
-      this.loadAllTransportations();
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.loadAllTransportations();
+      }
     }
 
     if (notification.target === TripNotificationTarget.NOTE) {

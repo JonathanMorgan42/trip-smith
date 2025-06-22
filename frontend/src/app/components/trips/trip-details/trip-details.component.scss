@@ -193,3 +193,8 @@ h2 {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
+.country-transportation-item:not(.is-last) {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1rem;
+}

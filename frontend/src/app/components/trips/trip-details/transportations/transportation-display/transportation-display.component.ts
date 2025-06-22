@@ -10,7 +10,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { TransportationCreateComponent } from '../transportation-create/transportation-create.component';
+import { TransportationUpdateCreateComponent } from '../transportation-update-create/transportation-update-create.component';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
@@ -153,7 +153,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
                 if (this.openTransportationNote) {
                   this.createOpenNoteView()();
                 }
-                this.toastr.success('Note was deleted successfully');
+                this.toastr.success('Note deleted successfully');
               },
               error: err => {
                 this.errorHandler.handleError('Deleting note failed', err);
@@ -173,7 +173,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
       width: '500px',
       height: '600px',
       data: {
-        title: 'Transport to ' + this.currentTransportation.endAddress || 'Transportation',
+        title: 'Transportation',
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForTransportation(
             this.tripId,
@@ -207,13 +207,34 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
   }
 
   openCreateTransportation(): void {
-    const dialogRef = this.dialog.open(TransportationCreateComponent, {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
       width: '600px',
       height: 'auto',
       disableClose: false,
       data: {
         tripId: this.tripId,
         cityId: this.cityId,
+        isUpdate: false,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.transportationUpdated.emit();
+      }
+    });
+  }
+
+  openUpdateTransportation(): void {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
+      width: '600px',
+      height: 'auto',
+      disableClose: false,
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId,
+        isUpdate: true,
+        currentTransportation: this.currentTransportation,
       },
     });
 
@@ -276,7 +297,6 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
           this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
             next: () => {
               this.toastr.success('Transportation deleted successfully');
-              this.transportationUpdated.emit();
             },
             error: error => {
               this.toastr.error(

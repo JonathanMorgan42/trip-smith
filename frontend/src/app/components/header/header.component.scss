@@ -13,7 +13,7 @@
 
 .navbar {
   background-color: var(--bg-header);
-  padding: 1rem 1.5rem;
+  padding: 0.5rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -28,22 +28,26 @@
     gap: 1rem;
   }
 
-  &_button {
-    background-color: var(--bg-main);
+  &-button {
+    background-color: #f4f5f8;
     color: var(--text-color);
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 6px;
+    border-radius: 4px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.3s ease;
 
     &:hover {
-      background-color: var(--accent1);
+      background-color: #afcbff;
+    }
+
+    &:active {
+      background-color: #afcbff80;
     }
   }
 
-  &_icon {
+  &-icon {
     width: 2rem;
     height: 2rem;
     background-color: var(--bg-main);
@@ -51,5 +55,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: #afcbff;
+    }
+
+    &:active {
+      background-color: #afcbff80;
+    }
   }
 }

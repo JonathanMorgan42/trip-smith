@@ -36,6 +36,8 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../../../dtos/TripNotification';
+import { LocationType } from '../../../../../dtos/LocationType';
+import { PlaceComponent } from '../place/place.component';
 
 @Component({
   selector: 'app-country',
@@ -46,6 +48,7 @@ import {
     NotePreviewComponent,
     MatIcon,
     TransportationDisplayComponent,
+    PlaceComponent,
   ],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
@@ -175,7 +178,7 @@ export class CountryComponent implements OnInit, OnDestroy {
               if (this.openCountryNote) {
                 this.createOpenNoteView()();
               }
-              this.toastr.success('Note was deleted successfully');
+              this.toastr.success('Note deleted successfully');
             },
             error: err => {
               this.errorHandler.handleError('Deleting note failed', err);
@@ -203,6 +206,7 @@ export class CountryComponent implements OnInit, OnDestroy {
   }
 
   protected readonly DateFormat = DateFormat;
+  protected readonly LocationType = LocationType;
 
   private handleNotifications(notification: TripNotification) {
     if (notification.target === TripNotificationTarget.NOTE) {

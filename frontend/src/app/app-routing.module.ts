@@ -4,14 +4,13 @@ import { AuthGuard } from './guards/auth.guard';
 import { ListTripsComponent } from './components/trips/list-trips/list-trips.component';
 import { OAuthCallbackComponent } from './components/auth/login/google-login/oauth-callback/oauth-callback.component';
 import { TripCreateComponent } from './components/trips/trip-create/trip-create.component';
-import { TripUpdateComponent } from './components/trips/trip-update/trip-update.component';
+import { TripCreateUpdateComponent } from './components/trips/trip-create-update/trip-create-update.component';
 import { TripDetailsComponent } from './components/trips/trip-details/trip-details.component';
 import { ErrorComponent } from './components/error/error.component';
 import { NotAuthGuard } from './guards/not-auth.guard';
 import { AuthComponent } from './components/auth/auth.component';
 import { InviteComponent } from './components/trips/invite/invite.component';
 import { PasswordResetComponent } from './components/auth/password-reset/password-reset.component';
-import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
@@ -19,7 +18,7 @@ const routes: Routes = [
   { path: 'register', component: AuthComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
   {
     path: 'forgot-password',
-    component: ForgotPasswordComponent,
+    component: AuthComponent,
     canActivate: mapToCanActivate([NotAuthGuard]),
   },
   {
@@ -51,7 +50,7 @@ const routes: Routes = [
       },
       {
         path: ':id/update',
-        component: TripUpdateComponent,
+        component: TripCreateUpdateComponent,
       },
       {
         path: '**',

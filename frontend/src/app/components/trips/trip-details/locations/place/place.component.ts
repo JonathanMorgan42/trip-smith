@@ -162,7 +162,7 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
         if (result === 'delete') {
           this.locationService.deleteLocation(this.place.id).subscribe({
             next: () => {
-              this.toastr.success('Trip deleted successfully');
+              this.toastr.success('Location deleted successfully');
               this.updatePlace();
             },
             error: error => {
@@ -234,7 +234,7 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
             if (this.openPlaceNote) {
               this.openNoteView();
             }
-            this.toastr.success('Note was deleted successfully');
+            this.toastr.success('Note deleted successfully');
           },
           error: err => {
             this.errorHandler.handleError('Note deletion failed', err);

@@ -5,7 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.GasType;
 import at.ac.tuwien.sepr.groupphase.backend.entity.TransportationMode;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.GoogleRoutesServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.utils.TransportationBuilders;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,11 +14,11 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -37,8 +36,6 @@ public class GoogleRoutesServiceTest {
 
     @InjectMocks
     private GoogleRoutesServiceImpl googleRoutesService;
-
-
 
 
     @Test
@@ -63,12 +60,14 @@ public class GoogleRoutesServiceTest {
         GoogleRoutesResponseDto result = googleRoutesService.getRoute(startAddress, endAddress,
             transportationMode, avoidTolls, avoidHighways, avoidFerries, gasType);
 
-        assertNotNull(result);
-        assertEquals(1, result.routes().size());
-        assertEquals(15000, result.routes().get(0).distanceMeters());
-        assertEquals("1800s", result.routes().get(0).duration());
-        assertEquals("encodedPolylineData123", result.routes().get(0).polyline().encodedPolyline());
-        assertEquals(2500000L, result.routes().get(0).fuelConsumption().fuelConsumptionMicroliters());
+        assertAll("Route result checks",
+            () -> assertNotNull(result),
+            () -> assertEquals(1, result.routes().size()),
+            () -> assertEquals(15000, result.routes().get(0).distanceMeters()),
+            () -> assertEquals("1800s", result.routes().get(0).duration()),
+            () -> assertEquals("encodedPolylineData123", result.routes().get(0).polyline().encodedPolyline()),
+            () -> assertEquals(2500000L, result.routes().get(0).fuelConsumption().fuelConsumptionMicroliters())
+        );
     }
 
     @Test
@@ -78,17 +77,17 @@ public class GoogleRoutesServiceTest {
         TransportationMode transportationMode = TransportationMode.WALK;
 
         GoogleRoutesResponseDto expectedResponse = TransportationBuilders.defaultGoogleRoutesResponseNonDrive()
-                .routes(java.util.List.of(
-                        TransportationBuilders.defaultRoute()
-                                .distanceMeters(2000)
-                                .duration("1200s")
-                                .polyline(TransportationBuilders.defaultPolyline()
-                                        .encodedPolyline("walkPolylineData")
-                                        .build())
-                                .fuelConsumption(null)
-                                .build()
-                ))
-                .build();
+            .routes(java.util.List.of(
+                TransportationBuilders.defaultRoute()
+                    .distanceMeters(2000)
+                    .duration("1200s")
+                    .polyline(TransportationBuilders.defaultPolyline()
+                        .encodedPolyline("walkPolylineData")
+                        .build())
+                    .fuelConsumption(null)
+                    .build()
+            ))
+            .build();
 
         when(restTemplate.exchange(
             eq("https://routes.googleapis.com/directions/v2:computeRoutes"),
@@ -100,12 +99,14 @@ public class GoogleRoutesServiceTest {
         GoogleRoutesResponseDto result = googleRoutesService.getRoute(startAddress, endAddress,
             transportationMode, null, null, null, null);
 
-        assertNotNull(result);
-        assertEquals(1, result.routes().size());
-        assertEquals(2000, result.routes().get(0).distanceMeters());
-        assertEquals("1200s", result.routes().get(0).duration());
-        assertEquals("walkPolylineData", result.routes().get(0).polyline().encodedPolyline());
-        assertNull(result.routes().get(0).fuelConsumption());
+        assertAll("Walk route result checks",
+            () -> assertNotNull(result),
+            () -> assertEquals(1, result.routes().size()),
+            () -> assertEquals(2000, result.routes().get(0).distanceMeters()),
+            () -> assertEquals("1200s", result.routes().get(0).duration()),
+            () -> assertEquals("walkPolylineData", result.routes().get(0).polyline().encodedPolyline()),
+            () -> assertNull(result.routes().get(0).fuelConsumption())
+        );
     }
 
     @Test

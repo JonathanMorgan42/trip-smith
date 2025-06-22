@@ -1,6 +1,20 @@
+.dialog-header {
+  display: flex;
+  align-items: center;
+  align-content: center;
+  padding: 16px;
+
+  > h2 {
+    flex: 1;
+    margin-right: 2rem;
+    margin-bottom: 0;
+  }
+}
+
 .transportation-create-container {
-  padding: 20px;
-  max-width: 500px;
+  padding: 24px;
+  width: 90%;
+  max-width: 800px;
   margin: 0 auto;
   max-height: 80vh;
   overflow-y: auto;
@@ -32,10 +46,12 @@
 
   .form-control {
     padding: 10px 12px;
-    border: 1px solid #ced4da;
+    border: 1px solid #000000;
     border-radius: 4px;
     font-size: 14px;
     transition: border-color 0.15s ease-in-out;
+    height: 50px;
+    width: 445px;
 
     &:focus {
       outline: none;
@@ -125,13 +141,8 @@
     }
   }
 
-  .btn-primary {
-    background: #007bff;
-    color: white;
-
-    &:hover:not(:disabled) {
-      background: #0056b3;
-    }
+  .btn-success {
+    font-weight: 400;
   }
 
   .btn-secondary {
@@ -169,4 +180,10 @@
     padding: 16px;
     max-width: 100%;
   }
+}
+
+.autocomplete-container {
+  position: relative;
+  width: 100%;
+  margin-left: -10px;
 }

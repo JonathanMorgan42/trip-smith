@@ -107,7 +107,7 @@ export class NoteViewComponent implements OnInit, OnDestroy {
       next: response => {
         this.noteService.unlockNote(response.id).subscribe();
         if (this.note.content === null) {
-          this.toastr.info('Note was set to empty note');
+          this.toastr.success('Note was removed successfully');
           this.close.emit();
         } else {
           this.toastr.success('Note was updated successfully');

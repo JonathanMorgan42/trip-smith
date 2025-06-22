@@ -1,5 +1,9 @@
 <div class="date-container">
-  <div class="mb-3 date-input" [class.invalid]="isInvalid" [class.warning]="isWarning">
+  <div
+    class="mb-3 date-input"
+    [class.invalid]="isInvalid && this.dateTouched"
+    [class.warning]="isWarning && this.dateTouched"
+  >
     <div class="date-input-content">
       <div class="inputs">
         <input

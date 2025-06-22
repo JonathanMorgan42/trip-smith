@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.function.Executable;
 import org.mapstruct.factory.Mappers;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -127,11 +126,13 @@ public class TripServiceTest {
 
         TripDetailDto result = tripService.createTrip(tripCreateDto);
 
-        assertNotNull(result);
-        assertEquals(1L, result.id());
-        assertEquals("Test Trip", result.name());
-        assertEquals(startDate, result.startDate());
-        assertEquals(endDate, result.endDate());
+        assertAll("Result",
+            () -> assertNotNull(result),
+            () -> assertEquals(1L, result.id()),
+            () -> assertEquals("Test Trip", result.name()),
+            () -> assertEquals(startDate, result.startDate()),
+            () -> assertEquals(endDate, result.endDate())
+        );
     }
 
     @Test
@@ -222,11 +223,13 @@ public class TripServiceTest {
         Mockito.when(tripMapper.tripUpdateDtoToTrip(updateDto, trip)).thenReturn(expectedTrip);
         TripDetailDto result = tripService.updateTrip(updateDto);
 
-        assertEquals(id, result.id());
-        assertEquals("newTest", result.name());
-        assertEquals(expectedStartDate, result.startDate());
-        assertEquals(expectedEndDate, result.endDate());
-        assertEquals(user.getName(), result.owner().name());
+        assertAll("Result",
+            () -> assertEquals(id, result.id()),
+            () -> assertEquals("newTest", result.name()),
+            () -> assertEquals(expectedStartDate, result.startDate()),
+            () -> assertEquals(expectedEndDate, result.endDate()),
+            () -> assertEquals(user.getName(), result.owner().name())
+        );
     }
 
     @Test

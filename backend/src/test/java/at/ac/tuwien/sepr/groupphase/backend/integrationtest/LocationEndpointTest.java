@@ -4,10 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreate
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
-import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -44,7 +41,7 @@ class LocationEndpointTest {
     private ObjectMapper objectMapper;
 
     private static final String DELIMITER = "\\n---\\n";
-    
+
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
     @DirtiesContext
@@ -59,17 +56,20 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1.337"));
-        assertTrue(responseBody.contains("\"longitude\":420.69"));
-        assertTrue(responseBody.contains("\"country\":\"Austria\""));
-        assertTrue(responseBody.contains("\"city\":\"Vienna\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1060\""));
-        assertTrue(responseBody.contains("\"formattedAddress\":\"14. test street, 1060, Vienna, AT\""));
-        assertTrue(responseBody.contains("\"locationName\":\"Test Place\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2222-02-02\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2223-02-02\""));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-4")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1.337")),
+            () -> assertTrue(responseBody.contains("\"longitude\":420.69")),
+            () -> assertTrue(responseBody.contains("\"country\":\"Austria\"")),
+            () -> assertTrue(responseBody.contains("\"city\":\"Vienna\"")),
+            () -> assertTrue(responseBody.contains("\"postalCode\":\"1060\"")),
+            () -> assertTrue(responseBody.contains("\"formattedAddress\":\"14. test street, 1060, Vienna, AT\"")),
+            () -> assertTrue(responseBody.contains("\"locationName\":\"Test Place\"")),
+            () -> assertTrue(responseBody.contains("\"startDate\":\"2222-02-02\"")),
+            () -> assertTrue(responseBody.contains("\"endDate\":\"2223-02-02\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"PLACE\""))
+        );
+
     }
 
     @Test
@@ -86,37 +86,43 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
-        assertTrue(responseBody.contains("\"latitude\":1.337"));
-        assertTrue(responseBody.contains("\"longitude\":420.69"));
-        assertTrue(responseBody.contains("\"country\":\"test\""));
-        assertTrue(responseBody.contains("\"city\":\"test\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1060\""));
-        assertTrue(responseBody.contains("\"formattedAddress\":\"address\""));
-        assertTrue(responseBody.contains("\"locationName\":\"Test Place\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2222-04-04\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2223-01-01\""));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-1")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1.337")),
+            () -> assertTrue(responseBody.contains("\"longitude\":420.69")),
+            () -> assertTrue(responseBody.contains("\"country\":\"test\"")),
+            () -> assertTrue(responseBody.contains("\"city\":\"test\"")),
+            () -> assertTrue(responseBody.contains("\"postalCode\":\"1060\"")),
+            () -> assertTrue(responseBody.contains("\"formattedAddress\":\"address\"")),
+            () -> assertTrue(responseBody.contains("\"locationName\":\"Test Place\"")),
+            () -> assertTrue(responseBody.contains("\"startDate\":\"2222-04-04\"")),
+            () -> assertTrue(responseBody.contains("\"endDate\":\"2223-01-01\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"PLACE\""))
+        );
 
         mvcResult = mockMvc.perform(get("/api/v1/trips/-1/locations"))
             .andExpect(status().isOk())
             .andReturn();
 
-        responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+        String responseBody2 = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody2, Location[].class);
 
         // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(0).getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(1).getType());
+        assertAll("LocationType hierarchy",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(0).getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().get(1).getType())
+        );
 
         Location justCreated = response[0].getChildren().getFirst().getChildren().get(1);
-        assertEquals(1.337, justCreated.getLatitude());
-        assertEquals(420.69, justCreated.getLongitude());
-        assertEquals("test", justCreated.getCountry());
-        assertEquals("test", justCreated.getCity());
-        assertEquals("1060", justCreated.getPostalCode());
+        assertAll("justCreated location fields",
+            () -> assertEquals(1.337, justCreated.getLatitude()),
+            () -> assertEquals(420.69, justCreated.getLongitude()),
+            () -> assertEquals("test", justCreated.getCountry()),
+            () -> assertEquals("test", justCreated.getCity()),
+            () -> assertEquals("1060", justCreated.getPostalCode())
+        );
     }
 
     @Test
@@ -133,12 +139,14 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1.337"));
-        assertTrue(responseBody.contains("\"longitude\":420.69"));
-        assertTrue(responseBody.contains("\"country\":\"Austria\""));
-        assertTrue(responseBody.contains("\"city\":\"Vienna\""));
-        assertTrue(responseBody.contains("\"type\":\"CITY\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-4")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1.337")),
+            () -> assertTrue(responseBody.contains("\"longitude\":420.69")),
+            () -> assertTrue(responseBody.contains("\"country\":\"Austria\"")),
+            () -> assertTrue(responseBody.contains("\"city\":\"Vienna\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"CITY\""))
+        );
     }
 
     @Test
@@ -155,11 +163,13 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
-        assertTrue(responseBody.contains("\"latitude\":1.337"));
-        assertTrue(responseBody.contains("\"longitude\":420.69"));
-        assertTrue(responseBody.contains("\"country\":\"Austria\""));
-        assertTrue(responseBody.contains("\"type\":\"COUNTRY\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-1")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1.337")),
+            () -> assertTrue(responseBody.contains("\"longitude\":420.69")),
+            () -> assertTrue(responseBody.contains("\"country\":\"Austria\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"COUNTRY\""))
+        );
     }
 
     @Test
@@ -176,11 +186,13 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
-        assertTrue(responseBody.contains("\"latitude\":1.337"));
-        assertTrue(responseBody.contains("\"longitude\":420.69"));
-        assertTrue(responseBody.contains("\"country\":null"));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-1")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1.337")),
+            () -> assertTrue(responseBody.contains("\"longitude\":420.69")),
+            () -> assertTrue(responseBody.contains("\"country\":null")),
+            () -> assertTrue(responseBody.contains("\"type\":\"PLACE\""))
+        );
     }
 
     @Test
@@ -208,14 +220,18 @@ class LocationEndpointTest {
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
         // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
+        assertAll("LocationType hierarchy check",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType())
+        );
 
-        assertEquals("test", response[0].getCountry());
-        assertEquals("test", response[0].getChildren().getFirst().getCity());
-        assertEquals("test", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress());
-        assertEquals("1", response[0].getChildren().getFirst().getChildren().getFirst().getPostalCode());
+        assertAll("Location content check",
+            () -> assertEquals("test", response[0].getCountry()),
+            () -> assertEquals("test", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("test", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
+            () -> assertEquals("1", response[0].getChildren().getFirst().getChildren().getFirst().getPostalCode())
+        );
     }
 
     @Test
@@ -233,11 +249,13 @@ class LocationEndpointTest {
         assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getType());
 
         Location orphan = response[0].getChildren().getFirst();
-        assertEquals("orphan", orphan.getFormattedAddress());
-        assertEquals("1", orphan.getPostalCode());
-        assertEquals(1, orphan.getLongitude());
-        assertEquals(1, orphan.getLatitude());
-        assertEquals(0, orphan.getChildren().size());
+        assertAll("Orphan content",
+            () -> assertEquals("orphan", orphan.getFormattedAddress()),
+            () -> assertEquals("1", orphan.getPostalCode()),
+            () -> assertEquals(1, orphan.getLongitude()),
+            () -> assertEquals(1, orphan.getLatitude()),
+            () -> assertEquals(0, orphan.getChildren().size())
+        );
     }
 
     @Test
@@ -339,12 +357,14 @@ class LocationEndpointTest {
         String responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        assertEquals(startDate, response[0].getStartDate());
-        assertEquals(endDate, response[0].getEndDate());
-        assertEquals(startDate, response[0].getChildren().getFirst().getStartDate());
-        assertEquals(endDate, response[0].getChildren().getFirst().getEndDate());
-        assertEquals(startDate, response[0].getChildren().getFirst().getChildren().getFirst().getStartDate());
-        assertEquals(endDate, response[0].getChildren().getFirst().getChildren().getFirst().getEndDate());
+        assertAll("Start and end dates hierarchy",
+            () -> assertEquals(startDate, response[0].getStartDate()),
+            () -> assertEquals(endDate, response[0].getEndDate()),
+            () -> assertEquals(startDate, response[0].getChildren().getFirst().getStartDate()),
+            () -> assertEquals(endDate, response[0].getChildren().getFirst().getEndDate()),
+            () -> assertEquals(startDate, response[0].getChildren().getFirst().getChildren().getFirst().getStartDate()),
+            () -> assertEquals(endDate, response[0].getChildren().getFirst().getChildren().getFirst().getEndDate())
+        );
     }
 
     @Test
@@ -363,43 +383,51 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1"));
-        assertTrue(responseBody.contains("\"longitude\":1"));
-        assertTrue(responseBody.contains("\"country\":\"merge\""));
-        assertTrue(responseBody.contains("\"city\":\"merge\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1\""));
-        assertTrue(responseBody.contains("\"formattedAddress\":\"merged\""));
-        assertTrue(responseBody.contains("\"locationName\":\"merged\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2111-06-06\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2333-05-05\""));
-        assertTrue(responseBody.contains("\"type\":\"PLACE\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-4")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1")),
+            () -> assertTrue(responseBody.contains("\"longitude\":1")),
+            () -> assertTrue(responseBody.contains("\"country\":\"merge\"")),
+            () -> assertTrue(responseBody.contains("\"city\":\"merge\"")),
+            () -> assertTrue(responseBody.contains("\"postalCode\":\"1\"")),
+            () -> assertTrue(responseBody.contains("\"formattedAddress\":\"merged\"")),
+            () -> assertTrue(responseBody.contains("\"locationName\":\"merged\"")),
+            () -> assertTrue(responseBody.contains("\"startDate\":\"2111-06-06\"")),
+            () -> assertTrue(responseBody.contains("\"endDate\":\"2333-05-05\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"PLACE\""))
+        );
 
         mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
             .andExpect(status().isOk())
             .andReturn();
 
-        responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+        String responseBody2 = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody2, Location[].class);
 
         // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(3, response[0].getChildren().getFirst().getChildren().size());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType());
+        assertAll("LocationType hierarchy",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(3, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType())
+        );
 
         // Assert merging works correct
-        assertEquals("merge", response[0].getCountry());
-        assertEquals("merge", response[0].getChildren().getFirst().getCity());
-        assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
-        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress())
+        );
 
         // Assert dates are correct
-        assertEquals(startDate, response[0].getStartDate());
-        assertEquals(endDate, response[0].getEndDate());
-        assertEquals(startDate, response[0].getChildren().getFirst().getStartDate());
-        assertEquals(endDate, response[0].getChildren().getFirst().getEndDate());
+        assertAll("Dates",
+            () -> assertEquals(startDate, response[0].getStartDate()),
+            () -> assertEquals(endDate, response[0].getEndDate()),
+            () -> assertEquals(startDate, response[0].getChildren().getFirst().getStartDate()),
+            () -> assertEquals(endDate, response[0].getChildren().getFirst().getEndDate())
+        );
     }
 
     @Test
@@ -439,7 +467,7 @@ class LocationEndpointTest {
         responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        assertAll("Tree structure",
+        assertAll("LocationType hierarchy",
             () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
             () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
             () -> assertEquals(3, response[0].getChildren().getFirst().getChildren().size()),
@@ -449,9 +477,9 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress())
+            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -494,36 +522,42 @@ class LocationEndpointTest {
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-4"));
-        assertTrue(responseBody.contains("\"latitude\":1"));
-        assertTrue(responseBody.contains("\"longitude\":1"));
-        assertTrue(responseBody.contains("\"country\":\"merge\""));
-        assertTrue(responseBody.contains("\"city\":\"mergedCity\""));
-        assertTrue(responseBody.contains("\"postalCode\":\"1\""));
-        assertTrue(responseBody.contains("\"startDate\":\"2221-06-06\""));
-        assertTrue(responseBody.contains("\"endDate\":\"2223-05-05\""));
-        assertTrue(responseBody.contains("\"type\":\"CITY\""));
+        assertAll("JSON content",
+            () -> assertTrue(responseBody.contains("\"tripId\":-4")),
+            () -> assertTrue(responseBody.contains("\"latitude\":1")),
+            () -> assertTrue(responseBody.contains("\"longitude\":1")),
+            () -> assertTrue(responseBody.contains("\"country\":\"merge\"")),
+            () -> assertTrue(responseBody.contains("\"city\":\"mergedCity\"")),
+            () -> assertTrue(responseBody.contains("\"postalCode\":\"1\"")),
+            () -> assertTrue(responseBody.contains("\"startDate\":\"2221-06-06\"")),
+            () -> assertTrue(responseBody.contains("\"endDate\":\"2223-05-05\"")),
+            () -> assertTrue(responseBody.contains("\"type\":\"CITY\""))
+        );
 
         mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
             .andExpect(status().isOk())
             .andReturn();
 
-        responseBody = mvcResult.getResponse().getContentAsString();
-        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+        String responseBody2 = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody2, Location[].class);
 
         // Assert correct tree structure
-        assertEquals(LocationType.COUNTRY, response[0].getType());
-        assertEquals(3, response[0].getChildren().size());
-        assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType());
-        assertEquals(LocationType.PLACE, response[0].getChildren().getLast().getChildren().getFirst().getType());
+        assertAll("LocationType hierarchy",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(3, response[0].getChildren().size()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getLast().getChildren().getFirst().getType())
+        );
 
         // Assert merging works correct
-        assertEquals("merge", response[0].getCountry());
-        assertEquals("mergedCity", response[0].getChildren().get(0).getCity());
-        assertEquals("merge", response[0].getChildren().get(1).getCity());
-        assertEquals("merge", response[0].getChildren().get(2).getCity());
-        assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress());
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("mergedCity", response[0].getChildren().get(1).getCity()),
+            () -> assertEquals("merge", response[0].getChildren().get(0).getCity()),
+            () -> assertEquals("merge", response[0].getChildren().get(2).getCity()),
+            () -> assertEquals("merge2", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().get(0).getChildren().getFirst().getFormattedAddress())
+        );
 
         // Assert dates are correct
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -569,7 +603,7 @@ class LocationEndpointTest {
         responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        assertAll("Tree structure",
+        assertAll("LocationType hierarchy",
             () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
             () -> assertEquals(1, response[0].getChildren().size()),
             () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
@@ -580,8 +614,8 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -647,7 +681,7 @@ class LocationEndpointTest {
         responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        assertAll("Tree structure",
+        assertAll("LocationType hierarchy",
             () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
             () -> assertEquals(1, response[0].getChildren().size()),
             () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
@@ -659,8 +693,8 @@ class LocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -709,7 +743,7 @@ class LocationEndpointTest {
         responseBody = mvcResult.getResponse().getContentAsString();
         Location[] response = objectMapper.readValue(responseBody, Location[].class);
 
-        assertAll("Tree structure",
+        assertAll("LocationType hierarchy",
             () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
             () -> assertEquals(2, response[0].getChildren().size()),
             () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
@@ -723,8 +757,8 @@ class LocationEndpointTest {
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
             () -> assertEquals("merge", response[0].getChildren().get(1).getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
