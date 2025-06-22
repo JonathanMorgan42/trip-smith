@@ -211,7 +211,7 @@ export class MapsComponent implements OnInit, OnChanges {
             map.setZoom(15);
           }
 
-          this.toastr.success('Location added to trip successfully!');
+          this.toastr.success('Location added to trip successfully');
         }
       } catch (error) {
         if (error === 'cancel' || error === 'backdrop click' || error === 0) {
@@ -313,7 +313,7 @@ export class MapsComponent implements OnInit, OnChanges {
           locationName: placeNameStr,
         });
 
-        this.toastr.success('Location added to trip successfully!');
+        this.toastr.success('Location added to trip successfully');
       } else {
         this.toastr.error('Could not find address for this location.');
         if (this.tempMarker) {
@@ -482,7 +482,7 @@ export class MapsComponent implements OnInit, OnChanges {
         locationName: placeName,
       });
 
-      this.toastr.success('Location added to trip successfully!');
+      this.toastr.success('Location added to trip successfully');
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
       } else {
