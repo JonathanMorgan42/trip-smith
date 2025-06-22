@@ -7,7 +7,6 @@
   --accent-color: #2d6a5f;
   --accent-hover: #245a4f;
   --text-primary: #1a202c;
-  --text-secondary: #2d3748;
   --text-muted: #4a5568;
   --text-lighter: #718096;
   --border-color: #e2e8f0;
@@ -21,7 +20,6 @@
   --error-color: #e53e3e;
 
   display: block;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 // Animations
@@ -106,13 +104,14 @@
 .date-input {
   width: 100%;
   padding: 12px 14px;
-  border: 2px solid var(--border-color);
-  border-radius: var(--border-radius);
+  border: solid #ccc 1px;
+  border-radius: 4px;
   font-size: 14px;
-  color: var(--text-secondary);
+  color: black;
   transition: all 0.2s ease;
   background: var(--background-light);
   box-sizing: border-box;
+  padding-top: 1.3rem;
 
   &:focus {
     outline: none;
@@ -235,7 +234,7 @@
   &:hover {
     background: var(--background-lighter);
     border-color: var(--border-hover);
-    color: var(--text-secondary);
+    color: black;
   }
 }
 
@@ -287,5 +286,33 @@
     .cancel-button {
       width: 100%;
     }
+  }
+}
+
+.c-box {
+  aspect-ratio: 1 / 1;
+  color: white;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #ccc;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: #ccc;
+    background-color: #ccc;
+  }
+
+  &.checked {
+    border-color: #2d6a5f;
+    background: #2d6a5f;
+  }
+
+  > mat-icon {
+    font-size: 1.3em;
   }
 }
