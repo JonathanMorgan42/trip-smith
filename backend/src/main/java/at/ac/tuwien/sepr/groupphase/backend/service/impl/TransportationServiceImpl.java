@@ -70,6 +70,7 @@ public class TransportationServiceImpl implements TransportationService {
 
             Transportation saved = transportationRepository.save(transportationToCreate);
             LOGGER.debug("Successfully created transportation with id {}", saved.getId());
+            notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.TRANSPORT));
             return transportationMapper.entityToTransportationDto(saved);
 
         } catch (Exception e) {
@@ -127,6 +128,8 @@ public class TransportationServiceImpl implements TransportationService {
 
             Transportation saved = transportationRepository.save(transportationToUpdate);
             LOGGER.debug("Successfully updated transportation with id {}", saved.getId());
+            notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.TRANSPORT));
+
             return transportationMapper.entityToTransportationDto(saved);
         } catch (Exception e) {
             LOGGER.error("Failed to updated transportation for trip {}: {}", tripId, e.getMessage());
@@ -139,10 +142,10 @@ public class TransportationServiceImpl implements TransportationService {
         LOGGER.trace("Deleting transportation with id {}", transportationId);
         Optional<Transportation> optionalTransportation = transportationRepository.findById(transportationId);
         if (optionalTransportation.isPresent()) {
-            Transportation transportation = optionalTransportation.get();
-            tripService.checkGeneralAccess(transportation.getTrip().getId());
+            Long tripId = optionalTransportation.get().getTrip().getId();
+            tripService.checkGeneralAccess(tripId);
             transportationRepository.deleteById(transportationId);
-            notificationsService.sendNotification(transportation.getId(),
+            notificationsService.sendNotification(tripId,
                 new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.TRANSPORT));
         }
     }
@@ -193,7 +196,6 @@ public class TransportationServiceImpl implements TransportationService {
         tripService.checkGeneralAccess(transportation.getTrip().getId());
         if (transportation.getNote() == null) {
             Note note = new Note();
-            note.setTransportation(transportation);
             transportation.setNote(note);
         }
         transportation.getNote().setContent(setNoteDto.content());
