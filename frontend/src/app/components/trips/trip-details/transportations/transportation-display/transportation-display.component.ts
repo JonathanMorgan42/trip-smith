@@ -145,7 +145,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
                 if (this.openTransportationNote) {
                   this.createOpenNoteView()();
                 }
-                this.toastr.success('Note was deleted successfully');
+                this.toastr.success('Note deleted successfully');
               },
               error: err => {
                 this.errorHandler.handleError('Deleting note failed', err);
@@ -289,7 +289,6 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
           this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
             next: () => {
               this.toastr.success('Transportation deleted successfully');
-              this.transportationUpdated.emit();
             },
             error: error => {
               this.toastr.error(

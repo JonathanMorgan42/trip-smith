@@ -211,7 +211,7 @@ export class PlaceComponent implements OnInit, OnChanges {
             if (this.openPlaceNote) {
               this.openNoteView();
             }
-            this.toastr.success('Note was deleted successfully');
+            this.toastr.success('Note deleted successfully');
           },
           error: err => {
             this.errorHandler.handleError('Note deletion failed', err);

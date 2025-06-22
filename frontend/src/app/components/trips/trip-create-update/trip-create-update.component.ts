@@ -129,7 +129,7 @@ export class TripCreateUpdateComponent implements OnInit {
         this.tripService.updateTrip(this.trip).subscribe({
           next: response => {
             this.onSave.emit(response);
-            this.toastr.success('Trip was updated successfully');
+            this.toastr.success('Trip updated successfully');
           },
           error: error => {
             this.errorHandler.handleError('Trip update failed', error);
