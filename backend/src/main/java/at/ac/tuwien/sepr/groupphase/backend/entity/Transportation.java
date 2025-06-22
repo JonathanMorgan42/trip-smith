@@ -15,7 +15,6 @@ import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
@@ -28,7 +27,6 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@Builder
 public class Transportation {
 
     @Id
