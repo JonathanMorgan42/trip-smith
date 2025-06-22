@@ -83,7 +83,7 @@ export class NoteViewComponent implements OnInit {
     this.saveNote(this.note).subscribe({
       next: response => {
         if (this.note.content === null) {
-          this.toastr.info('Note was removed successfully');
+          this.toastr.success('Note was removed successfully');
           this.close.emit();
         } else {
           this.toastr.success('Note was updated successfully');
