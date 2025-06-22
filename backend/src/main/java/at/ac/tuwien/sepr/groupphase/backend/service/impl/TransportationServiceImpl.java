@@ -142,10 +142,10 @@ public class TransportationServiceImpl implements TransportationService {
         LOGGER.trace("Deleting transportation with id {}", transportationId);
         Optional<Transportation> optionalTransportation = transportationRepository.findById(transportationId);
         if (optionalTransportation.isPresent()) {
-            Transportation transportation = optionalTransportation.get();
-            tripService.checkGeneralAccess(transportation.getTrip().getId());
+            Long tripId = optionalTransportation.get().getTrip().getId();
+            tripService.checkGeneralAccess(tripId);
             transportationRepository.deleteById(transportationId);
-            notificationsService.sendNotification(transportation.getId(),
+            notificationsService.sendNotification(tripId,
                 new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.TRANSPORT));
         }
     }
@@ -196,7 +196,6 @@ public class TransportationServiceImpl implements TransportationService {
         tripService.checkGeneralAccess(transportation.getTrip().getId());
         if (transportation.getNote() == null) {
             Note note = new Note();
-            note.setTransportation(transportation);
             transportation.setNote(note);
         }
         transportation.getNote().setContent(setNoteDto.content());
