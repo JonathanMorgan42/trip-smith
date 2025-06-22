@@ -485,7 +485,6 @@ export class MapsComponent implements OnInit, OnChanges {
       this.toastr.success('Location added to trip successfully!');
     } catch (error) {
       if (error === 'cancel' || error === 'closeclick') {
-        this.toastr.info('Adding location to trip cancelled.');
       } else {
         this.toastr.error('Failed to add POI location to trip.');
         console.error('Error adding POI location:', error);
