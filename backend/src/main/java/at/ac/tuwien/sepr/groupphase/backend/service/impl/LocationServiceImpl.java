@@ -586,9 +586,15 @@ public class LocationServiceImpl implements LocationService {
 
         countryLocations.stream().filter(country -> country.getChildren() != null).forEach(country -> {
             country.getChildren()
-                .stream()
-                .forEach(city -> city.setChildren(city.getChildren().stream().sorted(comparator.thenComparing(Location::getLocationName)).toList()));
-            country.setChildren(country.getChildren().stream().sorted(comparator.thenComparing(Location::getCity)).toList());
+                .forEach(city -> {
+                        if (city.getType() == LocationType.CITY) {
+                            city.setChildren(city.getChildren().stream().sorted(comparator.thenComparing(Location::getLocationName)).toList());
+                        }
+                    }
+                );
+            country.setChildren(
+                country.getChildren().stream().sorted(comparator.thenComparing(city -> city.getCity() != null ? city.getCity() : city.getLocationName()))
+                    .toList());
         });
 
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
@@ -601,7 +607,7 @@ public class LocationServiceImpl implements LocationService {
                     tripId,
                     0.0,
                     0.0,
-                    locations.getLocationName(), // for the sake for sortation algorithm
+                    locations.getLocationName(), // for the sake of sorting algorithm
                     locations.getStartDate(),
                     locations.getEndDate(),
                     LocationType.COUNTRY,
