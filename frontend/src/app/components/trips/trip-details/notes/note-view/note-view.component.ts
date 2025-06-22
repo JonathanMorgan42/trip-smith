@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, of, Subscription, switchMap } from 'rxjs';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { MatIcon } from '@angular/material/icon';
 import { NoteService } from '../../../../../services/note.service';
@@ -23,7 +23,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, MatIcon, MatTooltip],
 })
-export class NoteViewComponent implements OnInit {
+export class NoteViewComponent implements OnInit, OnDestroy {
   readOnly = false;
   originalContent = '';
   note: NoteDto = {
@@ -38,6 +38,7 @@ export class NoteViewComponent implements OnInit {
   readonly onMouseMoveBound = this.onMouseMove.bind(this);
   readonly onMouseUpBound = this.onMouseUp.bind(this);
   readonly maxCharacters = 10000;
+  subscription: Subscription;
   @Input() noteParentId!: number;
   @Input() saveNote!: (note: NoteDto) => Observable<NoteDto>;
   @Input() fetchNote!: () => Observable<NoteDto>;
@@ -52,9 +53,16 @@ export class NoteViewComponent implements OnInit {
     private readonly notificationService: TripNotificationService,
   ) {}
 
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+    if (!this.readOnly) {
+      this.noteService.unlockNote(this.note.id).subscribe();
+    }
+  }
+
   ngOnInit() {
     this.receiveNote();
-    this.notificationService
+    this.subscription = this.notificationService
       .notifications()
       .subscribe(notification => this.handleTripNotification(notification));
   }

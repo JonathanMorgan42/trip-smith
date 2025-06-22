@@ -3,6 +3,7 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   ViewChild,
@@ -28,6 +29,9 @@ import { TransportationDisplayComponent } from '../../transportations/transporta
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
 import { NoteService } from '../../../../../services/note.service';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
+import { Subscription } from 'rxjs';
+import { TripNotificationTarget, TripNotificationType } from '../../../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-country',
@@ -42,7 +46,7 @@ import { NoteService } from '../../../../../services/note.service';
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
 })
-export class CountryComponent implements OnInit {
+export class CountryComponent implements OnInit, OnDestroy {
   @Input()
   country: LocationDto = undefined;
   @Input()
@@ -53,6 +57,8 @@ export class CountryComponent implements OnInit {
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
   note?: NoteDto;
+  noteLocked: boolean;
+  private subscription: Subscription;
 
   @Output()
   countryChange = new EventEmitter<void>();
@@ -69,23 +75,37 @@ export class CountryComponent implements OnInit {
     private readonly documentsService: DocumentsService,
     private readonly errorHandler: HttpErrorHandler,
     private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
 
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
+
   ngOnInit(): void {
-    console.log(this.country);
     this.location.receiveNote(this.country.id).subscribe({
       next: value => {
-        console.log('note', value);
         this.passCountryNotePreview(value !== null, value);
       },
     });
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    });
   }
 
-  handleDocumentClick() {
+  handleNoteClick() {
     this.createOpenNoteView()();
   }
 
-  handleFolderClick() {
+  handleDocumentClick() {
     console.log('Folder clicked');
     this.dialog.open(DocumentsDialogComponent, {
       width: '500px',
@@ -116,7 +136,6 @@ export class CountryComponent implements OnInit {
         this.countryNoteContainer.clear();
       }
       if (!this.openCountryNote) {
-        this.noteService.unlockNote(this.note?.id).subscribe();
         this.countryNoteContainer.clear();
       } else {
         const ref = this.countryNoteContainer.createComponent(NoteViewComponent);

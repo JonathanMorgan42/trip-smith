@@ -36,7 +36,6 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../dtos/TripNotification';
-import { LocationType } from '../../../dtos/LocationType';
 import { LocationVisibilityDto } from '../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../shared/format-date';
 import { TransportationService } from '../../../services/transportation.service';
@@ -79,8 +78,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   tripId: number;
   shouldRecenter: boolean = true;
   invisibleLocations: LocationVisibilityDto[] = [];
-
-  tripNoteLock?: NoteLockDto;
+  noteLocked: boolean;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -280,7 +278,6 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       this.tripNoteContainer.clear();
     }
     if (!this.openTripNote) {
-      this.noteService.unlockNote(this.tripNote?.id).subscribe();
       this.tripNoteContainer.clear();
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
@@ -387,6 +384,16 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     }
     if (notification.target === TripNotificationTarget.TRANSPORT) {
       this.loadAllTransportations();
+    }
+
+    if (
+      notification.target === TripNotificationTarget.NOTE &&
+      (notification.type === TripNotificationType.LOCK ||
+        notification.type === TripNotificationType.UNLOCK)
+    ) {
+      this.noteService
+        .isLockedForUser(this.tripNote.id)
+        .subscribe(isLocked => (this.noteLocked = isLocked));
     }
   }
 

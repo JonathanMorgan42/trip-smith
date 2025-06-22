@@ -5,6 +5,7 @@ import {
   inject,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -30,6 +31,9 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
 import { NoteService } from '../../../../../services/note.service';
+import { TripNotificationTarget, TripNotificationType } from '../../../../../dtos/TripNotification';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
 
 @Component({
   selector: 'app-place',
@@ -38,7 +42,7 @@ import { NoteService } from '../../../../../services/note.service';
   templateUrl: './place.component.html',
   styleUrls: ['./place.component.scss', '../header.scss'],
 })
-export class PlaceComponent implements OnInit, OnChanges {
+export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
   @Input() place!: LocationDto;
   @Input() trip: TripDto;
   @Input() invisibleLocations: LocationVisibilityDto[];
@@ -54,10 +58,12 @@ export class PlaceComponent implements OnInit, OnChanges {
   @Output() visibilityUpdate = new EventEmitter<void>();
 
   readonly dialog = inject(MatDialog);
+  noteLocked: boolean;
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<LocationUpdateComponent> | null = null;
   isModalOpen = false;
+  private subscription: Subscription;
 
   constructor(
     private readonly locationService: LocationService,
@@ -66,7 +72,12 @@ export class PlaceComponent implements OnInit, OnChanges {
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
     private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
 
   openPlaceNote = false;
   placeNoteExists = false;
@@ -83,6 +94,18 @@ export class PlaceComponent implements OnInit, OnChanges {
       next: value => {
         this.passPlaceNotePreview(value, value);
       },
+    });
+
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
     });
   }
 
@@ -174,7 +197,6 @@ export class PlaceComponent implements OnInit, OnChanges {
       this.placeNoteContainer.clear();
     }
     if (!this.openPlaceNote) {
-      this.noteService.unlockNote(this.note?.id).subscribe();
       this.placeNoteContainer.clear();
     } else {
       const ref = this.placeNoteContainer.createComponent(NoteViewComponent);

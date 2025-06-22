@@ -4,6 +4,7 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   ViewChild,
@@ -29,6 +30,9 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
 import { NoteService } from '../../../../../services/note.service';
+import { TripNotificationTarget, TripNotificationType } from '../../../../../dtos/TripNotification';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
 
 @Component({
   selector: 'app-city',
@@ -37,7 +41,7 @@ import { NoteService } from '../../../../../services/note.service';
   templateUrl: './city.component.html',
   styleUrls: ['./city.component.scss', '../header.scss'],
 })
-export class CityComponent implements OnInit {
+export class CityComponent implements OnInit, OnDestroy {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
   @Input() trip: TripDto;
@@ -55,12 +59,15 @@ export class CityComponent implements OnInit {
   note?: NoteDto;
   isVisible: boolean = true;
   visibilityChangeFlag: number = 1;
+  noteLocked: boolean;
 
   fetchNote = () => this.locationService.receiveNote(this.city.id);
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<LocationUpdateComponent> | null = null;
   isModalOpen = false;
+
+  private subscription: Subscription;
 
   constructor(
     private readonly locationService: LocationService,
@@ -69,7 +76,12 @@ export class CityComponent implements OnInit {
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
     private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
 
   ngOnInit(): void {
     this.expanded = !this.invisibleLocations.find(
@@ -80,6 +92,17 @@ export class CityComponent implements OnInit {
       next: value => {
         this.passCityNotePreview(value !== null, value);
       },
+    });
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
     });
     this.updateVisibilityByChildren();
   }
