@@ -9,12 +9,13 @@ import { DeleteConfirmationModalComponent } from '../../delete-confirmation-moda
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { MatIcon } from '@angular/material/icon';
 import { TripCreateUpdateComponent } from '../trip-create-update/trip-create-update.component';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogClose } from '@angular/material/dialog';
+import { DateFormat } from '../../../shared/format-date';
 
 @Component({
   selector: 'app-list-trips',
   standalone: true,
-  imports: [CommonModule, NgbModule, MatIcon],
+  imports: [CommonModule, NgbModule, MatIcon, MatDialogClose],
   templateUrl: './list-trips.component.html',
   styleUrl: './list-trips.component.scss',
 })
@@ -56,8 +57,23 @@ export class ListTripsComponent implements OnInit {
     this.router.navigate(['/trips', tripId, 'details']);
   }
 
-  editTrip(tripId: number): void {
-    this.router.navigate(['/trips', tripId, 'update']);
+  editTrip(trip: TripDto): void {
+    let dialog = this.dialog.open(TripCreateUpdateComponent, {
+      width: '600px',
+      height: '300px',
+      data: {
+        trip: trip,
+      },
+    });
+
+    dialog.componentInstance.onSave.subscribe(
+      () => {
+        this.loadTrips();
+      },
+      error => {
+        this.errorHandler.handleError('Failed to save trip', error);
+      },
+    );
   }
 
   newTrip(): void {
@@ -65,7 +81,7 @@ export class ListTripsComponent implements OnInit {
       width: '600px',
       height: '300px',
       data: {
-        createMode: true
+        createMode: true,
       },
     });
   }
@@ -111,4 +127,6 @@ export class ListTripsComponent implements OnInit {
       }
     });
   }
+
+  protected readonly DateFormat = DateFormat;
 }

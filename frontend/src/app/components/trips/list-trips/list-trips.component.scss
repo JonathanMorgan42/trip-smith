@@ -4,15 +4,49 @@
 
 .card {
   cursor: pointer;
+  height: 150px !important;
 
   transition:
     background-color 0.2s ease-in-out,
     transform 0.2s ease-in-out,
     box-shadow 0.2s ease-in-out;
 
+  > .card-body {
+    display: flex;
+    align-items: flex-start;
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    div {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    button {
+    }
+
+    + button {
+      margin-left: auto;
+    }
+  }
+
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+    background-color: #f8f8f8;
+  }
+
+  &:active {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
+    background: #0001;
+  }
+
+  &.is-owner {
+  }
+
+  &:not(.is-owner) {
   }
 
   &.card-create {
@@ -57,7 +91,7 @@
     }
 
     &:active {
-      background: #0001;
+      background: #00000008;
     }
   }
 }

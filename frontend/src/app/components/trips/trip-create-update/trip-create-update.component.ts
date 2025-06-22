@@ -40,7 +40,7 @@ export class TripCreateUpdateComponent implements OnInit {
   dateTouched: boolean = false;
 
   @Input() trip: TripDto;
-  @Output() onNewTrip = new EventEmitter<TripDto>();
+  @Output() onSave = new EventEmitter<TripDto>();
   @Input() createMode = false;
 
   constructor(
@@ -112,7 +112,7 @@ export class TripCreateUpdateComponent implements OnInit {
           endDate: this.trip.endDate
         }).subscribe({
           next: response => {
-            this.onNewTrip.emit(response);
+            this.onSave.emit(response);
             this.toastr.success('Trip created successfully');
             this.router.navigate(['/trips', response.id, 'details']);
           },
@@ -126,7 +126,7 @@ export class TripCreateUpdateComponent implements OnInit {
 
         this.tripService.updateTrip(this.trip).subscribe({
           next: response => {
-            this.onNewTrip.emit(response);
+            this.onSave.emit(response);
             this.toastr.success('Trip was updated successfully');
           },
           error: error => {

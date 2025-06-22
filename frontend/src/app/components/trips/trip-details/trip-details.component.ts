@@ -227,7 +227,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       },
     });
 
-    dialog.componentInstance.onNewTrip.subscribe(trip => {
+    dialog.componentInstance.onSave.subscribe(trip => {
       this.trip = trip;
     });
   }
