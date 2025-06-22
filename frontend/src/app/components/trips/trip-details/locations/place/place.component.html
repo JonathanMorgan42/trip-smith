@@ -42,6 +42,7 @@
     </div>
   </div>
 
+  <ng-container #placeNoteContainer></ng-container>
   <div *ngIf="placeNoteExists" class="ms-3 mb-3">
     <app-note-preview
       [notePreview]="placeNotePreview"
@@ -51,5 +52,4 @@
   </div>
 </div>
 
-<ng-container #placeNoteContainer></ng-container>
 <ng-template #updateContainer></ng-template>
