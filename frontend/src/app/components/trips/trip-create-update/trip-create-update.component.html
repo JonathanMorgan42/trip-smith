@@ -1,6 +1,6 @@
 <div class="trip-update-container">
   <div class="modal-header">
-    <h5 class="modal-title">Edit</h5>
+    <h5 class="modal-title">{{ createMode ? 'Create' : 'Edit' }} Trip</h5>
     <button mat-dialog-close class="close-button">
       <mat-icon>close</mat-icon>
     </button>
@@ -29,7 +29,7 @@
 
     <div
       class="mb-1"
-      [disableTooltip]="dateErrorMessage === null"
+      [disableTooltip]="dateErrorMessage === null || !dateTouched"
       [ngbTooltip]="dateErrorMessage"
       placement="bottom"
     >
@@ -38,6 +38,7 @@
         [dateRangeDefault]="true"
         [(startDate)]="this.trip.startDate"
         [(endDate)]="this.trip.endDate"
+        (touched)="dateTouched = true"
       ></app-date-range-input>
     </div>
 
@@ -52,7 +53,7 @@
           [disabled]="!validForm"
           (click)="onSubmit()"
         >
-          {{ isSubmitting ? 'Saving...' : 'Save' }}
+          {{ createMode ? (isSubmitting ? 'Creating...' : 'Create') : (isSubmitting ? 'Saving...' : 'Save') }}
         </button>
       </div>
     </div>

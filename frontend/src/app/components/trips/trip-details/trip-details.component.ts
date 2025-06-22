@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
-import { TripUpdateComponent } from '../trip-update/trip-update.component';
+import { TripCreateUpdateComponent } from '../trip-create-update/trip-create-update.component';
 import { NgForOf, NgIf, NgStyle } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { LocationService } from '../../../services/location.service';
@@ -52,7 +52,7 @@ import { TransportationService } from '../../../services/transportation.service'
 export class TripDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('modalContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   @ViewChild('mapsComponent') map!: MapsComponent;
-  modalRef: ComponentRef<TripUpdateComponent> | null = null;
+  modalRef: ComponentRef<TripCreateUpdateComponent> | null = null;
   isModalOpen = false;
   placeLocations = [];
   allTransportations: any[] = [];
@@ -219,7 +219,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   }
 
   openModal() {
-    let dialog = this.dialog.open(TripUpdateComponent, {
+    let dialog = this.dialog.open(TripCreateUpdateComponent, {
       width: '600px',
       height: '300px',
       data: {

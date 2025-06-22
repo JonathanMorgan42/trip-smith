@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { NgIf } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TripService } from '../../../services/trip.service';
 import { TripDto } from '../../../dtos/TripDto';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
@@ -30,39 +30,54 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
     MatIcon,
     NgbTooltip,
   ],
-  templateUrl: './trip-update.component.html',
-  styleUrls: ['./trip-update.component.scss', '../style.scss'],
+  templateUrl: './trip-create-update.component.html',
+  styleUrls: ['./trip-create-update.component.scss', '../style.scss'],
   standalone: true,
 })
-export class TripUpdateComponent implements OnInit {
+export class TripCreateUpdateComponent implements OnInit {
   tripForm: FormGroup;
   isSubmitting = false;
+  dateTouched: boolean = false;
 
   @Input() trip: TripDto;
   @Output() onNewTrip = new EventEmitter<TripDto>();
+  @Input() createMode = false;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) data: any,
     private fb: FormBuilder,
     private tripService: TripService,
-    private route: ActivatedRoute,
+    private router: Router,
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
   ) {
     this.tripForm = this.fb.group(
       {
         name: ['', [Validators.required, Validators.minLength(TripValidator.NAME_MIN_LENGTH)]],
-        startDate: ['', [Validators.required]],
-        endDate: ['', [Validators.required]],
+        startDate: ['', []],
+        endDate: ['', []],
         owner: [''],
       },
       {},
     );
 
+    this.createMode = !!data.createMode;
     this.trip = Object.assign({}, data.trip);
   }
 
   ngOnInit(): void {
+    if (this.createMode) {
+      this.trip = {
+        id: null,
+        name: '',
+        startDate: null,
+        endDate: null,
+        owner: null,
+        isOwner: true,
+      };
+      return;
+    }
+
     const input = this.trip.id;
     if (!input || isNaN(input)) {
       this.toastr.error('The id of the trip is malformed');
@@ -90,18 +105,36 @@ export class TripUpdateComponent implements OnInit {
     if (this.tripForm.valid && !this.isSubmitting) {
       this.isSubmitting = true;
 
-      this.trip.name = this.tripForm.get('name')?.value;
+      if (this.createMode) {
+        this.tripService.createTrip({
+          name: this.tripForm.get('name')?.value,
+          startDate: this.trip.startDate,
+          endDate: this.trip.endDate
+        }).subscribe({
+          next: response => {
+            this.onNewTrip.emit(response);
+            this.toastr.success('Trip created successfully');
+            this.router.navigate(['/trips', response.id, 'details']);
+          },
+          error: error => {
+            this.errorHandler.handleError('Trip create failed', error);
+            this.isSubmitting = false;
+          },
+        });
+      } else {
+        this.trip.name = this.tripForm.get('name')?.value;
 
-      this.tripService.updateTrip(this.trip).subscribe({
-        next: response => {
-          this.onNewTrip.emit(response);
-          this.toastr.success('Trip was updated successfully');
-        },
-        error: error => {
-          this.errorHandler.handleError('Trip update failed', error);
-          this.isSubmitting = false;
-        },
-      });
+        this.tripService.updateTrip(this.trip).subscribe({
+          next: response => {
+            this.onNewTrip.emit(response);
+            this.toastr.success('Trip was updated successfully');
+          },
+          error: error => {
+            this.errorHandler.handleError('Trip update failed', error);
+            this.isSubmitting = false;
+          },
+        });
+      }
     } else {
       this.markFormGroupTouched(this.tripForm);
     }

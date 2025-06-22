@@ -3,13 +3,62 @@
 }
 
 .card {
+  cursor: pointer;
+
   transition:
+    background-color 0.2s ease-in-out,
     transform 0.2s ease-in-out,
     box-shadow 0.2s ease-in-out;
 
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  &.card-create {
+    --border-color: #dee2e6;
+    border: dashed 2.5px var(--border-color);
+    background: transparent;
+
+    > .card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+
+      > .create-text {
+        color: #666;
+        transition: color 0.2s ease-in-out;
+      }
+
+      > mat-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3rem;
+        border-radius: 100%;
+        border: 2px dashed var(--border-color);
+        padding: 2rem;
+        margin-top: 1rem;
+        color: #888 !important;
+        transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+      }
+    }
+
+    &:hover {
+      --border-color: #ced4da;
+
+      > .card-body {
+        > .create-text {
+          color: #777;
+        }
+      }
+    }
+
+    &:active {
+      background: #0001;
+    }
   }
 }
 

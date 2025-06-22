@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TripDto } from '../../../dtos/TripDto';
@@ -7,11 +7,14 @@ import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { DeleteConfirmationModalComponent } from '../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
+import { MatIcon } from '@angular/material/icon';
+import { TripCreateUpdateComponent } from '../trip-create-update/trip-create-update.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-list-trips',
   standalone: true,
-  imports: [CommonModule, NgbModule],
+  imports: [CommonModule, NgbModule, MatIcon],
   templateUrl: './list-trips.component.html',
   styleUrl: './list-trips.component.scss',
 })
@@ -19,6 +22,7 @@ export class ListTripsComponent implements OnInit {
   trips: TripDto[] = [];
   loading = false;
   error: string | null = null;
+  readonly dialog = inject(MatDialog);
 
   constructor(
     private tripService: TripService,
@@ -57,7 +61,13 @@ export class ListTripsComponent implements OnInit {
   }
 
   newTrip(): void {
-    this.router.navigate(['/trips', 'create']);
+    let dialog = this.dialog.open(TripCreateUpdateComponent, {
+      width: '600px',
+      height: '300px',
+      data: {
+        createMode: true
+      },
+    });
   }
 
   deleteTrip(tripId: number): void {

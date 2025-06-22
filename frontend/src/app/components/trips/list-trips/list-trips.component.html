@@ -26,6 +26,14 @@
   </div>
 
   <div *ngIf="!loading && !error && trips.length > 0" class="row g-4">
+    <div class="col-md-6 col-lg-4" (click)="newTrip()">
+      <div class="card card-create h-100 shadow-sm">
+        <div class="card-body d-flex justify-content-center align-items-center">
+          <mat-icon class="text-muted">add</mat-icon> <div class="create-text">Create new trip</div>
+        </div>
+      </div>
+    </div>
+
     <div *ngFor="let trip of trips" class="col-md-6 col-lg-4">
       <div class="card h-100 shadow-sm">
         <div class="card-body">
