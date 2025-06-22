@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Input, Output, EventEmitter } from '@angular/core';
 import { NgForOf, NgIf } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -14,10 +14,12 @@ export class AddressInputComponent implements OnInit {
   private autocompleteService = new google.maps.places.AutocompleteService();
   @ViewChild('inputElement') private inputElement!: ElementRef<HTMLInputElement>;
   @Input() placeholder: string;
+  active: number | undefined = undefined;
+  @Output() placeChanged = new EventEmitter<any>();
+  @Output() inputChanged = new EventEmitter<string>();
 
   private predictions_: any[];
   get predictions(): any[] {
-    console.log(this.predictions_);
     return this.predictions_;
   }
   set predictions(value: any[]) {
@@ -47,7 +49,11 @@ export class AddressInputComponent implements OnInit {
     status: google.maps.places.PlacesServiceStatus,
   ) {
     if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-      this.predictions = predictions.map(prediction => prediction.structured_formatting);
+      this.predictions = predictions
+
+      if (this.active !== undefined) {
+        this.active = Math.min(this.active, this.predictions.length - 1);
+      }
     }
   }
 
@@ -55,5 +61,38 @@ export class AddressInputComponent implements OnInit {
     return (
       this.predictions.length > 0 && document.activeElement === this.inputElement?.nativeElement
     );
+  }
+
+  onKeyPress(event): void {
+    if (this.predictions === null || this.predictions === undefined) {
+      return;
+    }
+
+    if (!this.showSuggestions) {
+      return;
+    }
+
+    switch (event.key) {
+      case 'ArrowDown':
+        this.active =
+          this.active === undefined ? 0 : Math.min(this.active + 1, this.predictions.length - 1);
+        this.inputValue = this.predictions[this.active].description;
+        this.placeChanged.emit(this.predictions[this.active]);
+        break;
+      case 'ArrowUp':
+        this.active =
+          this.active === undefined ? this.predictions.length - 1 : Math.max(this.active - 1, 0);
+        this.inputValue = this.inputValue = this.predictions[this.active].description;
+        this.placeChanged.emit(this.predictions[this.active]);
+        break;
+      case 'Enter':
+        if (this.active !== undefined) {
+          this.inputValue = this.inputValue = this.predictions[this.active].description;
+          this.predictions = [];
+          this.active = undefined;
+          this.placeChanged.emit(this.predictions[this.active]);
+        }
+        break;
+    }
   }
 }

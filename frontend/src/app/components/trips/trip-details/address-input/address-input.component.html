@@ -8,7 +8,8 @@
         class="form-control"
         #inputElement
         [class.text-input-empty]="inputElement.value === ''"
-        [(ngModel)]="inputValue" (ngModelChange)="refreshSuggestions(inputValue)"
+        [(ngModel)]="inputValue" (ngModelChange)="inputChanged.emit(inputValue); refreshSuggestions(inputValue)"
+        (keydown)="onKeyPress($event)"
       />
       <label>{{ this.placeholder }}</label>
     </div>
@@ -16,13 +17,13 @@
 
   <div class="suggestions-container" *ngIf="showSuggestions">
     <div class="suggestions">
-      <div *ngFor="let suggestion of predictions" class="suggestion">
+      <div *ngFor="let suggestion of predictions; let i = index" class="suggestion" [class.selected]="i === active">
         <div class="icon-container">
           <mat-icon class="material-symbols-outlined">location_on</mat-icon>
         </div>
         <div class="suggestion-content">
-          <div class="primary-text">{{ suggestion.main_text }}</div>
-          <div class="secondary-text">{{ suggestion.secondary_text }}</div>
+          <div class="primary-text">{{ suggestion.structured_formatting.main_text }}</div>
+          <div class="secondary-text">{{ suggestion.structured_formatting.secondary_text }}</div>
         </div>
       </div>
     </div>

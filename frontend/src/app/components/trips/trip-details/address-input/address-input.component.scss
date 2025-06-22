@@ -54,13 +54,22 @@
 
 .suggestion {
   display: flex;
-  border-bottom: solid #ccc 1px;
   justify-content: center;
   align-items: center;
   height: 3rem;
 
+  border: 1px solid transparent;
+  padding: 1px;
+  border-bottom-color: #ccc;
+
   &:hover {
     background: #eee;
+  }
+
+  &.selected {
+    padding: 0;
+    border: 2px solid #1a73e8;
+    background: #eef7ff;
   }
 }
 
