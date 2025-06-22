@@ -300,7 +300,6 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
       ref.instance.updateNoteContent?.subscribe(content => {
-        console.log('called');
         this.passTripNotePreview(true, content);
       });
       const rect = document.getElementById('trip-note-add').getBoundingClientRect();

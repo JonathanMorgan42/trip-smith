@@ -207,7 +207,6 @@ export class PlaceComponent implements OnInit, OnChanges {
   }
 
   deleteNote = () => {
-    console.log('Delete');
     const ref = this.modalService.open(DeleteConfirmationModalComponent);
     ref.componentInstance.message =
       'Are you sure you want to delete the note of  ' + (this.place.locationName || 'Place');

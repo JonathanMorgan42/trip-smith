@@ -152,7 +152,6 @@ export class CountryComponent implements OnInit {
 
   createDeleteNote() {
     return () => {
-      console.log('Delete');
       const ref = this.modalService.open(DeleteConfirmationModalComponent);
       ref.componentInstance.message =
         'Are you sure you want to delete the note of ' + (this.country.country || 'Country');

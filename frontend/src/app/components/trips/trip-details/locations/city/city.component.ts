@@ -199,7 +199,6 @@ export class CityComponent implements OnInit {
   }
 
   deleteNote = () => {
-    console.log('Delete');
     const ref = this.modalService.open(DeleteConfirmationModalComponent);
     ref.componentInstance.message =
       'Are you sure you want to delete the note of ' + (this.city.city || 'City');

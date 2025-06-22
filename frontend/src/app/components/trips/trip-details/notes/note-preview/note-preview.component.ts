@@ -74,7 +74,6 @@ export class NotePreviewComponent implements OnInit, OnDestroy {
         notification.type === TripNotificationType.DELETE
       ) {
         this.fetchNote().subscribe(note => {
-          console.log('update called');
           this.note = note;
           this.fetchTripLock();
         });
