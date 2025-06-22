@@ -3,10 +3,7 @@ import {
   Component,
   ElementRef,
   inject,
-  Input,
-  OnChanges,
   OnInit,
-  SimpleChanges,
   ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -27,11 +24,19 @@ import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
 import { TransportationUpdateDto } from '../../../../../dtos/TransportationUpdateDto';
 import { TransportationDto } from '../../../../../dtos/TransportationDto';
+import { AddressInputComponent } from '../../address-input/address-input.component';
 
 @Component({
   selector: 'app-transportation-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogClose, MatDialogTitle, MatIcon],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatDialogClose,
+    MatDialogTitle,
+    MatIcon,
+    AddressInputComponent,
+  ],
   templateUrl: './transportation-update-create.component.html',
   styleUrl: './transportation-update-create.component.scss',
 })

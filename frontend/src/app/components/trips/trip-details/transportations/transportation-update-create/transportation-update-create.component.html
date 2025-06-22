@@ -13,6 +13,7 @@
     [formGroup]="transportationForm"
     class="transportation-form"
   >
+    <app-address-input [placeholder]="'Start Address'"></app-address-input>
     <div *ngIf="isDateTimeInvalid" class="error-message">
       Arrival time must be after departure time
     </div>
