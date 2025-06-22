@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransportationService } from '../../../../../services/transportation.service';
@@ -15,6 +25,8 @@ import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
+import { TransportationUpdateDto } from '../../../../../dtos/TransportationUpdateDto';
+import { TransportationDto } from '../../../../../dtos/TransportationDto';
 
 @Component({
   selector: 'app-transportation-create',
@@ -36,6 +48,7 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   @ViewChild('endAutocomplete') endAutocompleteRef!: ElementRef;
   isLoading = false;
   isUpdate = false;
+  currentTransportation: TransportationDto | null = null;
 
   TransportationMode = TransportationMode;
   GasType = GasType;
@@ -114,6 +127,7 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     this.tripId = this.data.tripId;
     this.cityId = this.data.cityId;
     this.isUpdate = this.data.isUpdate;
+    this.currentTransportation = this.data.currentTransportation;
   }
 
   private dateTimeRangeValidator(group: FormGroup): { [key: string]: any } | null {
@@ -124,6 +138,14 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
       return { dateTimeInvalid: true };
     }
     return null;
+  }
+
+  async submitTransportation() {
+    if (this.isUpdate) {
+      await this.updateTransportation();
+    } else {
+      await this.createTransportation();
+    }
   }
 
   async createTransportation() {
@@ -161,6 +183,43 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
       }
     } else {
       this.markFormGroupTouched(this.transportationForm);
+    }
+  }
+
+  async updateTransportation() {
+    if (this.transportationForm.valid && !this.isLoading) {
+      this.isLoading = true;
+    }
+
+    try {
+      const formValue = this.transportationForm.value;
+      const transportationDto: TransportationUpdateDto = {
+        cityId: this.cityId,
+        transportationMode: formValue.transportationMode,
+        startAddress: formValue.startAddress,
+        endAddress: formValue.endAddress,
+        ...(formValue.estimatedCost !== null && { estimatedCost: formValue.estimatedCost }),
+        ...(formValue.fuelPrice !== null && { fuelPrice: formValue.fuelPrice }),
+        ...(formValue.gasType && { gasType: formValue.gasType }),
+        ...(formValue.departureTime && { departureTime: formValue.departureTime }),
+        ...(formValue.arrivalTime && { arrivalTime: formValue.arrivalTime }),
+        ...(formValue.avoidTolls && { avoidTolls: formValue.avoidTolls }),
+        ...(formValue.avoidHighways && { avoidHighways: formValue.avoidHighways }),
+        ...(formValue.avoidFerries && { avoidFerries: formValue.avoidFerries }),
+      };
+      const result = await firstValueFrom(
+        this.transportationService.updateTransportation(
+          this.currentTransportation.id,
+          transportationDto,
+        ),
+      );
+      this.toastr.success('Transportation created successfully!');
+      this.dialogRef.close(result);
+    } catch (error) {
+      console.error('Error updating transportation:', error);
+      this.toastr.error('Failed to update transportation. Please try again.');
+    } finally {
+      this.isLoading = false;
     }
   }
 

@@ -7,6 +7,7 @@ import { TransportationCreateDto } from '../dtos/TransportationCreateDto';
 import { TransportationDto } from '../dtos/TransportationDto';
 import { catchError } from 'rxjs/operators';
 import { NoteDto } from '../dtos/NoteDto';
+import { TransportationUpdateDto } from '../dtos/TransportationUpdateDto';
 
 @Injectable({
   providedIn: 'root',
@@ -37,9 +38,12 @@ export class TransportationService {
     );
   }
 
-  updateTransportation(transportationUpdate: TransportationDto): Observable<TransportationDto> {
-    return this.http.post<TransportationDto>(
-      `${this.globals.backendUri}/trips/transportations/${transportationUpdate.id}`,
+  updateTransportation(
+    transportId: number,
+    transportationUpdate: TransportationUpdateDto,
+  ): Observable<TransportationDto> {
+    return this.http.put<TransportationDto>(
+      `${this.globals.backendUri}/transportations/${transportId}`,
       transportationUpdate,
     );
   }
