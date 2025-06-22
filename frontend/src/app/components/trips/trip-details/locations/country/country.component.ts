@@ -28,6 +28,8 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { LocationType } from '../../../../../dtos/LocationType';
+import { PlaceComponent } from '../place/place.component';
 
 @Component({
   selector: 'app-country',
@@ -38,6 +40,7 @@ import { DateFormat } from '../../../../../shared/format-date';
     NotePreviewComponent,
     MatIcon,
     TransportationDisplayComponent,
+    PlaceComponent,
   ],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
@@ -185,4 +188,5 @@ export class CountryComponent implements OnChanges {
   }
 
   protected readonly DateFormat = DateFormat;
+  protected readonly LocationType = LocationType;
 }

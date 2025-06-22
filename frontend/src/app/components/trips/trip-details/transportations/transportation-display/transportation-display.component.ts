@@ -226,6 +226,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
         tripId: this.tripId,
         cityId: this.cityId,
         isUpdate: true,
+        currentTransportation: this.currentTransportation,
       },
     });
 

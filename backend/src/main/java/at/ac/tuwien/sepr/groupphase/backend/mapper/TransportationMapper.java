@@ -27,7 +27,6 @@ public interface TransportationMapper {
     @Mapping(source = "note.content", target = "content")
     NoteDto toNoteDtoFromTransportation(Transportation transportation);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "trip", ignore = true)
     @Mapping(target = "encodedPolyline", ignore = true)
     @Mapping(target = "distanceMeters", ignore = true)

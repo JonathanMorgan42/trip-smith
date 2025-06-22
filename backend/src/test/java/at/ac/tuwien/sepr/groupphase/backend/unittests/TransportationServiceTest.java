@@ -294,7 +294,7 @@ public class TransportationServiceTest {
             .build();
         Transportation existingTransportation = createSampleTransportation(id, trip, TransportationMode.DRIVE, city);
         TransportationUpdateDto updateDto = new TransportationUpdateDto(
-            id,
+            city.getId(),
             TransportationMode.DRIVE,
             "Updated Origin",
             "Updated Destination",
@@ -309,6 +309,7 @@ public class TransportationServiceTest {
         when(locationService.getLocationEntityById(city.getId())).thenReturn(city);
         when(transportationMapper.transportationUpdateDtoToEntity(updateDto)).thenReturn(existingTransportation);
         when(transportationRepository.save(any(Transportation.class))).thenReturn(existingTransportation);
+        when(transportationRepository.findById(id)).thenReturn(Optional.of(existingTransportation));
         setupGoogleRoutesMocking(TransportationMode.DRIVE);
 
         assertDoesNotThrow(() -> transportationService.updateTransportation(id, updateDto));
@@ -330,7 +331,7 @@ public class TransportationServiceTest {
             false, false, false
         );
 
-        when(locationService.getLocationEntityById(nonExistentId)).thenThrow(new NotFoundException("City not found"));
+        when(transportationRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> transportationService.updateTransportation(nonExistentId, updateDto));
     }
@@ -338,8 +339,20 @@ public class TransportationServiceTest {
     @Test
     public void updateTransportation_withoutPermission_throwsAccessDeniedException() {
         Long id = 1L;
+
+        Trip trip = TripBuilders.defaultTrip().id(id).build();
+        Location city = Location.builder()
+            .id(1L)
+            .city("Test City")
+            .type(LocationType.CITY)
+            .build();
+        Transportation transportation = new Transportation(id, trip, city, TransportationMode.DRIVE, "encoded", 0, 0, "", "",
+            new BigDecimal("50.00"), new BigDecimal("1.50"), GasType.DIESEL,
+            LocalDateTime.of(2025, 6, 10, 10, 0), LocalDateTime.of(2025, 6, 10, 12, 30),
+            false, false, false, new Note());
+
         TransportationUpdateDto updateDto = new TransportationUpdateDto(
-            id,
+            city.getId(),
             TransportationMode.DRIVE,
             "Origin",
             "Destination",
@@ -351,9 +364,9 @@ public class TransportationServiceTest {
             false, false, false
         );
 
+        when(transportationRepository.findById(id)).thenReturn(Optional.of(transportation));
         Mockito.doThrow(AccessDeniedException.class).when(tripService).checkGeneralAccess(id);
 
         assertThrows(AccessDeniedException.class, () -> transportationService.updateTransportation(id, updateDto));
     }
-
 }

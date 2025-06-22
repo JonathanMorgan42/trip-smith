@@ -1,11 +1,17 @@
 .city-container {
-  background-color: rgba(148, 183, 243, 0.71);
+  background: radial-gradient(ellipse at 50% 50%, #bfd9f3 0%, #bfd9f3 40%, #90c2f4 100%);
   border-radius: 8px;
   margin-bottom: 16px;
   overflow: visible;
   position: relative;
   border: 0.5px solid black;
   box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 0.4s ease;
+
+  &:hover {
+    transform: scale(1.015);
+    transition: transform 0.2s ease;
+  }
 }
 
 .header {

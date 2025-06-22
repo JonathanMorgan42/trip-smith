@@ -32,12 +32,14 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Validated
@@ -579,30 +581,38 @@ public class LocationServiceImpl implements LocationService {
 
         List<Location> countryLocations = locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY);
 
-        List<LocationCountryDto> countryDtos = new ArrayList<>(countryLocations.stream()
-            .map(locationMapper::entityToLocationCountryDto)
-            .toList());
+        var comparator = Comparator.comparing(Location::getStartDate)
+            .thenComparing(Location::getEndDate);
+
+        countryLocations.stream().filter(country -> country.getChildren() != null).forEach(country -> {
+            country.getChildren()
+                .stream()
+                .forEach(city -> city.setChildren(city.getChildren().stream().sorted(comparator.thenComparing(Location::getLocationName)).toList()));
+            country.setChildren(country.getChildren().stream().sorted(comparator.thenComparing(Location::getCity)).toList());
+        });
 
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
 
-        if (!orphanPlaces.isEmpty()) {
-            LocationCountryDto orphanCountry = new LocationCountryDto(
-                null,
-                tripId,
-                0.0,
-                0.0,
-                "orphans",
-                null,
-                null,
-                LocationType.COUNTRY,
-                orphanPlaces.stream()
-                    .map(locationMapper::entityToLocationCityDto)
-                    .collect(Collectors.toList())
-            );
-            countryDtos.add(orphanCountry);
-        }
+        Stream<LocationCountryDto> countryDtos = Stream.concat(
+            countryLocations.stream().map(locationMapper::entityToLocationCountryDto),
+            orphanPlaces.stream()
+                .map(locations -> new LocationCountryDto(
+                    null,
+                    tripId,
+                    0.0,
+                    0.0,
+                    locations.getLocationName(), // for the sake for sortation algorithm
+                    locations.getStartDate(),
+                    locations.getEndDate(),
+                    LocationType.COUNTRY,
+                    List.of(locationMapper.entityToLocationCityDto(locations))
+                )));
 
-        return countryDtos;
+        return countryDtos
+            .sorted(Comparator.comparing(LocationCountryDto::startDate)
+                .thenComparing(LocationCountryDto::endDate)
+                .thenComparing(LocationCountryDto::country))
+            .toList();
     }
 
     @Override

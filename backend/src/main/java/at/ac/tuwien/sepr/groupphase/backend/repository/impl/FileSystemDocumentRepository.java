@@ -21,6 +21,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -40,6 +42,44 @@ public class FileSystemDocumentRepository implements DocumentRepository {
         Files.createDirectories(rootLocation);
     }
 
+    private Path handleDuplicateFilename(Path filePath) {
+        LOGGER.debug("Handling duplicate filename for file {}", filePath);
+
+        if (!Files.exists(filePath)) {
+            return filePath;
+        }
+
+        Path parent = filePath.getParent();
+        String filename = filePath.getFileName().toString();
+        String name = filename;
+        String extension = "";
+
+        int dotIndex = filename.lastIndexOf('.');
+        if (dotIndex > 0) {
+            name = filename.substring(0, dotIndex);
+            extension = filename.substring(dotIndex);
+        }
+
+        Pattern pattern = Pattern.compile(Pattern.quote(name) + " \\((\\d+)\\)" + Pattern.quote(extension));
+        int maxNumber = 0;
+
+        try (Stream<Path> files = Files.list(parent)) {
+            for (Path file : files.toList()) {
+                String currentName = file.getFileName().toString();
+                Matcher matcher = pattern.matcher(currentName);
+                if (matcher.matches()) {
+                    maxNumber = Math.max(maxNumber, Integer.parseInt(matcher.group(1)));
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.error("Error listing files: {}", e.getMessage());
+        }
+
+        Path newFileName = parent.resolve(name + " (" + (maxNumber + 1) + ")" + extension);
+        LOGGER.debug("Renaming file {} ito {}", filename, newFileName);
+        return newFileName;
+    }
+
     @Override
     public void saveFile(MultipartFile file, String folderPath) throws IOException {
         LOGGER.debug("Saving file {} for folder {}", file.getOriginalFilename(), folderPath);
@@ -48,7 +88,7 @@ public class FileSystemDocumentRepository implements DocumentRepository {
         String directory = StringUtils.cleanPath(folderPath);
 
         Path directoryPath = rootLocation.resolve(directory).normalize();
-        Path filePath = directoryPath.resolve(filename).normalize();
+        Path filePath = handleDuplicateFilename(directoryPath.resolve(filename).normalize());
         Files.createDirectories(directoryPath);
 
         try (InputStream in = file.getInputStream()) {
