@@ -26,6 +26,7 @@ export class TransportationService {
     }
     return throwError(() => errorMessage);
   }
+
   createTransportation(
     tripId: number,
     transportationCreate: TransportationCreateDto,
@@ -33,6 +34,13 @@ export class TransportationService {
     return this.http.post<TransportationDto>(
       `${this.globals.backendUri}/trips/${tripId}/transportations`,
       transportationCreate,
+    );
+  }
+
+  updateTransportation(transportationUpdate: TransportationDto): Observable<TransportationDto> {
+    return this.http.post<TransportationDto>(
+      `${this.globals.backendUri}/trips/transportations/${transportationUpdate.id}`,
+      transportationUpdate,
     );
   }
 

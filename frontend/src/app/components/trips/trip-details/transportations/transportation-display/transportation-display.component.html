@@ -1,7 +1,7 @@
 <div class="transportation-display">
   <div *ngIf="!hasTransportation" class="empty-state">
     <button class="add-transportation-btn" (click)="openCreateTransportation()">
-      <span>Add Transportation to City</span>
+      <span>Add Transportation</span>
     </button>
   </div>
 
@@ -11,6 +11,9 @@
         getTransportationIcon(currentTransportation.transportationMode)
       }}</span>
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
+      <button class="icon-button" (click)="openUpdateTransportation()">
+        <mat-icon fontIcon="edit" class="icon"></mat-icon>
+      </button>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>

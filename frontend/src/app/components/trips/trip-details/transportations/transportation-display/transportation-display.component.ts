@@ -10,7 +10,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { TransportationCreateComponent } from '../transportation-create/transportation-create.component';
+import { TransportationUpdateCreateComponent } from '../transportation-update-create/transportation-update-create.component';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { MatIcon } from '@angular/material/icon';
@@ -199,13 +199,33 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
   }
 
   openCreateTransportation(): void {
-    const dialogRef = this.dialog.open(TransportationCreateComponent, {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
       width: '600px',
       height: 'auto',
       disableClose: false,
       data: {
         tripId: this.tripId,
         cityId: this.cityId,
+        isUpdate: false,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.transportationUpdated.emit();
+      }
+    });
+  }
+
+  openUpdateTransportation(): void {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
+      width: '600px',
+      height: 'auto',
+      disableClose: false,
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId,
+        isUpdate: true,
       },
     });
 
