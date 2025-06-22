@@ -56,8 +56,6 @@ export class CityComponent implements OnInit {
   visibilityChangeFlag: number = 1;
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
-  modalRef: ComponentRef<LocationUpdateComponent> | null = null;
-  isModalOpen = false;
 
   constructor(
     private readonly locationService: LocationService,

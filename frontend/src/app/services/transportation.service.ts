@@ -62,7 +62,7 @@ export class TransportationService {
 
   receiveNote(id: number): Observable<NoteDto> {
     return this.http
-      .get<NoteDto>(`${this.globals.backendUri}/locations/${id}/note`)
+      .get<NoteDto>(`${this.globals.backendUri}/transportations/${id}/note`)
       .pipe(catchError(this.handleError));
   }
 }
