@@ -671,7 +671,7 @@ public class LocationServiceImpl implements LocationService {
                 if (possibleOverlappingCities.size() >= 2) {
                     mergeLocations(toUpdate, possibleOverlappingCities, trip, false);
                 }
-            } else if (parent.getType() == LocationType.COUNTRY) {
+            } else if (parent.getType() == LocationType.COUNTRY && toUpdate.getType() == LocationType.CITY) {
                 List<Location> possibleOverlappingCountries =
                     locationRepository.findOverlappingCountries(toUpdate.getCountry(), trip.getId(), toUpdate.getStartDate(), toUpdate.getEndDate());
 
@@ -751,7 +751,8 @@ public class LocationServiceImpl implements LocationService {
         }
         LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
         LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
-        Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
+        Location mergedCountry =
+            locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
         mergedCountry.setNote(new Note());
         String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
         if (newNote != null && !newNote.isBlank()) {
