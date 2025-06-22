@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static at.ac.tuwien.sepr.groupphase.backend.utils.UserBuilder.defaultUserInfoDtoBuilder;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -132,15 +133,17 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
-        assertNotNull(result);
-        assertEquals(sampleTripId, result.tripId());
-        assertEquals(sampleLatitude, result.latitude());
-        assertEquals(sampleLongitude, result.longitude());
-        assertEquals(sampleCountry, result.country());
-        assertEquals(sampleCity, result.city());
-        assertEquals(samplePostalCode, result.postalCode());
-        assertEquals(sampleAddress, result.formattedAddress());
-        assertEquals(sampleType, result.type());
+        assertAll("Location result field checks",
+            () -> assertNotNull(result),
+            () -> assertEquals(sampleTripId, result.tripId()),
+            () -> assertEquals(sampleLatitude, result.latitude()),
+            () -> assertEquals(sampleLongitude, result.longitude()),
+            () -> assertEquals(sampleCountry, result.country()),
+            () -> assertEquals(sampleCity, result.city()),
+            () -> assertEquals(samplePostalCode, result.postalCode()),
+            () -> assertEquals(sampleAddress, result.formattedAddress()),
+            () -> assertEquals(sampleType, result.type())
+        );
     }
 
     @Test
@@ -197,14 +200,16 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
-        assertNotNull(result);
-        assertEquals(sampleTripId, result.tripId());
-        assertEquals(sampleLatitude, result.latitude());
-        assertEquals(sampleLongitude, result.longitude());
-        assertEquals(sampleCountry, result.country());
-        assertEquals(sampleCity, result.city());
-        assertEquals(samplePostalCode, result.postalCode());
-        assertEquals(sampleType, result.type());
+        assertAll("Location result basic field checks",
+            () -> assertNotNull(result),
+            () -> assertEquals(sampleTripId, result.tripId()),
+            () -> assertEquals(sampleLatitude, result.latitude()),
+            () -> assertEquals(sampleLongitude, result.longitude()),
+            () -> assertEquals(sampleCountry, result.country()),
+            () -> assertEquals(sampleCity, result.city()),
+            () -> assertEquals(samplePostalCode, result.postalCode()),
+            () -> assertEquals(sampleType, result.type())
+        );
     }
 
     @Test
@@ -251,12 +256,14 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
-        assertNotNull(result);
-        assertEquals(sampleTripId, result.tripId());
-        assertEquals(sampleLatitude, result.latitude());
-        assertEquals(sampleLongitude, result.longitude());
-        assertEquals(sampleCountry, result.country());
-        assertEquals(sampleType, result.type());
+        assertAll("Location result checks",
+            () -> assertNotNull(result),
+            () -> assertEquals(sampleTripId, result.tripId()),
+            () -> assertEquals(sampleLatitude, result.latitude()),
+            () -> assertEquals(sampleLongitude, result.longitude()),
+            () -> assertEquals(sampleCountry, result.country()),
+            () -> assertEquals(sampleType, result.type())
+        );
     }
 
     @Test
@@ -303,12 +310,14 @@ public class LocationServiceTest {
         Mockito.when(locationMapper.entityToLocationDto(any(Location.class))).thenReturn(locationDto);
         LocationDto result = locationService.createLocation(sampleTripId, locationCreateDto);
 
-        assertNotNull(result);
-        assertEquals(sampleTripId, result.tripId());
-        assertEquals(sampleLatitude, result.latitude());
-        assertEquals(sampleLongitude, result.longitude());
-        assertNull(result.country());
-        assertEquals(sampleType, result.type());
+        assertAll("Location result check",
+            () -> assertNotNull(result),
+            () -> assertEquals(sampleTripId, result.tripId()),
+            () -> assertEquals(sampleLatitude, result.latitude()),
+            () -> assertEquals(sampleLongitude, result.longitude()),
+            () -> assertNull(result.country()),
+            () -> assertEquals(sampleType, result.type())
+        );
     }
 
     @Test
