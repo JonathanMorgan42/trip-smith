@@ -39,7 +39,7 @@ export class TransportationService {
 
   updateTransportation(transportationUpdate: TransportationDto): Observable<TransportationDto> {
     return this.http.post<TransportationDto>(
-      `${this.globals.backendUri}/trips//transportations/${transportationUpdate.id}`,
+      `${this.globals.backendUri}/trips/transportations/${transportationUpdate.id}`,
       transportationUpdate,
     );
   }
