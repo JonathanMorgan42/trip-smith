@@ -74,6 +74,7 @@ public class Location {
     private LocationType type;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "parent_id")
     private Location parent;
 
