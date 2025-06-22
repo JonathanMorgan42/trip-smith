@@ -170,6 +170,9 @@ export class NoteViewComponent implements OnInit, OnDestroy {
 
   enterEdit() {
     this.readOnly = false;
-    this.noteService.lockNote(this.note.id).subscribe();
+    this.noteService.lockNote(this.note.id).subscribe({
+      next: () => (this.readOnly = false),
+      error: () => this.toastr.error('Edit note failed, try again later'),
+    });
   }
 }
