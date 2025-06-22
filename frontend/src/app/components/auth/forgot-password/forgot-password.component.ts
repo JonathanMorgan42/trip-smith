@@ -19,6 +19,7 @@ export class ForgotPasswordComponent {
   forgotPasswordForm: UntypedFormGroup;
   requestFailed = false;
   requestSent = false;
+  requestSending = false;
   playShakeAnimation = false;
 
   constructor(
@@ -46,12 +47,15 @@ export class ForgotPasswordComponent {
   private sendPasswordResetRequest(resetRequest: UserPasswordResetRequestDto) {
     console.log('Try to send password reset request for: ' + resetRequest.email);
     this.playShakeAnimation = false;
+    this.requestSending = true;
     this.userService.requestPasswordReset(resetRequest).subscribe({
       next: () => {
         console.log('Successfully sent password reset request for: ' + resetRequest.email);
+        this.requestSending = false;
         this.requestSent = true;
       },
       error: error => {
+        this.requestSending = false;
         this.errorHandler.handleError('Password reset request failed', error);
       },
     });
