@@ -8,6 +8,10 @@ FROM trip_participants
 WHERE trip_id < 0
    OR user_id < 0;
 
+DELETE
+FROM trip
+WHERE owner_id < 0;
+
 UPDATE Trip
 SET note_id = NULL
 WHERE note_id < 0;
@@ -24122,3 +24126,2006 @@ WHERE id = -3311;
 UPDATE location
 SET note_id = -3811
 WHERE id = -3312;
+
+INSERT INTO note (id, content)
+VALUES (-4311, NULL),
+       (-4310, NULL),
+       (-4309, NULL),
+       (-4308, NULL),
+       (-4307, NULL),
+       (-4306, NULL),
+       (-4305, NULL),
+       (-4304, NULL),
+       (-4303, NULL),
+       (-4302, NULL),
+       (-4301, NULL),
+       (-4300, NULL),
+       (-4299, NULL),
+       (-4298, NULL),
+       (-4297, NULL),
+       (-4296, NULL),
+       (-4295, NULL),
+       (-4294, NULL),
+       (-4293, NULL),
+       (-4292, NULL),
+       (-4291, NULL),
+       (-4290, NULL),
+       (-4289, NULL),
+       (-4288, NULL),
+       (-4287, NULL),
+       (-4286, NULL),
+       (-4285, NULL),
+       (-4284, NULL),
+       (-4283, NULL),
+       (-4282, NULL),
+       (-4281, NULL),
+       (-4280, NULL),
+       (-4279, NULL),
+       (-4278, NULL),
+       (-4277, NULL),
+       (-4276, NULL),
+       (-4275, NULL),
+       (-4274, NULL),
+       (-4273, NULL),
+       (-4272, NULL),
+       (-4271, NULL),
+       (-4270, NULL),
+       (-4269, NULL),
+       (-4268, NULL),
+       (-4267, NULL),
+       (-4266, NULL),
+       (-4265, NULL),
+       (-4264, NULL),
+       (-4263, NULL),
+       (-4262, NULL),
+       (-4261, NULL),
+       (-4260, NULL),
+       (-4259, NULL),
+       (-4258, NULL),
+       (-4257, NULL),
+       (-4256, NULL),
+       (-4255, NULL),
+       (-4254, NULL),
+       (-4253, NULL),
+       (-4252, NULL),
+       (-4251, NULL),
+       (-4250, NULL),
+       (-4249, NULL),
+       (-4248, NULL),
+       (-4247, NULL),
+       (-4246, NULL),
+       (-4245, NULL),
+       (-4244, NULL),
+       (-4243, NULL),
+       (-4242, NULL),
+       (-4241, NULL),
+       (-4240, NULL),
+       (-4239, NULL),
+       (-4238, NULL),
+       (-4237, NULL),
+       (-4236, NULL),
+       (-4235, NULL),
+       (-4234, NULL),
+       (-4233, NULL),
+       (-4232, NULL),
+       (-4231, NULL),
+       (-4230, NULL),
+       (-4229, NULL),
+       (-4228, NULL),
+       (-4227, NULL),
+       (-4226, NULL),
+       (-4225, NULL),
+       (-4224, NULL),
+       (-4223, NULL),
+       (-4222, NULL),
+       (-4221, NULL),
+       (-4220, NULL),
+       (-4219, NULL),
+       (-4218, NULL),
+       (-4217, NULL),
+       (-4216, NULL),
+       (-4215, NULL),
+       (-4214, NULL),
+       (-4213, NULL),
+       (-4212, NULL),
+       (-4211, NULL),
+       (-4210, NULL),
+       (-4209, NULL),
+       (-4208, NULL),
+       (-4207, NULL),
+       (-4206, NULL),
+       (-4205, NULL),
+       (-4204, NULL),
+       (-4203, NULL),
+       (-4202, NULL),
+       (-4201, NULL),
+       (-4200, NULL),
+       (-4199, NULL),
+       (-4198, NULL),
+       (-4197, NULL),
+       (-4196, NULL),
+       (-4195, NULL),
+       (-4194, NULL),
+       (-4193, NULL),
+       (-4192, NULL),
+       (-4191, NULL),
+       (-4190, NULL),
+       (-4189, NULL),
+       (-4188, NULL),
+       (-4187, NULL),
+       (-4186, NULL),
+       (-4185, NULL),
+       (-4184, NULL),
+       (-4183, NULL),
+       (-4182, NULL),
+       (-4181, NULL),
+       (-4180, NULL),
+       (-4179, NULL),
+       (-4178, NULL),
+       (-4177, NULL),
+       (-4176, NULL),
+       (-4175, NULL),
+       (-4174, NULL),
+       (-4173, NULL),
+       (-4172, NULL),
+       (-4171, NULL),
+       (-4170, NULL),
+       (-4169, NULL),
+       (-4168, NULL),
+       (-4167, NULL),
+       (-4166, NULL),
+       (-4165, NULL),
+       (-4164, NULL),
+       (-4163, NULL),
+       (-4162, NULL),
+       (-4161, NULL),
+       (-4160, NULL),
+       (-4159, NULL),
+       (-4158, NULL),
+       (-4157, NULL),
+       (-4156, NULL),
+       (-4155, NULL),
+       (-4154, NULL),
+       (-4153, NULL),
+       (-4152, NULL),
+       (-4151, NULL),
+       (-4150, NULL),
+       (-4149, NULL),
+       (-4148, NULL),
+       (-4147, NULL),
+       (-4146, NULL),
+       (-4145, NULL),
+       (-4144, NULL),
+       (-4143, NULL),
+       (-4142, NULL),
+       (-4141, NULL),
+       (-4140, NULL),
+       (-4139, NULL),
+       (-4138, NULL),
+       (-4137, NULL),
+       (-4136, NULL),
+       (-4135, NULL),
+       (-4134, NULL),
+       (-4133, NULL),
+       (-4132, NULL),
+       (-4131, NULL),
+       (-4130, NULL),
+       (-4129, NULL),
+       (-4128, NULL),
+       (-4127, NULL),
+       (-4126, NULL),
+       (-4125, NULL),
+       (-4124, NULL),
+       (-4123, NULL),
+       (-4122, NULL),
+       (-4121, NULL),
+       (-4120, NULL),
+       (-4119, NULL),
+       (-4118, NULL),
+       (-4117, NULL),
+       (-4116, NULL),
+       (-4115, NULL),
+       (-4114, NULL),
+       (-4113, NULL),
+       (-4112, NULL),
+       (-4111, NULL),
+       (-4110, NULL),
+       (-4109, NULL),
+       (-4108, NULL),
+       (-4107, NULL),
+       (-4106, NULL),
+       (-4105, NULL),
+       (-4104, NULL),
+       (-4103, NULL),
+       (-4102, NULL),
+       (-4101, NULL),
+       (-4100, NULL),
+       (-4099, NULL),
+       (-4098, NULL),
+       (-4097, NULL),
+       (-4096, NULL),
+       (-4095, NULL),
+       (-4094, NULL),
+       (-4093, NULL),
+       (-4092, NULL),
+       (-4091, NULL),
+       (-4090, NULL),
+       (-4089, NULL),
+       (-4088, NULL),
+       (-4087, NULL),
+       (-4086, NULL),
+       (-4085, NULL),
+       (-4084, NULL),
+       (-4083, NULL),
+       (-4082, NULL),
+       (-4081, NULL),
+       (-4080, NULL),
+       (-4079, NULL),
+       (-4078, NULL),
+       (-4077, NULL),
+       (-4076, NULL),
+       (-4075, NULL),
+       (-4074, NULL),
+       (-4073, NULL),
+       (-4072, NULL),
+       (-4071, NULL),
+       (-4070, NULL),
+       (-4069, NULL),
+       (-4068, NULL),
+       (-4067, NULL),
+       (-4066, NULL),
+       (-4065, NULL),
+       (-4064, NULL),
+       (-4063, NULL),
+       (-4062, NULL),
+       (-4061, NULL),
+       (-4060, NULL),
+       (-4059, NULL),
+       (-4058, NULL),
+       (-4057, NULL),
+       (-4056, NULL),
+       (-4055, NULL),
+       (-4054, NULL),
+       (-4053, NULL),
+       (-4052, NULL),
+       (-4051, NULL),
+       (-4050, NULL),
+       (-4049, NULL),
+       (-4048, NULL),
+       (-4047, NULL),
+       (-4046, NULL),
+       (-4045, NULL),
+       (-4044, NULL),
+       (-4043, NULL),
+       (-4042, NULL),
+       (-4041, NULL),
+       (-4040, NULL),
+       (-4039, NULL),
+       (-4038, NULL),
+       (-4037, NULL),
+       (-4036, NULL),
+       (-4035, NULL),
+       (-4034, NULL),
+       (-4033, NULL),
+       (-4032, NULL),
+       (-4031, NULL),
+       (-4030, NULL),
+       (-4029, NULL),
+       (-4028, NULL),
+       (-4027, NULL),
+       (-4026, NULL),
+       (-4025, NULL),
+       (-4024, NULL),
+       (-4023, NULL),
+       (-4022, NULL),
+       (-4021, NULL),
+       (-4020, NULL),
+       (-4019, NULL),
+       (-4018, NULL),
+       (-4017, NULL),
+       (-4016, NULL),
+       (-4015, NULL),
+       (-4014, NULL),
+       (-4013, NULL),
+       (-4012, NULL),
+       (-4011, NULL),
+       (-4010, NULL),
+       (-4009, NULL),
+       (-4008, NULL),
+       (-4007, NULL),
+       (-4006, NULL),
+       (-4005, NULL),
+       (-4004, NULL),
+       (-4003, NULL),
+       (-4002, NULL),
+       (-4001, NULL),
+       (-4000, NULL),
+       (-3999, NULL),
+       (-3998, NULL),
+       (-3997, NULL),
+       (-3996, NULL),
+       (-3995, NULL),
+       (-3994, NULL),
+       (-3993, NULL),
+       (-3992, NULL),
+       (-3991, NULL),
+       (-3990, NULL),
+       (-3989, NULL),
+       (-3988, NULL),
+       (-3987, NULL),
+       (-3986, NULL),
+       (-3985, NULL),
+       (-3984, NULL),
+       (-3983, NULL),
+       (-3982, NULL),
+       (-3981, NULL),
+       (-3980, NULL),
+       (-3979, NULL),
+       (-3978, NULL),
+       (-3977, NULL),
+       (-3976, NULL),
+       (-3975, NULL),
+       (-3974, NULL),
+       (-3973, NULL),
+       (-3972, NULL),
+       (-3971, NULL),
+       (-3970, NULL),
+       (-3969, NULL),
+       (-3968, NULL),
+       (-3967, NULL),
+       (-3966, NULL),
+       (-3965, NULL),
+       (-3964, NULL),
+       (-3963, NULL),
+       (-3962, NULL),
+       (-3961, NULL),
+       (-3960, NULL),
+       (-3959, NULL),
+       (-3958, NULL),
+       (-3957, NULL),
+       (-3956, NULL),
+       (-3955, NULL),
+       (-3954, NULL),
+       (-3953, NULL),
+       (-3952, NULL),
+       (-3951, NULL),
+       (-3950, NULL),
+       (-3949, NULL),
+       (-3948, NULL),
+       (-3947, NULL),
+       (-3946, NULL),
+       (-3945, NULL),
+       (-3944, NULL),
+       (-3943, NULL),
+       (-3942, NULL),
+       (-3941, NULL),
+       (-3940, NULL),
+       (-3939, NULL),
+       (-3938, NULL),
+       (-3937, NULL),
+       (-3936, NULL),
+       (-3935, NULL),
+       (-3934, NULL),
+       (-3933, NULL),
+       (-3932, NULL),
+       (-3931, NULL),
+       (-3930, NULL),
+       (-3929, NULL),
+       (-3928, NULL),
+       (-3927, NULL),
+       (-3926, NULL),
+       (-3925, NULL),
+       (-3924, NULL),
+       (-3923, NULL),
+       (-3922, NULL),
+       (-3921, NULL),
+       (-3920, NULL),
+       (-3919, NULL),
+       (-3918, NULL),
+       (-3917, NULL),
+       (-3916, NULL),
+       (-3915, NULL),
+       (-3914, NULL),
+       (-3913, NULL),
+       (-3912, NULL),
+       (-3911, NULL),
+       (-3910, NULL),
+       (-3909, NULL),
+       (-3908, NULL),
+       (-3907, NULL),
+       (-3906, NULL),
+       (-3905, NULL),
+       (-3904, NULL),
+       (-3903, NULL),
+       (-3902, NULL),
+       (-3901, NULL),
+       (-3900, NULL),
+       (-3899, NULL),
+       (-3898, NULL),
+       (-3897, NULL),
+       (-3896, NULL),
+       (-3895, NULL),
+       (-3894, NULL),
+       (-3893, NULL),
+       (-3892, NULL),
+       (-3891, NULL),
+       (-3890, NULL),
+       (-3889, NULL),
+       (-3888, NULL),
+       (-3887, NULL),
+       (-3886, NULL),
+       (-3885, NULL),
+       (-3884, NULL),
+       (-3883, NULL),
+       (-3882, NULL),
+       (-3881, NULL),
+       (-3880, NULL),
+       (-3879, NULL),
+       (-3878, NULL),
+       (-3877, NULL),
+       (-3876, NULL),
+       (-3875, NULL),
+       (-3874, NULL),
+       (-3873, NULL),
+       (-3872, NULL),
+       (-3871, NULL),
+       (-3870, NULL),
+       (-3869, NULL),
+       (-3868, NULL),
+       (-3867, NULL),
+       (-3866, NULL),
+       (-3865, NULL),
+       (-3864, NULL),
+       (-3863, NULL),
+       (-3862, NULL),
+       (-3861, NULL),
+       (-3860, NULL),
+       (-3859, NULL),
+       (-3858, NULL),
+       (-3857, NULL),
+       (-3856, NULL),
+       (-3855, NULL),
+       (-3854, NULL),
+       (-3853, NULL),
+       (-3852, NULL),
+       (-3851, NULL),
+       (-3850, NULL),
+       (-3849, NULL),
+       (-3848, NULL),
+       (-3847, NULL),
+       (-3846, NULL),
+       (-3845, NULL),
+       (-3844, NULL),
+       (-3843, NULL),
+       (-3842, NULL),
+       (-3841, NULL),
+       (-3840, NULL),
+       (-3839, NULL),
+       (-3838, NULL),
+       (-3837, NULL),
+       (-3836, NULL),
+       (-3835, NULL),
+       (-3834, NULL),
+       (-3833, NULL),
+       (-3832, NULL),
+       (-3831, NULL),
+       (-3830, NULL),
+       (-3829, NULL),
+       (-3828, NULL),
+       (-3827, NULL),
+       (-3826, NULL),
+       (-3825, NULL),
+       (-3824, NULL),
+       (-3823, NULL),
+       (-3822, NULL),
+       (-3821, NULL),
+       (-3820, NULL),
+       (-3819, NULL),
+       (-3818, NULL),
+       (-3817, NULL),
+       (-3816, NULL),
+       (-3815, NULL),
+       (-3814, NULL),
+       (-3813, NULL);
+
+
+UPDATE transportation
+SET note_id = -3812
+WHERE id = -100;
+UPDATE transportation
+SET note_id = -3813
+WHERE id = -101;
+UPDATE transportation
+SET note_id = -3814
+WHERE id = -102;
+UPDATE transportation
+SET note_id = -3815
+WHERE id = -103;
+UPDATE transportation
+SET note_id = -3816
+WHERE id = -104;
+UPDATE transportation
+SET note_id = -3817
+WHERE id = -105;
+UPDATE transportation
+SET note_id = -3818
+WHERE id = -106;
+UPDATE transportation
+SET note_id = -3819
+WHERE id = -107;
+UPDATE transportation
+SET note_id = -3820
+WHERE id = -108;
+UPDATE transportation
+SET note_id = -3821
+WHERE id = -109;
+UPDATE transportation
+SET note_id = -3822
+WHERE id = -110;
+UPDATE transportation
+SET note_id = -3823
+WHERE id = -111;
+UPDATE transportation
+SET note_id = -3824
+WHERE id = -112;
+UPDATE transportation
+SET note_id = -3825
+WHERE id = -113;
+UPDATE transportation
+SET note_id = -3826
+WHERE id = -114;
+UPDATE transportation
+SET note_id = -3827
+WHERE id = -115;
+UPDATE transportation
+SET note_id = -3828
+WHERE id = -116;
+UPDATE transportation
+SET note_id = -3829
+WHERE id = -117;
+UPDATE transportation
+SET note_id = -3830
+WHERE id = -118;
+UPDATE transportation
+SET note_id = -3831
+WHERE id = -119;
+UPDATE transportation
+SET note_id = -3832
+WHERE id = -120;
+UPDATE transportation
+SET note_id = -3833
+WHERE id = -121;
+UPDATE transportation
+SET note_id = -3834
+WHERE id = -122;
+UPDATE transportation
+SET note_id = -3835
+WHERE id = -123;
+UPDATE transportation
+SET note_id = -3836
+WHERE id = -124;
+UPDATE transportation
+SET note_id = -3837
+WHERE id = -125;
+UPDATE transportation
+SET note_id = -3838
+WHERE id = -126;
+UPDATE transportation
+SET note_id = -3839
+WHERE id = -127;
+UPDATE transportation
+SET note_id = -3840
+WHERE id = -128;
+UPDATE transportation
+SET note_id = -3841
+WHERE id = -129;
+UPDATE transportation
+SET note_id = -3842
+WHERE id = -130;
+UPDATE transportation
+SET note_id = -3843
+WHERE id = -131;
+UPDATE transportation
+SET note_id = -3844
+WHERE id = -132;
+UPDATE transportation
+SET note_id = -3845
+WHERE id = -133;
+UPDATE transportation
+SET note_id = -3846
+WHERE id = -134;
+UPDATE transportation
+SET note_id = -3847
+WHERE id = -135;
+UPDATE transportation
+SET note_id = -3848
+WHERE id = -136;
+UPDATE transportation
+SET note_id = -3849
+WHERE id = -137;
+UPDATE transportation
+SET note_id = -3850
+WHERE id = -138;
+UPDATE transportation
+SET note_id = -3851
+WHERE id = -139;
+UPDATE transportation
+SET note_id = -3852
+WHERE id = -140;
+UPDATE transportation
+SET note_id = -3853
+WHERE id = -141;
+UPDATE transportation
+SET note_id = -3854
+WHERE id = -142;
+UPDATE transportation
+SET note_id = -3855
+WHERE id = -143;
+UPDATE transportation
+SET note_id = -3856
+WHERE id = -144;
+UPDATE transportation
+SET note_id = -3857
+WHERE id = -145;
+UPDATE transportation
+SET note_id = -3858
+WHERE id = -146;
+UPDATE transportation
+SET note_id = -3859
+WHERE id = -147;
+UPDATE transportation
+SET note_id = -3860
+WHERE id = -148;
+UPDATE transportation
+SET note_id = -3861
+WHERE id = -149;
+UPDATE transportation
+SET note_id = -3862
+WHERE id = -150;
+UPDATE transportation
+SET note_id = -3863
+WHERE id = -151;
+UPDATE transportation
+SET note_id = -3864
+WHERE id = -152;
+UPDATE transportation
+SET note_id = -3865
+WHERE id = -153;
+UPDATE transportation
+SET note_id = -3866
+WHERE id = -154;
+UPDATE transportation
+SET note_id = -3867
+WHERE id = -155;
+UPDATE transportation
+SET note_id = -3868
+WHERE id = -156;
+UPDATE transportation
+SET note_id = -3869
+WHERE id = -157;
+UPDATE transportation
+SET note_id = -3870
+WHERE id = -158;
+UPDATE transportation
+SET note_id = -3871
+WHERE id = -159;
+UPDATE transportation
+SET note_id = -3872
+WHERE id = -160;
+UPDATE transportation
+SET note_id = -3873
+WHERE id = -161;
+UPDATE transportation
+SET note_id = -3874
+WHERE id = -162;
+UPDATE transportation
+SET note_id = -3875
+WHERE id = -163;
+UPDATE transportation
+SET note_id = -3876
+WHERE id = -164;
+UPDATE transportation
+SET note_id = -3877
+WHERE id = -165;
+UPDATE transportation
+SET note_id = -3878
+WHERE id = -166;
+UPDATE transportation
+SET note_id = -3879
+WHERE id = -167;
+UPDATE transportation
+SET note_id = -3880
+WHERE id = -168;
+UPDATE transportation
+SET note_id = -3881
+WHERE id = -169;
+UPDATE transportation
+SET note_id = -3882
+WHERE id = -170;
+UPDATE transportation
+SET note_id = -3883
+WHERE id = -171;
+UPDATE transportation
+SET note_id = -3884
+WHERE id = -172;
+UPDATE transportation
+SET note_id = -3885
+WHERE id = -173;
+UPDATE transportation
+SET note_id = -3886
+WHERE id = -174;
+UPDATE transportation
+SET note_id = -3887
+WHERE id = -175;
+UPDATE transportation
+SET note_id = -3888
+WHERE id = -176;
+UPDATE transportation
+SET note_id = -3889
+WHERE id = -177;
+UPDATE transportation
+SET note_id = -3890
+WHERE id = -178;
+UPDATE transportation
+SET note_id = -3891
+WHERE id = -179;
+UPDATE transportation
+SET note_id = -3892
+WHERE id = -180;
+UPDATE transportation
+SET note_id = -3893
+WHERE id = -181;
+UPDATE transportation
+SET note_id = -3894
+WHERE id = -182;
+UPDATE transportation
+SET note_id = -3895
+WHERE id = -183;
+UPDATE transportation
+SET note_id = -3896
+WHERE id = -184;
+UPDATE transportation
+SET note_id = -3897
+WHERE id = -185;
+UPDATE transportation
+SET note_id = -3898
+WHERE id = -186;
+UPDATE transportation
+SET note_id = -3899
+WHERE id = -187;
+UPDATE transportation
+SET note_id = -3900
+WHERE id = -188;
+UPDATE transportation
+SET note_id = -3901
+WHERE id = -189;
+UPDATE transportation
+SET note_id = -3902
+WHERE id = -190;
+UPDATE transportation
+SET note_id = -3903
+WHERE id = -191;
+UPDATE transportation
+SET note_id = -3904
+WHERE id = -192;
+UPDATE transportation
+SET note_id = -3905
+WHERE id = -193;
+UPDATE transportation
+SET note_id = -3906
+WHERE id = -194;
+UPDATE transportation
+SET note_id = -3907
+WHERE id = -195;
+UPDATE transportation
+SET note_id = -3908
+WHERE id = -196;
+UPDATE transportation
+SET note_id = -3909
+WHERE id = -197;
+UPDATE transportation
+SET note_id = -3910
+WHERE id = -198;
+UPDATE transportation
+SET note_id = -3911
+WHERE id = -199;
+UPDATE transportation
+SET note_id = -3912
+WHERE id = -200;
+UPDATE transportation
+SET note_id = -3913
+WHERE id = -201;
+UPDATE transportation
+SET note_id = -3914
+WHERE id = -202;
+UPDATE transportation
+SET note_id = -3915
+WHERE id = -203;
+UPDATE transportation
+SET note_id = -3916
+WHERE id = -204;
+UPDATE transportation
+SET note_id = -3917
+WHERE id = -205;
+UPDATE transportation
+SET note_id = -3918
+WHERE id = -206;
+UPDATE transportation
+SET note_id = -3919
+WHERE id = -207;
+UPDATE transportation
+SET note_id = -3920
+WHERE id = -208;
+UPDATE transportation
+SET note_id = -3921
+WHERE id = -209;
+UPDATE transportation
+SET note_id = -3922
+WHERE id = -210;
+UPDATE transportation
+SET note_id = -3923
+WHERE id = -211;
+UPDATE transportation
+SET note_id = -3924
+WHERE id = -212;
+UPDATE transportation
+SET note_id = -3925
+WHERE id = -213;
+UPDATE transportation
+SET note_id = -3926
+WHERE id = -214;
+UPDATE transportation
+SET note_id = -3927
+WHERE id = -215;
+UPDATE transportation
+SET note_id = -3928
+WHERE id = -216;
+UPDATE transportation
+SET note_id = -3929
+WHERE id = -217;
+UPDATE transportation
+SET note_id = -3930
+WHERE id = -218;
+UPDATE transportation
+SET note_id = -3931
+WHERE id = -219;
+UPDATE transportation
+SET note_id = -3932
+WHERE id = -220;
+UPDATE transportation
+SET note_id = -3933
+WHERE id = -221;
+UPDATE transportation
+SET note_id = -3934
+WHERE id = -222;
+UPDATE transportation
+SET note_id = -3935
+WHERE id = -223;
+UPDATE transportation
+SET note_id = -3936
+WHERE id = -224;
+UPDATE transportation
+SET note_id = -3937
+WHERE id = -225;
+UPDATE transportation
+SET note_id = -3938
+WHERE id = -226;
+UPDATE transportation
+SET note_id = -3939
+WHERE id = -227;
+UPDATE transportation
+SET note_id = -3940
+WHERE id = -228;
+UPDATE transportation
+SET note_id = -3941
+WHERE id = -229;
+UPDATE transportation
+SET note_id = -3942
+WHERE id = -230;
+UPDATE transportation
+SET note_id = -3943
+WHERE id = -231;
+UPDATE transportation
+SET note_id = -3944
+WHERE id = -232;
+UPDATE transportation
+SET note_id = -3945
+WHERE id = -233;
+UPDATE transportation
+SET note_id = -3946
+WHERE id = -234;
+UPDATE transportation
+SET note_id = -3947
+WHERE id = -235;
+UPDATE transportation
+SET note_id = -3948
+WHERE id = -236;
+UPDATE transportation
+SET note_id = -3949
+WHERE id = -237;
+UPDATE transportation
+SET note_id = -3950
+WHERE id = -238;
+UPDATE transportation
+SET note_id = -3951
+WHERE id = -239;
+UPDATE transportation
+SET note_id = -3952
+WHERE id = -240;
+UPDATE transportation
+SET note_id = -3953
+WHERE id = -241;
+UPDATE transportation
+SET note_id = -3954
+WHERE id = -242;
+UPDATE transportation
+SET note_id = -3955
+WHERE id = -243;
+UPDATE transportation
+SET note_id = -3956
+WHERE id = -244;
+UPDATE transportation
+SET note_id = -3957
+WHERE id = -245;
+UPDATE transportation
+SET note_id = -3958
+WHERE id = -246;
+UPDATE transportation
+SET note_id = -3959
+WHERE id = -247;
+UPDATE transportation
+SET note_id = -3960
+WHERE id = -248;
+UPDATE transportation
+SET note_id = -3961
+WHERE id = -249;
+UPDATE transportation
+SET note_id = -3962
+WHERE id = -250;
+UPDATE transportation
+SET note_id = -3963
+WHERE id = -251;
+UPDATE transportation
+SET note_id = -3964
+WHERE id = -252;
+UPDATE transportation
+SET note_id = -3965
+WHERE id = -253;
+UPDATE transportation
+SET note_id = -3966
+WHERE id = -254;
+UPDATE transportation
+SET note_id = -3967
+WHERE id = -255;
+UPDATE transportation
+SET note_id = -3968
+WHERE id = -256;
+UPDATE transportation
+SET note_id = -3969
+WHERE id = -257;
+UPDATE transportation
+SET note_id = -3970
+WHERE id = -258;
+UPDATE transportation
+SET note_id = -3971
+WHERE id = -259;
+UPDATE transportation
+SET note_id = -3972
+WHERE id = -260;
+UPDATE transportation
+SET note_id = -3973
+WHERE id = -261;
+UPDATE transportation
+SET note_id = -3974
+WHERE id = -262;
+UPDATE transportation
+SET note_id = -3975
+WHERE id = -263;
+UPDATE transportation
+SET note_id = -3976
+WHERE id = -264;
+UPDATE transportation
+SET note_id = -3977
+WHERE id = -265;
+UPDATE transportation
+SET note_id = -3978
+WHERE id = -266;
+UPDATE transportation
+SET note_id = -3979
+WHERE id = -267;
+UPDATE transportation
+SET note_id = -3980
+WHERE id = -268;
+UPDATE transportation
+SET note_id = -3981
+WHERE id = -269;
+UPDATE transportation
+SET note_id = -3982
+WHERE id = -270;
+UPDATE transportation
+SET note_id = -3983
+WHERE id = -271;
+UPDATE transportation
+SET note_id = -3984
+WHERE id = -272;
+UPDATE transportation
+SET note_id = -3985
+WHERE id = -273;
+UPDATE transportation
+SET note_id = -3986
+WHERE id = -274;
+UPDATE transportation
+SET note_id = -3987
+WHERE id = -275;
+UPDATE transportation
+SET note_id = -3988
+WHERE id = -276;
+UPDATE transportation
+SET note_id = -3989
+WHERE id = -277;
+UPDATE transportation
+SET note_id = -3990
+WHERE id = -278;
+UPDATE transportation
+SET note_id = -3991
+WHERE id = -279;
+UPDATE transportation
+SET note_id = -3992
+WHERE id = -280;
+UPDATE transportation
+SET note_id = -3993
+WHERE id = -281;
+UPDATE transportation
+SET note_id = -3994
+WHERE id = -282;
+UPDATE transportation
+SET note_id = -3995
+WHERE id = -283;
+UPDATE transportation
+SET note_id = -3996
+WHERE id = -284;
+UPDATE transportation
+SET note_id = -3997
+WHERE id = -285;
+UPDATE transportation
+SET note_id = -3998
+WHERE id = -286;
+UPDATE transportation
+SET note_id = -3999
+WHERE id = -287;
+UPDATE transportation
+SET note_id = -4000
+WHERE id = -288;
+UPDATE transportation
+SET note_id = -4001
+WHERE id = -289;
+UPDATE transportation
+SET note_id = -4002
+WHERE id = -290;
+UPDATE transportation
+SET note_id = -4003
+WHERE id = -291;
+UPDATE transportation
+SET note_id = -4004
+WHERE id = -292;
+UPDATE transportation
+SET note_id = -4005
+WHERE id = -293;
+UPDATE transportation
+SET note_id = -4006
+WHERE id = -294;
+UPDATE transportation
+SET note_id = -4007
+WHERE id = -295;
+UPDATE transportation
+SET note_id = -4008
+WHERE id = -296;
+UPDATE transportation
+SET note_id = -4009
+WHERE id = -297;
+UPDATE transportation
+SET note_id = -4010
+WHERE id = -298;
+UPDATE transportation
+SET note_id = -4011
+WHERE id = -299;
+UPDATE transportation
+SET note_id = -4012
+WHERE id = -300;
+UPDATE transportation
+SET note_id = -4013
+WHERE id = -301;
+UPDATE transportation
+SET note_id = -4014
+WHERE id = -302;
+UPDATE transportation
+SET note_id = -4015
+WHERE id = -303;
+UPDATE transportation
+SET note_id = -4016
+WHERE id = -304;
+UPDATE transportation
+SET note_id = -4017
+WHERE id = -305;
+UPDATE transportation
+SET note_id = -4018
+WHERE id = -306;
+UPDATE transportation
+SET note_id = -4019
+WHERE id = -307;
+UPDATE transportation
+SET note_id = -4020
+WHERE id = -308;
+UPDATE transportation
+SET note_id = -4021
+WHERE id = -309;
+UPDATE transportation
+SET note_id = -4022
+WHERE id = -310;
+UPDATE transportation
+SET note_id = -4023
+WHERE id = -311;
+UPDATE transportation
+SET note_id = -4024
+WHERE id = -312;
+UPDATE transportation
+SET note_id = -4025
+WHERE id = -313;
+UPDATE transportation
+SET note_id = -4026
+WHERE id = -314;
+UPDATE transportation
+SET note_id = -4027
+WHERE id = -315;
+UPDATE transportation
+SET note_id = -4028
+WHERE id = -316;
+UPDATE transportation
+SET note_id = -4029
+WHERE id = -317;
+UPDATE transportation
+SET note_id = -4030
+WHERE id = -318;
+UPDATE transportation
+SET note_id = -4031
+WHERE id = -319;
+UPDATE transportation
+SET note_id = -4032
+WHERE id = -320;
+UPDATE transportation
+SET note_id = -4033
+WHERE id = -321;
+UPDATE transportation
+SET note_id = -4034
+WHERE id = -322;
+UPDATE transportation
+SET note_id = -4035
+WHERE id = -323;
+UPDATE transportation
+SET note_id = -4036
+WHERE id = -324;
+UPDATE transportation
+SET note_id = -4037
+WHERE id = -325;
+UPDATE transportation
+SET note_id = -4038
+WHERE id = -326;
+UPDATE transportation
+SET note_id = -4039
+WHERE id = -327;
+UPDATE transportation
+SET note_id = -4040
+WHERE id = -328;
+UPDATE transportation
+SET note_id = -4041
+WHERE id = -329;
+UPDATE transportation
+SET note_id = -4042
+WHERE id = -330;
+UPDATE transportation
+SET note_id = -4043
+WHERE id = -331;
+UPDATE transportation
+SET note_id = -4044
+WHERE id = -332;
+UPDATE transportation
+SET note_id = -4045
+WHERE id = -333;
+UPDATE transportation
+SET note_id = -4046
+WHERE id = -334;
+UPDATE transportation
+SET note_id = -4047
+WHERE id = -335;
+UPDATE transportation
+SET note_id = -4048
+WHERE id = -336;
+UPDATE transportation
+SET note_id = -4049
+WHERE id = -337;
+UPDATE transportation
+SET note_id = -4050
+WHERE id = -338;
+UPDATE transportation
+SET note_id = -4051
+WHERE id = -339;
+UPDATE transportation
+SET note_id = -4052
+WHERE id = -340;
+UPDATE transportation
+SET note_id = -4053
+WHERE id = -341;
+UPDATE transportation
+SET note_id = -4054
+WHERE id = -342;
+UPDATE transportation
+SET note_id = -4055
+WHERE id = -343;
+UPDATE transportation
+SET note_id = -4056
+WHERE id = -344;
+UPDATE transportation
+SET note_id = -4057
+WHERE id = -345;
+UPDATE transportation
+SET note_id = -4058
+WHERE id = -346;
+UPDATE transportation
+SET note_id = -4059
+WHERE id = -347;
+UPDATE transportation
+SET note_id = -4060
+WHERE id = -348;
+UPDATE transportation
+SET note_id = -4061
+WHERE id = -349;
+UPDATE transportation
+SET note_id = -4062
+WHERE id = -350;
+UPDATE transportation
+SET note_id = -4063
+WHERE id = -351;
+UPDATE transportation
+SET note_id = -4064
+WHERE id = -352;
+UPDATE transportation
+SET note_id = -4065
+WHERE id = -353;
+UPDATE transportation
+SET note_id = -4066
+WHERE id = -354;
+UPDATE transportation
+SET note_id = -4067
+WHERE id = -355;
+UPDATE transportation
+SET note_id = -4068
+WHERE id = -356;
+UPDATE transportation
+SET note_id = -4069
+WHERE id = -357;
+UPDATE transportation
+SET note_id = -4070
+WHERE id = -358;
+UPDATE transportation
+SET note_id = -4071
+WHERE id = -359;
+UPDATE transportation
+SET note_id = -4072
+WHERE id = -360;
+UPDATE transportation
+SET note_id = -4073
+WHERE id = -361;
+UPDATE transportation
+SET note_id = -4074
+WHERE id = -362;
+UPDATE transportation
+SET note_id = -4075
+WHERE id = -363;
+UPDATE transportation
+SET note_id = -4076
+WHERE id = -364;
+UPDATE transportation
+SET note_id = -4077
+WHERE id = -365;
+UPDATE transportation
+SET note_id = -4078
+WHERE id = -366;
+UPDATE transportation
+SET note_id = -4079
+WHERE id = -367;
+UPDATE transportation
+SET note_id = -4080
+WHERE id = -368;
+UPDATE transportation
+SET note_id = -4081
+WHERE id = -369;
+UPDATE transportation
+SET note_id = -4082
+WHERE id = -370;
+UPDATE transportation
+SET note_id = -4083
+WHERE id = -371;
+UPDATE transportation
+SET note_id = -4084
+WHERE id = -372;
+UPDATE transportation
+SET note_id = -4085
+WHERE id = -373;
+UPDATE transportation
+SET note_id = -4086
+WHERE id = -374;
+UPDATE transportation
+SET note_id = -4087
+WHERE id = -375;
+UPDATE transportation
+SET note_id = -4088
+WHERE id = -376;
+UPDATE transportation
+SET note_id = -4089
+WHERE id = -377;
+UPDATE transportation
+SET note_id = -4090
+WHERE id = -378;
+UPDATE transportation
+SET note_id = -4091
+WHERE id = -379;
+UPDATE transportation
+SET note_id = -4092
+WHERE id = -380;
+UPDATE transportation
+SET note_id = -4093
+WHERE id = -381;
+UPDATE transportation
+SET note_id = -4094
+WHERE id = -382;
+UPDATE transportation
+SET note_id = -4095
+WHERE id = -383;
+UPDATE transportation
+SET note_id = -4096
+WHERE id = -384;
+UPDATE transportation
+SET note_id = -4097
+WHERE id = -385;
+UPDATE transportation
+SET note_id = -4098
+WHERE id = -386;
+UPDATE transportation
+SET note_id = -4099
+WHERE id = -387;
+UPDATE transportation
+SET note_id = -4100
+WHERE id = -388;
+UPDATE transportation
+SET note_id = -4101
+WHERE id = -389;
+UPDATE transportation
+SET note_id = -4102
+WHERE id = -390;
+UPDATE transportation
+SET note_id = -4103
+WHERE id = -391;
+UPDATE transportation
+SET note_id = -4104
+WHERE id = -392;
+UPDATE transportation
+SET note_id = -4105
+WHERE id = -393;
+UPDATE transportation
+SET note_id = -4106
+WHERE id = -394;
+UPDATE transportation
+SET note_id = -4107
+WHERE id = -395;
+UPDATE transportation
+SET note_id = -4108
+WHERE id = -396;
+UPDATE transportation
+SET note_id = -4109
+WHERE id = -397;
+UPDATE transportation
+SET note_id = -4110
+WHERE id = -398;
+UPDATE transportation
+SET note_id = -4111
+WHERE id = -399;
+UPDATE transportation
+SET note_id = -4112
+WHERE id = -400;
+UPDATE transportation
+SET note_id = -4113
+WHERE id = -401;
+UPDATE transportation
+SET note_id = -4114
+WHERE id = -402;
+UPDATE transportation
+SET note_id = -4115
+WHERE id = -403;
+UPDATE transportation
+SET note_id = -4116
+WHERE id = -404;
+UPDATE transportation
+SET note_id = -4117
+WHERE id = -405;
+UPDATE transportation
+SET note_id = -4118
+WHERE id = -406;
+UPDATE transportation
+SET note_id = -4119
+WHERE id = -407;
+UPDATE transportation
+SET note_id = -4120
+WHERE id = -408;
+UPDATE transportation
+SET note_id = -4121
+WHERE id = -409;
+UPDATE transportation
+SET note_id = -4122
+WHERE id = -410;
+UPDATE transportation
+SET note_id = -4123
+WHERE id = -411;
+UPDATE transportation
+SET note_id = -4124
+WHERE id = -412;
+UPDATE transportation
+SET note_id = -4125
+WHERE id = -413;
+UPDATE transportation
+SET note_id = -4126
+WHERE id = -414;
+UPDATE transportation
+SET note_id = -4127
+WHERE id = -415;
+UPDATE transportation
+SET note_id = -4128
+WHERE id = -416;
+UPDATE transportation
+SET note_id = -4129
+WHERE id = -417;
+UPDATE transportation
+SET note_id = -4130
+WHERE id = -418;
+UPDATE transportation
+SET note_id = -4131
+WHERE id = -419;
+UPDATE transportation
+SET note_id = -4132
+WHERE id = -420;
+UPDATE transportation
+SET note_id = -4133
+WHERE id = -421;
+UPDATE transportation
+SET note_id = -4134
+WHERE id = -422;
+UPDATE transportation
+SET note_id = -4135
+WHERE id = -423;
+UPDATE transportation
+SET note_id = -4136
+WHERE id = -424;
+UPDATE transportation
+SET note_id = -4137
+WHERE id = -425;
+UPDATE transportation
+SET note_id = -4138
+WHERE id = -426;
+UPDATE transportation
+SET note_id = -4139
+WHERE id = -427;
+UPDATE transportation
+SET note_id = -4140
+WHERE id = -428;
+UPDATE transportation
+SET note_id = -4141
+WHERE id = -429;
+UPDATE transportation
+SET note_id = -4142
+WHERE id = -430;
+UPDATE transportation
+SET note_id = -4143
+WHERE id = -431;
+UPDATE transportation
+SET note_id = -4144
+WHERE id = -432;
+UPDATE transportation
+SET note_id = -4145
+WHERE id = -433;
+UPDATE transportation
+SET note_id = -4146
+WHERE id = -434;
+UPDATE transportation
+SET note_id = -4147
+WHERE id = -435;
+UPDATE transportation
+SET note_id = -4148
+WHERE id = -436;
+UPDATE transportation
+SET note_id = -4149
+WHERE id = -437;
+UPDATE transportation
+SET note_id = -4150
+WHERE id = -438;
+UPDATE transportation
+SET note_id = -4151
+WHERE id = -439;
+UPDATE transportation
+SET note_id = -4152
+WHERE id = -440;
+UPDATE transportation
+SET note_id = -4153
+WHERE id = -441;
+UPDATE transportation
+SET note_id = -4154
+WHERE id = -442;
+UPDATE transportation
+SET note_id = -4155
+WHERE id = -443;
+UPDATE transportation
+SET note_id = -4156
+WHERE id = -444;
+UPDATE transportation
+SET note_id = -4157
+WHERE id = -445;
+UPDATE transportation
+SET note_id = -4158
+WHERE id = -446;
+UPDATE transportation
+SET note_id = -4159
+WHERE id = -447;
+UPDATE transportation
+SET note_id = -4160
+WHERE id = -448;
+UPDATE transportation
+SET note_id = -4161
+WHERE id = -449;
+UPDATE transportation
+SET note_id = -4162
+WHERE id = -450;
+UPDATE transportation
+SET note_id = -4163
+WHERE id = -451;
+UPDATE transportation
+SET note_id = -4164
+WHERE id = -452;
+UPDATE transportation
+SET note_id = -4165
+WHERE id = -453;
+UPDATE transportation
+SET note_id = -4166
+WHERE id = -454;
+UPDATE transportation
+SET note_id = -4167
+WHERE id = -455;
+UPDATE transportation
+SET note_id = -4168
+WHERE id = -456;
+UPDATE transportation
+SET note_id = -4169
+WHERE id = -457;
+UPDATE transportation
+SET note_id = -4170
+WHERE id = -458;
+UPDATE transportation
+SET note_id = -4171
+WHERE id = -459;
+UPDATE transportation
+SET note_id = -4172
+WHERE id = -460;
+UPDATE transportation
+SET note_id = -4173
+WHERE id = -461;
+UPDATE transportation
+SET note_id = -4174
+WHERE id = -462;
+UPDATE transportation
+SET note_id = -4175
+WHERE id = -463;
+UPDATE transportation
+SET note_id = -4176
+WHERE id = -464;
+UPDATE transportation
+SET note_id = -4177
+WHERE id = -465;
+UPDATE transportation
+SET note_id = -4178
+WHERE id = -466;
+UPDATE transportation
+SET note_id = -4179
+WHERE id = -467;
+UPDATE transportation
+SET note_id = -4180
+WHERE id = -468;
+UPDATE transportation
+SET note_id = -4181
+WHERE id = -469;
+UPDATE transportation
+SET note_id = -4182
+WHERE id = -470;
+UPDATE transportation
+SET note_id = -4183
+WHERE id = -471;
+UPDATE transportation
+SET note_id = -4184
+WHERE id = -472;
+UPDATE transportation
+SET note_id = -4185
+WHERE id = -473;
+UPDATE transportation
+SET note_id = -4186
+WHERE id = -474;
+UPDATE transportation
+SET note_id = -4187
+WHERE id = -475;
+UPDATE transportation
+SET note_id = -4188
+WHERE id = -476;
+UPDATE transportation
+SET note_id = -4189
+WHERE id = -477;
+UPDATE transportation
+SET note_id = -4190
+WHERE id = -478;
+UPDATE transportation
+SET note_id = -4191
+WHERE id = -479;
+UPDATE transportation
+SET note_id = -4192
+WHERE id = -480;
+UPDATE transportation
+SET note_id = -4193
+WHERE id = -481;
+UPDATE transportation
+SET note_id = -4194
+WHERE id = -482;
+UPDATE transportation
+SET note_id = -4195
+WHERE id = -483;
+UPDATE transportation
+SET note_id = -4196
+WHERE id = -484;
+UPDATE transportation
+SET note_id = -4197
+WHERE id = -485;
+UPDATE transportation
+SET note_id = -4198
+WHERE id = -486;
+UPDATE transportation
+SET note_id = -4199
+WHERE id = -487;
+UPDATE transportation
+SET note_id = -4200
+WHERE id = -488;
+UPDATE transportation
+SET note_id = -4201
+WHERE id = -489;
+UPDATE transportation
+SET note_id = -4202
+WHERE id = -490;
+UPDATE transportation
+SET note_id = -4203
+WHERE id = -491;
+UPDATE transportation
+SET note_id = -4204
+WHERE id = -492;
+UPDATE transportation
+SET note_id = -4205
+WHERE id = -493;
+UPDATE transportation
+SET note_id = -4206
+WHERE id = -494;
+UPDATE transportation
+SET note_id = -4207
+WHERE id = -495;
+UPDATE transportation
+SET note_id = -4208
+WHERE id = -496;
+UPDATE transportation
+SET note_id = -4209
+WHERE id = -497;
+UPDATE transportation
+SET note_id = -4210
+WHERE id = -498;
+UPDATE transportation
+SET note_id = -4211
+WHERE id = -499;
+UPDATE transportation
+SET note_id = -4212
+WHERE id = -500;
+UPDATE transportation
+SET note_id = -4213
+WHERE id = -501;
+UPDATE transportation
+SET note_id = -4214
+WHERE id = -502;
+UPDATE transportation
+SET note_id = -4215
+WHERE id = -503;
+UPDATE transportation
+SET note_id = -4216
+WHERE id = -504;
+UPDATE transportation
+SET note_id = -4217
+WHERE id = -505;
+UPDATE transportation
+SET note_id = -4218
+WHERE id = -506;
+UPDATE transportation
+SET note_id = -4219
+WHERE id = -507;
+UPDATE transportation
+SET note_id = -4220
+WHERE id = -508;
+UPDATE transportation
+SET note_id = -4221
+WHERE id = -509;
+UPDATE transportation
+SET note_id = -4222
+WHERE id = -510;
+UPDATE transportation
+SET note_id = -4223
+WHERE id = -511;
+UPDATE transportation
+SET note_id = -4224
+WHERE id = -512;
+UPDATE transportation
+SET note_id = -4225
+WHERE id = -513;
+UPDATE transportation
+SET note_id = -4226
+WHERE id = -514;
+UPDATE transportation
+SET note_id = -4227
+WHERE id = -515;
+UPDATE transportation
+SET note_id = -4228
+WHERE id = -516;
+UPDATE transportation
+SET note_id = -4229
+WHERE id = -517;
+UPDATE transportation
+SET note_id = -4230
+WHERE id = -518;
+UPDATE transportation
+SET note_id = -4231
+WHERE id = -519;
+UPDATE transportation
+SET note_id = -4232
+WHERE id = -520;
+UPDATE transportation
+SET note_id = -4233
+WHERE id = -521;
+UPDATE transportation
+SET note_id = -4234
+WHERE id = -522;
+UPDATE transportation
+SET note_id = -4235
+WHERE id = -523;
+UPDATE transportation
+SET note_id = -4236
+WHERE id = -524;
+UPDATE transportation
+SET note_id = -4237
+WHERE id = -525;
+UPDATE transportation
+SET note_id = -4238
+WHERE id = -526;
+UPDATE transportation
+SET note_id = -4239
+WHERE id = -527;
+UPDATE transportation
+SET note_id = -4240
+WHERE id = -528;
+UPDATE transportation
+SET note_id = -4241
+WHERE id = -529;
+UPDATE transportation
+SET note_id = -4242
+WHERE id = -530;
+UPDATE transportation
+SET note_id = -4243
+WHERE id = -531;
+UPDATE transportation
+SET note_id = -4244
+WHERE id = -532;
+UPDATE transportation
+SET note_id = -4245
+WHERE id = -533;
+UPDATE transportation
+SET note_id = -4246
+WHERE id = -534;
+UPDATE transportation
+SET note_id = -4247
+WHERE id = -535;
+UPDATE transportation
+SET note_id = -4248
+WHERE id = -536;
+UPDATE transportation
+SET note_id = -4249
+WHERE id = -537;
+UPDATE transportation
+SET note_id = -4250
+WHERE id = -538;
+UPDATE transportation
+SET note_id = -4251
+WHERE id = -539;
+UPDATE transportation
+SET note_id = -4252
+WHERE id = -540;
+UPDATE transportation
+SET note_id = -4253
+WHERE id = -541;
+UPDATE transportation
+SET note_id = -4254
+WHERE id = -542;
+UPDATE transportation
+SET note_id = -4255
+WHERE id = -543;
+UPDATE transportation
+SET note_id = -4256
+WHERE id = -544;
+UPDATE transportation
+SET note_id = -4257
+WHERE id = -545;
+UPDATE transportation
+SET note_id = -4258
+WHERE id = -546;
+UPDATE transportation
+SET note_id = -4259
+WHERE id = -547;
+UPDATE transportation
+SET note_id = -4260
+WHERE id = -548;
+UPDATE transportation
+SET note_id = -4261
+WHERE id = -549;
+UPDATE transportation
+SET note_id = -4262
+WHERE id = -550;
+UPDATE transportation
+SET note_id = -4263
+WHERE id = -551;
+UPDATE transportation
+SET note_id = -4264
+WHERE id = -552;
+UPDATE transportation
+SET note_id = -4265
+WHERE id = -553;
+UPDATE transportation
+SET note_id = -4266
+WHERE id = -554;
+UPDATE transportation
+SET note_id = -4267
+WHERE id = -555;
+UPDATE transportation
+SET note_id = -4268
+WHERE id = -556;
+UPDATE transportation
+SET note_id = -4269
+WHERE id = -557;
+UPDATE transportation
+SET note_id = -4270
+WHERE id = -558;
+UPDATE transportation
+SET note_id = -4271
+WHERE id = -559;
+UPDATE transportation
+SET note_id = -4272
+WHERE id = -560;
+UPDATE transportation
+SET note_id = -4273
+WHERE id = -561;
+UPDATE transportation
+SET note_id = -4274
+WHERE id = -562;
+UPDATE transportation
+SET note_id = -4275
+WHERE id = -563;
+UPDATE transportation
+SET note_id = -4276
+WHERE id = -564;
+UPDATE transportation
+SET note_id = -4277
+WHERE id = -565;
+UPDATE transportation
+SET note_id = -4278
+WHERE id = -566;
+UPDATE transportation
+SET note_id = -4279
+WHERE id = -567;
+UPDATE transportation
+SET note_id = -4280
+WHERE id = -568;
+UPDATE transportation
+SET note_id = -4281
+WHERE id = -569;
+UPDATE transportation
+SET note_id = -4282
+WHERE id = -570;
+UPDATE transportation
+SET note_id = -4283
+WHERE id = -571;
+UPDATE transportation
+SET note_id = -4284
+WHERE id = -572;
+UPDATE transportation
+SET note_id = -4285
+WHERE id = -573;
+UPDATE transportation
+SET note_id = -4286
+WHERE id = -574;
+UPDATE transportation
+SET note_id = -4287
+WHERE id = -575;
+UPDATE transportation
+SET note_id = -4288
+WHERE id = -576;
+UPDATE transportation
+SET note_id = -4289
+WHERE id = -577;
+UPDATE transportation
+SET note_id = -4290
+WHERE id = -578;
+UPDATE transportation
+SET note_id = -4291
+WHERE id = -579;
+UPDATE transportation
+SET note_id = -4292
+WHERE id = -580;
+UPDATE transportation
+SET note_id = -4293
+WHERE id = -581;
+UPDATE transportation
+SET note_id = -4294
+WHERE id = -582;
+UPDATE transportation
+SET note_id = -4295
+WHERE id = -583;
+UPDATE transportation
+SET note_id = -4296
+WHERE id = -584;
+UPDATE transportation
+SET note_id = -4297
+WHERE id = -585;
+UPDATE transportation
+SET note_id = -4298
+WHERE id = -586;
+UPDATE transportation
+SET note_id = -4299
+WHERE id = -587;
+UPDATE transportation
+SET note_id = -4300
+WHERE id = -588;
+UPDATE transportation
+SET note_id = -4301
+WHERE id = -589;
+UPDATE transportation
+SET note_id = -4302
+WHERE id = -590;
+UPDATE transportation
+SET note_id = -4303
+WHERE id = -591;
+UPDATE transportation
+SET note_id = -4304
+WHERE id = -592;
+UPDATE transportation
+SET note_id = -4305
+WHERE id = -593;
+UPDATE transportation
+SET note_id = -4306
+WHERE id = -594;
+UPDATE transportation
+SET note_id = -4307
+WHERE id = -595;
+UPDATE transportation
+SET note_id = -4308
+WHERE id = -596;
+UPDATE transportation
+SET note_id = -4309
+WHERE id = -597;
+UPDATE transportation
+SET note_id = -4310
+WHERE id = -598;
+UPDATE transportation
+SET note_id = -4311
+WHERE id = -599;
