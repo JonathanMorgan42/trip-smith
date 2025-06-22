@@ -76,7 +76,7 @@ export class LoginComponent implements OnInit {
   }
 
   forgotPassword() {
-    this.router.navigate(['/forgot-password']);
+    this.location.go('/forgot-password');
   }
 
   onRegister() {

@@ -64,7 +64,7 @@ export class ForgotPasswordComponent {
   }
 
   backToLogin() {
-    this.router.navigate(['/login']);
+    this.location.go('/login');
   }
 
   tryAgain() {
