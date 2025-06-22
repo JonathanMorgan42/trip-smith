@@ -70,6 +70,7 @@ public class TransportationServiceImpl implements TransportationService {
 
             Transportation saved = transportationRepository.save(transportationToCreate);
             LOGGER.debug("Successfully created transportation with id {}", saved.getId());
+            notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.CREATE, TripNotificationTarget.TRANSPORT));
             return transportationMapper.entityToTransportationDto(saved);
 
         } catch (Exception e) {
@@ -123,6 +124,8 @@ public class TransportationServiceImpl implements TransportationService {
 
             Transportation saved = transportationRepository.save(transportationToUpdate);
             LOGGER.debug("Successfully updated transportation with id {}", saved.getId());
+            notificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.TRANSPORT));
+
             return transportationMapper.entityToTransportationDto(saved);
         } catch (Exception e) {
             LOGGER.error("Failed to updated transportation for trip {}: {}", tripId, e.getMessage());

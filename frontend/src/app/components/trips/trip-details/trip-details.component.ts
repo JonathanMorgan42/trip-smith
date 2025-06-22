@@ -371,8 +371,14 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.loadTripLocations(false);
       }
     }
-    if (notification.target === TripNotificationTarget.TRANSPORT) {
-      this.loadAllTransportations();
+    if (notification.target === TripNotificationTarget.DOCUMENT) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.loadAllTransportations();
+      }
     }
   }
 
