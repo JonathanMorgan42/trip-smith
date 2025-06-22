@@ -26,46 +26,57 @@
   </div>
 
   <div *ngIf="!loading && !error && trips.length > 0" class="row g-4">
-    <div *ngFor="let trip of trips" class="col-md-6 col-lg-4">
-      <div class="card h-100 shadow-sm">
+    <div class="col-md-6 col-lg-4" (click)="newTrip()">
+      <div class="card card-create h-100 shadow-sm">
+        <div class="card-body d-flex justify-content-center align-items-center">
+          <mat-icon class="text-muted">add</mat-icon>
+          <div class="create-text">Create new trip</div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      *ngFor="let trip of trips.slice().reverse()"
+      class="col-md-6 col-lg-4"
+      (click)="viewTrip(trip.id)"
+    >
+      <div class="card h-100 shadow-sm" [class.is-owner]="trip.isOwner">
         <div class="card-body">
-          <h5 class="card-title">{{ trip.name }}</h5>
-          <div class="card-text">
-            <div class="mb-2">
-              <small class="text-muted">
-                <i class="bi bi-calendar"></i>
-                {{ trip.startDate | date: 'mediumDate' }} - {{ trip.endDate | date: 'mediumDate' }}
-              </small>
+          <div>
+            <h5 class="card-title mb-1">{{ trip.name }}</h5>
+            <div class="card-text">
+              <div class="mb-2">
+                <small class="text-muted">
+                  <i class="bi bi-calendar"></i>
+                  {{ DateFormat.formatDateRange(trip.startDate, trip.endDate) }}
+                </small>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="card-footer bg-transparent border-top-0">
-          <div class="button-group">
-            <button class="btn btn-outline-primary btn-sm me-2" (click)="viewTrip(trip.id)">
-              <i class="bi bi-eye"></i> View
-            </button>
-            <button
-              class="btn btn-outline-secondary btn-sm me-2"
-              (click)="editTrip(trip.id)"
-              *ngIf="trip.isOwner"
-            >
-              <i class="bi bi-pencil"></i> Edit
-            </button>
-            <button
-              class="btn btn-outline-danger btn-sm"
-              (click)="deleteTrip(trip.id)"
-              *ngIf="trip.isOwner"
-            >
-              <i class="bi bi-trash"></i> Delete
-            </button>
-            <button
-              class="btn btn-outline-danger btn-sm"
-              (click)="leaveTrip(trip.id)"
-              *ngIf="!trip.isOwner"
-            >
-              Leave
-            </button>
-          </div>
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="editTrip(trip); $event.stopPropagation()"
+            *ngIf="trip.isOwner"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="deleteTrip(trip.id); $event.stopPropagation()"
+            *ngIf="trip.isOwner"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="leaveTrip(trip.id); $event.stopPropagation()"
+            *ngIf="!trip.isOwner"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
         </div>
       </div>
     </div>

@@ -1,15 +1,8 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { NgIf } from '@angular/common';
+import { DateFormat } from '../../shared/format-date';
 
 @Component({
   selector: 'app-date-range-input',
@@ -33,6 +26,7 @@ export class DateRangeInputComponent implements OnInit {
   }
 
   @Output() startDateChange = new EventEmitter<Date>();
+  @Output() touched = new EventEmitter<boolean>();
 
   private _endDate!: Date;
 
@@ -48,24 +42,34 @@ export class DateRangeInputComponent implements OnInit {
 
   dateRange = false;
 
-  currentStartDate: Date = new Date();
-  currentEndDate: Date = new Date();
+  currentStartDate: string = null;
+  currentEndDate: string = null;
 
   ngOnInit(): void {
     this.dateRange = this.dateRangeDefault;
-    this.currentStartDate = this.startDate;
-    this.currentEndDate = this.endDate;
+    this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
+    this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
+    if (this.dateTouched) {
+      this.touched.emit(this.dateTouched);
+    }
   }
 
   onChangeDate(event: any) {
     let start = this.currentStartDate;
     let end = this.currentEndDate;
 
-    if (!end || !this.dateRange) {
+    if (!this.dateRange) {
       end = start;
     }
 
-    this.startDateChange.emit(new Date(start));
-    this.endDateChange.emit(new Date(end));
+    this.startDateChange.emit(start === '' ? null : new Date(start));
+    this.endDateChange.emit(end === '' ? null : new Date(end));
+    if (this.dateTouched) {
+      this.touched.emit(this.dateTouched);
+    }
+  }
+
+  get dateTouched(): boolean {
+    return this.currentStartDate !== '' && !(this.dateRange && this.currentEndDate === '');
   }
 }
