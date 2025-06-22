@@ -1,10 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { NgIf } from '@angular/common';
@@ -53,8 +47,8 @@ export class DateRangeInputComponent implements OnInit {
 
   ngOnInit(): void {
     this.dateRange = this.dateRangeDefault;
-    this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : "";
-    this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : "";
+    this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
+    this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
     if (this.dateTouched) {
       this.touched.emit(this.dateTouched);
     }
@@ -68,14 +62,14 @@ export class DateRangeInputComponent implements OnInit {
       end = start;
     }
 
-    this.startDateChange.emit(start === "" ? null : new Date(start));
-    this.endDateChange.emit(end === "" ? null : new Date(end));
+    this.startDateChange.emit(start === '' ? null : new Date(start));
+    this.endDateChange.emit(end === '' ? null : new Date(end));
     if (this.dateTouched) {
       this.touched.emit(this.dateTouched);
     }
   }
 
   get dateTouched(): boolean {
-    return this.currentStartDate !== "" && !(this.dateRange && this.currentEndDate === "");
+    return this.currentStartDate !== '' && !(this.dateRange && this.currentEndDate === '');
   }
 }

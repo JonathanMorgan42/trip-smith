@@ -35,7 +35,11 @@
       </div>
     </div>
 
-    <div *ngFor="let trip of trips.slice().reverse()" class="col-md-6 col-lg-4" (click)="viewTrip(trip.id)">
+    <div
+      *ngFor="let trip of trips.slice().reverse()"
+      class="col-md-6 col-lg-4"
+      (click)="viewTrip(trip.id)"
+    >
       <div class="card h-100 shadow-sm" [class.is-owner]="trip.isOwner">
         <div class="card-body">
           <div>
@@ -49,13 +53,28 @@
               </div>
             </div>
           </div>
-          <button mat-dialog-close class="close-button" (click)="editTrip(trip); $event.stopPropagation();" *ngIf="trip.isOwner">
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="editTrip(trip); $event.stopPropagation()"
+            *ngIf="trip.isOwner"
+          >
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-dialog-close class="close-button" (click)="deleteTrip(trip.id); $event.stopPropagation();" *ngIf="trip.isOwner">
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="deleteTrip(trip.id); $event.stopPropagation()"
+            *ngIf="trip.isOwner"
+          >
             <mat-icon>close</mat-icon>
           </button>
-          <button mat-dialog-close class="close-button" (click)="leaveTrip(trip.id); $event.stopPropagation();" *ngIf="!trip.isOwner">
+          <button
+            mat-dialog-close
+            class="close-button"
+            (click)="leaveTrip(trip.id); $event.stopPropagation()"
+            *ngIf="!trip.isOwner"
+          >
             <mat-icon>close</mat-icon>
           </button>
         </div>

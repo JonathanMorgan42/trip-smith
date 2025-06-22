@@ -106,21 +106,23 @@ export class TripCreateUpdateComponent implements OnInit {
       this.isSubmitting = true;
 
       if (this.createMode) {
-        this.tripService.createTrip({
-          name: this.tripForm.get('name')?.value,
-          startDate: this.trip.startDate,
-          endDate: this.trip.endDate
-        }).subscribe({
-          next: response => {
-            this.onSave.emit(response);
-            this.toastr.success('Trip created successfully');
-            this.router.navigate(['/trips', response.id, 'details']);
-          },
-          error: error => {
-            this.errorHandler.handleError('Trip create failed', error);
-            this.isSubmitting = false;
-          },
-        });
+        this.tripService
+          .createTrip({
+            name: this.tripForm.get('name')?.value,
+            startDate: this.trip.startDate,
+            endDate: this.trip.endDate,
+          })
+          .subscribe({
+            next: response => {
+              this.onSave.emit(response);
+              this.toastr.success('Trip created successfully');
+              this.router.navigate(['/trips', response.id, 'details']);
+            },
+            error: error => {
+              this.errorHandler.handleError('Trip create failed', error);
+              this.isSubmitting = false;
+            },
+          });
       } else {
         this.trip.name = this.tripForm.get('name')?.value;
 

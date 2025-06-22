@@ -53,7 +53,15 @@
           [disabled]="!validForm"
           (click)="onSubmit()"
         >
-          {{ createMode ? (isSubmitting ? 'Creating...' : 'Create') : (isSubmitting ? 'Saving...' : 'Save') }}
+          {{
+            createMode
+              ? isSubmitting
+                ? 'Creating...'
+                : 'Create'
+              : isSubmitting
+                ? 'Saving...'
+                : 'Save'
+          }}
         </button>
       </div>
     </div>
