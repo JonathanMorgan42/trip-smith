@@ -50,7 +50,7 @@ public class NoteServiceImpl implements NoteService {
             throw new LockAcquireException("Note is already locked");
         }
         // delete lock with noteId as there might still be an expired lock present and a note can only have one lock
-        noteLockRepository.deleteByNoteId(noteId);
+        noteLockRepository.deleteByNote_Id(noteId);
 
         LocalDateTime createTimestamp = LocalDateTime.now();
         NoteLock toInsert = new NoteLock(toLock.get(), user, createTimestamp, createTimestamp.plusHours(1));
@@ -72,7 +72,11 @@ public class NoteServiceImpl implements NoteService {
             return;
         }
         if (noteLockRepository.existsByNoteIdAndLockedBy(noteId, user)) {
-            noteLockRepository.deleteByNoteId(noteId);
+            Optional<NoteLock> lock = noteLockRepository.findByNote_Id(noteId);
+            lock.ifPresent(noteLockRepository::delete);
+            noteLockRepository.flush();
+            Optional<NoteLock> lockAfter = noteLockRepository.findByNote_Id(noteId);
+
             getTripIdOfNote(noteId).ifPresent(tripId ->
                 tripNotificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.UNLOCK, TripNotificationTarget.NOTE))
             );
@@ -93,7 +97,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     public NoteLockDto getLock(long noteId) {
-        return noteMapper.mapToLockDto(noteLockRepository.findNoteLockByNoteId(noteId).orElseThrow(() -> new NotFoundException("Lock does not exist")));
+        return noteMapper.mapToLockDto(noteLockRepository.findByNote_Id(noteId).orElseThrow(() -> new NotFoundException("Lock does not exist")));
     }
 
     private void checkAccessRights(long noteId) throws NotFoundException, AccessDeniedException {

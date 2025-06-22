@@ -14,9 +14,9 @@ public interface NoteLockRepository extends JpaRepository<NoteLock, Long> {
 
     void deleteByExpiresAtBefore(LocalDateTime cutoff);
 
-    Optional<NoteLock> findNoteLockByNoteId(Long noteId);
+    Optional<NoteLock> findByNote_Id(Long noteId);
 
     boolean existsByNoteIdAndLockedBy(Long noteId, User user);
 
-    void deleteByNoteId(long noteId);
+    void deleteByNote_Id(long noteId);
 }

@@ -63,7 +63,7 @@ class NoteServiceTest {
             .thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
 
         boolean locked = noteService.isLockedForUser(1L, user);
 
@@ -76,7 +76,7 @@ class NoteServiceTest {
         when(noteRepository.existsById(2L)).thenReturn(false);
         when(noteRepository.findById(2L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
 
         assertThrows(NotFoundException.class, () -> noteService.isLockedForUser(2L, user));
     }
@@ -89,7 +89,7 @@ class NoteServiceTest {
         when(noteLockRepository.existsByNoteIdAndExpiresAtAfter(eq(1L), any(LocalDateTime.class))).thenReturn(false);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
 
         assertDoesNotThrow(() -> noteService.lock(1L, user));
         verify(noteLockRepository).save(any(NoteLock.class));
@@ -111,7 +111,7 @@ class NoteServiceTest {
         when(noteLockRepository.existsByNoteIdAndExpiresAtAfter(eq(1L), any(LocalDateTime.class))).thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
 
         assertThrows(LockAcquireException.class, () -> noteService.lock(1L, user));
     }
@@ -122,10 +122,10 @@ class NoteServiceTest {
         when(noteLockRepository.existsByNoteIdAndLockedBy(1L, user)).thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
         noteService.unlock(1L, user);
 
-        verify(noteLockRepository).deleteByNoteId(1L);
+        verify(noteLockRepository).deleteByNote_Id(1L);
     }
 
     @Test
@@ -134,10 +134,10 @@ class NoteServiceTest {
         when(noteLockRepository.existsByNoteIdAndLockedBy(1L, user)).thenReturn(false);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation())));
+                TransportationBuilders.defaultTransportation(), new NoteLock())));
         noteService.unlock(1L, user);
 
-        verify(noteLockRepository, never()).deleteByNoteId(anyLong());
+        verify(noteLockRepository, never()).deleteByNote_Id(anyLong());
     }
 
     @Test
@@ -146,7 +146,7 @@ class NoteServiceTest {
         NoteLock lock =
             new NoteLock(1L, new Note(42L, "yay"), user, LocalDateTime.of(1, 1, 1, 10, 0), LocalDateTime.of(1, 1, 1, 11, 0));
         NoteLockDto dto = new NoteLockDto(lock.getLockId(), new UserInfoDto(user.getId(), user.getEmail(), user.getName()));
-        when(noteLockRepository.findNoteLockByNoteId(1L)).thenReturn(Optional.of(lock));
+        when(noteLockRepository.findByNote_Id(1L)).thenReturn(Optional.of(lock));
         when(noteMapper.mapToLockDto(lock)).thenReturn(dto);
 
         NoteLockDto result = noteService.getLock(1L);
@@ -156,7 +156,7 @@ class NoteServiceTest {
 
     @Test
     void getLock_throwsNotFound_whenNoLock() {
-        when(noteLockRepository.findNoteLockByNoteId(1L)).thenReturn(Optional.empty());
+        when(noteLockRepository.findByNote_Id(1L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> noteService.getLock(1L));
     }
