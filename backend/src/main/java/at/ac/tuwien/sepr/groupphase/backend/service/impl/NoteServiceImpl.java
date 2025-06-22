@@ -65,7 +65,12 @@ public class NoteServiceImpl implements NoteService {
     @Override
     @Transactional
     public void unlock(long noteId, User user) {
-        checkAccessRights(noteId);
+        try {
+            checkAccessRights(noteId);
+        } catch (NotFoundException ignored) {
+            //as it is a delete operation it should still return a no content when the note does not exist and not a 404
+            return;
+        }
         if (noteLockRepository.existsByNoteIdAndLockedBy(noteId, user)) {
             noteLockRepository.deleteByNoteId(noteId);
             getTripIdOfNote(noteId).ifPresent(tripId ->

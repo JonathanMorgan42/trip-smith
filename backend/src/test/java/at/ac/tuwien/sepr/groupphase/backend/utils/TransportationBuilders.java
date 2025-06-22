@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.utils;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.googleroutes.GoogleRoutesResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Transportation;
 
 import java.util.List;
 
@@ -41,5 +42,9 @@ public class TransportationBuilders {
     public static GoogleRoutesResponseDto.FuelConsumption.FuelConsumptionBuilder defaultFuelConsumption() {
         return GoogleRoutesResponseDto.FuelConsumption.builder()
             .fuelConsumptionMicroliters(2500000L);
+    }
+
+    public static Transportation defaultTransportation(){
+        return new Transportation();
     }
 }
