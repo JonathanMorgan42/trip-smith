@@ -349,7 +349,7 @@ public class LocationServiceTest {
             new LocationPlaceDto(3L, tripId, latitude, longitude, country, city, postalCode, address, sampleName, startDate, endDate, LocationType.PLACE);
 
         LocationCityDto locationCityDto =
-            new LocationCityDto(2L, tripId, latitude, longitude, country, city, postalCode, address, startDate, endDate, LocationType.CITY,
+            new LocationCityDto(2L, tripId, latitude, longitude, country, city, postalCode, address, sampleName, startDate, endDate, LocationType.CITY,
                 List.of(locationPlaceDto));
 
         LocationCountryDto locationCountryDto =
