@@ -59,8 +59,19 @@ public interface TripService {
      */
     TripDetailDto updateTrip(@Valid TripUpdateDto updateDto) throws AccessDeniedException, NotFoundException;
 
+    /**
+     * Gets the trips for the current user.
+     *
+     * @return list of TripDetailDto
+     */
     List<TripDetailDto> getTripsForUser();
 
+    /**
+     * Delete the trip specified by the given id.
+     *
+     * @throws AccessDeniedException If the user deleting the trip is not the owner
+     * @throws NotFoundException     If the trip is not found
+     */
     void deleteTrip(Long id) throws NotFoundException, AccessDeniedException;
 
     /**
