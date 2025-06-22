@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -71,12 +72,14 @@ public class TripInviteServiceTest {
         Mockito.when(tripRepository.save(trip)).thenReturn(trip);
 
         TripInviteTokenDto result = tripService.createInviteToken(tripId);
-        assertNotNull(result);
-        assertNotNull(result.token());
-        assertNotNull(result.validUntil());
-        assertTrue(result.validUntil().isAfter(LocalDateTime.now()));
-        assertEquals(result.token(), trip.getToken());
-        assertDoesNotThrow(() -> UUID.fromString(result.token()));
+        assertAll("Result token and validity checks",
+            () -> assertNotNull(result),
+            () -> assertNotNull(result.token()),
+            () -> assertNotNull(result.validUntil()),
+            () -> assertTrue(result.validUntil().isAfter(LocalDateTime.now())),
+            () -> assertEquals(result.token(), trip.getToken()),
+            () -> assertDoesNotThrow(() -> UUID.fromString(result.token()))
+        );
     }
 
     @Test
@@ -119,11 +122,13 @@ public class TripInviteServiceTest {
         Mockito.when(userService.getCurrentUser()).thenReturn(user);
 
         TripInviteTokenDto result = tripService.getInviteToken(tripId);
-        assertNotNull(result);
-        assertNotNull(result.token());
-        assertNotNull(result.validUntil());
-        assertEquals(result.token(), trip.getToken());
-        assertDoesNotThrow(() -> UUID.fromString(result.token()));
+        assertAll("Result token checks",
+            () -> assertNotNull(result),
+            () -> assertNotNull(result.token()),
+            () -> assertNotNull(result.validUntil()),
+            () -> assertEquals(result.token(), trip.getToken()),
+            () -> assertDoesNotThrow(() -> UUID.fromString(result.token()))
+        );
     }
 
     @Test
