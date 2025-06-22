@@ -39,7 +39,6 @@ import {
 import { LocationVisibilityDto } from '../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../shared/format-date';
 import { TransportationService } from '../../../services/transportation.service';
-import { NoteLockDto } from '../../../dtos/NoteLockDto';
 import { NoteService } from '../../../services/note.service';
 
 @Component({
@@ -113,15 +112,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.handleTripNotification(notification);
       });
 
-    this.trips.receiveNote(this.tripId).subscribe({
-      next: value => {
-        this.tripNoteExists = value.content !== null;
-        this.tripNote = value;
-      },
-      error: err => {
-        this.tripNoteExists = false;
-      },
-    });
+    this.fetchNoteForTrip();
   }
 
   fetchTrips() {
@@ -386,14 +377,22 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       this.loadAllTransportations();
     }
 
-    if (
-      notification.target === TripNotificationTarget.NOTE &&
-      (notification.type === TripNotificationType.LOCK ||
-        notification.type === TripNotificationType.UNLOCK)
-    ) {
-      this.noteService
-        .isLockedForUser(this.tripNote.id)
-        .subscribe(isLocked => (this.noteLocked = isLocked));
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForTrip();
+      }
+      if (
+        notification.type === TripNotificationType.LOCK ||
+        notification.type === TripNotificationType.UNLOCK
+      ) {
+        this.noteService
+          .isLockedForUser(this.tripNote.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
     }
   }
 
@@ -431,6 +430,18 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.placeLocations = [...this.placeLocations];
       }
     }
+  }
+
+  private fetchNoteForTrip() {
+    this.trips.receiveNote(this.tripId).subscribe({
+      next: value => {
+        this.tripNoteExists = value.content !== null;
+        this.tripNote = value;
+      },
+      error: err => {
+        this.tripNoteExists = false;
+      },
+    });
   }
 
   protected readonly DateFormat = DateFormat;

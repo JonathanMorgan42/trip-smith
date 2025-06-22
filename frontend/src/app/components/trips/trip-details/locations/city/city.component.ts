@@ -30,7 +30,11 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
 import { NoteService } from '../../../../../services/note.service';
-import { TripNotificationTarget, TripNotificationType } from '../../../../../dtos/TripNotification';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 import { Subscription } from 'rxjs';
 import { TripNotificationService } from '../../../../../services/trip-notification.service';
 
@@ -88,21 +92,9 @@ export class CityComponent implements OnInit, OnDestroy {
       visibilityElement =>
         visibilityElement.location.id === this.city.id && !visibilityElement.visibility,
     );
-    this.locationService.receiveNote(this.city.id).subscribe({
-      next: value => {
-        this.passCityNotePreview(value !== null, value);
-      },
-    });
+    this.fetchNoteForCity();
     this.subscription = this.notificationService.notifications().subscribe(notification => {
-      if (
-        notification.target === TripNotificationTarget.NOTE &&
-        (notification.type === TripNotificationType.LOCK ||
-          notification.type === TripNotificationType.UNLOCK)
-      ) {
-        this.noteService
-          .isLockedForUser(this.note.id)
-          .subscribe(isLocked => (this.noteLocked = isLocked));
-      }
+      this.handleNotifications(notification);
     });
     this.updateVisibilityByChildren();
   }
@@ -292,4 +284,33 @@ export class CityComponent implements OnInit, OnDestroy {
   }
 
   protected readonly DateFormat = DateFormat;
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForCity();
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
+  }
+
+  private fetchNoteForCity() {
+    this.locationService.receiveNote(this.city.id).subscribe({
+      next: value => {
+        this.passCityNotePreview(value !== null, value);
+      },
+    });
+  }
 }

@@ -31,7 +31,11 @@ import { DateFormat } from '../../../../../shared/format-date';
 import { NoteService } from '../../../../../services/note.service';
 import { TripNotificationService } from '../../../../../services/trip-notification.service';
 import { Subscription } from 'rxjs';
-import { TripNotificationTarget, TripNotificationType } from '../../../../../dtos/TripNotification';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-country',
@@ -83,21 +87,9 @@ export class CountryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.location.receiveNote(this.country.id).subscribe({
-      next: value => {
-        this.passCountryNotePreview(value !== null, value);
-      },
-    });
+    this.fetchNoteForCountry();
     this.subscription = this.notificationService.notifications().subscribe(notification => {
-      if (
-        notification.target === TripNotificationTarget.NOTE &&
-        (notification.type === TripNotificationType.LOCK ||
-          notification.type === TripNotificationType.UNLOCK)
-      ) {
-        this.noteService
-          .isLockedForUser(this.note.id)
-          .subscribe(isLocked => (this.noteLocked = isLocked));
-      }
+      this.handleNotifications(notification);
     });
   }
 
@@ -211,4 +203,33 @@ export class CountryComponent implements OnInit, OnDestroy {
   }
 
   protected readonly DateFormat = DateFormat;
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForCountry();
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
+  }
+
+  private fetchNoteForCountry() {
+    this.location.receiveNote(this.country.id).subscribe({
+      next: value => {
+        this.passCountryNotePreview(value !== null, value);
+      },
+    });
+  }
 }
