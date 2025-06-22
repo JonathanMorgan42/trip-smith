@@ -381,6 +381,12 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.loadAllTransportations();
       }
     }
+
+    if (notification.target === TripNotificationTarget.USERS) {
+      if (notification.type === TripNotificationType.DELETE) {
+        this.fetchTrips();
+      }
+    }
   }
 
   updateVisibilityWhenAllLocationsLoaded() {
