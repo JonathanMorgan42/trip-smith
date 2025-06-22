@@ -66,7 +66,6 @@ export class PasswordResetComponent implements OnInit {
         console.log('Successfully reset password');
         this.toastr.success(
           'Your password has been successfully reset. You can now log in with your new password.',
-          'Password Reset Successful!',
         );
         setTimeout(() => {
           this.router.navigate(['/login'], { replaceUrl: true });

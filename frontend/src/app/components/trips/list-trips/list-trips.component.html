@@ -45,13 +45,14 @@
           <div>
             <h5 class="card-title mb-1">{{ trip.name }}</h5>
             <div class="card-text">
-              <div class="mb-2">
+              <div class="mb-1">
                 <small class="text-muted">
                   <i class="bi bi-calendar"></i>
                   {{ DateFormat.formatDateRange(trip.startDate, trip.endDate) }}
                 </small>
               </div>
             </div>
+            <div class="ownership">{{ trip.isOwner ? 'Owner' : 'Participant' }}</div>
           </div>
           <button
             mat-dialog-close

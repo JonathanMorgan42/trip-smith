@@ -11,6 +11,7 @@ import { Location } from '@angular/common';
 export class AuthComponent {
   private isLogin_: boolean;
   private isRegister_: boolean;
+  private isForgotPassword_: boolean;
 
   constructor(
     private router: Router,
@@ -23,6 +24,7 @@ export class AuthComponent {
   private setType(url: string) {
     this.isLogin = url.endsWith('/login');
     this.isRegister = url.endsWith('/register');
+    this.isForgotPassword = url.endsWith('/forgot-password');
   }
 
   get isLogin() {
@@ -39,5 +41,13 @@ export class AuthComponent {
 
   set isRegister(value: boolean) {
     this.isRegister_ = value;
+  }
+
+  get isForgotPassword() {
+    return this.isForgotPassword_;
+  }
+
+  set isForgotPassword(value: boolean) {
+    this.isForgotPassword_ = value;
   }
 }

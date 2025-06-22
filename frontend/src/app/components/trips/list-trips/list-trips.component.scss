@@ -2,6 +2,15 @@
   max-width: 1200px;
 }
 
+.ownership {
+  background: lightskyblue;
+  display: inline;
+  border-radius: 1rem;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.9rem;
+  box-shadow: 0 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
 .card {
   cursor: pointer;
   height: 170px !important;
@@ -11,11 +20,15 @@
     transform 0.2s ease-in-out,
     box-shadow 0.2s ease-in-out;
 
+  background: #90c2f420;
+
   > .card-body {
     display: flex;
     align-items: flex-start;
-    text-overflow: ellipsis;
-    overflow: hidden;
+
+    > div {
+      padding-bottom: 0.2rem;
+    }
 
     div {
       overflow: hidden;
@@ -34,13 +47,13 @@
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
-    background-color: #f8f8f8;
+    background-color: #90c2f440;
   }
 
   &:active {
     transform: translateY(-3px);
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1) !important;
-    background: #0001;
+    background: #90c2f460;
   }
 
   &.is-owner {
