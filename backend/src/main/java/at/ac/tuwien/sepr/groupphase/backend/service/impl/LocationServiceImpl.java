@@ -248,12 +248,9 @@ public class LocationServiceImpl implements LocationService {
                 .toList(),
             LocationType.COUNTRY);
 
-        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(new Note(mergedCityNotes));
-        }
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-        }
+        cityToCreate.setNote(new Note(mergedCityNotes != null && !mergedCityNotes.isBlank() ? mergedCityNotes : null));
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+
 
         locationRepository.save(countryToCreate);
         locationRepository.save(cityToCreate);
@@ -321,9 +318,7 @@ public class LocationServiceImpl implements LocationService {
         setParentAndChild(countryToCreate, newLocation);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-        }
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
 
         locationRepository.save(countryToCreate);
 
@@ -454,10 +449,9 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.save(countryToCreate);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-            locationRepository.save(countryToCreate);
-        }
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+
+        locationRepository.save(countryToCreate);
 
         moveChildrenFromParentsToNewParent(countryToCreate, overlappingLocations);
 
@@ -739,7 +733,8 @@ public class LocationServiceImpl implements LocationService {
         }
         LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
         LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
-        Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
+        Location mergedCountry =
+            locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
         mergedCountry.setNote(new Note());
         String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
         if (newNote != null && !newNote.isBlank()) {
