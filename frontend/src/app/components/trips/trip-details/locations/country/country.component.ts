@@ -25,14 +25,23 @@ import { DocumentsService } from '../../../../../services/documents.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { TripDto } from '../../../../../dtos/TripDto';
+import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
-import { PlaceComponent } from '../place/place.component';
 import { DateFormat } from '../../../../../shared/format-date';
+import { LocationType } from '../../../../../dtos/LocationType';
+import { PlaceComponent } from '../place/place.component';
 
 @Component({
   selector: 'app-country',
   standalone: true,
-  imports: [CommonModule, CityComponent, NotePreviewComponent, MatIcon],
+  imports: [
+    CommonModule,
+    CityComponent,
+    NotePreviewComponent,
+    MatIcon,
+    TransportationDisplayComponent,
+    PlaceComponent,
+  ],
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
 })
@@ -42,6 +51,7 @@ export class CountryComponent implements OnChanges {
   @Input()
   trip: TripDto;
   @Input() invisibleLocations: LocationVisibilityDto[];
+  @Input() allTransportations: any[] = [];
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
@@ -51,7 +61,7 @@ export class CountryComponent implements OnChanges {
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
   @Output() visibilityChange = new EventEmitter<void>();
-
+  @Output() transportationUpdated = new EventEmitter<void>();
   constructor(
     private toastr: ToastrService,
     private location: LocationService,
@@ -82,6 +92,7 @@ export class CountryComponent implements OnChanges {
       width: '500px',
       height: '600px',
       data: {
+        title: this.country.country,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.country.id, file),
         downloadFunction: (file: string) =>
@@ -172,5 +183,10 @@ export class CountryComponent implements OnChanges {
     this.visibilityChange.emit();
   }
 
+  onTransportationUpdated() {
+    this.transportationUpdated.emit();
+  }
+
   protected readonly DateFormat = DateFormat;
+  protected readonly LocationType = LocationType;
 }

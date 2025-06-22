@@ -35,6 +35,9 @@
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
+          <button class="icon-button" (click)="$event.stopPropagation(); onVisibilityToggle()">
+            <mat-icon class="icon">visibility{{ this.isVisible ? '' : '_off' }}</mat-icon>
+          </button>
         </div>
       </div>
 
@@ -71,16 +74,16 @@
         [place]="place"
         [trip]="trip"
         [invisibleLocations]="invisibleLocations"
+        [parentVisible]="this.isVisible"
+        [visibilityChangeFlag]="this.visibilityChangeFlag"
         (placeUpdated)="onPlaceUpdated()"
         (centerLocation)="onCenterLocation($event)"
         (visibilityUpdate)="onChildVisibilityChange()"
       ></app-place>
 
-      <div class="no-places fst-italic text-muted" *ngIf="!places || places.length === 0">
+      <div class="no-places fst-italic text-muted ms-4 mb-2" *ngIf="!places || places.length === 0">
         No places added to this city.
       </div>
     </div>
   </div>
 </div>
-
-<ng-template #updateContainer></ng-template>

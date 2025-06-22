@@ -2,7 +2,7 @@
   <div class="sidebar">
     <div class="sidebar-fixed" *ngIf="trip.id !== 0">
       <div class="trip-infos" id="trip-note-add">
-        <div class="header" (click)="toggleModal()">
+        <div class="header" (click)="openModal()">
           <div class="title">
             <div class="name">{{ trip.name }}</div>
             <mat-icon fontIcon="edit" class="icon" *ngIf="trip.isOwner"></mat-icon>
@@ -16,12 +16,19 @@
           <button class="icon-button" (click)="openDocumentsPopup()">
             <mat-icon aria-hidden="false" fontIcon="folder_open" class="icon"></mat-icon>
           </button>
+          <button
+            class="icon-button"
+            (click)="$event.stopPropagation(); openNoteView()"
+            [class.disabled]="tripNoteExists"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+          </button>
           <button class="icon-button" (click)="openUserManagementPopup()">
             <mat-icon aria-hidden="false" fontIcon="person" class="icon"></mat-icon>
           </button>
         </div>
       </div>
-      <div class="ms-3 mb-3">
+      <div class="ms-3 mb-3" *ngIf="tripNoteExists">
         <app-note-preview
           [notePreview]="tripNotePreview"
           [openNoteView]="openNoteView"
@@ -35,22 +42,20 @@
           <div class="country-transportation-list" *ngIf="locations?.length > 0">
             <div
               class="country-transportation-item mb-3"
-              *ngFor="let country of locations; let i = index"
+              [class.is-last]="isLast"
+              *ngFor="let country of locations; last as isLast"
             >
               <app-country
                 [country]="country"
                 [trip]="trip"
+                [allTransportations]="allTransportations"
                 [invisibleLocations]="invisibleLocations"
                 (countryChange)="loadTripLocations(false)"
                 (centerLocations)="handleCenterLocations($event)"
                 (visibilityChange)="onVisibilityChange()"
-              ></app-country>
-
-              <app-transportation-display
-                [tripId]="tripId"
-                [countryIndex]="i"
-                [isLastCountry]="i === locations.length - 1"
-              ></app-transportation-display>
+                (transportationUpdated)="loadAllTransportations()"
+              >
+              </app-country>
             </div>
           </div>
 
@@ -70,8 +75,8 @@
       (addLocation)="
         createLocation($event.mouseEvent, $event.startDate, $event.endDate, $event.locationName)
       "
-      [encodedPolyline]="polylineString"
       [placeLocations]="placeLocations"
+      [encodedPolylines]="extractedPolylines"
       [trip]="trip"
       [shouldRecenter]="this.shouldRecenter"
     ></app-maps>
@@ -85,8 +90,4 @@
   (mousedown)="onMouseDown($event)"
   (mouseup)="onMouseUp()"
   (mousemove)="onMouseMove($event)"
->
-  <ng-template #modalContainer>
-    <app-trip-update (updateTrip)="fetchTrips()"></app-trip-update>
-  </ng-template>
-</div>
+></div>

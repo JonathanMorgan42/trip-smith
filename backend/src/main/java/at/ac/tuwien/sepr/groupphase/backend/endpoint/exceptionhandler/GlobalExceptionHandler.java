@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.InvalidInviteTokenException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.LockAcquireException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OwnerCannotLeaveException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
@@ -226,5 +227,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         LOGGER.warn("Owner is not allowed to leave his/her trips: {}", ex.getMessage());
         HttpHeaders headers = new HttpHeaders();
         return handleExceptionInternal(ex, createBodyForError("Owner is not allowed to leave his/her trips", ex.getMessage()), headers, HttpStatus.FORBIDDEN, request);
+    }
+
+    @ExceptionHandler(value = {LockAcquireException.class})
+    protected ResponseEntity<Object> handleLockAcquireException(LockAcquireException ex, WebRequest request) {
+        LOGGER.info("User tried acquiring lock and failed: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+        return handleExceptionInternal(ex, createBodyForError("Could not acquire lock:", ex.getMessage()), headers, HttpStatus.CONFLICT, request);
     }
 }

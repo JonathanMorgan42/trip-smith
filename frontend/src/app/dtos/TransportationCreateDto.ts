@@ -5,6 +5,7 @@ export interface TransportationCreateDto {
   transportationMode: TransportationMode;
   startAddress: string;
   endAddress: string;
+  cityId: number;
   estimatedCost?: number;
   fuelPrice?: number;
   gasType?: GasType;

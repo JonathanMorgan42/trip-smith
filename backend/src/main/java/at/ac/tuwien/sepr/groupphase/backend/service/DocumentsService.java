@@ -46,6 +46,9 @@ public interface DocumentsService {
      * @throws AccessDeniedException If the currently authenticated user does not have access to the trip.
      * @throws NotFoundException If the trip or the document with the given name is not found.
      */
+    void saveTransportationDocument(@NotNull MultipartFile document, @NotNull Long tripId, @NotNull Long locationId)
+        throws IOException, AccessDeniedException, NotFoundException;
+
     Resource getTripDocumentByName(@NotNull Long tripId, @NotBlank String fileName) throws IOException, AccessDeniedException, NotFoundException;
 
     /**
@@ -71,6 +74,9 @@ public interface DocumentsService {
      * @throws AccessDeniedException If the currently authenticated user does not have access to the trip.
      * @throws NotFoundException If the trip or the document with the given name is not found.
      */
+    Resource getTransportationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String fileName)
+        throws IOException, AccessDeniedException, NotFoundException;
+
     void deleteTripDocumentByName(@NotNull Long tripId, @NotBlank String filename) throws IOException, AccessDeniedException, NotFoundException;
 
     /**
@@ -94,6 +100,9 @@ public interface DocumentsService {
      * @throws AccessDeniedException If the currently authenticated user does not have access to the trip.
      * @throws NotFoundException If the trip with the given ID is not found.
      */
+    void deleteTransportationDocumentByName(@NotNull Long tripId, @NotNull Long locationId, @NotBlank String filename)
+        throws IOException, AccessDeniedException, NotFoundException;
+
     List<String> listTripDocuments(@NotNull Long tripId) throws AccessDeniedException, NotFoundException;
 
     /**
@@ -118,4 +127,7 @@ public interface DocumentsService {
      * @throws IOException If an I/O error occurs during document movement.
      */
     void moveLocationDocuments(@NotNull Long tripId, @NotNull Long fromLocationId, @NotNull Long toLocationId) throws AccessDeniedException, IOException;
+    List<String> listTransportationDocuments(@NotNull Long tripId, @NotNull Long locationId) throws AccessDeniedException, NotFoundException;
+
+    void moveLocationDocuments(@NotNull Long tripId, @NotNull Long locationId, @NotNull Long tripDocumentId) throws AccessDeniedException, IOException;
 }

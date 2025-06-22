@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,11 +11,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,7 +36,14 @@ public class Transportation {
     @ManyToOne(optional = false)
     @JoinColumn(name = "trip_id", nullable = false)
     @NotNull
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Trip trip;
+
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    @NotNull
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Location city;
 
     @Enumerated(EnumType.STRING)
     @NotNull
@@ -82,6 +93,10 @@ public class Transportation {
     @Column(name = "avoid_ferries")
     private boolean avoidFerries = false;
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "note_id", unique = true)
+    private Note note;
+
     public Transportation() {
     }
 
@@ -90,6 +105,7 @@ public class Transportation {
         return "Transportation{"
             + "id=" + id
             + ", tripId=" + trip.getId()
+            + ", cityId=" + city.getId()
             + ", transportMode=" + transportationMode
             + ", distanceMeters=" + distanceMeters
             + ", durationSeconds=" + durationSeconds

@@ -1,17 +1,11 @@
-<div class="transportation-display" *ngIf="shouldShowTransportation">
-  <div *ngIf="isLoading" class="loading-state">
-    <div class="spinner"></div>
-    <span>Loading...</span>
-  </div>
-
-  <div *ngIf="!isLoading && !hasTransportation" class="empty-state">
-    <button class="btn btn-primary btn-sm" (click)="openCreateTransportation()">
-      <span class="empty-icon">🚗</span>
+<div class="transportation-display">
+  <div *ngIf="!hasTransportation" class="empty-state">
+    <button class="add-transportation-btn" (click)="openCreateTransportation()">
       <span>Add Transportation</span>
     </button>
   </div>
 
-  <div *ngIf="!isLoading && hasTransportation && currentTransportation" class="transportation-item">
+  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
     <div class="transport-header">
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
@@ -19,6 +13,24 @@
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
+      </span>
+      <button class="icon-button" (click)="openUpdateTransportation()">
+        <mat-icon fontIcon="edit" class="icon"></mat-icon>
+      </button>
+      <button class="icon-button" (click)="$event.stopPropagation(); handleDocumentClick()">
+        <mat-icon class="icon">folder_open</mat-icon>
+      </button>
+      <button
+        class="icon-button"
+        (click)="$event.stopPropagation(); handleNoteClick()"
+        [class.disabled]="transportationNoteExists"
+      >
+        <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
+      </button>
+      <span>
+        <button class="close-button" (click)="deleteTransportation()">
+          <mat-icon>close</mat-icon>
+        </button>
       </span>
     </div>
 
@@ -58,6 +70,15 @@
         <span class="detail-label">Duration:</span>
         <span class="detail-value">{{ currentTransportation.duration }}</span>
       </div>
+    </div>
+
+    <ng-container #transportationNoteContainer></ng-container>
+    <div *ngIf="transportationNoteExists" class="ms-3 mb-3">
+      <app-note-preview
+        [notePreview]="transportationNotePreview"
+        [openNoteView]="createOpenNoteView()"
+        [deleteNote]="createDeleteNote()"
+      ></app-note-preview>
     </div>
   </div>
 </div>

@@ -34,7 +34,7 @@ public class LocationNoteEndpointTest {
     public void createNoteForLocation_success() throws Exception {
         MvcResult mvcResult = mockMvc.perform(put("/api/v1/locations/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-note"))))
+                .content(objectMapper.writeValueAsString(new NoteDto(1L, "This is a test-note"))))
             .andExpect(status().isOk())
             .andReturn();
         String responseBody = mvcResult.getResponse().getContentAsString();
@@ -46,7 +46,7 @@ public class LocationNoteEndpointTest {
     public void createNoteForLocation_wrongUser_failure() throws Exception {
         mockMvc.perform(put("/api/v1/locations/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message"))))
+                .content(objectMapper.writeValueAsString(new NoteDto(1L, "This is a test-message"))))
             .andExpect(status().isForbidden());
     }
 
@@ -55,7 +55,7 @@ public class LocationNoteEndpointTest {
     public void createNoteForLocation_invalidMessage_failure() throws Exception {
         mockMvc.perform(put("/api/v1/locations/-1/note")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new NoteDto("This is a test-message".repeat(1000)))))
+                .content(objectMapper.writeValueAsString(new NoteDto(1L, "This is a test-message".repeat(1000)))))
             .andExpect(status().isUnprocessableEntity());
     }
 

@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TripUpdateComponent } from './trip-update.component';
+import { DateRangeInputComponent } from './date-range-input.component';
 
-describe('TripUpdateComponent', () => {
-  let component: TripUpdateComponent;
-  let fixture: ComponentFixture<TripUpdateComponent>;
+describe('DateRangeInputComponent', () => {
+  let component: DateRangeInputComponent;
+  let fixture: ComponentFixture<DateRangeInputComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TripUpdateComponent],
+      imports: [DateRangeInputComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TripUpdateComponent);
+    fixture = TestBed.createComponent(DateRangeInputComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -4,13 +4,17 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationCreate
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.location.LocationUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.repository.NoteRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.TripRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -31,7 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles({"test", "generateData"})
 @Transactional
-public class TripLocationEndpointTest {
+@DirtiesContext
+class LocationEndpointTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -42,18 +47,19 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationPlace_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", "1060", "14. test street, 1060, Vienna, AT",
                 "Test Place", LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.PLACE);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
+        assertTrue(responseBody.contains("\"tripId\":-4"));
         assertTrue(responseBody.contains("\"latitude\":1.337"));
         assertTrue(responseBody.contains("\"longitude\":420.69"));
         assertTrue(responseBody.contains("\"country\":\"Austria\""));
@@ -68,6 +74,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationPlaceGroups_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "test", "test", "1060", "address",
@@ -114,18 +121,19 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationCity_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", "Vienna", null, null, null,
                 LocalDate.of(2222, 2, 2), LocalDate.of(2223, 2, 2), LocationType.CITY);
-        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-1/locations")
+        MvcResult mvcResult = mockMvc.perform(post("/api/v1/trips/-4/locations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(locationCreateDto)))
             .andExpect(status().isCreated())
             .andReturn();
 
         String responseBody = mvcResult.getResponse().getContentAsString();
-        assertTrue(responseBody.contains("\"tripId\":-1"));
+        assertTrue(responseBody.contains("\"tripId\":-4"));
         assertTrue(responseBody.contains("\"latitude\":1.337"));
         assertTrue(responseBody.contains("\"longitude\":420.69"));
         assertTrue(responseBody.contains("\"country\":\"Austria\""));
@@ -135,6 +143,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationCountry_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, "Austria", null, null, null, null,
@@ -155,6 +164,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+    @DirtiesContext
     public void createLocationOrphan_success() throws Exception {
         LocationCreateDto locationCreateDto =
             new LocationCreateDto(1.337, 420.69, null, null, null, null, null,
@@ -254,6 +264,7 @@ public class TripLocationEndpointTest {
 
     @Test
     @WithMockUser(roles = "USER", username = "test1@test.test")
+
     public void deleteLocationCountry_success() throws Exception {
         mockMvc.perform(delete("/api/v1/locations/-1"))
             .andExpect(status().isOk())
@@ -381,8 +392,8 @@ public class TripLocationEndpointTest {
         assertEquals("merge", response[0].getCountry());
         assertEquals("merge", response[0].getChildren().getFirst().getCity());
         assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress());
-        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
+        assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress());
+        assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress());
 
         // Assert dates are correct
         assertEquals(startDate, response[0].getStartDate());
@@ -438,9 +449,9 @@ public class TripLocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress())
+            () -> assertEquals("merged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(2).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -508,11 +519,11 @@ public class TripLocationEndpointTest {
 
         // Assert merging works correct
         assertEquals("merge", response[0].getCountry());
-        assertEquals("mergedCity", response[0].getChildren().get(0).getCity());
-        assertEquals("merge", response[0].getChildren().get(1).getCity());
+        assertEquals("mergedCity", response[0].getChildren().get(1).getCity());
+        assertEquals("merge", response[0].getChildren().get(0).getCity());
         assertEquals("merge", response[0].getChildren().get(2).getCity());
-        assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress());
-        assertEquals("merge1", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress());
+        assertEquals("merge2", response[0].getChildren().get(2).getChildren().getFirst().getFormattedAddress());
+        assertEquals("merge1", response[0].getChildren().get(0).getChildren().getFirst().getFormattedAddress());
 
         // Assert dates are correct
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -569,8 +580,8 @@ public class TripLocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("updatemerged", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
@@ -648,12 +659,76 @@ public class TripLocationEndpointTest {
         assertAll("Merging",
             () -> assertEquals("merge", response[0].getCountry()),
             () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
-            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
-            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().get(0).getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().getFirst().getChildren().get(1).getFormattedAddress())
         );
 
         LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
         LocalDate mergedEndDate = LocalDate.of(2224, 4, 4);
+
+        assertAll("Dates",
+            () -> assertEquals(mergedStartDate, response[0].getStartDate()),
+            () -> assertEquals(mergedEndDate, response[0].getEndDate())
+        );
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test1@test.test")
+    public void mergeLocationCountryOnUpdate_success() throws Exception {
+        LocalDate startDate = LocalDate.of(2221, 6, 6);
+        LocalDate endDate = LocalDate.of(2223, 5, 5);
+
+        LocationUpdateDto locationUpdateDto =
+            new LocationUpdateDto("updatemerged", startDate, endDate, 1, 1, "merge", "merge", "1", "updatemerged", LocationType.COUNTRY);
+
+        MvcResult mvcResult = mockMvc.perform(put("/api/v1/locations/-10")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(locationUpdateDto)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        String responseBody = mvcResult.getResponse().getContentAsString();
+        Location responseLocation = objectMapper.readValue(responseBody, Location.class);
+        assertAll("JSON content",
+            () -> assertEquals(1, responseLocation.getLatitude()),
+            () -> assertEquals(1, responseLocation.getLongitude()),
+            () -> assertEquals("merge", responseLocation.getCountry()),
+            () -> assertEquals("merge", responseLocation.getCity()),
+            () -> assertEquals("1", responseLocation.getPostalCode()),
+            () -> assertEquals("updatemerged", responseLocation.getFormattedAddress()),
+            () -> assertEquals("updatemerged", responseLocation.getLocationName()),
+            () -> assertEquals(startDate, responseLocation.getStartDate()),
+            () -> assertEquals(endDate, responseLocation.getEndDate()),
+            () -> assertEquals(LocationType.COUNTRY, responseLocation.getType())
+        );
+
+        mvcResult = mockMvc.perform(get("/api/v1/trips/-4/locations"))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        responseBody = mvcResult.getResponse().getContentAsString();
+        Location[] response = objectMapper.readValue(responseBody, Location[].class);
+
+        assertAll("Tree structure",
+            () -> assertEquals(LocationType.COUNTRY, response[0].getType()),
+            () -> assertEquals(2, response[0].getChildren().size()),
+            () -> assertEquals(LocationType.CITY, response[0].getChildren().getFirst().getType()),
+            () -> assertEquals(1, response[0].getChildren().getFirst().getChildren().size()),
+            () -> assertEquals(1, response[0].getChildren().get(1).getChildren().size()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().getFirst().getChildren().getFirst().getType()),
+            () -> assertEquals(LocationType.PLACE, response[0].getChildren().get(1).getChildren().getFirst().getType())
+        );
+
+        assertAll("Merging",
+            () -> assertEquals("merge", response[0].getCountry()),
+            () -> assertEquals("merge", response[0].getChildren().getFirst().getCity()),
+            () -> assertEquals("merge", response[0].getChildren().get(1).getCity()),
+            () -> assertEquals("merge1", response[0].getChildren().getFirst().getChildren().getFirst().getFormattedAddress()),
+            () -> assertEquals("merge2", response[0].getChildren().get(1).getChildren().getFirst().getFormattedAddress())
+        );
+
+        LocalDate mergedStartDate = LocalDate.of(2221, 1, 1);
+        LocalDate mergedEndDate = LocalDate.of(2223, 5, 5);
 
         assertAll("Dates",
             () -> assertEquals(mergedStartDate, response[0].getStartDate()),

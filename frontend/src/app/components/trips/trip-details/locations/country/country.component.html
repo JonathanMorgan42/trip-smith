@@ -1,4 +1,4 @@
-<div class="country-header py-2" id="country-{{ country.id }}">
+<div class="country-header py-2" id="country-{{ country.id }}" *ngIf="country.id !== null">
   <div class="header">
     <div class="header-content">
       <div class="header-content-title">
@@ -19,11 +19,10 @@
       </div>
 
       <div>
-        <div class="date" (click)="$event.stopPropagation()">
+        <div class="date no-edit" (click)="$event.stopPropagation()">
           <div>
             {{ DateFormat.formatDateRange(country.startDate, country.endDate) }}
           </div>
-          <mat-icon fontIcon="edit" class="icon"></mat-icon>
         </div>
       </div>
     </div>
@@ -38,23 +37,46 @@
   ></app-note-preview>
 </div>
 
-<div class="city-list ms-1 mt-2" *ngIf="country.children?.length > 0">
-  <app-city
-    *ngFor="let city of country.children"
-    [city]="city"
-    [trip]="trip"
-    [places]="city.children"
-    [invisibleLocations]="invisibleLocations"
-    (cityUpdated)="onCityUpdated()"
-    (centerLocations)="onCenterLocations($event)"
-    (visibilityChange)="onChildVisibilityChange()"
-  >
-  </app-city>
-</div>
+<div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
+  <div *ngFor="let city of country.children">
+    <div *ngIf="city.type === LocationType.CITY">
+      <app-transportation-display
+        [tripId]="trip.id"
+        [cityId]="city.id"
+        [allTransportations]="allTransportations"
+        (transportationUpdated)="onTransportationUpdated()"
+      >
+      </app-transportation-display>
 
-<div
-  class="no-cities ms-3 fst-italic text-muted"
-  *ngIf="!country.children || country.children.length === 0"
->
-  No cities added to this country.
+      <app-city
+        [city]="city"
+        [trip]="trip"
+        [places]="city.children"
+        [invisibleLocations]="invisibleLocations"
+        (cityUpdated)="onCityUpdated()"
+        (centerLocations)="onCenterLocations($event)"
+        (visibilityChange)="onChildVisibilityChange()"
+      >
+      </app-city>
+    </div>
+
+    <div *ngIf="city.type === LocationType.PLACE">
+      <app-place
+        [place]="city"
+        [trip]="trip"
+        [invisibleLocations]="invisibleLocations"
+        [parentVisible]="true"
+        (placeUpdated)="onCityUpdated()"
+        (centerLocation)="onCenterLocations([$event])"
+        (visibilityUpdate)="onChildVisibilityChange()"
+      ></app-place>
+    </div>
+  </div>
+
+  <div
+    class="no-cities ms-3 fst-italic text-muted"
+    *ngIf="!country.children || country.children.length === 0"
+  >
+    No cities added to this country.
+  </div>
 </div>

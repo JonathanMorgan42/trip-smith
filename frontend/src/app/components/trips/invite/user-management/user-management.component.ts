@@ -8,7 +8,7 @@ import {
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { TripDto } from '../../../../dtos/TripDto';
-import { DatePipe, NgForOf, NgIf } from '@angular/common';
+import { NgForOf, NgIf } from '@angular/common';
 import { TripService } from '../../../../services/trip.service';
 import { HttpErrorHandler } from '../../../../shared/http-error-handler.service';
 import { TripTokenDto } from '../../../../dtos/TripTokenDto';
@@ -16,6 +16,8 @@ import { UserInfoDto } from '../../../../dtos/UserInfoDto';
 import { MatIcon } from '@angular/material/icon';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { DateFormat } from '../../../../shared/format-date';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-invite-control',
@@ -25,7 +27,6 @@ import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-m
     MatDialogClose,
     MatButtonModule,
     NgIf,
-    DatePipe,
     NgForOf,
     MatIcon,
   ],
@@ -47,6 +48,7 @@ export class UserManagementComponent implements OnInit {
     private readonly errorHandler: HttpErrorHandler,
     private readonly clipboard: Clipboard,
     private readonly modalService: NgbModal,
+    private readonly toastr: ToastrService,
   ) {}
 
   ngOnInit() {
@@ -63,10 +65,20 @@ export class UserManagementComponent implements OnInit {
     this.retrieveParticipants();
   }
 
+  onBoxClick() {
+    if (this.linkExists) {
+      this.copyLink();
+    } else if (this.trip.isOwner) {
+      this.generateLink();
+    }
+  }
+
   generateLink() {
     this.tripService.createInviteToken(this.trip.id).subscribe({
       next: data => {
         this.passInviteData(data);
+
+        this.toastr.success('Generated new invite link');
       },
       error: err => {
         this.errorHandler.handleError('Creation of link failed', err);
@@ -77,6 +89,7 @@ export class UserManagementComponent implements OnInit {
   copyLink() {
     if (this.linkExists) {
       this.clipboard.copy(this.link);
+      this.toastr.success('Link copied to clipboard');
     }
   }
 
@@ -112,4 +125,6 @@ export class UserManagementComponent implements OnInit {
     this.expiration = new Date(data.validUntil);
     this.linkExists = !!data.token;
   }
+
+  protected readonly DateFormat = DateFormat;
 }

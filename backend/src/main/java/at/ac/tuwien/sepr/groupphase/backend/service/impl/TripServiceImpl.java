@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
@@ -71,6 +72,7 @@ public class TripServiceImpl implements TripService {
         User currentUser = userService.getCurrentUser();
         Trip tripToCreate = tripMapper.tripCreateDtoToEntity(createDto);
         tripToCreate.setOwner(currentUser);
+        tripToCreate.setNote(new Note());
 
         return tripMapper.entityToTripDetailDto(tripRepository.save(tripToCreate), isOwner(tripToCreate));
     }
@@ -134,7 +136,7 @@ public class TripServiceImpl implements TripService {
     public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
-        tripMapper.updateTripWithNote(setNoteDto, trip);
+        trip.getNote().setContent(setNoteDto.content());
         return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
     }
 

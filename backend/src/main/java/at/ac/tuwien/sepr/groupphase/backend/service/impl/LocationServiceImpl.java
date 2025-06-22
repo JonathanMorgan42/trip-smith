@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.note.NoteDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Location;
 import at.ac.tuwien.sepr.groupphase.backend.entity.LocationType;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
@@ -31,12 +32,14 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Validated
@@ -87,7 +90,7 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
-        locationMapper.updateLocationWithNote(setNoteDto, location);
+        location.getNote().setContent(setNoteDto.content());
         return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
     }
 
@@ -123,6 +126,7 @@ public class LocationServiceImpl implements LocationService {
 
                 if (possibleOverlappingCities.isEmpty()) {
                     Location cityToCreate = locationMapper.locationToCityLocation(locationToCreate);
+                    cityToCreate.setNote(new Note());
                     setParentAndChild(cityToCreate, locationToCreate);
                     setCountry(cityToCreate, trip);
                 } else if (possibleOverlappingCities.size() == 1) {
@@ -164,6 +168,7 @@ public class LocationServiceImpl implements LocationService {
 
                 if (possibleOverlappingCountries.isEmpty()) {
                     Location countryToCreate = locationMapper.locationToCountryLocation(locationToCreate);
+                    countryToCreate.setNote(new Note());
                     setParentAndChild(countryToCreate, locationToCreate);
                     locationRepository.save(countryToCreate);
                 } else if (possibleOverlappingCountries.size() == 1) {
@@ -244,10 +249,10 @@ public class LocationServiceImpl implements LocationService {
             LocationType.COUNTRY);
 
         if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(mergedCityNotes);
+            cityToCreate.setNote(new Note(mergedCityNotes));
         }
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
         }
 
         locationRepository.save(countryToCreate);
@@ -317,7 +322,7 @@ public class LocationServiceImpl implements LocationService {
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
         }
 
         locationRepository.save(countryToCreate);
@@ -380,11 +385,11 @@ public class LocationServiceImpl implements LocationService {
             LocationType.COUNTRY);
 
         if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(mergedCityNotes);
+            cityToCreate.setNote(new Note(mergedCityNotes));
             locationRepository.save(cityToCreate);
         }
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
             locationRepository.save(countryToCreate);
         }
 
@@ -454,7 +459,7 @@ public class LocationServiceImpl implements LocationService {
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
         if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(mergedCountryNotes);
+            countryToCreate.setNote(new Note(mergedCountryNotes));
             locationRepository.save(countryToCreate);
         }
 
@@ -515,8 +520,8 @@ public class LocationServiceImpl implements LocationService {
 
     private String mergeNotesByType(List<Location> locations, LocationType type) {
         return locations.stream()
-            .filter(loc -> loc.getType() == type && loc.getNote() != null && !loc.getNote().isBlank())
-            .map(Location::getNote)
+            .filter(loc -> loc.getType() == type && loc.getNote() != null && loc.getNote().getContent() != null && !loc.getNote().getContent().isBlank())
+            .map(location -> location.getNote().getContent())
             .collect(Collectors.joining("\n---\n")); // When changing this line you also have to change the DELIMITER in TripLocationEndpointTest
     }
 
@@ -576,30 +581,38 @@ public class LocationServiceImpl implements LocationService {
 
         List<Location> countryLocations = locationRepository.findByTripIdAndType(tripId, LocationType.COUNTRY);
 
-        List<LocationCountryDto> countryDtos = new ArrayList<>(countryLocations.stream()
-            .map(locationMapper::entityToLocationCountryDto)
-            .toList());
+        var comparator = Comparator.comparing(Location::getStartDate)
+            .thenComparing(Location::getEndDate);
+
+        countryLocations.stream().filter(country -> country.getChildren() != null).forEach(country -> {
+            country.getChildren()
+                .stream()
+                .forEach(city -> city.setChildren(city.getChildren().stream().sorted(comparator.thenComparing(Location::getLocationName)).toList()));
+            country.setChildren(country.getChildren().stream().sorted(comparator.thenComparing(Location::getCity)).toList());
+        });
 
         List<Location> orphanPlaces = locationRepository.findByTripIdAndTypeAndParentIsNull(tripId, LocationType.PLACE);
 
-        if (!orphanPlaces.isEmpty()) {
-            LocationCountryDto orphanCountry = new LocationCountryDto(
-                null,
-                tripId,
-                0.0,
-                0.0,
-                "orphans",
-                null,
-                null,
-                LocationType.COUNTRY,
-                orphanPlaces.stream()
-                    .map(locationMapper::entityToLocationCityDto)
-                    .collect(Collectors.toList())
-            );
-            countryDtos.add(orphanCountry);
-        }
+        Stream<LocationCountryDto> countryDtos = Stream.concat(
+            countryLocations.stream().map(locationMapper::entityToLocationCountryDto),
+            orphanPlaces.stream()
+                .map(locations -> new LocationCountryDto(
+                    null,
+                    tripId,
+                    0.0,
+                    0.0,
+                    locations.getLocationName(), // for the sake for sortation algorithm
+                    locations.getStartDate(),
+                    locations.getEndDate(),
+                    LocationType.COUNTRY,
+                    List.of(locationMapper.entityToLocationCityDto(locations))
+                )));
 
-        return countryDtos;
+        return countryDtos
+            .sorted(Comparator.comparing(LocationCountryDto::startDate)
+                .thenComparing(LocationCountryDto::endDate)
+                .thenComparing(LocationCountryDto::country))
+            .toList();
     }
 
     @Override
@@ -624,8 +637,8 @@ public class LocationServiceImpl implements LocationService {
         notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.LOCATION));
     }
 
-
-    private Location getLocationEntityById(Long id) throws NotFoundException {
+    @Override
+    public Location getLocationEntityById(Long id) throws NotFoundException {
         return locationRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not find location with id " + id));
     }
 
@@ -665,7 +678,7 @@ public class LocationServiceImpl implements LocationService {
                 mergeLocations(toUpdate, possibleOverlappingCountries, trip, false);
             }
         }
-
+        mergeAllOverlappingCountries(trip);
         LocationDto result = locationMapper.entityToLocationDto(toUpdate);
         notificationsService.sendNotification(result.tripId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.LOCATION));
         return result;
@@ -695,6 +708,87 @@ public class LocationServiceImpl implements LocationService {
     private void checkTripDateConstraint(Trip trip, Location location) throws ValidationException {
         if (!datesWithinRange(location.getStartDate(), location.getEndDate(), trip.getStartDate(), trip.getEndDate())) {
             throw new ValidationException("Start- and end-date of the location must be within the bounds of the trip");
+        }
+    }
+
+    private void mergeAllOverlappingCountries(Trip trip) {
+        List<Location> countries = locationRepository.findByTripIdAndType(trip.getId(), LocationType.COUNTRY);
+        List<List<Location>> groupedByCountriesAndOverlappingDates = new ArrayList<>();
+
+        for (Location countryLocation : countries) {
+            addCountryToOverlappingGroup(countryLocation, groupedByCountriesAndOverlappingDates);
+        }
+        for (List<Location> mergeGroup : groupedByCountriesAndOverlappingDates) {
+            mergeCountries(mergeGroup);
+        }
+    }
+
+    private void addCountryToOverlappingGroup(Location country, List<List<Location>> groupedCountries) {
+        for (List<Location> overlappingCountries : groupedCountries) {
+            if (countryMatchesOverlappingGroup(country, overlappingCountries)) {
+                overlappingCountries.add(country);
+                return;
+            }
+        }
+        List<Location> newGroup = new ArrayList<>();
+        newGroup.add(country);
+        groupedCountries.add(newGroup);
+    }
+
+    private boolean countryMatchesOverlappingGroup(Location country, List<Location> group) {
+        for (Location countryElement : group) {
+            if (datesOverlap(country.getStartDate(), country.getEndDate(), countryElement.getStartDate(), countryElement.getEndDate())
+                && country.getCountry().equals(countryElement.getCountry())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void mergeCountries(List<Location> countriesToMerge) {
+        if (countriesToMerge.isEmpty()) {
+            return;
+        }
+        LocalDate earliestStartDate = countriesToMerge.stream().map(Location::getStartDate).min(LocalDate::compareTo).get();
+        LocalDate latestEndDate = countriesToMerge.stream().map(Location::getEndDate).max(LocalDate::compareTo).get();
+        Location mergedCountry = locationRepository.save(locationMapper.locationToCustomCountryLocation(countriesToMerge.getFirst(), earliestStartDate, latestEndDate));
+        mergedCountry.setNote(new Note());
+        String newNote = mergeNotesByType(countriesToMerge, LocationType.COUNTRY);
+        if (newNote != null && !newNote.isBlank()) {
+            mergedCountry.getNote().setContent(newNote);
+        }
+
+        countriesToMerge.forEach(
+            location -> {
+                moveAllChildren(location, mergedCountry);
+                moveAllDocuments(location, mergedCountry);
+            }
+        );
+
+        locationRepository.save(mergedCountry);
+        locationRepository.deleteAll(countriesToMerge);
+    }
+
+    private void moveAllDocuments(Location source, Location target) {
+        try {
+            documentsService.moveLocationDocuments(
+                target.getTrip().getId(),
+                target.getId(),
+                source.getId()
+            );
+        } catch (IOException e) {
+            LOGGER.error("Failed to move documents from location {} to {}", source.getId(), target.getId(), e);
+        }
+    }
+
+    private void moveAllChildren(Location source, Location target) {
+        if (source.getChildren() != null) {
+            for (Location child : source.getChildren()) {
+                setParentAndChild(target, child);
+                locationRepository.save(child);
+                locationRepository.save(target);
+            }
+            locationRepository.save(source);
         }
     }
 }

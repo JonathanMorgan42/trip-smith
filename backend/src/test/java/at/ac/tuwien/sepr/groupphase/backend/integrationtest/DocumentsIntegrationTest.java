@@ -387,6 +387,40 @@ public class DocumentsIntegrationTest {
         assertThat(downloadResp.getHeaders().getContentLength()).isEqualTo(sample.contentLength());
     }
 
+    @Test
+    void uploadTwoDocumentsWithSameName_listsAllDocuments() throws IOException {
+        // given
+        ClassPathResource sample1 = new ClassPathResource("test-files/amazing_test_picture_1.jpeg");
+        Long tripId = -13L;
+        String token = IntegrationTestUtils.register(port, restTemplate);
+
+        uploadDocument(sample1, tripId, null, token);
+        uploadDocument(sample1, tripId, null, token);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // when
+        ResponseEntity<List<String>> resp = restTemplate.exchange(
+            "http://localhost:" + port + "/api/v1/documents/trips/{tripId}",
+            HttpMethod.GET,
+            request,
+            new org.springframework.core.ParameterizedTypeReference<>() {
+            },
+            tripId
+        );
+
+        // then
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).hasSize(2);
+        assertThat(resp.getBody()).containsExactlyInAnyOrder(
+            "amazing_test_picture_1.jpeg",
+            "amazing_test_picture_1 (1).jpeg"
+        );
+    }
+
+
     /**
      * It constructs the real DocumentService with @TempDir path.
      * All other beans

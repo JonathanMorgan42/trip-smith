@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public record TransportationDto(
     Long id,
     Long tripId,
+    Long cityId,
     TransportationMode transportationMode,
     String encodedPolyline,
     Integer distanceMeters,

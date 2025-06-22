@@ -139,10 +139,10 @@
 </div>
 
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">Cancel</button>
+  <button type="button" class="btn" (click)="onCancel()">Cancel</button>
   <button
     type="button"
-    class="add-button"
+    class="btn btn-success"
     (click)="onConfirm()"
     [disabled]="locationForm.invalid && locationForm.touched"
   >

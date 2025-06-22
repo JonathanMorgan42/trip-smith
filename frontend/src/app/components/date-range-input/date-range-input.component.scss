@@ -1,0 +1,123 @@
+.date-container {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+
+  > .date-input {
+    flex-grow: 1;
+  }
+
+  > .date-checkbox {
+    height: 100%;
+  }
+}
+
+.date-input {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: solid #ccc 1px;
+  border-radius: 4px;
+  background: white;
+
+  &.warning {
+    border-color: #dddd00;
+  }
+
+  &.invalid {
+    border-color: #dd0000;
+  }
+}
+
+.date-input-content {
+  display: flex;
+
+  > .inputs {
+    flex: 1;
+  }
+
+  > .icon-button {
+    margin-left: auto;
+  }
+}
+
+input[type='date'] {
+  line-height: 2;
+  padding: 12px 0 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  width: 0;
+}
+
+.seperator {
+  margin: 0 1em;
+  padding-top: 12px;
+}
+
+.inputs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-left: 12px;
+  margin-right: 12px;
+
+  > input[type='date'] {
+    flex: 1;
+  }
+}
+
+.date-input > label {
+  position: absolute;
+  transition: all 0.2s ease-in-out;
+  pointer-events: none;
+  color: #000c;
+}
+
+.date-input > label {
+  position: absolute;
+  transition: all 0.2s ease-in-out;
+  pointer-events: none;
+  color: #000c;
+}
+
+.date-input {
+  > label {
+    left: 12px;
+    top: 3px;
+    transform: translate(0, 0);
+    font-size: 10px;
+  }
+}
+
+.c-box {
+  aspect-ratio: 1 / 1;
+  color: white;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #ccc;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: #ccc;
+    background-color: #ccc;
+  }
+
+  &.checked {
+    border-color: #2d6a5f;
+    background: #2d6a5f;
+  }
+
+  > mat-icon {
+    font-size: 1.3em;
+  }
+}
+
+.container {
+}

@@ -1,12 +1,32 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  OnInit,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { TransportationCreateComponent } from '../transportation-create/transportation-create.component';
+import { TransportationUpdateCreateComponent } from '../transportation-update-create/transportation-update-create.component';
 import { CommonModule } from '@angular/common';
-import { TransportationService } from '../../../../../services/transportation.service';
 import { ToastrService } from 'ngx-toastr';
+import { MatIcon } from '@angular/material/icon';
+import { DeleteConfirmationModalComponent } from '../../../../delete-confirmation-modal/delete-confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TransportationService } from '../../../../../services/transportation.service';
+import { NotePreviewComponent } from '../../notes/note-preview/note-preview.component';
+import { NoteViewComponent } from '../../notes/note-view/note-view.component';
+import { NoteDto } from '../../../../../dtos/NoteDto';
+import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
+import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
+import { DocumentsService } from '../../../../../services/documents.service';
 
 interface TransportationDto {
   id: number;
+  cityId: number;
   transportationMode: string;
   startAddress: string;
   endAddress: string;
@@ -19,97 +39,206 @@ interface TransportationDto {
 
 @Component({
   selector: 'app-transportation-display',
-  imports: [CommonModule],
+  imports: [CommonModule, MatIcon, NotePreviewComponent, NotePreviewComponent],
   templateUrl: './transportation-display.component.html',
   styleUrl: './transportation-display.component.scss',
   standalone: true,
 })
-export class TransportationDisplayComponent implements OnInit, OnChanges {
+export class TransportationDisplayComponent implements OnChanges, OnInit {
   @Input()
   tripId: number;
 
   @Input()
-  countryIndex: number;
+  cityId: number;
 
   @Input()
-  isLastCountry: boolean = false;
-
   allTransportations: TransportationDto[] = [];
+
+  @Output()
+  transportationUpdated = new EventEmitter<void>();
+
   currentTransportation: TransportationDto | null = null;
-  isLoading = false;
+  openTransportationNote = false;
+  transportationNoteExists = false;
+  transportationNotePreview = '';
 
   constructor(
     private dialog: MatDialog,
-    private transportationService: TransportationService,
     private toastr: ToastrService,
+    private readonly modalService: NgbModal,
+    private readonly transportationService: TransportationService,
+    private readonly errorHandler: HttpErrorHandler,
+    private readonly documentsService: DocumentsService,
   ) {}
 
-  ngOnInit() {
-    if (this.tripId) {
-      this.loadTransportations();
-    }
+  ngOnInit(): void {}
+
+  passTransportationNotePreview(exists, content) {
+    this.transportationNoteExists = exists && content !== null;
+    this.transportationNotePreview = content;
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['tripId'] && changes['tripId'].currentValue) {
-      this.loadTransportations();
-    }
-    if (changes['countryIndex']) {
+    if (changes['allTransportations'] || changes['cityId']) {
       this.setCurrentTransportation();
     }
+    this.transportationService.receiveNote(this.currentTransportation.id).subscribe({
+      next: value => {
+        this.passTransportationNotePreview(value.content !== null, value.content);
+      },
+    });
   }
 
-  loadTransportations() {
-    if (!this.tripId) return;
+  @ViewChild(`transportationNoteContainer`, { read: ViewContainerRef })
+  transportationNoteContainer!: ViewContainerRef;
 
-    this.isLoading = true;
-    this.transportationService.getTransportationsByTripId(this.tripId).subscribe({
-      next: transportations => {
-        this.allTransportations = transportations;
-        this.setCurrentTransportation();
-        this.isLoading = false;
-      },
-      error: error => {
-        console.error('Error loading transportations:', error);
-        this.toastr.error('Failed to load transportations');
-        this.isLoading = false;
+  createOpenNoteView() {
+    return (openOnly: boolean = false, openEdit: boolean = false) => {
+      if (!openOnly) {
+        this.openTransportationNote = !this.openTransportationNote;
+      } else {
+        this.openTransportationNote = true;
+        this.transportationNoteContainer.clear();
+      }
+      if (!this.openTransportationNote) {
+        this.transportationNoteContainer.clear();
+      } else {
+        const ref = this.transportationNoteContainer.createComponent(NoteViewComponent);
+        ref.instance.readOnly = this.transportationNoteExists && !openEdit;
+        ref.instance.name =
+          'Transport to ' + this.currentTransportation.endAddress || 'Transportation';
+        ref.instance.noteParentId = this.currentTransportation.id;
+        ref.instance.deleteNote = this.createDeleteNote();
+        ref.instance.saveNote = (note: NoteDto) => {
+          return this.transportationService.setNote(this.currentTransportation.id, note);
+        };
+        ref.instance.fetchNote = () => {
+          return this.transportationService.receiveNote(this.currentTransportation.id);
+        };
+        ref.instance.close?.subscribe(() => this.createOpenNoteView()());
+        ref.instance.updateNoteContent?.subscribe(content =>
+          this.passTransportationNotePreview(true, content),
+        );
+        const rect = document
+          .getElementById(`country-${this.currentTransportation.id}`)
+          .getBoundingClientRect();
+        ref.instance.position = { x: rect.right + 10, y: rect.top };
+      }
+    };
+  }
+
+  createDeleteNote() {
+    return () => {
+      console.log('Delete');
+      const ref = this.modalService.open(DeleteConfirmationModalComponent);
+      ref.componentInstance.message =
+        'Are you sure you want to delete the note of ' +
+        (this.currentTransportation.endAddress || 'Transportation');
+
+      ref.result.then(result => {
+        if (result === 'delete') {
+          this.transportationService
+            .setNote(this.currentTransportation.id, { content: null })
+            .subscribe({
+              next: value => {
+                this.passTransportationNotePreview(false, null);
+                if (this.openTransportationNote) {
+                  this.createOpenNoteView()();
+                }
+                this.toastr.success('Note was deleted successfully');
+              },
+              error: err => {
+                this.errorHandler.handleError('Deleting note failed', err);
+              },
+            });
+        }
+      });
+    };
+  }
+
+  handleNoteClick() {
+    this.createOpenNoteView()();
+  }
+
+  handleDocumentClick() {
+    this.dialog.open(DocumentsDialogComponent, {
+      width: '500px',
+      height: '600px',
+      data: {
+        title: 'Transport to ' + this.currentTransportation.endAddress || 'Transportation',
+        uploadFunction: (file: File) =>
+          this.documentsService.uploadDocumentForTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+            file,
+          ),
+        downloadFunction: (file: string) =>
+          this.documentsService.downloadDocumentFromTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+            file,
+          ),
+        listFunction: () =>
+          this.documentsService.listDocumentsForTransportation(
+            this.tripId,
+            this.currentTransportation.id,
+          ),
+        deleteFunction: (fileName: string) =>
+          this.documentsService.deleteTransportationFromLocation(
+            this.tripId,
+            this.currentTransportation.id,
+            fileName,
+          ),
       },
     });
   }
 
   private setCurrentTransportation() {
-    // currently transportation is shown as index numbering, this is a very basic approach that will be changed by the weekend,
-    // but is done this way for now so Johanna can start her feature earlier
-
-    if (this.allTransportations && this.allTransportations.length > this.countryIndex) {
-      this.currentTransportation = this.allTransportations[this.countryIndex];
-    } else {
-      this.currentTransportation = null;
-    }
+    this.currentTransportation =
+      this.allTransportations.find(transportation => transportation.cityId === this.cityId) || null;
   }
 
   openCreateTransportation(): void {
-    const dialogRef = this.dialog.open(TransportationCreateComponent, {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
       width: '600px',
       height: 'auto',
       disableClose: false,
-      data: { tripId: this.tripId },
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId,
+        isUpdate: false,
+      },
     });
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.loadTransportations();
-        this.toastr.success('Transportation created successfully!');
+        this.transportationUpdated.emit();
+      }
+    });
+  }
+
+  openUpdateTransportation(): void {
+    const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
+      width: '600px',
+      height: 'auto',
+      disableClose: false,
+      data: {
+        tripId: this.tripId,
+        cityId: this.cityId,
+        isUpdate: true,
+        currentTransportation: this.currentTransportation,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.transportationUpdated.emit();
       }
     });
   }
 
   get hasTransportation(): boolean {
     return this.currentTransportation !== null;
-  }
-
-  get shouldShowTransportation(): boolean {
-    return !this.isLastCountry;
   }
 
   formatDate(dateInput: Date | string): string {
@@ -148,5 +277,31 @@ export class TransportationDisplayComponent implements OnInit, OnChanges {
       style: 'currency',
       currency: 'EUR',
     }).format(amount);
+  }
+
+  deleteTransportation(): void {
+    const modalRef = this.modalService.open(DeleteConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to delete this transportation?';
+
+    modalRef.result.then(
+      result => {
+        if (result === 'delete') {
+          this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
+            next: () => {
+              this.toastr.success('Transportation deleted successfully');
+              this.transportationUpdated.emit();
+            },
+            error: error => {
+              this.toastr.error(
+                error.error.message,
+                `Transportation deletion failed: ${error.error.title}`,
+              );
+            },
+          });
+        }
+      },
+      reason => {},
+    );
+    this.transportationService.deleteTransportation(this.currentTransportation.id);
   }
 }

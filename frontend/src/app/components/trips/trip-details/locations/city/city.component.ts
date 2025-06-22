@@ -52,6 +52,8 @@ export class CityComponent implements OnInit {
   openCityNote = false;
   cityNoteExists = false;
   cityNotePreview = '';
+  isVisible: boolean = true;
+  visibilityChangeFlag: number = 1;
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<LocationUpdateComponent> | null = null;
@@ -75,15 +77,14 @@ export class CityComponent implements OnInit {
         this.passCityNotePreview(value.content !== null, value.content);
       },
     });
+    this.updateVisibilityByChildren();
   }
 
   toggleExpanded(): void {
     this.expanded = !this.expanded;
-    this.onExpansionToggle();
   }
 
   handleNoteClick() {
-    console.log('Document clicked');
     this.openNoteView();
   }
 
@@ -92,6 +93,7 @@ export class CityComponent implements OnInit {
       width: '500px',
       height: '600px',
       data: {
+        title: this.city.city,
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForLocation(this.trip.id, this.city.id, file),
         downloadFunction: (file: string) =>
@@ -105,27 +107,21 @@ export class CityComponent implements OnInit {
   }
 
   handleEditClick() {
-    this.toggleModal();
+    this.openModel();
   }
 
-  toggleModal() {
-    if (this.isModalOpen) {
-      this.container.clear();
-      this.modalRef = null;
-    } else {
-      this.modalRef = this.container.createComponent(LocationUpdateComponent);
-      this.modalRef.instance.close?.subscribe(() => this.toggleModal());
-      this.modalRef.instance.title = this.city.city;
-      this.modalRef.instance.trip = this.trip;
-      this.modalRef.instance.location = this.city;
-      this.modalRef.instance.updateLocation?.subscribe(() => {
-        this.cityUpdated.emit();
-        this.isModalOpen = false;
-        this.container.clear();
-        this.modalRef = null;
-      });
-    }
-    this.isModalOpen = !this.isModalOpen;
+  openModel() {
+    let dialog = this.dialog.open(LocationUpdateComponent, {
+      width: '600px',
+      height: '250px',
+      data: {
+        location: this.city,
+        trip: this.trip,
+        title: `Edit - ${this.city.city}`,
+      },
+    });
+
+    dialog.componentInstance.onUpdate.subscribe(_ => this.cityUpdated.emit());
   }
 
   deleteCity() {
@@ -221,25 +217,47 @@ export class CityComponent implements OnInit {
     this.centerLocations.emit([location]);
   }
 
-  onExpansionToggle() {
-    if (
-      this.invisibleLocations.find(
-        locationVisibility => this.city.id === locationVisibility.location.id,
-      )
-    ) {
-      this.invisibleLocations[
-        this.invisibleLocations.findIndex(
-          locationVisibility => this.city.id === locationVisibility.location.id,
+  onVisibilityToggle() {
+    this.isVisible = !this.isVisible;
+    //Just a running counter that triggers ngOnChange in child-components, did not find a better solution
+    this.visibilityChangeFlag = (this.visibilityChangeFlag + 1) % 100;
+    this.places.forEach(place => {
+      if (
+        this.invisibleLocations.find(
+          locationVisibility => place.id === locationVisibility.location.id,
         )
-      ] = { visibility: this.expanded, location: this.city };
-    } else {
-      this.invisibleLocations.push({ visibility: this.expanded, location: this.city });
-    }
+      ) {
+        this.invisibleLocations[
+          this.invisibleLocations.findIndex(
+            locationVisibility => place.id === locationVisibility.location.id,
+          )
+        ] = { visibility: this.isVisible, location: place };
+      } else {
+        this.invisibleLocations.push({ visibility: this.isVisible, location: place });
+      }
+    });
     this.visibilityChange.emit();
   }
 
   onChildVisibilityChange() {
     this.visibilityChange.emit();
+    this.updateVisibilityByChildren();
+  }
+
+  updateVisibilityByChildren() {
+    let updatesVisibility = false;
+    for (let place of this.places) {
+      let visibilityObject = this.invisibleLocations.find(
+        locationVisibility => place.id === locationVisibility.location.id,
+      );
+      if (visibilityObject) {
+        updatesVisibility = updatesVisibility || visibilityObject.visibility;
+      } else {
+        updatesVisibility = true;
+        break;
+      }
+    }
+    this.isVisible = updatesVisibility;
   }
 
   protected readonly DateFormat = DateFormat;

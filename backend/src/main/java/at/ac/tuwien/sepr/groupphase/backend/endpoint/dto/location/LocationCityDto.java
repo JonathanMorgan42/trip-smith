@@ -14,6 +14,7 @@ public record LocationCityDto(
     String city,
     String postalCode,
     // City also has an address so we can pack a place into here too.
+    String locationName,
     String formattedAddress,
     LocalDate startDate,
     LocalDate endDate,
