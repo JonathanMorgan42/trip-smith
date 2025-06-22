@@ -100,9 +100,12 @@ public class TransportationServiceImpl implements TransportationService {
     }
 
     @Override
-    public TransportationDto updateTransportation(@NotNull Long tripId, @Valid TransportationUpdateDto transportationUpdateDto)
+    public TransportationDto updateTransportation(@NotNull Long transportationId, @Valid TransportationUpdateDto transportationUpdateDto)
         throws AccessDeniedException, IllegalArgumentException, NotFoundException {
         LOGGER.trace("Updating transportation {}", transportationUpdateDto);
+        Optional<Transportation> optionalTransportation = transportationRepository.findById(transportationId);
+        optionalTransportation.orElseThrow(() -> new NotFoundException("Transportation not found with id: " + transportationId));
+        Long tripId = optionalTransportation.get().getTrip().getId();
         tripService.checkGeneralAccess(tripId);
 
         Transportation transportationToUpdate = transportationMapper.transportationUpdateDtoToEntity(transportationUpdateDto);
@@ -115,6 +118,7 @@ public class TransportationServiceImpl implements TransportationService {
 
         transportationToUpdate.setCity(city);
         transportationToUpdate.setTrip(trip);
+        transportationToUpdate.setId(transportationId);
 
         try {
             if (transportationUpdateDto.transportationMode().supportsGoogleRoutes()) {
