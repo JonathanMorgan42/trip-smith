@@ -90,7 +90,7 @@ export class LocationUpdateComponent implements OnInit {
 
       this.locationService.updateLocation(this.location.id, this.location).subscribe({
         next: response => {
-          this.toastr.success('Location was updated successfully');
+          this.toastr.success('Location updated successfully');
           this.onUpdate.emit();
         },
         error: error => {

@@ -311,7 +311,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
             if (this.openTripNote) {
               this.openNoteView();
             }
-            this.toastr.success('Note was deleted successfully');
+            this.toastr.success('Note deleted successfully');
           },
           error: err => {
             this.errorHandler.handleError('Deleting note failed', err);

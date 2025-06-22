@@ -1,6 +1,6 @@
 export class TripValidator {
   public static readonly NAME_MIN_LENGTH: number = 3;
-  public static readonly NAME_MAX_LENGTH: number = 100;
+  public static readonly NAME_MAX_LENGTH: number = 80;
 
   private static readonly validationMessages = {
     name: {

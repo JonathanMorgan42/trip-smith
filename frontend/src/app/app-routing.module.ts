@@ -11,7 +11,6 @@ import { NotAuthGuard } from './guards/not-auth.guard';
 import { AuthComponent } from './components/auth/auth.component';
 import { InviteComponent } from './components/trips/invite/invite.component';
 import { PasswordResetComponent } from './components/auth/password-reset/password-reset.component';
-import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
@@ -19,7 +18,7 @@ const routes: Routes = [
   { path: 'register', component: AuthComponent, canActivate: mapToCanActivate([NotAuthGuard]) },
   {
     path: 'forgot-password',
-    component: ForgotPasswordComponent,
+    component: AuthComponent,
     canActivate: mapToCanActivate([NotAuthGuard]),
   },
   {
