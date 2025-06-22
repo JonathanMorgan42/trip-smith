@@ -591,11 +591,14 @@ export class MapsComponent implements OnInit, OnChanges {
   }
 
   private displayEncodedPolylines() {
-    if (!this.map.googleMap || !this.encodedPolylines || this.encodedPolylines.length === 0) {
+    if (!this.map.googleMap) {
       return;
     }
-
     this.clearPolylines();
+
+    if (!this.encodedPolylines || this.encodedPolylines.length === 0) {
+      return;
+    }
 
     const colors = [
       '#FF0000', // Red

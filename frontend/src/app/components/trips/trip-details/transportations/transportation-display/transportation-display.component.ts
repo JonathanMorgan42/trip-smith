@@ -289,7 +289,6 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
           this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
             next: () => {
               this.toastr.success('Transportation deleted successfully');
-              this.transportationUpdated.emit();
             },
             error: error => {
               this.toastr.error(
