@@ -232,4 +232,8 @@ export class CountryComponent implements OnInit, OnDestroy {
       },
     });
   }
+
+  trackById(index: number, city: any): number {
+    return city.id; // or whatever the unique identifier property is
+  }
 }

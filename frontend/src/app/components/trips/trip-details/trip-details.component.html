@@ -42,7 +42,7 @@
           <div class="country-transportation-list" *ngIf="locations?.length > 0">
             <div
               class="country-transportation-item mb-3"
-              *ngFor="let country of locations; let i = index"
+              *ngFor="let country of locations; let i = index; trackBy: trackById"
             >
               <app-country
                 [country]="country"

@@ -80,6 +80,7 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
   ) {}
 
   ngOnDestroy(): void {
+    console.log('on destroy called');
     this.subscription.unsubscribe();
   }
 

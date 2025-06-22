@@ -38,7 +38,7 @@
 </div>
 
 <div class="city-list ms-3 mt-2" *ngIf="country.children?.length > 0">
-  <div *ngFor="let city of country.children; let i = index">
+  <div *ngFor="let city of country.children; let i = index; trackBy: trackById">
     <app-transportation-display
       [tripId]="trip.id"
       [cityId]="city.id"

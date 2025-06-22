@@ -70,7 +70,7 @@
   <div class="places-container" [class.expanded]="expanded" [class.collapsed]="!expanded">
     <div>
       <app-place
-        *ngFor="let place of places"
+        *ngFor="let place of places; trackBy: trackById"
         [place]="place"
         [trip]="trip"
         [invisibleLocations]="invisibleLocations"
