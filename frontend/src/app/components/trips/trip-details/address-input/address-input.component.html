@@ -1,0 +1,30 @@
+<div class="container">
+  <div class="input-container">
+    <div class="input-search">
+      <mat-icon>search</mat-icon>
+    </div>
+    <div class="text-input">
+      <input
+        class="form-control"
+        #inputElement
+        [class.text-input-empty]="inputElement.value === ''"
+        [(ngModel)]="inputValue" (ngModelChange)="refreshSuggestions(inputValue)"
+      />
+      <label>{{ this.placeholder }}</label>
+    </div>
+  </div>
+
+  <div class="suggestions-container" *ngIf="showSuggestions">
+    <div class="suggestions">
+      <div *ngFor="let suggestion of predictions" class="suggestion">
+        <div class="icon-container">
+          <mat-icon class="material-symbols-outlined">location_on</mat-icon>
+        </div>
+        <div class="suggestion-content">
+          <div class="primary-text">{{ suggestion.main_text }}</div>
+          <div class="secondary-text">{{ suggestion.secondary_text }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
