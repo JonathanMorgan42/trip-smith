@@ -22,7 +22,7 @@ export class LocationService {
   ) {
     this.loadCityOverrides().subscribe({
       next: () => console.log('City overrides initialized successfully'),
-      error: (err) => console.error('Failed to initialize city overrides', err)
+      error: err => console.error('Failed to initialize city overrides', err),
     });
   }
 
@@ -41,7 +41,7 @@ export class LocationService {
         // and allow the application to continue without overrides
         this.cityOverrides = {};
         return of(undefined);
-      })
+      }),
     );
   }
 
@@ -170,9 +170,8 @@ export class LocationService {
 
   private findCityFromAddressComponents(
     geocode: google.maps.GeocoderResult,
-    components: google.maps.GeocoderAddressComponent[]
+    components: google.maps.GeocoderAddressComponent[],
   ): string | undefined {
-
     if (this.cityOverrides) {
       const lowerFormattedAddress = geocode.formatted_address.toLowerCase();
       for (const key in this.cityOverrides) {
