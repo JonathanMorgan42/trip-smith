@@ -2,8 +2,9 @@
 import { Component, EventEmitter, Input, OnInit, Optional, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TripDto } from '../../../../dtos/TripDto';
+import { MatIcon } from '@angular/material/icon';
 
 export interface ConfirmDialogOutput {
   startDate: Date;
@@ -15,7 +16,7 @@ export interface ConfirmDialogOutput {
   templateUrl: './confirm-dialog.component.html',
   styleUrls: ['./confirm-dialog.component.scss', '../../style.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NgbTooltip, MatIcon],
 })
 export class ConfirmDialogComponent implements OnInit {
   @Input() placeName: string = '';
@@ -26,7 +27,7 @@ export class ConfirmDialogComponent implements OnInit {
 
   locationForm: FormGroup;
   isRangeMode: boolean = false;
-  minDate: Date = new Date();
+  minDate: Date = new Date(new Date().setHours(0, 0, 0, 0));
 
   constructor(
     private fb: FormBuilder,
@@ -103,6 +104,37 @@ export class ConfirmDialogComponent implements OnInit {
     return !!(control && control.hasError(errorName) && (control.dirty || control.touched));
   }
 
+  get startDateErrorMessage(): string | null {
+    if (this.isInvalid('startDate', 'required')) {
+      return 'Date is required';
+    } else if (this.isInvalid('startDate', 'startInPast')) {
+      return 'Date must be in the future';
+    } else if (this.isInvalid('startDate', 'startOutOfTripBounds')) {
+      return 'Date must be within the trip';
+    } else if (this.isInvalid('startDate', 'dateInvalid')) {
+      return 'Date is invalid';
+    }
+
+    return null;
+  }
+
+  get endDateErrorMessage(): string | null {
+    if (this.isInvalid('endDate', 'required')) {
+      return 'Date is required';
+    } else if (this.isInvalid('endDate', 'endOutOfTripBounds')) {
+      return 'Date must be within the trip';
+    } else if (
+      this.isFormGroupError('dateRangeInvalid') &&
+      this.locationForm.get('endDate')?.touched
+    ) {
+      return 'End date must be on or after start date';
+    } else if (this.isInvalid('endDate', 'dateInvalid')) {
+      return 'Date is invalid';
+    }
+
+    return null;
+  }
+
   isFormGroupError(errorName: string): boolean {
     return !!(this.locationForm.hasError(errorName) && this.locationForm.touched);
   }
@@ -137,6 +169,7 @@ export class ConfirmDialogComponent implements OnInit {
       const selectedDate = new Date(control.value);
       selectedDate.setHours(0, 0, 0, 0);
       const today = new Date(this.minDate);
+      console.log('today', today);
       if (selectedDate < today) {
         return { startInPast: true };
       }
