@@ -11,12 +11,12 @@
         getTransportationIcon(currentTransportation.transportationMode)
       }}</span>
       <span class="transport-mode">{{ currentTransportation.transportationMode }}</span>
-      <button class="icon-button" (click)="openUpdateTransportation()">
-        <mat-icon fontIcon="edit" class="icon"></mat-icon>
-      </button>
       <span class="transport-cost" *ngIf="currentTransportation.estimatedCost">
         {{ formatCurrency(currentTransportation.estimatedCost) }}
       </span>
+        <button class="icon-button" (click)="openUpdateTransportation()">
+            <mat-icon fontIcon="edit" class="icon"></mat-icon>
+        </button>
       <button class="icon-button" (click)="$event.stopPropagation(); handleDocumentClick()">
         <mat-icon class="icon">folder_open</mat-icon>
       </button>
