@@ -27,7 +27,7 @@ export class ConfirmDialogComponent implements OnInit {
 
   locationForm: FormGroup;
   isRangeMode: boolean = false;
-  minDate: Date = new Date();
+  minDate: Date = new Date(new Date().setHours(0, 0, 0, 0));
 
   constructor(
     private fb: FormBuilder,
@@ -169,6 +169,7 @@ export class ConfirmDialogComponent implements OnInit {
       const selectedDate = new Date(control.value);
       selectedDate.setHours(0, 0, 0, 0);
       const today = new Date(this.minDate);
+      console.log('today', today);
       if (selectedDate < today) {
         return { startInPast: true };
       }
