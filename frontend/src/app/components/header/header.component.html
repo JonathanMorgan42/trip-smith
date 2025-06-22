@@ -1,4 +1,3 @@
-<!-- This is a temporary solution, while other pages still have the old layout -->
 <div class="navbar-logo" *ngIf="!userService.isLoggedIn()">
   <a routerLink="">
     <img src="../../../assets/logo-cropped-transparent-black.png" alt="TripSmith Logo" />
@@ -13,8 +12,8 @@
   </div>
 
   <div class="navbar_menu">
-    <button class="navbar_button" routerLink="trips/list">My Trips</button>
-    <div class="navbar_icon">
+    <button class="navbar-button" routerLink="trips/list">My Trips</button>
+    <div class="navbar-icon">
       <ul class="navbar-nav mr-5">
         <a class="nav-link" routerLink="/login" (click)="userService.logoutUser()">
           <svg
