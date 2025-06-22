@@ -128,6 +128,23 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     this.cityId = this.data.cityId;
     this.isUpdate = this.data.isUpdate;
     this.currentTransportation = this.data.currentTransportation;
+
+    if (this.isUpdate && this.currentTransportation) {
+      this.transportationForm.patchValue({
+        transportationMode:
+          this.currentTransportation.transportationMode || TransportationMode.DRIVE,
+        startAddress: this.currentTransportation.startAddress || '',
+        endAddress: this.currentTransportation.endAddress || '',
+        estimatedCost: this.currentTransportation.estimatedCost || null,
+        fuelPrice: this.currentTransportation.fuelPrice || null,
+        gasType: this.currentTransportation.gasType || null,
+        departureTime: this.currentTransportation.departureTime || null,
+        arrivalTime: this.currentTransportation.arrivalTime || null,
+        avoidTolls: this.currentTransportation.avoidTolls || false,
+        avoidHighways: this.currentTransportation.avoidHighways || false,
+        avoidFerries: this.currentTransportation.avoidFerries || false,
+      });
+    }
   }
 
   private dateTimeRangeValidator(group: FormGroup): { [key: string]: any } | null {
