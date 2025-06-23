@@ -8,37 +8,52 @@
   </button>
 </div>
 <div class="transportation-create-container">
-  <form
-    [formGroup]="transportationForm"
-    class="transportation-form"
-  >
+  <form [formGroup]="transportationForm" class="transportation-form">
     <div class="form-group mb-3">
-      <label for="transportationMode" class="justify-content-center d-flex">Transportation Mode</label>
+      <label for="transportationMode" class="justify-content-center d-flex"
+        >Transportation Mode</label
+      >
       <div class="justify-content-center d-flex">
         <div class="mode-buttons">
-          <button (click)="setTransportationMode(TransportationMode.DRIVE)"
-                  [class.mode-selected]="getTransportationMode() == TransportationMode.DRIVE" ngbTooltip="Drive"
-                  placement="top">
+          <button
+            (click)="setTransportationMode(TransportationMode.DRIVE)"
+            [class.mode-selected]="getTransportationMode() == TransportationMode.DRIVE"
+            ngbTooltip="Drive"
+            placement="top"
+          >
             <mat-icon>directions_car</mat-icon>
           </button>
-          <button (click)="setTransportationMode(TransportationMode.TRANSIT)"
-                  [class.mode-selected]="getTransportationMode() == TransportationMode.TRANSIT" ngbTooltip="Transit"
-                  placement="top">
+          <button
+            (click)="setTransportationMode(TransportationMode.TRANSIT)"
+            [class.mode-selected]="getTransportationMode() == TransportationMode.TRANSIT"
+            ngbTooltip="Transit"
+            placement="top"
+          >
             <mat-icon>directions_bus</mat-icon>
           </button>
-          <button (click)="setTransportationMode(TransportationMode.FLIGHT)"
-                  [class.mode-selected]="getTransportationMode() == TransportationMode.FLIGHT" ngbTooltip="Flight"
-                  placement="top">
+          <button
+            (click)="setTransportationMode(TransportationMode.FLIGHT)"
+            [class.mode-selected]="getTransportationMode() == TransportationMode.FLIGHT"
+            ngbTooltip="Flight"
+            placement="top"
+          >
             <mat-icon>flight</mat-icon>
           </button>
-          <button (click)="setTransportationMode(TransportationMode.BICYCLE)"
-                  [class.mode-selected]="getTransportationMode() == TransportationMode.BICYCLE" ngbTooltip="Bicycle"
-                  placement="top">
+          <button
+            (click)="setTransportationMode(TransportationMode.BICYCLE)"
+            [class.mode-selected]="getTransportationMode() == TransportationMode.BICYCLE"
+            ngbTooltip="Bicycle"
+            placement="top"
+          >
             <mat-icon>directions_bike</mat-icon>
           </button>
-          <button class="last-child" (click)="setTransportationMode(TransportationMode.WALK)"
-                  [class.mode-selected]="getTransportationMode() == TransportationMode.WALK" ngbTooltip="Walk"
-                  placement="top">
+          <button
+            class="last-child"
+            (click)="setTransportationMode(TransportationMode.WALK)"
+            [class.mode-selected]="getTransportationMode() == TransportationMode.WALK"
+            ngbTooltip="Walk"
+            placement="top"
+          >
             <mat-icon>directions_walk</mat-icon>
           </button>
         </div>
@@ -46,15 +61,32 @@
     </div>
 
     <div class="mb-3">
-      <app-address-input placeholder="Start Address" (inputChanged)="setStartAddress($event)"></app-address-input>
+      <app-address-input
+        placeholder="Start Address"
+        (inputChanged)="setStartAddress($event)"
+      ></app-address-input>
     </div>
     <div class="mb-3">
-      <app-address-input placeholder="End Address" (inputChanged)="setEndAddress($event)"></app-address-input>
+      <app-address-input
+        placeholder="End Address"
+        (inputChanged)="setEndAddress($event)"
+      ></app-address-input>
     </div>
 
-    <div [ngbTooltip]="'Arrival time must be after departure time'" placement="top" [disableTooltip]="!isDateTimeInvalid">
-      <app-date-range-input [dateRangeDefault]="true" [switchable]="false" [placeholder]="'Departure Time - Arrival Time'" [includeTime]="true" [(startDate)]="departureTime"
-                            [(endDate)]="arrivalTime" [isInvalid]="isDateTimeInvalid"></app-date-range-input>
+    <div
+      [ngbTooltip]="'Arrival time must be after departure time'"
+      placement="top"
+      [disableTooltip]="!isDateTimeInvalid"
+    >
+      <app-date-range-input
+        [dateRangeDefault]="true"
+        [switchable]="false"
+        [placeholder]="'Departure Time - Arrival Time'"
+        [includeTime]="true"
+        [(startDate)]="departureTime"
+        [(endDate)]="arrivalTime"
+        [isInvalid]="isDateTimeInvalid"
+      ></app-date-range-input>
     </div>
 
     <div class="d-flex gap-3 mb-3">
@@ -72,7 +104,7 @@
       </div>
 
       <div class="text-input w-50">
-      <input
+        <input
           type="text"
           class="form-control"
           id="fuelPrice"
@@ -127,7 +159,7 @@
           [disabled]="!transportationForm.valid || isLoading"
           (click)="submitTransportation()"
         >
-          {{ isUpdate ? (isLoading ? 'Saving...' : 'Save') :  (isLoading ? 'Adding...' : 'Add')}}
+          {{ isUpdate ? (isLoading ? 'Saving...' : 'Save') : isLoading ? 'Adding...' : 'Add' }}
         </button>
       </div>
     </div>

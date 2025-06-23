@@ -1,4 +1,12 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  Input,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { NgForOf, NgIf } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -49,7 +57,7 @@ export class AddressInputComponent implements OnInit {
     status: google.maps.places.PlacesServiceStatus,
   ) {
     if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-      this.predictions = predictions
+      this.predictions = predictions;
 
       if (this.active !== undefined) {
         this.active = Math.min(this.active, this.predictions.length - 1);

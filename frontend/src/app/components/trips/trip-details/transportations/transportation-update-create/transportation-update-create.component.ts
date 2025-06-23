@@ -1,11 +1,4 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  inject,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransportationService } from '../../../../../services/transportation.service';
@@ -139,8 +132,20 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
 
   filterNonDigit(event: any) {
     if (
-      ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) ||
-      ((['a', 'c', 'v', 'x'].includes(event.key.toLowerCase())) && event.ctrlKey === true)
+      [
+        'Backspace',
+        'Delete',
+        'Tab',
+        'Escape',
+        'Enter',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'Home',
+        'End',
+      ].includes(event.key) ||
+      (['a', 'c', 'v', 'x'].includes(event.key.toLowerCase()) && event.ctrlKey === true)
     ) {
       return true;
     }
@@ -150,7 +155,6 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     }
 
     return /^\d$/.test(event.key);
-
   }
 
   async ngAfterViewInit() {

@@ -17,7 +17,6 @@
   }
 
   > label {
-
   }
 
   > .input-search {
@@ -87,7 +86,8 @@
   flex: 1;
   padding: 8px 8px 8px 12px;
 
-  > .primary-text, .secondary-text {
+  > .primary-text,
+  .secondary-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
