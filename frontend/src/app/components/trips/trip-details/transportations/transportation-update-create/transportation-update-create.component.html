@@ -64,14 +64,14 @@
       <app-address-input
         placeholder="Start Address"
         (inputChanged)="setStartAddress($event)"
-        [initValue]="currentTransportation.startAddress"
+        [initValue]="currentTransportation?.startAddress ?? ''"
       ></app-address-input>
     </div>
     <div class="mb-3">
       <app-address-input
         placeholder="End Address"
         (inputChanged)="setEndAddress($event)"
-        [initValue]="currentTransportation.endAddress"
+        [initValue]="currentTransportation?.endAddress ?? ''"
       ></app-address-input>
     </div>
 
