@@ -80,7 +80,8 @@ class NoteEndpointTest {
         lock.setLockedBy(otherUser); // some other user
         lock.setCreatedAt(LocalDateTime.now().minusMinutes(10));
         lock.setExpiresAt(LocalDateTime.now().plusMinutes(30));
-        noteLockRepository.save(lock);
+        note.setNoteLock(lock);
+        note = noteRepository.save(note);
 
         mockMvc.perform(get("/api/v1/notes/" + note.getId() + "/isLocked"))
             .andExpect(status().isOk())
@@ -102,7 +103,8 @@ class NoteEndpointTest {
         lock.setLockedBy(user);
         lock.setCreatedAt(LocalDateTime.now());
         lock.setExpiresAt(LocalDateTime.now().plusHours(1));
-        lock = noteLockRepository.save(lock);
+        note.setNoteLock(lock);
+        note = noteRepository.save(note);
 
         var result= mockMvc.perform(get("/api/v1/notes/" + note.getId() + "/lock"))
             .andExpect(status().isOk()).andReturn();
@@ -151,7 +153,9 @@ class NoteEndpointTest {
         lock.setLockedBy(otherUser);
         lock.setCreatedAt(LocalDateTime.now());
         lock.setExpiresAt(LocalDateTime.now().plusHours(1));
-        noteLockRepository.save(lock);
+        note.setNoteLock(lock);
+        note = noteRepository.save(note);
+
 
         mockMvc.perform(post("/api/v1/notes/" + note.getId() + "/lock")
                 .contentType(MediaType.APPLICATION_JSON))
@@ -167,7 +171,9 @@ class NoteEndpointTest {
         lock.setLockedBy(user);
         lock.setCreatedAt(LocalDateTime.now());
         lock.setExpiresAt(LocalDateTime.now().plusHours(1));
-        noteLockRepository.save(lock);
+
+        note.setNoteLock(lock);
+        note = noteRepository.save(note);
 
         mockMvc.perform(delete("/api/v1/notes/" + note.getId() + "/lock"))
             .andExpect(status().isNoContent());

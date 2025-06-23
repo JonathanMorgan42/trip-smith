@@ -34,8 +34,10 @@ public class Note {
     @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
     private Transportation transportation;
 
-    @OneToOne(mappedBy = "note", cascade = CascadeType.ALL, orphanRemoval = true)
-    NoteLock noteLock;
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "note_lock_id", unique = true)
+    private NoteLock noteLock;
+
 
     public Note(Long id, String content) {
         this.id = id;

@@ -23,22 +23,20 @@ import java.time.LocalDateTime;
 public class NoteLock {
     @Id
     @GeneratedValue
-    long lockId;
+    private long lockId;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "note_id", unique = true)
-    @NotNull
-    Note note;
+    @OneToOne(mappedBy = "noteLock")
+    private Note note;
 
     @NotNull
-    @ManyToOne
-    User lockedBy;
+    @ManyToOne(cascade = CascadeType.DETACH)
+    private User lockedBy;
 
     @NotNull
-    LocalDateTime createdAt;
+    private LocalDateTime createdAt;
 
     @NotNull
-    LocalDateTime expiresAt;
+    private LocalDateTime expiresAt;
 
 
     public NoteLock(Note note, User lockedBy, LocalDateTime createdAt, LocalDateTime expiresAt) {

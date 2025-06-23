@@ -119,13 +119,14 @@ class NoteServiceTest {
     @Test
     void unlock_deletes_whenLockedByUser() {
         User user = UserBuilder.defaultUserWithId();
+        Note note = new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
+            TransportationBuilders.defaultTransportation(), new NoteLock());
         when(noteLockRepository.existsByNoteIdAndLockedBy(1L, user)).thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
-            Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation(), new NoteLock())));
+            Optional.of(note));
         noteService.unlock(1L, user);
 
-        verify(noteLockRepository).deleteByNote_Id(1L);
+        verify(noteRepository).save(note);
     }
 
     @Test
@@ -145,18 +146,19 @@ class NoteServiceTest {
         User user = UserBuilder.defaultUserWithId();
         NoteLock lock =
             new NoteLock(1L, new Note(42L, "yay"), user, LocalDateTime.of(1, 1, 1, 10, 0), LocalDateTime.of(1, 1, 1, 11, 0));
+        lock.getNote().setNoteLock(lock);
         NoteLockDto dto = new NoteLockDto(lock.getLockId(), new UserInfoDto(user.getId(), user.getEmail(), user.getName()));
-        when(noteLockRepository.findByNote_Id(1L)).thenReturn(Optional.of(lock));
+        when(noteRepository.findById(42L)).thenReturn(Optional.ofNullable(lock.getNote()));
         when(noteMapper.mapToLockDto(lock)).thenReturn(dto);
 
-        NoteLockDto result = noteService.getLock(1L);
+        NoteLockDto result = noteService.getLock(42L);
 
         assertEquals(dto, result);
     }
 
     @Test
     void getLock_throwsNotFound_whenNoLock() {
-        when(noteLockRepository.findByNote_Id(1L)).thenReturn(Optional.empty());
+        when(noteRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> noteService.getLock(1L));
     }
