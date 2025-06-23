@@ -52,7 +52,9 @@ export class DateRangeInputComponent implements OnInit {
     this.dateRange = this.dateRangeDefault;
 
     if (this.includeTime) {
-      this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDDWithTime(this.startDate) : '';
+      this.currentStartDate = this.startDate
+        ? DateFormat.formatYYYYMMDDWithTime(this.startDate)
+        : '';
       this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDDWithTime(this.endDate) : '';
     } else {
       this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
