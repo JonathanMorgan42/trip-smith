@@ -97,6 +97,9 @@ public class NoteServiceImpl implements NoteService {
             if (note.getLocation() != null && note.getLocation().getTrip() != null) {
                 return note.getLocation().getTrip().getId();
             }
+            if(note.getTransportation() != null && note.getTransportation().getTrip() != null) {
+                return note.getTransportation().getTrip().getId();
+            }
             return null;
         });
     }
