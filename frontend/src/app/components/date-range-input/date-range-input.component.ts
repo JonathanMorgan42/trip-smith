@@ -12,6 +12,9 @@ import { DateFormat } from '../../shared/format-date';
 })
 export class DateRangeInputComponent implements OnInit {
   @Input() dateRangeDefault = true;
+  @Input() switchable = true;
+  @Input() placeholder = 'Select date';
+  @Input() includeTime = false;
   @Input() isInvalid: boolean;
   @Input() isWarning: boolean = false;
 

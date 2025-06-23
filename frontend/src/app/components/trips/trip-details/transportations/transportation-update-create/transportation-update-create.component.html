@@ -13,9 +13,6 @@
     [formGroup]="transportationForm"
     class="transportation-form"
   >
-    <div *ngIf="isDateTimeInvalid" class="error-message">
-      Arrival time must be after departure time
-    </div>
     <div class="form-group">
       <label for="transportationMode" class="justify-content-center d-flex">Transportation Mode</label>
       <div class="justify-content-center d-flex">
@@ -56,24 +53,9 @@
       <app-address-input placeholder="End Address" (inputChanged)="setEndAddress($event)"></app-address-input>
     </div>
 
-    <div class="form-group">
-      <label for="departureTime">Departure Time</label>
-      <input
-        type="datetime-local"
-        id="departureTime"
-        formControlName="departureTime"
-        class="form-control"
-      />
-    </div>
-
-    <div class="form-group">
-      <label for="arrivalTime">Arrival Time</label>
-      <input
-        type="datetime-local"
-        id="arrivalTime"
-        formControlName="arrivalTime"
-        class="form-control"
-      />
+    <div [ngbTooltip]="'Arrival time must be after departure time'" placement="top" [disableTooltip]="!isDateTimeInvalid">
+      <app-date-range-input [dateRangeDefault]="true" [switchable]="false" [placeholder]="'Departure Time - Arrival Time'" [includeTime]="true" [(startDate)]="departureTime"
+                            [(endDate)]="arrivalTime" [isInvalid]="isDateTimeInvalid"></app-date-range-input>
     </div>
 
     <div class="form-group">
