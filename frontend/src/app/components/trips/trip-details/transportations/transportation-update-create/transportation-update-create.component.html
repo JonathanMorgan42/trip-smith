@@ -9,7 +9,6 @@
 </div>
 <div class="transportation-create-container">
   <form
-    (ngSubmit)="submitTransportation()"
     [formGroup]="transportationForm"
     class="transportation-form"
   >
@@ -117,19 +116,20 @@
       </div>
     </div>
 
-    <div class="form-actions">
-      <button
-        type="submit"
-        [disabled]="!transportationForm.valid || isLoading"
-        class="btn btn-success not-draggable ms-2"
-      >
-        <span *ngIf="isLoading">
-          {{ isUpdate ? 'Updating...' : 'Creating...' }}
-        </span>
-        <span *ngIf="!isLoading">
-          {{ isUpdate ? 'Update Transportation' : 'Create Transportation' }}
-        </span>
-      </button>
+    <div class="text-end footer">
+      <div class="buttons mt-2">
+        <button mat-dialog-close type="button" class="btn ms-3">Cancel</button>
+
+        <button
+          mat-dialog-close
+          type="submit"
+          class="btn btn-success"
+          [disabled]="!transportationForm.valid || isLoading"
+          (click)="submitTransportation()"
+        >
+          {{ isUpdate ? (isLoading ? 'Saving...' : 'Save') :  (isLoading ? 'Adding...' : 'Add')}}
+        </button>
+      </div>
     </div>
   </form>
 </div>

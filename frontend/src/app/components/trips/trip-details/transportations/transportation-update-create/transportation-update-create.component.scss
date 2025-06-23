@@ -226,3 +226,18 @@
 .gas-type-select {
   border: 1px solid #ccc !important;
 }
+
+.buttons {
+  > button {
+    width: 5rem;
+  }
+
+  > button:first-child {
+    border: 1px solid #ccc;
+  }
+
+  > button:last-child {
+    margin-left: 0.5rem;
+    width: 5rem;
+  }
+}
