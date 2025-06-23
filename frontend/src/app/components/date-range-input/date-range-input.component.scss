@@ -41,7 +41,8 @@
   }
 }
 
-input[type='date'] {
+input[type='date'],
+input[type='datetime-local'] {
   line-height: 2;
   padding: 12px 0 2px;
   background: transparent;
@@ -63,7 +64,8 @@ input[type='date'] {
   margin-left: 12px;
   margin-right: 12px;
 
-  > input[type='date'] {
+  > input[type='date'],
+  > input[type='datetime-local'] {
     flex: 1;
   }
 }

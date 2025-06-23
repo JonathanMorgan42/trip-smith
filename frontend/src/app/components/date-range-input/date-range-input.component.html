@@ -7,7 +7,7 @@
     <div class="date-input-content">
       <div class="inputs">
         <input
-          type="date"
+          type="{{ includeTime ? 'datetime-local' : 'date' }}"
           id="date"
           placeholder="Start date"
           (change)="onChangeDate($event)"
@@ -16,7 +16,7 @@
         />
         <div class="seperator" *ngIf="dateRange">—</div>
         <input
-          type="date"
+          type="{{ includeTime ? 'datetime-local' : 'date' }}"
           id="date"
           placeholder="End date"
           *ngIf="dateRange"
@@ -26,10 +26,10 @@
         />
       </div>
     </div>
-    <label>Select date</label>
+    <label>{{ placeholder }}</label>
   </div>
 
-  <div class="date-checkbox d-flex align-items-center">
+  <div class="date-checkbox d-flex align-items-center" *ngIf="switchable">
     <button
       class="c-box icon-button"
       (click)="dateRange = !dateRange; onChangeDate($event)"

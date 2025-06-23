@@ -3,6 +3,10 @@ export class DateFormat {
     return new Date(dateInput).toISOString().slice(0, 10);
   }
 
+  public static formatYYYYMMDDWithTime(dateInput: Date | string) {
+    return new Date(dateInput).toISOString().slice(0, 16);
+  }
+
   public static formatDate(dateInput: Date | string): string {
     const date = new Date(dateInput);
     const locale: string = 'de-at';

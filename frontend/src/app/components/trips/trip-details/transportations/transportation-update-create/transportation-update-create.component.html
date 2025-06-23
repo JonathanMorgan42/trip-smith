@@ -8,88 +8,120 @@
   </button>
 </div>
 <div class="transportation-create-container">
-  <form
-    (ngSubmit)="submitTransportation()"
-    [formGroup]="transportationForm"
-    class="transportation-form"
-  >
-    <div *ngIf="isDateTimeInvalid" class="error-message">
-      Arrival time must be after departure time
-    </div>
-    <div class="form-group">
-      <label for="transportationMode">Transportation Mode *</label>
-      <select id="transportationMode" formControlName="transportationMode" class="form-control">
-        <option [value]="TransportationMode.DRIVE">Drive</option>
-        <option [value]="TransportationMode.TRANSIT">Transit</option>
-        <option [value]="TransportationMode.FLIGHT">Flight</option>
-        <option [value]="TransportationMode.BICYCLE">Bicycle</option>
-        <option [value]="TransportationMode.WALK">Walk</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="startAddress">Start Address *</label>
-      <div #startAutocomplete class="autocomplete-container"></div>
-      <input type="hidden" id="startAddress" formControlName="startAddress" />
-    </div>
-
-    <div class="form-group">
-      <label for="endAddress">End Address *</label>
-      <div #endAutocomplete class="autocomplete-container"></div>
-      <input type="hidden" id="endAddress" formControlName="endAddress" />
-    </div>
-
-    <div class="form-group">
-      <label for="departureTime">Departure Time</label>
-      <input
-        type="datetime-local"
-        id="departureTime"
-        formControlName="departureTime"
-        class="form-control"
-      />
-    </div>
-
-    <div class="form-group">
-      <label for="arrivalTime">Arrival Time</label>
-      <input
-        type="datetime-local"
-        id="arrivalTime"
-        formControlName="arrivalTime"
-        class="form-control"
-      />
-    </div>
-
-    <div class="form-group">
-      <label for="estimatedCost">Estimated Cost</label>
-      <input
-        type="number"
-        id="estimatedCost"
-        formControlName="estimatedCost"
-        step="0.01"
-        min="0"
-        max="999999.99"
-        placeholder="0.00 €"
-        class="form-control"
-      />
+  <form [formGroup]="transportationForm" class="transportation-form">
+    <div class="form-group mb-3">
+      <label for="transportationMode" class="justify-content-center d-flex"
+        >Transportation Mode</label
+      >
+      <div class="justify-content-center d-flex">
+        <div class="mode-buttons">
+          <button
+            (click)="setTransportationMode(TransportationMode.DRIVE)"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.DRIVE"
+            ngbTooltip="Drive"
+            placement="top"
+          >
+            <mat-icon>directions_car</mat-icon>
+          </button>
+          <button
+            (click)="setTransportationMode(TransportationMode.TRANSIT)"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.TRANSIT"
+            ngbTooltip="Transit"
+            placement="top"
+          >
+            <mat-icon>directions_bus</mat-icon>
+          </button>
+          <button
+            (click)="setTransportationMode(TransportationMode.FLIGHT)"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.FLIGHT"
+            ngbTooltip="Flight"
+            placement="top"
+          >
+            <mat-icon>flight</mat-icon>
+          </button>
+          <button
+            (click)="setTransportationMode(TransportationMode.BICYCLE)"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.BICYCLE"
+            ngbTooltip="Bicycle"
+            placement="top"
+          >
+            <mat-icon>directions_bike</mat-icon>
+          </button>
+          <button
+            class="last-child"
+            (click)="setTransportationMode(TransportationMode.WALK)"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.WALK"
+            ngbTooltip="Walk"
+            placement="top"
+          >
+            <mat-icon>directions_walk</mat-icon>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="form-group">
-      <label for="fuelPrice">Fuel Price per Unit</label>
-      <input
-        type="number"
-        id="fuelPrice"
-        formControlName="fuelPrice"
-        step="0.01"
-        min="0"
-        max="99.999"
-        placeholder="0.00 €"
-        class="form-control"
-      />
+    <div class="mb-3">
+      <app-address-input
+        placeholder="Start Address"
+        (inputChanged)="setStartAddress($event)"
+        [initValue]="currentTransportation?.startAddress ?? ''"
+      ></app-address-input>
+    </div>
+    <div class="mb-3">
+      <app-address-input
+        placeholder="End Address"
+        (inputChanged)="setEndAddress($event)"
+        [initValue]="currentTransportation?.endAddress ?? ''"
+      ></app-address-input>
     </div>
 
-    <div class="form-group" *ngIf="transportationForm.get('fuelPrice')?.value">
+    <div
+      [ngbTooltip]="'Arrival time must be after departure time'"
+      placement="top"
+      [disableTooltip]="!isDateTimeInvalid"
+    >
+      <app-date-range-input
+        [dateRangeDefault]="true"
+        [switchable]="false"
+        [placeholder]="'Departure Time - Arrival Time'"
+        [includeTime]="true"
+        [(startDate)]="departureTime"
+        [(endDate)]="arrivalTime"
+        [isInvalid]="isDateTimeInvalid"
+      ></app-date-range-input>
+    </div>
+
+    <div class="d-flex gap-3 mb-3">
+      <div class="text-input w-50">
+        <input
+          type="text"
+          class="form-control"
+          id="estimatedCost"
+          formControlName="estimatedCost"
+          #email
+          [class.text-input-empty]="email.value === ''"
+          (keydown)="filterNonDigit($event)"
+        />
+        <label>Estimated Cost (€)</label>
+      </div>
+
+      <div class="text-input w-50">
+        <input
+          type="text"
+          class="form-control"
+          id="fuelPrice"
+          formControlName="fuelPrice"
+          #fuelPrice
+          [class.text-input-empty]="fuelPrice.value === ''"
+          (keydown)="filterNonDigit($event)"
+        />
+        <label>Fuel Price per Unit (€)</label>
+      </div>
+    </div>
+
+    <div class="form-group mb-3" *ngIf="transportationForm.get('fuelPrice')?.value">
       <label for="gasType">Gas Type</label>
-      <select id="gasType" formControlName="gasType" class="form-control">
+      <select id="gasType" formControlName="gasType" class="form-control gas-type-select">
         <option value="">Select gas type...</option>
         <option [value]="GasType.DIESEL">Diesel</option>
         <option [value]="GasType.GASOLINE">Gasoline</option>
@@ -118,19 +150,20 @@
       </div>
     </div>
 
-    <div class="form-actions">
-      <button
-        type="submit"
-        [disabled]="!transportationForm.valid || isLoading"
-        class="btn btn-success not-draggable ms-2"
-      >
-        <span *ngIf="isLoading">
-          {{ isUpdate ? 'Updating...' : 'Creating...' }}
-        </span>
-        <span *ngIf="!isLoading">
-          {{ isUpdate ? 'Update Transportation' : 'Create Transportation' }}
-        </span>
-      </button>
+    <div class="text-end footer">
+      <div class="buttons mt-2">
+        <button mat-dialog-close type="button" class="btn ms-3">Cancel</button>
+
+        <button
+          mat-dialog-close
+          type="submit"
+          class="btn btn-success"
+          [disabled]="!transportationForm.valid || isLoading"
+          (click)="submitTransportation()"
+        >
+          {{ isUpdate ? (isLoading ? 'Saving...' : 'Save') : isLoading ? 'Adding...' : 'Add' }}
+        </button>
+      </div>
     </div>
   </form>
 </div>

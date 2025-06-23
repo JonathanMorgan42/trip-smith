@@ -1,14 +1,4 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  inject,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransportationService } from '../../../../../services/transportation.service';
@@ -27,11 +17,23 @@ import { MatIcon } from '@angular/material/icon';
 import { environment } from '../../../../../../environments/environment';
 import { TransportationUpdateDto } from '../../../../../dtos/TransportationUpdateDto';
 import { TransportationDto } from '../../../../../dtos/TransportationDto';
+import { AddressInputComponent } from '../../address-input/address-input.component';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { DateRangeInputComponent } from '../../../../date-range-input/date-range-input.component';
 
 @Component({
   selector: 'app-transportation-create',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogClose, MatDialogTitle, MatIcon],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatDialogClose,
+    MatDialogTitle,
+    MatIcon,
+    AddressInputComponent,
+    NgbTooltip,
+    DateRangeInputComponent,
+  ],
   templateUrl: './transportation-update-create.component.html',
   styleUrl: './transportation-update-create.component.scss',
 })
@@ -52,6 +54,19 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
 
   TransportationMode = TransportationMode;
   GasType = GasType;
+
+  get departureTime() {
+    return this.transportationForm.get('departureTime')?.value;
+  }
+  set departureTime(value) {
+    this.transportationForm.patchValue({ departureTime: value });
+  }
+  get arrivalTime() {
+    return this.transportationForm.get('arrivalTime')?.value;
+  }
+  set arrivalTime(value) {
+    this.transportationForm.patchValue({ arrivalTime: value });
+  }
 
   constructor(private fb: FormBuilder) {
     this.transportationForm = this.fb.group(
@@ -99,6 +114,49 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     });
   }
 
+  setTransportationMode(mode: TransportationMode) {
+    this.transportationForm.patchValue({ transportationMode: mode });
+  }
+
+  getTransportationMode(): TransportationMode {
+    return this.transportationForm.get('transportationMode')?.value;
+  }
+
+  setStartAddress(address: string) {
+    this.transportationForm.patchValue({ startAddress: address });
+  }
+
+  setEndAddress(address: string) {
+    this.transportationForm.patchValue({ endAddress: address });
+  }
+
+  filterNonDigit(event: any) {
+    if (
+      [
+        'Backspace',
+        'Delete',
+        'Tab',
+        'Escape',
+        'Enter',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'Home',
+        'End',
+      ].includes(event.key) ||
+      (['a', 'c', 'v', 'x'].includes(event.key.toLowerCase()) && event.ctrlKey === true)
+    ) {
+      return true;
+    }
+
+    if (event.key === '.') {
+      return !(event.target as HTMLInputElement).value.includes('.');
+    }
+
+    return /^\d$/.test(event.key);
+  }
+
   async ngAfterViewInit() {
     const { PlaceAutocompleteElement } = await (google.maps as any).importLibrary('places');
 
@@ -144,6 +202,9 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
         avoidHighways: this.currentTransportation.avoidHighways || false,
         avoidFerries: this.currentTransportation.avoidFerries || false,
       });
+
+      this.arrivalTime = this.currentTransportation.arrivalTime;
+      this.departureTime = this.currentTransportation.departureTime;
     }
   }
 
@@ -254,6 +315,6 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
   }
 
   get isDateTimeInvalid(): boolean {
-    return this.transportationForm.errors?.['dateTimeInvalid'] && this.transportationForm.touched;
+    return this.transportationForm.errors?.['dateTimeInvalid'];
   }
 }

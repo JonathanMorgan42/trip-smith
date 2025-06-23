@@ -12,6 +12,9 @@ import { DateFormat } from '../../shared/format-date';
 })
 export class DateRangeInputComponent implements OnInit {
   @Input() dateRangeDefault = true;
+  @Input() switchable = true;
+  @Input() placeholder = 'Select date';
+  @Input() includeTime = false;
   @Input() isInvalid: boolean;
   @Input() isWarning: boolean = false;
 
@@ -47,8 +50,16 @@ export class DateRangeInputComponent implements OnInit {
 
   ngOnInit(): void {
     this.dateRange = this.dateRangeDefault;
-    this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
-    this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
+
+    if (this.includeTime) {
+      this.currentStartDate = this.startDate
+        ? DateFormat.formatYYYYMMDDWithTime(this.startDate)
+        : '';
+      this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDDWithTime(this.endDate) : '';
+    } else {
+      this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
+      this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
+    }
     if (this.dateTouched) {
       this.touched.emit(this.dateTouched);
     }
