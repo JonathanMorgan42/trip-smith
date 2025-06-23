@@ -200,7 +200,8 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
 
   openCreateTransportation(): void {
     const dialogRef = this.dialog.open(TransportationUpdateCreateComponent, {
-      width: '600px',
+      width: '750px',
+      maxWidth: '750px',
       height: 'auto',
       disableClose: false,
       data: {

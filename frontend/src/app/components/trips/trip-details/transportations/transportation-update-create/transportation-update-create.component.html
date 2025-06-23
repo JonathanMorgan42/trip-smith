@@ -13,19 +13,30 @@
     [formGroup]="transportationForm"
     class="transportation-form"
   >
-    <app-address-input [placeholder]="'Start Address'"></app-address-input>
     <div *ngIf="isDateTimeInvalid" class="error-message">
       Arrival time must be after departure time
     </div>
     <div class="form-group">
-      <label for="transportationMode">Transportation Mode *</label>
-      <select id="transportationMode" formControlName="transportationMode" class="form-control">
-        <option [value]="TransportationMode.DRIVE">Drive</option>
-        <option [value]="TransportationMode.TRANSIT">Transit</option>
-        <option [value]="TransportationMode.FLIGHT">Flight</option>
-        <option [value]="TransportationMode.BICYCLE">Bicycle</option>
-        <option [value]="TransportationMode.WALK">Walk</option>
-      </select>
+      <label for="transportationMode" class="justify-content-center d-flex">Transportation Mode</label>
+      <div class="justify-content-center d-flex">
+        <div class="mode-buttons">
+        <button (click)="setTransportationMode(TransportationMode.DRIVE)" [class.mode-selected]="getTransportationMode() == TransportationMode.DRIVE" ngbTooltip="Drive" placement="top">
+          <mat-icon>directions_car</mat-icon>
+        </button>
+        <button (click)="setTransportationMode(TransportationMode.TRANSIT)" [class.mode-selected]="getTransportationMode() == TransportationMode.TRANSIT" ngbTooltip="Transit" placement="top">
+          <mat-icon>directions_bus</mat-icon>
+        </button>
+        <button (click)="setTransportationMode(TransportationMode.FLIGHT)" [class.mode-selected]="getTransportationMode() == TransportationMode.FLIGHT" ngbTooltip="Flight" placement="top">
+          <mat-icon>flight</mat-icon>
+        </button>
+        <button (click)="setTransportationMode(TransportationMode.BICYCLE)" [class.mode-selected]="getTransportationMode() == TransportationMode.BICYCLE" ngbTooltip="Bicycle" placement="top">
+          <mat-icon>directions_bike</mat-icon>
+        </button>
+        <button class="last-child" (click)="setTransportationMode(TransportationMode.WALK)" [class.mode-selected]="getTransportationMode() == TransportationMode.WALK" ngbTooltip="Walk" placement="top">
+          <mat-icon>directions_walk</mat-icon>
+        </button>
+      </div>
+      </div>
     </div>
 
     <div class="form-group">

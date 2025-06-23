@@ -25,6 +25,7 @@ import { environment } from '../../../../../../environments/environment';
 import { TransportationUpdateDto } from '../../../../../dtos/TransportationUpdateDto';
 import { TransportationDto } from '../../../../../dtos/TransportationDto';
 import { AddressInputComponent } from '../../address-input/address-input.component';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-transportation-create',
@@ -36,6 +37,7 @@ import { AddressInputComponent } from '../../address-input/address-input.compone
     MatDialogTitle,
     MatIcon,
     AddressInputComponent,
+    NgbTooltip,
   ],
   templateUrl: './transportation-update-create.component.html',
   styleUrl: './transportation-update-create.component.scss',
@@ -102,6 +104,14 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
       v: 'weekly',
       key: environment.googleMapsApiKey,
     });
+  }
+
+  setTransportationMode(mode: TransportationMode) {
+    this.transportationForm.patchValue({ transportationMode: mode });
+  }
+
+  getTransportationMode(): TransportationMode {
+    return this.transportationForm.get('transportationMode')?.value;
   }
 
   async ngAfterViewInit() {
