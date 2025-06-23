@@ -8,8 +8,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
+import at.ac.tuwien.sepr.groupphase.backend.service.NoteService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.DocumentServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.LocationServiceImpl;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.TripServiceImpl;
 import org.junit.jupiter.api.Assertions;
@@ -30,28 +32,27 @@ import java.util.Optional;
 @ExtendWith(MockitoExtension.class)
 public class LocationNoteServiceTest {
 
+    private final LocationMapper locationMapper = Mappers.getMapper(LocationMapper.class);
     @Mock
     private LocationRepository locationRepository;
-
     @Mock
     private TripServiceImpl tripService;
-
     @Mock
     private DocumentServiceImpl documentService;
-
     @Mock
     private TripNotificationsService notificationsService;
-
+    @Mock
+    private NoteService noteService;
+    @Mock
+    private UserService userService;
     @InjectMocks
     private LocationServiceImpl locationService;
-
-    private final LocationMapper locationMapper = Mappers.getMapper(LocationMapper.class);
-
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        locationService = new LocationServiceImpl(locationRepository, locationMapper, tripService, notificationsService, documentService);
+        locationService =
+            new LocationServiceImpl(locationRepository, locationMapper, tripService, notificationsService, documentService, noteService, userService);
     }
 
     @Test
@@ -70,7 +71,7 @@ public class LocationNoteServiceTest {
         loc.setLongitude(sampleLongitude);
         loc.setPostalCode("test");
         loc.setTrip(trip);
-        loc.setNote(new Note());
+        loc.setNote(new Note(1L, ""));
         Mockito.doNothing().when(tripService).checkGeneralAccess(1L);
         Mockito.when(locationRepository.findById(1L)).thenReturn(Optional.of(loc));
         Mockito.when(locationRepository.save(loc)).thenReturn(loc);

@@ -15,8 +15,10 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.NoteService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
@@ -51,6 +53,8 @@ public class LocationServiceImpl implements LocationService {
     private final TripService tripService;
     private final TripNotificationsService notificationsService;
     private final DocumentsService documentsService;
+    private final NoteService noteService;
+    private final UserService userService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
@@ -90,6 +94,9 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
+        if (location.getNote() != null && noteService.isLockedForUser(location.getNote().getId(), userService.getCurrentUser())) {
+            throw new AccessDeniedException("Note is currently being edited by other User");
+        }
         location.getNote().setContent(setNoteDto.content());
         NoteDto result = locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
         this.notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.NOTE));
