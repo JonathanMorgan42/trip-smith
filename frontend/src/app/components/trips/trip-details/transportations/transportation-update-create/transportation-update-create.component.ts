@@ -114,6 +114,14 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     return this.transportationForm.get('transportationMode')?.value;
   }
 
+  setStartAddress(address: string) {
+    this.transportationForm.patchValue({ startAddress: address });
+  }
+
+  setEndAddress(address: string) {
+    this.transportationForm.patchValue({ endAddress: address });
+  }
+
   async ngAfterViewInit() {
     const { PlaceAutocompleteElement } = await (google.maps as any).importLibrary('places');
 

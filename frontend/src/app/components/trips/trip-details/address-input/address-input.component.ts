@@ -18,7 +18,7 @@ export class AddressInputComponent implements OnInit {
   @Output() placeChanged = new EventEmitter<any>();
   @Output() inputChanged = new EventEmitter<string>();
 
-  private predictions_: any[];
+  private predictions_: any[] = [];
   get predictions(): any[] {
     return this.predictions_;
   }
@@ -76,23 +76,29 @@ export class AddressInputComponent implements OnInit {
       case 'ArrowDown':
         this.active =
           this.active === undefined ? 0 : Math.min(this.active + 1, this.predictions.length - 1);
-        this.inputValue = this.predictions[this.active].description;
-        this.placeChanged.emit(this.predictions[this.active]);
+        this.selectSuggestion(this.active);
+        event.preventDefault();
         break;
       case 'ArrowUp':
         this.active =
           this.active === undefined ? this.predictions.length - 1 : Math.max(this.active - 1, 0);
-        this.inputValue = this.inputValue = this.predictions[this.active].description;
-        this.placeChanged.emit(this.predictions[this.active]);
+        this.selectSuggestion(this.active);
+        event.preventDefault();
         break;
       case 'Enter':
         if (this.active !== undefined) {
-          this.inputValue = this.inputValue = this.predictions[this.active].description;
+          this.selectSuggestion(this.active);
           this.predictions = [];
           this.active = undefined;
-          this.placeChanged.emit(this.predictions[this.active]);
+          event.preventDefault();
         }
         break;
     }
+  }
+
+  selectSuggestion(i) {
+    this.inputValue = this.predictions[i].description;
+    this.inputChanged.emit(this.inputValue);
+    this.placeChanged.emit(this.predictions[i]);
   }
 }
