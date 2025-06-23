@@ -199,7 +199,9 @@ public class TransportationServiceImpl implements TransportationService {
             transportation.setNote(note);
         }
         transportation.getNote().setContent(setNoteDto.content());
-        return transportationMapper.toNoteDtoFromTransportation(transportationRepository.save(transportation));
+        NoteDto result = transportationMapper.toNoteDtoFromTransportation(transportationRepository.save(transportation));
+        notificationsService.sendNotification(transportation.getTrip().getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.TRANSPORT));
+        return result;
     }
 
     private Transportation getTransportationById(Long id) throws NotFoundException {
