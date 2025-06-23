@@ -29,7 +29,7 @@ public class NoteLock {
     private Note note;
 
     @NotNull
-    @ManyToOne(cascade = CascadeType.DETACH)
+    @ManyToOne
     private User lockedBy;
 
     @NotNull

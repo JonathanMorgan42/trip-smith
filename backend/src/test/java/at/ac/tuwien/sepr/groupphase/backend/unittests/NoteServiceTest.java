@@ -58,12 +58,9 @@ class NoteServiceTest {
     @Test
     void isLockedForUser_returnsTrue_whenNoteExistsAndLocked() {
         User user = UserBuilder.defaultUserWithId();
-        when(noteRepository.existsById(1L)).thenReturn(true);
-        when(noteLockRepository.existsByNoteIdAndLockedByNotAndExpiresAtAfter(eq(1L), eq(user), any(LocalDateTime.class)))
-            .thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation(), new NoteLock())));
+                TransportationBuilders.defaultTransportation(), new NoteLock(2L,null, new User(20L, "other", "other", "other"), LocalDateTime.now(), LocalDateTime.now().plusMinutes(30)))));
 
         boolean locked = noteService.isLockedForUser(1L, user);
 
@@ -73,10 +70,8 @@ class NoteServiceTest {
     @Test
     void isLockedForUser_throwsNotFound_whenNoteDoesNotExist() {
         User user = UserBuilder.defaultUserWithId();
-        when(noteRepository.existsById(2L)).thenReturn(false);
         when(noteRepository.findById(2L)).thenReturn(
-            Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation(), new NoteLock())));
+        Optional.empty());
 
         assertThrows(NotFoundException.class, () -> noteService.isLockedForUser(2L, user));
     }
@@ -86,13 +81,12 @@ class NoteServiceTest {
         User user = UserBuilder.defaultUserWithId();
         Note note = new Note(42L, "yay");
         when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
-        when(noteLockRepository.existsByNoteIdAndExpiresAtAfter(eq(1L), any(LocalDateTime.class))).thenReturn(false);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation(), new NoteLock())));
+                TransportationBuilders.defaultTransportation(), null)));
 
         assertDoesNotThrow(() -> noteService.lock(1L, user));
-        verify(noteLockRepository).save(any(NoteLock.class));
+        verify(noteRepository).save(any(Note.class));
     }
 
     @Test
@@ -108,10 +102,9 @@ class NoteServiceTest {
         User user = UserBuilder.defaultUserWithId();
         Note note = new Note(42L, "yay");
         when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
-        when(noteLockRepository.existsByNoteIdAndExpiresAtAfter(eq(1L), any(LocalDateTime.class))).thenReturn(true);
         when(noteRepository.findById(1L)).thenReturn(
             Optional.of(new Note(1L, "test content", TripBuilders.defaultTrip().build(), LocationBuilders.defaultLocation().build(),
-                TransportationBuilders.defaultTransportation(), new NoteLock())));
+                TransportationBuilders.defaultTransportation(), new NoteLock(2L,null, user, LocalDateTime.now(), LocalDateTime.now().plusMinutes(30)))));
 
         assertThrows(LockAcquireException.class, () -> noteService.lock(1L, user));
     }

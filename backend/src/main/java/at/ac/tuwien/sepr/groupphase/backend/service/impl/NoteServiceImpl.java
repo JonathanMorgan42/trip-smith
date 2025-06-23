@@ -32,36 +32,24 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public boolean isLockedForUser(long noteId, User user) {
         checkAccessRights(noteId);
-        if (!noteRepository.existsById(noteId)) {
-            throw new NotFoundException("Note does not exist");
-        }
-        return noteLockRepository.existsByNoteIdAndLockedByNotAndExpiresAtAfter(noteId, user, LocalDateTime.now());
+        NoteLock lock = noteRepository.findById(noteId).orElseThrow(() -> new NotFoundException("Note does not exist")).getNoteLock();
+
+        return lock != null && !lock.getLockedBy().getId().equals(user.getId()) && lock.getExpiresAt().isAfter(LocalDateTime.now());
     }
 
     @Transactional
     @Override
     public void lock(long noteId, User user) throws LockAcquireException {
         checkAccessRights(noteId);
-        Optional<Note> toLock = noteRepository.findById(noteId);
-        if (toLock.isEmpty()) {
-            throw new NotFoundException("Note does not exist");
-        }
-        if (noteLockRepository.existsByNoteIdAndExpiresAtAfter(noteId, LocalDateTime.now())) {
+        Note toLock = noteRepository.findById(noteId).orElseThrow(() -> new NotFoundException("Note does not exist"));
+        if (toLock.getNoteLock() != null && toLock.getNoteLock().getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new LockAcquireException("Note is already locked");
-        }
-        // delete lock with noteId as there might still be an expired lock present and a note can only have one lock
-        if (toLock.get().getNoteLock() != null) {
-            toLock.ifPresent(note -> {
-                note.setNoteLock(null);
-                noteRepository.save(note);
-            });
         }
 
         LocalDateTime createTimestamp = LocalDateTime.now();
-        NoteLock toInsert = new NoteLock(toLock.get(), user, createTimestamp, createTimestamp.plusHours(1));
+        toLock.setNoteLock(new NoteLock(toLock, user, createTimestamp, createTimestamp.plusHours(1)));
 
-        noteLockRepository.save(toInsert);
-
+        noteRepository.save(toLock);
         getTripIdOfNote(noteId).ifPresent(tripId ->
             tripNotificationsService.sendNotification(tripId, new TripNotification(TripNotificationType.LOCK, TripNotificationTarget.NOTE))
         );

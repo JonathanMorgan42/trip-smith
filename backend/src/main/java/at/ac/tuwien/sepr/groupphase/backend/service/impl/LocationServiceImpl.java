@@ -618,6 +618,8 @@ public class LocationServiceImpl implements LocationService {
     public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
+        location.setNote(null);
+        locationRepository.save(location);
         tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;
