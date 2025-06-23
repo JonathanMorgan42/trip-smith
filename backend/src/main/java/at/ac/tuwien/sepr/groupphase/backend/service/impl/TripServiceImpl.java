@@ -196,7 +196,9 @@ public class TripServiceImpl implements TripService {
         }
         trip.setToken(token);
         trip.setTokenExpiration(LocalDateTime.now().plusMinutes(INVITE_TOKEN_EXPIRATION_MINUTES));
-        return tripMapper.toInviteTokenDtoFromTrip(tripRepository.save(trip));
+        TripInviteTokenDto result = tripMapper.toInviteTokenDtoFromTrip(tripRepository.save(trip));
+        notificationsService.sendNotification(id, new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.USERS));
+        return result;
     }
 
     @Override
@@ -226,6 +228,7 @@ public class TripServiceImpl implements TripService {
             if (participants.stream().map(User::getId).noneMatch(id -> id.equals(currentUser.getId()))) {
                 participants.add(currentUser);
                 resultingTrip = tripRepository.save(resultingTrip);
+                notificationsService.sendNotification(resultingTrip.getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.USERS));
                 currentUser.getParticipatedTrips().add(resultingTrip);
             }
         }
@@ -269,5 +272,6 @@ public class TripServiceImpl implements TripService {
             .collect(Collectors.toSet());
         trip.setParticipants(updatedParticipants);
         tripRepository.save(trip);
+        notificationsService.sendNotification(trip.getId(), new TripNotification(TripNotificationType.DELETE, TripNotificationTarget.USERS));
     }
 }

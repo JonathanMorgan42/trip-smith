@@ -401,6 +401,11 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
           .subscribe(isLocked => (this.noteLocked = isLocked));
       }
     }
+    if (notification.target === TripNotificationTarget.USERS) {
+      if (notification.type === TripNotificationType.DELETE) {
+        this.fetchTrips();
+      }
+    }
   }
 
   updateVisibilityWhenAllLocationsLoaded() {
