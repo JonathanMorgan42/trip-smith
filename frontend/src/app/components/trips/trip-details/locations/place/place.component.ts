@@ -98,7 +98,7 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
     this.fetchLocationForPlace();
 
     this.subscription = this.notificationService.notifications().subscribe(notification => {
-      console.log('event received in');
+      console.log('event received inX');
       this.handleNotifications(notification);
     });
   }

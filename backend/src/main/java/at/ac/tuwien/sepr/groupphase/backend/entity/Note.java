@@ -28,7 +28,7 @@ public class Note {
     @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
     private Trip trip;
 
-    @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "note")
     private Location location;
 
     @OneToOne(mappedBy = "note", cascade = CascadeType.ALL)
