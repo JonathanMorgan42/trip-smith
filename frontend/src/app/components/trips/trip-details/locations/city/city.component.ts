@@ -4,6 +4,7 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   ViewChild,
@@ -28,6 +29,14 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
 
 @Component({
   selector: 'app-city',
@@ -36,7 +45,7 @@ import { DateFormat } from '../../../../../shared/format-date';
   templateUrl: './city.component.html',
   styleUrls: ['./city.component.scss', '../header.scss'],
 })
-export class CityComponent implements OnInit {
+export class CityComponent implements OnInit, OnDestroy {
   @Input() city!: LocationDto;
   @Input() places: LocationDto[] = [];
   @Input() trip: TripDto;
@@ -51,11 +60,16 @@ export class CityComponent implements OnInit {
   readonly dialog = inject(MatDialog);
   openCityNote = false;
   cityNoteExists = false;
-  cityNotePreview = '';
+  note?: NoteDto;
   isVisible: boolean = true;
   visibilityChangeFlag: number = 1;
+  noteLocked: boolean;
+
+  fetchNote = () => this.locationService.receiveNote(this.city.id);
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
+
+  private subscription: Subscription;
 
   constructor(
     private readonly locationService: LocationService,
@@ -63,17 +77,22 @@ export class CityComponent implements OnInit {
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
 
   ngOnInit(): void {
     this.expanded = !this.invisibleLocations.find(
       visibilityElement =>
         visibilityElement.location.id === this.city.id && !visibilityElement.visibility,
     );
-    this.locationService.receiveNote(this.city.id).subscribe({
-      next: value => {
-        this.passCityNotePreview(value.content !== null, value.content);
-      },
+    this.fetchNoteForCity();
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      this.handleNotifications(notification);
     });
     this.updateVisibilityByChildren();
   }
@@ -165,7 +184,12 @@ export class CityComponent implements OnInit {
       this.cityNoteContainer.clear();
     } else {
       const ref = this.cityNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.cityNoteExists && !openEdit;
+
+      const readOnly = this.cityNoteExists && !openEdit;
+      ref.instance.readOnly = readOnly;
+      if (!readOnly) {
+        this.noteService.lockNote(this.note.id).subscribe();
+      }
       ref.instance.name = this.city.city || 'City';
       ref.instance.noteParentId = this.city.id;
       ref.instance.deleteNote = this.deleteNote;
@@ -176,19 +200,18 @@ export class CityComponent implements OnInit {
         return this.locationService.receiveNote(this.city.id);
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
-      ref.instance.updateNoteContent?.subscribe(content => this.passCityNotePreview(true, content));
+      ref.instance.updateNoteContent?.subscribe(note => this.passCityNotePreview(true, note));
       const rect = document.getElementById(`city-${this.city.id}`).getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
   };
 
-  passCityNotePreview(exists, content) {
-    this.cityNoteExists = exists && content !== null;
-    this.cityNotePreview = content;
+  passCityNotePreview(exists, note: NoteDto) {
+    this.cityNoteExists = exists && !!note.content;
+    this.note = note;
   }
 
   deleteNote = () => {
-    console.log('Delete');
     const ref = this.modalService.open(DeleteConfirmationModalComponent);
     ref.componentInstance.message =
       'Are you sure you want to delete the note of ' + (this.city.city || 'City');
@@ -259,4 +282,37 @@ export class CityComponent implements OnInit {
   }
 
   protected readonly DateFormat = DateFormat;
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForCity();
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
+  }
+
+  private fetchNoteForCity() {
+    this.locationService.receiveNote(this.city.id).subscribe({
+      next: value => {
+        this.passCityNotePreview(value !== null, value);
+      },
+    });
+  }
+
+  trackById(index: number, city: any): number {
+    return city.id; // or whatever the unique identifier property is
+  }
 }

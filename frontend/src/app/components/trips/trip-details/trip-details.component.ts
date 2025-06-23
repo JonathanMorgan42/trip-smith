@@ -36,10 +36,10 @@ import {
   TripNotificationTarget,
   TripNotificationType,
 } from '../../../dtos/TripNotification';
-import { LocationType } from '../../../dtos/LocationType';
 import { LocationVisibilityDto } from '../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../shared/format-date';
 import { TransportationService } from '../../../services/transportation.service';
+import { NoteService } from '../../../services/note.service';
 
 @Component({
   selector: 'app-trip-details',
@@ -72,24 +72,28 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
 
   openTripNote = false;
   tripNoteExists = false;
-  tripNotePreview = '';
+  tripNote?: NoteDto;
   locations: LocationDto[];
   tripId: number;
   shouldRecenter: boolean = true;
   invisibleLocations: LocationVisibilityDto[] = [];
+  noteLocked: boolean;
 
   constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private trips: TripService,
-    private toastr: ToastrService,
-    private locationService: LocationService,
-    private transportationService: TransportationService,
-    private modalService: NgbModal,
-    private documentsService: DocumentsService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly trips: TripService,
+    private readonly toastr: ToastrService,
+    private readonly locationService: LocationService,
+    private readonly transportationService: TransportationService,
+    private readonly noteService: NoteService,
+    private readonly documentsService: DocumentsService,
+    private readonly modalService: NgbModal,
     private errorHandler: HttpErrorHandler,
     private readonly websocketService: TripNotificationService,
   ) {}
+
+  fetchNote = () => this.trips.receiveNote(this.tripId);
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
@@ -108,15 +112,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         this.handleTripNotification(notification);
       });
 
-    this.trips.receiveNote(this.tripId).subscribe({
-      next: value => {
-        this.tripNoteExists = value.content !== null;
-        this.tripNotePreview = value.content;
-      },
-      error: err => {
-        this.tripNoteExists = false;
-      },
-    });
+    this.fetchNoteForTrip();
   }
 
   fetchTrips() {
@@ -276,7 +272,11 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       this.tripNoteContainer.clear();
     } else {
       const ref = this.tripNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.tripNoteExists && !openEdit;
+      const readOnly = this.tripNoteExists && !openEdit;
+      ref.instance.readOnly = readOnly;
+      if (!readOnly) {
+        this.noteService.lockNote(this.tripNote?.id).subscribe();
+      }
       ref.instance.name = this.trip.name;
       ref.instance.noteParentId = this.trip.id;
       ref.instance.deleteNote = this.deleteNote;
@@ -287,27 +287,29 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         return this.trips.receiveNote(this.trip.id);
       };
       ref.instance.close?.subscribe(() => this.openNoteView());
-      ref.instance.updateNoteContent?.subscribe(content => this.passTripNotePreview(true, content));
+      ref.instance.updateNoteContent?.subscribe(content => {
+        this.passTripNotePreview(true, content);
+      });
       const rect = document.getElementById('trip-note-add').getBoundingClientRect();
       ref.instance.position = { x: rect.right + 10, y: rect.top };
     }
   };
 
-  passTripNotePreview(exists, content) {
-    this.tripNoteExists = exists && content !== null;
-    this.tripNotePreview = content;
+  passTripNotePreview(exists, content: NoteDto) {
+    this.tripNoteExists = exists && !!content?.content;
+    this.tripNote = content;
   }
 
   deleteNote = () => {
-    console.log('Delete');
     const ref = this.modalService.open(DeleteConfirmationModalComponent);
     ref.componentInstance.message = 'Are you sure you want to delete the note of the Trip';
 
     ref.result.then(result => {
       if (result === 'delete') {
-        this.trips.setNote(this.trip.id, { content: null }).subscribe({
+        this.trips.setNote(this.trip.id, { id: this.tripNote.id, content: null }).subscribe({
           next: value => {
-            this.passTripNotePreview(false, null);
+            console.log(value);
+            this.passTripNotePreview(false, value);
             if (this.openTripNote) {
               this.openNoteView();
             }
@@ -382,6 +384,23 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
       }
     }
 
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForTrip();
+      }
+      if (
+        notification.type === TripNotificationType.LOCK ||
+        notification.type === TripNotificationType.UNLOCK
+      ) {
+        this.noteService
+          .isLockedForUser(this.tripNote.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
     if (notification.target === TripNotificationTarget.USERS) {
       if (notification.type === TripNotificationType.DELETE) {
         this.fetchTrips();
@@ -425,6 +444,22 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private fetchNoteForTrip() {
+    this.trips.receiveNote(this.tripId).subscribe({
+      next: value => {
+        this.tripNoteExists = value.content !== null;
+        this.tripNote = value;
+      },
+      error: err => {
+        this.tripNoteExists = false;
+      },
+    });
+  }
+
   protected readonly DateFormat = DateFormat;
   protected readonly Date = Date;
+
+  trackById(index: number, country: any): number {
+    return country.id; // or whatever the unique identifier property is
+  }
 }

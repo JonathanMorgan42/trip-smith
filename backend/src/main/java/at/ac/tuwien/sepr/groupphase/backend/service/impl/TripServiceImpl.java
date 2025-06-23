@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripInviteTokenDto
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.trip.TripUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.user.UserInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Note;
+import at.ac.tuwien.sepr.groupphase.backend.entity.NoteLock;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Trip;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
@@ -37,7 +38,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -136,8 +136,14 @@ public class TripServiceImpl implements TripService {
     public NoteDto setNoteForTrip(@NotNull Long id, @Valid NoteDto setNoteDto) throws AccessDeniedException, NotFoundException {
         LOGGER.trace("Setting note for trip with id {}", id);
         Trip trip = getTripEntityById(id);
+        NoteLock lock = trip.getNote().getNoteLock();
+        if (lock != null && !lock.getLockedBy().getId().equals(userService.getCurrentUser().getId()) && lock.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new AccessDeniedException("Note is currently being edited by other User");
+        }
         trip.getNote().setContent(setNoteDto.content());
-        return tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
+        NoteDto noteDto = tripMapper.toNoteDtoFromTrip(tripRepository.save(trip));
+        notificationsService.sendNotification(id, new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.NOTE));
+        return noteDto;
     }
 
     @Override

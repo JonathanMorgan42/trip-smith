@@ -31,7 +31,7 @@
           <button
             class="icon-button"
             (click)="$event.stopPropagation(); handleNoteClick()"
-            [class.disabled]="cityNoteExists"
+            [disabled]="cityNoteExists || noteLocked"
           >
             <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
           </button>
@@ -61,7 +61,7 @@
   <ng-container #cityNoteContainer></ng-container>
   <div *ngIf="cityNoteExists" class="ms-3 mb-3">
     <app-note-preview
-      [notePreview]="cityNotePreview"
+      [fetchNote]="fetchNote"
       [openNoteView]="openNoteView"
       [deleteNote]="deleteNote"
     ></app-note-preview>
@@ -70,7 +70,7 @@
   <div class="places-container" [class.expanded]="expanded" [class.collapsed]="!expanded">
     <div>
       <app-place
-        *ngFor="let place of places"
+        *ngFor="let place of places; trackBy: trackById"
         [place]="place"
         [trip]="trip"
         [invisibleLocations]="invisibleLocations"
