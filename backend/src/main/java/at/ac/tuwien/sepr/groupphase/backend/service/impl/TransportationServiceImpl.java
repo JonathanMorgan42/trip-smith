@@ -62,6 +62,7 @@ public class TransportationServiceImpl implements TransportationService {
 
         transportationToCreate.setCity(city);
         transportationToCreate.setTrip(trip);
+        transportationToCreate.setNote(new Note());
 
         try {
             if (transportationCreateDto.transportationMode().supportsGoogleRoutes()) {
