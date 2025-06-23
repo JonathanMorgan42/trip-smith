@@ -137,6 +137,22 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
     this.transportationForm.patchValue({ endAddress: address });
   }
 
+  filterNonDigit(event: any) {
+    if (
+      ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) ||
+      ((['a', 'c', 'v', 'x'].includes(event.key.toLowerCase())) && event.ctrlKey === true)
+    ) {
+      return true;
+    }
+
+    if (event.key === '.') {
+      return !(event.target as HTMLInputElement).value.includes('.');
+    }
+
+    return /^\d$/.test(event.key);
+
+  }
+
   async ngAfterViewInit() {
     const { PlaceAutocompleteElement } = await (google.maps as any).importLibrary('places');
 
