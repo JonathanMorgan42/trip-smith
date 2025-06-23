@@ -82,17 +82,6 @@ export class UserService {
       .pipe(tap((authResponse: string) => this.setToken(authResponse)));
   }
 
-  // TODO: will be used for async client validation
-  userExists(email: string): Observable<boolean> {
-    return this.httpClient
-      .get<string>(`${this.userBaseUri}/exists`, { params: new HttpParams().set('email', email) })
-      .pipe(
-        map(data => {
-          return data == '1';
-        }),
-      );
-  }
-
   requestPasswordReset(resetRequest: UserPasswordResetRequestDto): Observable<any> {
     console.log('Requesting password reset for email: ' + resetRequest.email);
     return this.httpClient.post(`${this.userBaseUri}/password-reset-request`, resetRequest);
