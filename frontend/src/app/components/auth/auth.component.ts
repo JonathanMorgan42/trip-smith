@@ -25,6 +25,7 @@ export class AuthComponent {
     this.isLogin = url.endsWith('/login');
     this.isRegister = url.endsWith('/register');
     this.isForgotPassword = url.endsWith('/forgot-password');
+    this.isResetPassword = url.includes('/reset-password');
   }
 
   get isLogin() {
@@ -48,6 +49,14 @@ export class AuthComponent {
   }
 
   set isForgotPassword(value: boolean) {
+    this.isForgotPassword_ = value;
+  }
+
+  get isResetPassword() {
+    return this.isForgotPassword_;
+  }
+
+  set isResetPassword(value: boolean) {
     this.isForgotPassword_ = value;
   }
 }
