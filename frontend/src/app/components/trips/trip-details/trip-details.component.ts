@@ -96,8 +96,12 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
   fetchNote = () => this.trips.receiveNote(this.tripId);
 
   ngOnDestroy(): void {
-    this.subscription.unsubscribe();
-    this.websocketService.disconnect();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+    if (this.websocketService) {
+      this.websocketService.disconnect();
+    }
   }
 
   ngOnInit() {

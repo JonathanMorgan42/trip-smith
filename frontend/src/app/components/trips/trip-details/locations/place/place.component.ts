@@ -80,8 +80,9 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
   ) {}
 
   ngOnDestroy(): void {
-    console.log('on destroy called');
-    this.subscription.unsubscribe();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   openPlaceNote = false;
@@ -98,7 +99,6 @@ export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
     this.fetchLocationForPlace();
 
     this.subscription = this.notificationService.notifications().subscribe(notification => {
-      console.log('event received inX');
       this.handleNotifications(notification);
     });
   }
