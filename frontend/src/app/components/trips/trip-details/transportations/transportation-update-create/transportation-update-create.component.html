@@ -17,7 +17,7 @@
         <div class="mode-buttons">
           <button
             (click)="setTransportationMode(TransportationMode.DRIVE)"
-            [class.mode-selected]="getTransportationMode() == TransportationMode.DRIVE"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.DRIVE"
             ngbTooltip="Drive"
             placement="top"
           >
@@ -25,7 +25,7 @@
           </button>
           <button
             (click)="setTransportationMode(TransportationMode.TRANSIT)"
-            [class.mode-selected]="getTransportationMode() == TransportationMode.TRANSIT"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.TRANSIT"
             ngbTooltip="Transit"
             placement="top"
           >
@@ -33,7 +33,7 @@
           </button>
           <button
             (click)="setTransportationMode(TransportationMode.FLIGHT)"
-            [class.mode-selected]="getTransportationMode() == TransportationMode.FLIGHT"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.FLIGHT"
             ngbTooltip="Flight"
             placement="top"
           >
@@ -41,7 +41,7 @@
           </button>
           <button
             (click)="setTransportationMode(TransportationMode.BICYCLE)"
-            [class.mode-selected]="getTransportationMode() == TransportationMode.BICYCLE"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.BICYCLE"
             ngbTooltip="Bicycle"
             placement="top"
           >
@@ -50,7 +50,7 @@
           <button
             class="last-child"
             (click)="setTransportationMode(TransportationMode.WALK)"
-            [class.mode-selected]="getTransportationMode() == TransportationMode.WALK"
+            [class.mode-selected]="getTransportationMode() === TransportationMode.WALK"
             ngbTooltip="Walk"
             placement="top"
           >
