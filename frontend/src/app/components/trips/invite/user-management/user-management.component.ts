@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
   MAT_DIALOG_DATA,
@@ -18,6 +18,13 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { DeleteConfirmationModalComponent } from '../../../delete-confirmation-modal/delete-confirmation-modal.component';
 import { DateFormat } from '../../../../shared/format-date';
 import { ToastrService } from 'ngx-toastr';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../services/trip-notification.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-invite-control',
@@ -33,7 +40,7 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss',
 })
-export class UserManagementComponent implements OnInit {
+export class UserManagementComponent implements OnInit, OnDestroy {
   @Input() trip: TripDto;
 
   readonly basePath: string = window.location.origin + '/#/trips/invite/';
@@ -41,6 +48,7 @@ export class UserManagementComponent implements OnInit {
   linkExists: boolean;
   expiration: Date;
   participants: UserInfoDto[];
+  private subscription: Subscription;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { trip: TripDto },
@@ -49,20 +57,23 @@ export class UserManagementComponent implements OnInit {
     private readonly clipboard: Clipboard,
     private readonly modalService: NgbModal,
     private readonly toastr: ToastrService,
+    private readonly notificationService: TripNotificationService,
   ) {}
 
   ngOnInit() {
     this.trip = this.data.trip;
-    this.tripService.getInviteToken(this.trip.id).subscribe({
-      next: data => this.passInviteData(data),
-      error: err => {
-        if (err.status !== 404) {
-          this.errorHandler.handleError('Retrieval of link failed', err);
-        }
-        this.passInviteData({ token: '', validUntil: null });
-      },
-    });
+    this.retrieveInviteToken();
     this.retrieveParticipants();
+    this.subscription = this.notificationService
+      .notifications()
+      .subscribe(notification => this.handleNotification(notification));
+    console.log(this.subscription);
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   onBoxClick() {
@@ -113,10 +124,22 @@ export class UserManagementComponent implements OnInit {
     });
   }
 
+  private retrieveInviteToken() {
+    this.tripService.getInviteToken(this.trip.id).subscribe({
+      next: data => this.passInviteData(data),
+      error: err => {
+        if (err.status !== 404) {
+          this.errorHandler.handleError('Retrieval of link failed', err);
+        }
+        this.passInviteData({ token: '', validUntil: null });
+      },
+    });
+  }
+
   private retrieveParticipants() {
     this.tripService.getParticipantsOfTrip(this.trip.id).subscribe({
       next: data => (this.participants = data),
-      error: err => this.errorHandler.handleError('Retrieval of link failed', err),
+      error: err => this.errorHandler.handleError('Retrieval of participants failed', err),
     });
   }
 
@@ -127,4 +150,18 @@ export class UserManagementComponent implements OnInit {
   }
 
   protected readonly DateFormat = DateFormat;
+
+  private handleNotification(notification: TripNotification) {
+    console.log(notification);
+    if (notification.target === TripNotificationTarget.USERS) {
+      if (
+        notification.type == TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.retrieveInviteToken();
+        this.retrieveParticipants();
+      }
+    }
+  }
 }

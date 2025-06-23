@@ -311,7 +311,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
             if (this.openTripNote) {
               this.openNoteView();
             }
-            this.toastr.success('Note was deleted successfully');
+            this.toastr.success('Note deleted successfully');
           },
           error: err => {
             this.errorHandler.handleError('Deleting note failed', err);
@@ -369,6 +369,7 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         notification.type === TripNotificationType.DELETE
       ) {
         this.loadTripLocations(false);
+        this.loadAllTransportations();
       }
     }
     if (notification.target === TripNotificationTarget.TRANSPORT) {
@@ -378,6 +379,12 @@ export class TripDetailsComponent implements OnInit, OnDestroy {
         notification.type === TripNotificationType.DELETE
       ) {
         this.loadAllTransportations();
+      }
+    }
+
+    if (notification.target === TripNotificationTarget.USERS) {
+      if (notification.type === TripNotificationType.DELETE) {
+        this.fetchTrips();
       }
     }
   }

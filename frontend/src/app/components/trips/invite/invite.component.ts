@@ -24,7 +24,7 @@ export class InviteComponent implements OnInit {
     if (token) {
       this.tripService.processInviteToken(token).subscribe({
         next: id => {
-          this.toastr.success('Trip was joined successfully');
+          this.toastr.success('Trip joined successfully');
           this.router.navigate(['/trips', id, 'details']);
         },
         error: err => {

@@ -160,7 +160,7 @@ export class CountryComponent implements OnChanges {
               if (this.openCountryNote) {
                 this.createOpenNoteView()();
               }
-              this.toastr.success('Note was deleted successfully');
+              this.toastr.success('Note deleted successfully');
             },
             error: err => {
               this.errorHandler.handleError('Deleting note failed', err);

@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { GoogleLoginComponent } from './components/auth/login/google-login/google-login.component';
 import { AuthComponent } from './components/auth/auth.component';
 import { PasswordResetComponent } from './components/auth/password-reset/password-reset.component';
+import { ForgotPasswordComponent } from './components/auth/forgot-password/forgot-password.component';
 
 @NgModule({
   declarations: [
@@ -42,6 +43,7 @@ import { PasswordResetComponent } from './components/auth/password-reset/passwor
       preventDuplicates: true,
     }),
     GoogleLoginComponent,
+    ForgotPasswordComponent,
   ],
   providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })

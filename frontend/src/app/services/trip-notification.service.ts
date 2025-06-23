@@ -49,6 +49,7 @@ export class TripNotificationService {
     this.stompClient?.deactivate();
     this._notifications.next(null);
     this.tripId = undefined;
+    this.stompClient = null;
   }
 
   subscribeToTrip(tripId: number): Observable<TripNotification> {

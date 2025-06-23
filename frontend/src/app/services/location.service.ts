@@ -5,7 +5,7 @@ import { LocationCreateDto } from '../dtos/LocationCreateDto';
 import { LocationDto } from '../dtos/LocationDto';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Globals } from '../global/globals';
-import { Observable, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { LocationType } from '../dtos/LocationType';
 
 @Injectable({
@@ -13,11 +13,37 @@ import { LocationType } from '../dtos/LocationType';
 })
 export class LocationService {
   private readonly apiUrl = this.globals.backendUri;
+  private cityOverrides: { [key: string]: string } | null = null;
+  private readonly CITY_OVERRIDES_PATH = 'assets/city-overrides.json';
 
   constructor(
     private http: HttpClient,
     private globals: Globals,
-  ) {}
+  ) {
+    this.loadCityOverrides().subscribe({
+      next: () => console.log('City overrides initialized successfully'),
+      error: err => console.error('Failed to initialize city overrides', err),
+    });
+  }
+
+  private loadCityOverrides(): Observable<void> {
+    // If the data is already loaded, return an observable that immediately completes
+    if (this.cityOverrides) {
+      return of(undefined);
+    }
+    // Otherwise, fetch the JSON file
+    return this.http.get<{ [key: string]: string }>(this.CITY_OVERRIDES_PATH).pipe(
+      map(data => {
+        this.cityOverrides = data;
+      }),
+      catchError(error => {
+        // Initialize as empty object to prevent repeated load attempts on error
+        // and allow the application to continue without overrides
+        this.cityOverrides = {};
+        return of(undefined);
+      }),
+    );
+  }
 
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'An error occurred';
@@ -132,7 +158,7 @@ export class LocationService {
       latitude: latLng.lat(),
       longitude: latLng.lng(),
       country: this.findAddressComponent(addressComponents, 'country'),
-      city: this.findCityFromAddressComponents(addressComponents),
+      city: this.findCityFromAddressComponents(geocodeResult, addressComponents),
       postalCode: this.findAddressComponent(addressComponents, 'postal_code'),
       formattedAddress: geocodeResult.formatted_address,
       locationName,
@@ -143,9 +169,18 @@ export class LocationService {
   }
 
   private findCityFromAddressComponents(
+    geocode: google.maps.GeocoderResult,
     components: google.maps.GeocoderAddressComponent[],
   ): string | undefined {
-    // Priority order for city extraction - check most specific first
+    if (this.cityOverrides) {
+      const lowerFormattedAddress = geocode.formatted_address.toLowerCase();
+      for (const key in this.cityOverrides) {
+        if (lowerFormattedAddress.includes(key.toLowerCase())) {
+          return this.cityOverrides[key];
+        }
+      }
+    }
+
     const cityTypes = [
       'locality', // Standard city (most common globally)
       'postal_town', // UK postal towns (like "London")

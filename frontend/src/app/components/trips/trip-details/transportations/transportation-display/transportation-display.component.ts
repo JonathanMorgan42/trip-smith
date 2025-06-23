@@ -105,8 +105,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
       } else {
         const ref = this.transportationNoteContainer.createComponent(NoteViewComponent);
         ref.instance.readOnly = this.transportationNoteExists && !openEdit;
-        ref.instance.name =
-          'Transport to ' + this.currentTransportation.endAddress || 'Transportation';
+        ref.instance.name = 'Transportation';
         ref.instance.noteParentId = this.currentTransportation.id;
         ref.instance.deleteNote = this.createDeleteNote();
         ref.instance.saveNote = (note: NoteDto) => {
@@ -145,7 +144,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
                 if (this.openTransportationNote) {
                   this.createOpenNoteView()();
                 }
-                this.toastr.success('Note was deleted successfully');
+                this.toastr.success('Note deleted successfully');
               },
               error: err => {
                 this.errorHandler.handleError('Deleting note failed', err);
@@ -165,7 +164,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
       width: '500px',
       height: '600px',
       data: {
-        title: 'Transport to ' + this.currentTransportation.endAddress || 'Transportation',
+        title: 'Transportation',
         uploadFunction: (file: File) =>
           this.documentsService.uploadDocumentForTransportation(
             this.tripId,
@@ -290,7 +289,6 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
           this.transportationService.deleteTransportation(this.currentTransportation.id).subscribe({
             next: () => {
               this.toastr.success('Transportation deleted successfully');
-              this.transportationUpdated.emit();
             },
             error: error => {
               this.toastr.error(
