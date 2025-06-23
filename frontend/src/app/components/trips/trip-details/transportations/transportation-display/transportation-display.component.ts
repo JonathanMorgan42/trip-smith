@@ -1,11 +1,12 @@
 import {
   Component,
-  Input,
-  Output,
   EventEmitter,
+  Input,
   OnChanges,
-  SimpleChanges,
+  OnDestroy,
   OnInit,
+  Output,
+  SimpleChanges,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -23,6 +24,14 @@ import { NoteDto } from '../../../../../dtos/NoteDto';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { DocumentsService } from '../../../../../services/documents.service';
+import { NoteService } from '../../../../../services/note.service';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 
 interface TransportationDto {
   id: number;
@@ -44,7 +53,7 @@ interface TransportationDto {
   styleUrl: './transportation-display.component.scss',
   standalone: true,
 })
-export class TransportationDisplayComponent implements OnChanges, OnInit {
+export class TransportationDisplayComponent implements OnChanges, OnInit, OnDestroy {
   @Input()
   tripId: number;
 
@@ -60,7 +69,9 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
   currentTransportation: TransportationDto | null = null;
   openTransportationNote = false;
   transportationNoteExists = false;
-  transportationNotePreview = '';
+  note?: NoteDto;
+  noteLocked: boolean = false;
+  private subscription: Subscription;
 
   constructor(
     private dialog: MatDialog,
@@ -69,13 +80,26 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
     private readonly transportationService: TransportationService,
     private readonly errorHandler: HttpErrorHandler,
     private readonly documentsService: DocumentsService,
+    private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.fetchNote().subscribe(note => this.passTransportationNotePreview(note !== null, note));
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      this.handleNotifications(notification);
+    });
+  }
 
-  passTransportationNotePreview(exists, content) {
-    this.transportationNoteExists = exists && content !== null;
-    this.transportationNotePreview = content;
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  fetchNote = () => this.transportationService.receiveNote(this.currentTransportation.id);
+
+  passTransportationNotePreview(exists, note) {
+    this.transportationNoteExists = exists && !!note.content;
+    this.note = note;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -84,9 +108,30 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
     }
     this.transportationService.receiveNote(this.currentTransportation.id).subscribe({
       next: value => {
-        this.passTransportationNotePreview(value.content !== null, value.content);
+        this.passTransportationNotePreview(value.content, value);
       },
     });
+  }
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNote().subscribe(note => this.passTransportationNotePreview(note !== null, note));
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
   }
 
   @ViewChild(`transportationNoteContainer`, { read: ViewContainerRef })
@@ -101,11 +146,17 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
         this.transportationNoteContainer.clear();
       }
       if (!this.openTransportationNote) {
+        this.noteService.unlockNote(this.note?.id).subscribe();
         this.transportationNoteContainer.clear();
       } else {
         const ref = this.transportationNoteContainer.createComponent(NoteViewComponent);
-        ref.instance.readOnly = this.transportationNoteExists && !openEdit;
-        ref.instance.name = 'Transportation';
+        const readOnly = this.transportationNoteExists && !openEdit;
+        ref.instance.readOnly = readOnly;
+        if (!readOnly) {
+          this.noteService.lockNote(this.note.id).subscribe();
+        }
+        ref.instance.name =
+          'Transport to ' + this.currentTransportation.endAddress || 'Transportation';
         ref.instance.noteParentId = this.currentTransportation.id;
         ref.instance.deleteNote = this.createDeleteNote();
         ref.instance.saveNote = (note: NoteDto) => {
@@ -118,9 +169,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
         ref.instance.updateNoteContent?.subscribe(content =>
           this.passTransportationNotePreview(true, content),
         );
-        const rect = document
-          .getElementById(`country-${this.currentTransportation.id}`)
-          .getBoundingClientRect();
+        const rect = document.getElementById(`transportation-container`).getBoundingClientRect();
         ref.instance.position = { x: rect.right + 10, y: rect.top };
       }
     };
@@ -128,7 +177,6 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
 
   createDeleteNote() {
     return () => {
-      console.log('Delete');
       const ref = this.modalService.open(DeleteConfirmationModalComponent);
       ref.componentInstance.message =
         'Are you sure you want to delete the note of ' +

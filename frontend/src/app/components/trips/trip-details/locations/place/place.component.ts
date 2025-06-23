@@ -5,6 +5,7 @@ import {
   inject,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -29,6 +30,14 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { TripDto } from '../../../../../dtos/TripDto';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
 
 @Component({
   selector: 'app-place',
@@ -37,7 +46,7 @@ import { DateFormat } from '../../../../../shared/format-date';
   templateUrl: './place.component.html',
   styleUrls: ['./place.component.scss', '../header.scss'],
 })
-export class PlaceComponent implements OnInit, OnChanges {
+export class PlaceComponent implements OnInit, OnChanges, OnDestroy {
   @Input() place!: LocationDto;
   @Input() trip: TripDto;
   @Input() invisibleLocations: LocationVisibilityDto[];
@@ -53,10 +62,12 @@ export class PlaceComponent implements OnInit, OnChanges {
   @Output() visibilityUpdate = new EventEmitter<void>();
 
   readonly dialog = inject(MatDialog);
+  noteLocked: boolean;
 
   @ViewChild('updateContainer', { read: ViewContainerRef }) container!: ViewContainerRef;
   modalRef: ComponentRef<LocationUpdateComponent> | null = null;
   isModalOpen = false;
+  private subscription: Subscription;
 
   constructor(
     private readonly locationService: LocationService,
@@ -64,21 +75,31 @@ export class PlaceComponent implements OnInit, OnChanges {
     private readonly toastr: ToastrService,
     private readonly modalService: NgbModal,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    console.log('on destroy called');
+    this.subscription.unsubscribe();
+  }
 
   openPlaceNote = false;
   placeNoteExists = false;
-  placeNotePreview = '';
+  note?: NoteDto;
+
+  fetchNote = () => this.locationService.receiveNote(this.place.id);
 
   ngOnInit(): void {
     this.isVisible = !this.invisibleLocations.find(
       visibilityElement =>
         visibilityElement.location.id === this.place.id && !visibilityElement.visibility,
     );
-    this.locationService.receiveNote(this.place.id).subscribe({
-      next: value => {
-        this.passPlaceNotePreview(value.content !== null, value.content);
-      },
+    this.fetchLocationForPlace();
+
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      console.log('event received inX');
+      this.handleNotifications(notification);
     });
   }
 
@@ -173,7 +194,11 @@ export class PlaceComponent implements OnInit, OnChanges {
       this.placeNoteContainer.clear();
     } else {
       const ref = this.placeNoteContainer.createComponent(NoteViewComponent);
-      ref.instance.readOnly = this.placeNoteExists && !openEdit;
+      const readOnly = this.placeNoteExists && !openEdit;
+      ref.instance.readOnly = readOnly;
+      if (!readOnly) {
+        this.noteService.lockNote(this.note.id).subscribe();
+      }
       ref.instance.name = this.place.locationName || 'Place';
       ref.instance.deleteNote = this.deleteNote;
       ref.instance.noteParentId = this.place.id;
@@ -192,20 +217,19 @@ export class PlaceComponent implements OnInit, OnChanges {
     }
   };
 
-  passPlaceNotePreview(exists, content) {
-    this.placeNoteExists = exists && content !== null;
-    this.placeNotePreview = content;
+  passPlaceNotePreview(exists, note: NoteDto) {
+    this.placeNoteExists = exists && !!note.content;
+    this.note = note;
   }
 
   deleteNote = () => {
-    console.log('Delete');
     const ref = this.modalService.open(DeleteConfirmationModalComponent);
     ref.componentInstance.message =
       'Are you sure you want to delete the note of  ' + (this.place.locationName || 'Place');
 
     ref.result.then(result => {
       if (result === 'delete') {
-        this.locationService.setNote(this.place.id, { content: null }).subscribe({
+        this.locationService.setNote(this.place.id, { id: 0, content: null }).subscribe({
           next: value => {
             this.passPlaceNotePreview(false, null);
             if (this.openPlaceNote) {
@@ -248,4 +272,33 @@ export class PlaceComponent implements OnInit, OnChanges {
   }
 
   protected readonly DateFormat = DateFormat;
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchLocationForPlace();
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
+  }
+
+  private fetchLocationForPlace() {
+    this.locationService.receiveNote(this.place.id).subscribe({
+      next: value => {
+        this.passPlaceNotePreview(value !== null, value);
+      },
+    });
+  }
 }

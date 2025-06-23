@@ -15,8 +15,10 @@ import at.ac.tuwien.sepr.groupphase.backend.mapper.LocationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.LocationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.DocumentsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.LocationService;
+import at.ac.tuwien.sepr.groupphase.backend.service.NoteService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripNotificationsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.TripService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.ValidationException;
@@ -51,6 +53,8 @@ public class LocationServiceImpl implements LocationService {
     private final TripService tripService;
     private final TripNotificationsService notificationsService;
     private final DocumentsService documentsService;
+    private final NoteService noteService;
+    private final UserService userService;
 
     @Override
     public LocationDto createLocation(@NotNull Long tripId, @Valid LocationCreateDto createDto) {
@@ -90,8 +94,13 @@ public class LocationServiceImpl implements LocationService {
         LOGGER.trace("Setting note for location with id {}", id);
         Location location = getLocationById(id);
         tripService.checkGeneralAccess(location.getTrip().getId());
+        if (location.getNote() != null && noteService.isLockedForUser(location.getNote().getId(), userService.getCurrentUser())) {
+            throw new AccessDeniedException("Note is currently being edited by other User");
+        }
         location.getNote().setContent(setNoteDto.content());
-        return locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+        NoteDto result = locationMapper.toNoteDtoFromLocation(locationRepository.save(location));
+        this.notificationsService.sendNotification(location.getTrip().getId(), new TripNotification(TripNotificationType.UPDATE, TripNotificationTarget.NOTE));
+        return result;
     }
 
     private Location getLocationById(Long id) throws NotFoundException {
@@ -248,12 +257,9 @@ public class LocationServiceImpl implements LocationService {
                 .toList(),
             LocationType.COUNTRY);
 
-        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(new Note(mergedCityNotes));
-        }
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-        }
+        cityToCreate.setNote(new Note(mergedCityNotes != null && !mergedCityNotes.isBlank() ? mergedCityNotes : null));
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+
 
         locationRepository.save(countryToCreate);
         locationRepository.save(cityToCreate);
@@ -321,9 +327,7 @@ public class LocationServiceImpl implements LocationService {
         setParentAndChild(countryToCreate, newLocation);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-        }
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
 
         locationRepository.save(countryToCreate);
 
@@ -384,14 +388,10 @@ public class LocationServiceImpl implements LocationService {
                 .toList(),
             LocationType.COUNTRY);
 
-        if (mergedCityNotes != null && !mergedCityNotes.isBlank()) {
-            cityToCreate.setNote(new Note(mergedCityNotes));
-            locationRepository.save(cityToCreate);
-        }
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-            locationRepository.save(countryToCreate);
-        }
+        cityToCreate.setNote(new Note(mergedCityNotes != null && !mergedCityNotes.isBlank() ? mergedCityNotes : null));
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+        locationRepository.save(cityToCreate);
+        locationRepository.save(countryToCreate);
 
         moveChildrenFromParentsToNewParent(cityToCreate, overlappingLocations);
 
@@ -458,10 +458,9 @@ public class LocationServiceImpl implements LocationService {
         locationRepository.save(countryToCreate);
 
         String mergedCountryNotes = mergeNotesByType(overlappingLocations, LocationType.COUNTRY);
-        if (mergedCountryNotes != null && !mergedCountryNotes.isBlank()) {
-            countryToCreate.setNote(new Note(mergedCountryNotes));
-            locationRepository.save(countryToCreate);
-        }
+        countryToCreate.setNote(new Note(mergedCountryNotes != null && !mergedCountryNotes.isBlank() ? mergedCountryNotes : null));
+
+        locationRepository.save(countryToCreate);
 
         moveChildrenFromParentsToNewParent(countryToCreate, overlappingLocations);
 
@@ -626,6 +625,8 @@ public class LocationServiceImpl implements LocationService {
     public void deleteLocation(@NotNull Long id) throws NotFoundException, AccessDeniedException {
         LOGGER.trace("Deleting location with id {}", id);
         Location location = getLocationEntityById(id);
+        location.setNote(null);
+        locationRepository.save(location);
         tripService.checkGeneralAccess(location.getTrip().getId());
         LocationType type = location.getType();
         Location parent;

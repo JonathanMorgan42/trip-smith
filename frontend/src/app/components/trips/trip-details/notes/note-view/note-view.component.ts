@@ -1,25 +1,35 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NoteDto } from '../../../../../dtos/NoteDto';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Observable } from 'rxjs';
+import { Observable, of, Subscription, switchMap } from 'rxjs';
 import { HttpErrorHandler } from '../../../../../shared/http-error-handler.service';
 import { MatIcon } from '@angular/material/icon';
+import { NoteService } from '../../../../../services/note.service';
+import { NoteLockDto } from '../../../../../dtos/NoteLockDto';
+import { MatTooltip } from '@angular/material/tooltip';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 
 @Component({
   selector: 'app-note-view',
   templateUrl: './note-view.component.html',
   styleUrls: ['./note-view.component.scss', '../../../style.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIcon],
+  imports: [CommonModule, FormsModule, MatIcon, MatTooltip],
 })
-export class NoteViewComponent implements OnInit {
+export class NoteViewComponent implements OnInit, OnDestroy {
   readOnly = false;
   originalContent = '';
   note: NoteDto = {
     content: '',
   };
+  noteLock?: NoteLockDto;
   name = 'Trip';
   isDragging = false;
   offsetX = 0;
@@ -28,6 +38,7 @@ export class NoteViewComponent implements OnInit {
   readonly onMouseMoveBound = this.onMouseMove.bind(this);
   readonly onMouseUpBound = this.onMouseUp.bind(this);
   readonly maxCharacters = 10000;
+  subscription: Subscription;
   @Input() noteParentId!: number;
   @Input() saveNote!: (note: NoteDto) => Observable<NoteDto>;
   @Input() fetchNote!: () => Observable<NoteDto>;
@@ -38,10 +49,22 @@ export class NoteViewComponent implements OnInit {
   constructor(
     private toastr: ToastrService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+    if (!this.readOnly) {
+      this.noteService.unlockNote(this.note.id).subscribe();
+    }
+  }
 
   ngOnInit() {
     this.receiveNote();
+    this.subscription = this.notificationService
+      .notifications()
+      .subscribe(notification => this.handleTripNotification(notification));
   }
 
   onMouseDown(event: MouseEvent): void {
@@ -82,6 +105,7 @@ export class NoteViewComponent implements OnInit {
     this.note.content = this.note.content === '' ? null : this.note.content;
     this.saveNote(this.note).subscribe({
       next: response => {
+        this.noteService.unlockNote(response.id).subscribe();
         if (this.note.content === null) {
           this.toastr.success('Note was removed successfully');
           this.close.emit();
@@ -89,7 +113,7 @@ export class NoteViewComponent implements OnInit {
           this.toastr.success('Note was updated successfully');
           this.readOnly = true;
         }
-        this.updateNoteContent.emit(this.note.content);
+        this.updateNoteContent.emit(this.note);
       },
       error: error => {
         this.errorHandler.handleError('Updating note failed', error);
@@ -102,11 +126,52 @@ export class NoteViewComponent implements OnInit {
       next: response => {
         this.note = response;
         this.originalContent = this.note.content;
-        this.updateNoteContent.emit(this.note.content);
+        this.updateNoteContent.emit(this.note);
+        this.fetchNoteLock();
       },
       error: error => {
         this.errorHandler.handleError('Receiving note failed', error);
       },
+    });
+  }
+
+  private fetchNoteLock() {
+    this.noteService
+      .isLockedForUser(this.note.id)
+      .pipe(
+        switchMap(isLocked => (isLocked ? this.noteService.getLock(this.note.id) : of(undefined))),
+      )
+      .subscribe(noteLock => (this.noteLock = noteLock));
+  }
+
+  private handleTripNotification(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.LOCK ||
+        notification.type === TripNotificationType.UNLOCK
+      ) {
+        this.fetchNoteLock();
+      }
+      if (
+        notification.type == TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.receiveNote();
+      }
+    }
+  }
+
+  cancelEdit() {
+    this.readOnly = true;
+    this.note.content = this.originalContent;
+    this.noteService.unlockNote(this.note.id).subscribe();
+  }
+
+  enterEdit() {
+    this.noteService.lockNote(this.note.id).subscribe({
+      next: () => (this.readOnly = false),
+      error: () => this.toastr.error('Edit note failed, try again later'),
     });
   }
 }

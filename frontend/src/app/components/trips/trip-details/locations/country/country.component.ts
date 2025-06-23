@@ -3,9 +3,9 @@ import {
   EventEmitter,
   inject,
   Input,
-  OnChanges,
+  OnDestroy,
+  OnInit,
   Output,
-  SimpleChanges,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -28,6 +28,14 @@ import { TripDto } from '../../../../../dtos/TripDto';
 import { TransportationDisplayComponent } from '../../transportations/transportation-display/transportation-display.component';
 import { LocationVisibilityDto } from '../../../../../dtos/LocationVisibilityDto';
 import { DateFormat } from '../../../../../shared/format-date';
+import { NoteService } from '../../../../../services/note.service';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
+import { Subscription } from 'rxjs';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 import { LocationType } from '../../../../../dtos/LocationType';
 import { PlaceComponent } from '../place/place.component';
 
@@ -45,7 +53,7 @@ import { PlaceComponent } from '../place/place.component';
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss', '../header.scss'],
 })
-export class CountryComponent implements OnChanges {
+export class CountryComponent implements OnInit, OnDestroy {
   @Input()
   country: LocationDto = undefined;
   @Input()
@@ -55,38 +63,44 @@ export class CountryComponent implements OnChanges {
   readonly dialog = inject(MatDialog);
   openCountryNote: boolean = false;
   countryNoteExists: boolean = false;
-  countryNotePreview: string = '';
+  note?: NoteDto;
+  noteLocked: boolean;
+  private subscription: Subscription;
 
   @Output()
   countryChange = new EventEmitter<void>();
   @Output() centerLocations = new EventEmitter<LocationDto[]>();
   @Output() visibilityChange = new EventEmitter<void>();
   @Output() transportationUpdated = new EventEmitter<void>();
+
+  fetchNote = () => this.location.receiveNote(this.country.id);
+
   constructor(
     private toastr: ToastrService,
     private location: LocationService,
     private modalService: NgbModal,
     private readonly documentsService: DocumentsService,
     private readonly errorHandler: HttpErrorHandler,
+    private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
 
-  ngOnChanges(changes: SimpleChanges): void {
-    this.location.receiveNote(this.country.id).subscribe({
-      next: value => {
-        this.passCountryNotePreview(value.content !== null, value.content);
-      },
-    });
-
-    console.log(this.country);
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
   }
 
-  handleDocumentClick() {
-    console.log('Document clicked for country:');
-    // document click logic here
+  ngOnInit(): void {
+    this.fetchNoteForCountry();
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      this.handleNotifications(notification);
+    });
+  }
+
+  handleNoteClick() {
     this.createOpenNoteView()();
   }
 
-  handleFolderClick() {
+  handleDocumentClick() {
     console.log('Folder clicked');
     this.dialog.open(DocumentsDialogComponent, {
       width: '500px',
@@ -120,6 +134,11 @@ export class CountryComponent implements OnChanges {
         this.countryNoteContainer.clear();
       } else {
         const ref = this.countryNoteContainer.createComponent(NoteViewComponent);
+        const readOnly = this.countryNoteExists && !openEdit;
+        ref.instance.readOnly = readOnly;
+        if (!readOnly) {
+          this.noteService.lockNote(this.note?.id).subscribe();
+        }
         ref.instance.readOnly = this.countryNoteExists && !openEdit;
         ref.instance.name = this.country.country || 'Country';
         ref.instance.noteParentId = this.country.id;
@@ -140,14 +159,13 @@ export class CountryComponent implements OnChanges {
     };
   }
 
-  passCountryNotePreview(exists, content) {
-    this.countryNoteExists = exists && content !== null;
-    this.countryNotePreview = content;
+  passCountryNotePreview(exists, content: NoteDto) {
+    this.countryNoteExists = exists && !!content.content;
+    this.note = content;
   }
 
   createDeleteNote() {
     return () => {
-      console.log('Delete');
       const ref = this.modalService.open(DeleteConfirmationModalComponent);
       ref.componentInstance.message =
         'Are you sure you want to delete the note of ' + (this.country.country || 'Country');
@@ -189,4 +207,37 @@ export class CountryComponent implements OnChanges {
 
   protected readonly DateFormat = DateFormat;
   protected readonly LocationType = LocationType;
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNoteForCountry();
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
+  }
+
+  private fetchNoteForCountry() {
+    this.location.receiveNote(this.country.id).subscribe({
+      next: value => {
+        this.passCountryNotePreview(value !== null, value);
+      },
+    });
+  }
+
+  trackById(index: number, city: any): number {
+    return city.id; // or whatever the unique identifier property is
+  }
 }

@@ -3,11 +3,16 @@
     <div class="title">Note</div>
 
     <div class="note-interaction-buttons">
-      <button class="icon-button" (click)="openNoteView(true, true)">
-        <mat-icon>edit</mat-icon>
+      <button class="icon-button" (click)="openNoteView(true, true)" [disabled]="noteLock">
+        <mat-icon *ngIf="!noteLock">edit</mat-icon>
+        <mat-icon
+          *ngIf="noteLock"
+          matTooltip="Note is currently being edited by {{ noteLock.lockedBy.name }}"
+          >lock
+        </mat-icon>
       </button>
 
-      <button class="icon-button" (click)="deleteNote()" [class.disabled]="!notePreview">
+      <button class="icon-button" (click)="deleteNote()" [class.disabled]="!note">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -15,10 +20,8 @@
 
   <div class="trip-note-content">
     <p class="clamped-text">
-      {{ notePreview }}
+      {{ note?.content }}
     </p>
-    <div *ngIf="notePreview" class="read-more-link" (click)="openNoteView(true, false)">
-      View note
-    </div>
+    <div *ngIf="note" class="read-more-link" (click)="openNoteView(true, false)">View note</div>
   </div>
 </div>
