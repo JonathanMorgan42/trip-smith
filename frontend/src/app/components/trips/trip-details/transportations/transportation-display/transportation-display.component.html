@@ -23,7 +23,7 @@
       <button
         class="icon-button"
         (click)="$event.stopPropagation(); handleNoteClick()"
-        [class.disabled]="transportationNoteExists"
+        [disabled]="transportationNoteExists || noteLocked"
       >
         <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
       </button>
