@@ -119,7 +119,13 @@
       </div>
     </div>
 
-    <div class="form-group mb-3" *ngIf="transportationForm.get('fuelPrice')?.value && getTransportationMode() === TransportationMode.DRIVE">
+    <div
+      class="form-group mb-3"
+      *ngIf="
+        transportationForm.get('fuelPrice')?.value &&
+        getTransportationMode() === TransportationMode.DRIVE
+      "
+    >
       <label for="gasType">Gas Type</label>
       <select id="gasType" formControlName="gasType" class="form-control gas-type-select">
         <option value="">Select gas type...</option>
