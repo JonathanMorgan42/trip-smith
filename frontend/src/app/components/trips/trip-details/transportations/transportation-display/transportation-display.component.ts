@@ -92,7 +92,9 @@ export class TransportationDisplayComponent implements OnChanges, OnInit, OnDest
   }
 
   ngOnDestroy() {
-    this.subscription.unsubscribe();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 
   fetchNote = () => this.transportationService.receiveNote(this.currentTransportation.id);
@@ -106,11 +108,13 @@ export class TransportationDisplayComponent implements OnChanges, OnInit, OnDest
     if (changes['allTransportations'] || changes['cityId']) {
       this.setCurrentTransportation();
     }
-    this.transportationService.receiveNote(this.currentTransportation.id).subscribe({
-      next: value => {
-        this.passTransportationNotePreview(value.content, value);
-      },
-    });
+    if (this.currentTransportation) {
+      this.transportationService.receiveNote(this.currentTransportation.id).subscribe({
+        next: value => {
+          this.passTransportationNotePreview(value.content, value);
+        },
+      });
+    }
   }
 
   private handleNotifications(notification: TripNotification) {
