@@ -10,7 +10,6 @@ import { ErrorComponent } from './components/error/error.component';
 import { NotAuthGuard } from './guards/not-auth.guard';
 import { AuthComponent } from './components/auth/auth.component';
 import { InviteComponent } from './components/trips/invite/invite.component';
-import { PasswordResetComponent } from './components/auth/password-reset/password-reset.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
@@ -23,7 +22,7 @@ const routes: Routes = [
   },
   {
     path: 'reset-password',
-    component: PasswordResetComponent,
+    component: AuthComponent,
     canActivate: mapToCanActivate([NotAuthGuard]),
   },
   { path: 'error/:code', component: ErrorComponent },

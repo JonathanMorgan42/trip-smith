@@ -12,6 +12,7 @@ export class AuthComponent {
   private isLogin_: boolean;
   private isRegister_: boolean;
   private isForgotPassword_: boolean;
+  private isResetPassword_: boolean;
 
   constructor(
     private router: Router,
@@ -25,6 +26,7 @@ export class AuthComponent {
     this.isLogin = url.endsWith('/login');
     this.isRegister = url.endsWith('/register');
     this.isForgotPassword = url.endsWith('/forgot-password');
+    this.isResetPassword = url.includes('/reset-password');
   }
 
   get isLogin() {
@@ -49,5 +51,13 @@ export class AuthComponent {
 
   set isForgotPassword(value: boolean) {
     this.isForgotPassword_ = value;
+  }
+
+  get isResetPassword() {
+    return this.isResetPassword_;
+  }
+
+  set isResetPassword(value: boolean) {
+    this.isResetPassword_ = value;
   }
 }

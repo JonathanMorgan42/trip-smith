@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { UserService } from '../../../services/user.service';
 import { UserPasswordResetDto } from '../../../dtos/UserPasswordResetDto';
 import { AuthValidation } from '../auth.validation';
 import { HttpErrorHandler } from '../../../shared/http-error-handler.service';
 import { HttpStatusCode } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-password-reset',
@@ -24,7 +25,7 @@ export class PasswordResetComponent implements OnInit {
   constructor(
     private formBuilder: UntypedFormBuilder,
     private route: ActivatedRoute,
-    private router: Router,
+    private location: Location,
     private userService: UserService,
     private readonly errorHandler: HttpErrorHandler,
     private toastr: ToastrService,
@@ -38,7 +39,7 @@ export class PasswordResetComponent implements OnInit {
 
     if (!this.token) {
       console.error('No reset token provided');
-      this.router.navigate(['/login']);
+      this.location.go('/login');
     }
   }
 
@@ -68,7 +69,7 @@ export class PasswordResetComponent implements OnInit {
           'Your password has been successfully reset. You can now log in with your new password.',
         );
         setTimeout(() => {
-          this.router.navigate(['/login'], { replaceUrl: true });
+          this.location.go('/login');
         }, 0);
       },
       error: error => {
@@ -120,6 +121,6 @@ export class PasswordResetComponent implements OnInit {
   }
 
   backToLogin() {
-    this.router.navigate(['/login']);
+    this.location.go('/login');
   }
 }
