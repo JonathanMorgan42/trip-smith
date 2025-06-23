@@ -202,6 +202,9 @@ export class TransportationUpdateCreateComponent implements OnInit, AfterViewIni
         avoidHighways: this.currentTransportation.avoidHighways || false,
         avoidFerries: this.currentTransportation.avoidFerries || false,
       });
+
+      this.arrivalTime = this.currentTransportation.arrivalTime;
+      this.departureTime = this.currentTransportation.departureTime;
     }
   }
 

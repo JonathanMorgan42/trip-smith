@@ -22,6 +22,7 @@ export class AddressInputComponent implements OnInit {
   private autocompleteService = new google.maps.places.AutocompleteService();
   @ViewChild('inputElement') private inputElement!: ElementRef<HTMLInputElement>;
   @Input() placeholder: string;
+  @Input() initValue: string = '';
   active: number | undefined = undefined;
   @Output() placeChanged = new EventEmitter<any>();
   @Output() inputChanged = new EventEmitter<string>();
@@ -36,7 +37,9 @@ export class AddressInputComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.inputValue = this.initValue;
+  }
 
   refreshSuggestions(input: string) {
     if (input === '') {

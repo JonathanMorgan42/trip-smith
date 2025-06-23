@@ -50,8 +50,14 @@ export class DateRangeInputComponent implements OnInit {
 
   ngOnInit(): void {
     this.dateRange = this.dateRangeDefault;
-    this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
-    this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
+
+    if (this.includeTime) {
+      this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDDWithTime(this.startDate) : '';
+      this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDDWithTime(this.endDate) : '';
+    } else {
+      this.currentStartDate = this.startDate ? DateFormat.formatYYYYMMDD(this.startDate) : '';
+      this.currentEndDate = this.endDate ? DateFormat.formatYYYYMMDD(this.endDate) : '';
+    }
     if (this.dateTouched) {
       this.touched.emit(this.dateTouched);
     }
