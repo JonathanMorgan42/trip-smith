@@ -5,7 +5,11 @@
     </button>
   </div>
 
-  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
+  <div
+    *ngIf="hasTransportation && currentTransportation"
+    class="transportation-item"
+    id="transportation-container"
+  >
     <div class="transport-header">
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
@@ -23,7 +27,7 @@
       <button
         class="icon-button"
         (click)="$event.stopPropagation(); handleNoteClick()"
-        [class.disabled]="transportationNoteExists"
+        [disabled]="transportationNoteExists || noteLocked"
       >
         <mat-icon fontSet="material-symbols-outlined" class="icon">note_add</mat-icon>
       </button>

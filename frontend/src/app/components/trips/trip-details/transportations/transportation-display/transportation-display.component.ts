@@ -3,6 +3,7 @@ import {
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -24,6 +25,13 @@ import { HttpErrorHandler } from '../../../../../shared/http-error-handler.servi
 import { DocumentsDialogComponent } from '../../../documents-dialog/documents-dialog.component';
 import { DocumentsService } from '../../../../../services/documents.service';
 import { NoteService } from '../../../../../services/note.service';
+import { Subscription } from 'rxjs';
+import { TripNotificationService } from '../../../../../services/trip-notification.service';
+import {
+  TripNotification,
+  TripNotificationTarget,
+  TripNotificationType,
+} from '../../../../../dtos/TripNotification';
 
 interface TransportationDto {
   id: number;
@@ -45,7 +53,7 @@ interface TransportationDto {
   styleUrl: './transportation-display.component.scss',
   standalone: true,
 })
-export class TransportationDisplayComponent implements OnChanges, OnInit {
+export class TransportationDisplayComponent implements OnChanges, OnInit, OnDestroy {
   @Input()
   tripId: number;
 
@@ -62,6 +70,8 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
   openTransportationNote = false;
   transportationNoteExists = false;
   note?: NoteDto;
+  noteLocked: boolean = false;
+  private subscription: Subscription;
 
   constructor(
     private dialog: MatDialog,
@@ -71,15 +81,25 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
     private readonly errorHandler: HttpErrorHandler,
     private readonly documentsService: DocumentsService,
     private readonly noteService: NoteService,
+    private readonly notificationService: TripNotificationService,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.fetchNote().subscribe(note => this.passTransportationNotePreview(note !== null, note));
+    this.subscription = this.notificationService.notifications().subscribe(notification => {
+      this.handleNotifications(notification);
+    });
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
 
   fetchNote = () => this.transportationService.receiveNote(this.currentTransportation.id);
 
-  passTransportationNotePreview(exists, content) {
-    this.transportationNoteExists = exists && content !== null;
-    this.note = content;
+  passTransportationNotePreview(exists, note) {
+    this.transportationNoteExists = exists && !!note.content;
+    this.note = note;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -91,6 +111,27 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
         this.passTransportationNotePreview(value.content, value);
       },
     });
+  }
+
+  private handleNotifications(notification: TripNotification) {
+    if (notification.target === TripNotificationTarget.NOTE) {
+      if (
+        notification.type === TripNotificationType.UPDATE ||
+        notification.type === TripNotificationType.CREATE ||
+        notification.type === TripNotificationType.DELETE
+      ) {
+        this.fetchNote().subscribe(note => this.passTransportationNotePreview(note !== null, note));
+      }
+      if (
+        notification.target === TripNotificationTarget.NOTE &&
+        (notification.type === TripNotificationType.LOCK ||
+          notification.type === TripNotificationType.UNLOCK)
+      ) {
+        this.noteService
+          .isLockedForUser(this.note.id)
+          .subscribe(isLocked => (this.noteLocked = isLocked));
+      }
+    }
   }
 
   @ViewChild(`transportationNoteContainer`, { read: ViewContainerRef })
@@ -128,9 +169,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit {
         ref.instance.updateNoteContent?.subscribe(content =>
           this.passTransportationNotePreview(true, content),
         );
-        const rect = document
-          .getElementById(`country-${this.currentTransportation.id}`)
-          .getBoundingClientRect();
+        const rect = document.getElementById(`transportation-container`).getBoundingClientRect();
         ref.instance.position = { x: rect.right + 10, y: rect.top };
       }
     };

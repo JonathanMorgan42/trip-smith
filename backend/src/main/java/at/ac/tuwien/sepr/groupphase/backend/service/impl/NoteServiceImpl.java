@@ -33,7 +33,6 @@ public class NoteServiceImpl implements NoteService {
     public boolean isLockedForUser(long noteId, User user) {
         checkAccessRights(noteId);
         NoteLock lock = noteRepository.findById(noteId).orElseThrow(() -> new NotFoundException("Note does not exist")).getNoteLock();
-
         return lock != null && !lock.getLockedBy().getId().equals(user.getId()) && lock.getExpiresAt().isAfter(LocalDateTime.now());
     }
 
@@ -45,7 +44,6 @@ public class NoteServiceImpl implements NoteService {
         if (toLock.getNoteLock() != null && toLock.getNoteLock().getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new LockAcquireException("Note is already locked");
         }
-
         LocalDateTime createTimestamp = LocalDateTime.now();
         toLock.setNoteLock(new NoteLock(toLock, user, createTimestamp, createTimestamp.plusHours(1)));
 
@@ -84,6 +82,9 @@ public class NoteServiceImpl implements NoteService {
             }
             if (note.getLocation() != null && note.getLocation().getTrip() != null) {
                 return note.getLocation().getTrip().getId();
+            }
+            if (note.getTransportation() != null && note.getTransportation().getTrip() != null) {
+                return note.getTransportation().getTrip().getId();
             }
             return null;
         });
