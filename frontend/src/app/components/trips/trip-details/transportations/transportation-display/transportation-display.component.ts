@@ -169,9 +169,7 @@ export class TransportationDisplayComponent implements OnChanges, OnInit, OnDest
         ref.instance.updateNoteContent?.subscribe(content =>
           this.passTransportationNotePreview(true, content),
         );
-        const rect = document
-          .getElementById(`country-${this.currentTransportation.id}`)
-          .getBoundingClientRect();
+        const rect = document.getElementById(`transportation-container`).getBoundingClientRect();
         ref.instance.position = { x: rect.right + 10, y: rect.top };
       }
     };

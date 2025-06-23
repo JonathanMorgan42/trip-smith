@@ -5,7 +5,7 @@
     </button>
   </div>
 
-  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item">
+  <div *ngIf="hasTransportation && currentTransportation" class="transportation-item" id="transportation-container">
     <div class="transport-header">
       <span class="transport-icon">{{
         getTransportationIcon(currentTransportation.transportationMode)
